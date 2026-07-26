@@ -2,7 +2,7 @@ package com.tang.prm.domain.usecase
 
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.ContactRelation
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.PersonRelation
 import com.tang.prm.domain.repository.ContactRelationRepository
@@ -51,7 +51,7 @@ class ObserveGraphDataUseCase @Inject constructor(
         contactRelationRepository.observeAllRelations().distinctUntilChanged(),
         personRelationRepository.observeAllRelations().distinctUntilChanged(),
         observeAllRelationTypes(),
-        customTypeRepository.getTypesByCategory(CustomCategories.EVENT_TYPE).distinctUntilChanged()
+        customTypeRepository.getTypesByCategory(CustomCategory.EVENT_TYPE).distinctUntilChanged()
     ) { contacts, relations, personRelations, relationTypes, eventTypes ->
         GraphData(
             contacts = contacts,
@@ -71,8 +71,8 @@ class ObserveGraphDataUseCase @Inject constructor(
      * 合并后去重，避免同 id 类型在图谱筛选条中出现两次。
      */
     private fun observeAllRelationTypes(): Flow<List<CustomType>> = combine(
-        customTypeRepository.getTypesByCategory(CustomCategories.RELATIONSHIP).distinctUntilChanged(),
-        customTypeRepository.getTypesByCategory(CustomCategories.PERSON_RELATION).distinctUntilChanged()
+        customTypeRepository.getTypesByCategory(CustomCategory.RELATIONSHIP).distinctUntilChanged(),
+        customTypeRepository.getTypesByCategory(CustomCategory.PERSON_RELATION).distinctUntilChanged()
     ) { relationshipTypes, personRelationTypes ->
         (relationshipTypes + personRelationTypes).distinctBy { it.id }
     }

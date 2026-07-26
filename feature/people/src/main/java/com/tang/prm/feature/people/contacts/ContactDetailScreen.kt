@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.components.DeleteConfirmDialog
 import com.tang.prm.ui.navigation.ContactDetailRoute
 import com.tang.prm.ui.navigation.EditContactRoute
@@ -78,22 +77,37 @@ fun ContactDetailScreen(
                 item {
                     TabSection(
                         selectedTab = uiState.dialog.selectedTab,
-                        onTabSelected = viewModel::onTabSelected,
-                        tabs = listOf(AppStrings.ContactDetail.PROFILE, AppStrings.ContactDetail.EVENTS, AppStrings.ContactDetail.ANNIVERSARY, AppStrings.ContactDetail.GIFTS, AppStrings.ContactDetail.THOUGHTS, AppStrings.ContactDetail.CHATS)
+                        onTabSelected = viewModel::onTabSelected
                     )
                 }
                 item {
                     when (uiState.dialog.selectedTab) {
-                        0 -> ProfileContent(
+                        ContactDetailTab.PROFILE -> ProfileContent(
                             contact = it,
                             uiState = uiState,
                             onNavigateToContactDetail = { targetId -> navController.navigate(ContactDetailRoute(targetId)) }
                         )
-                        1 -> EventsContent(events = uiState.data.events, eventTypes = uiState.data.eventTypes, onEventClick = { id -> navController.navigate(EventDetailRoute(id)) })
-                        2 -> AnniversariesContent(anniversaries = uiState.data.anniversaries, onAnniversaryClick = { id -> navController.navigate(AnniversaryDetailRoute(id)) })
-                        3 -> GiftsContent(gifts = uiState.data.gifts, onGiftClick = { id -> navController.navigate(GiftDetailRoute(id)) })
-                        4 -> ThoughtsContent(thoughts = uiState.data.thoughts, onThoughtClick = { id -> detailThoughtId = id })
-                        5 -> ChatContent(conversations = uiState.data.conversations, onConversationClick = { id -> navController.navigate(ChatDetailRoute(id)) })
+                        ContactDetailTab.EVENTS -> EventsContent(
+                            events = uiState.data.events,
+                            eventTypes = uiState.data.eventTypes,
+                            onEventClick = { id -> navController.navigate(EventDetailRoute(id)) }
+                        )
+                        ContactDetailTab.ANNIVERSARY -> AnniversariesContent(
+                            anniversaries = uiState.data.anniversaries,
+                            onAnniversaryClick = { id -> navController.navigate(AnniversaryDetailRoute(id)) }
+                        )
+                        ContactDetailTab.GIFTS -> GiftsContent(
+                            gifts = uiState.data.gifts,
+                            onGiftClick = { id -> navController.navigate(GiftDetailRoute(id)) }
+                        )
+                        ContactDetailTab.THOUGHTS -> ThoughtsContent(
+                            thoughts = uiState.data.thoughts,
+                            onThoughtClick = { id -> detailThoughtId = id }
+                        )
+                        ContactDetailTab.CHATS -> ChatContent(
+                            conversations = uiState.data.conversations,
+                            onConversationClick = { id -> navController.navigate(ChatDetailRoute(id)) }
+                        )
                     }
                 }
             }

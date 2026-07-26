@@ -3,7 +3,7 @@ package com.tang.prm.domain.usecase
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.tang.prm.domain.model.Contact
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.model.EventType
@@ -47,7 +47,7 @@ class FootprintAggregationUseCaseTest {
     ) {
         every { eventRepository.getEventsWithLocation() } returns flowOf(events)
         every { contactRepository.getAllContacts() } returns flowOf(contacts)
-        every { customTypeRepository.getTypesByCategory(CustomCategories.EVENT_TYPE) } returns flowOf(eventTypes)
+        every { customTypeRepository.getTypesByCategory(CustomCategory.EVENT_TYPE) } returns flowOf(eventTypes)
     }
 
     @Nested
@@ -123,7 +123,7 @@ class FootprintAggregationUseCaseTest {
         @Test
         fun `returns contacts and event types`() = runTest {
             val contacts = listOf(Contact(id = 1L, name = "Alice"))
-            val eventTypes = listOf(CustomType(id = 1L, name = "聚会", category = CustomCategories.EVENT_TYPE))
+            val eventTypes = listOf(CustomType(id = 1L, name = "聚会", category = CustomCategory.EVENT_TYPE))
             setupMocks(contacts = contacts, eventTypes = eventTypes)
 
             useCase().test {

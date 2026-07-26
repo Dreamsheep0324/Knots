@@ -55,6 +55,10 @@ naming:
   FunctionNaming:
     active: true
     functionPattern: '([a-z][a-zA-Z0-9]*)|(`.*`)'
+    # Jetpack Compose 约定：@Composable 函数使用 PascalCase（per Kotlin 官方编码规范）
+    # https://kotlinlang.org/docs/coding-conventions.html#function-names
+    ignoreAnnotated:
+      - 'Composable'
   TopLevelPropertyNaming:
     active: false
 

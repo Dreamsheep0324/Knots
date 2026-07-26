@@ -1,7 +1,7 @@
 package com.tang.prm.ui.theme
 
 import com.google.common.truth.Truth.assertThat
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.EventType
 import androidx.compose.material.icons.Icons
@@ -49,35 +49,35 @@ class EventTypeStyleCoreTest {
 
     @Test
     fun `resolveCustomType 非 OTHER 按 key 匹配`() {
-        val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "自定义", key = "MEETUP", color = null, icon = null, isDefault = false)
+        val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "自定义", key = "MEETUP", color = null, icon = null, isDefault = false)
         val result = resolveCustomType(EventType.MEETUP, null, listOf(customType))
         assertThat(result).isEqualTo(customType)
     }
 
     @Test
     fun `resolveCustomType 非 OTHER key 不匹配时按 name 匹配`() {
-        val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "MEETUP", key = "other_key", color = null, icon = null, isDefault = false)
+        val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "MEETUP", key = "other_key", color = null, icon = null, isDefault = false)
         val result = resolveCustomType(EventType.MEETUP, null, listOf(customType))
         assertThat(result).isEqualTo(customType)
     }
 
     @Test
     fun `resolveCustomType OTHER 按 customTypeName 匹配`() {
-        val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "聚餐", key = "other", color = null, icon = null, isDefault = false)
+        val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "聚餐", key = "other", color = null, icon = null, isDefault = false)
         val result = resolveCustomType(EventType.OTHER, "聚餐", listOf(customType))
         assertThat(result).isEqualTo(customType)
     }
 
     @Test
     fun `resolveCustomType 无匹配返回 null`() {
-        val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "其他", key = "OTHER", color = null, icon = null, isDefault = false)
+        val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "其他", key = "OTHER", color = null, icon = null, isDefault = false)
         val result = resolveCustomType(EventType.MEETUP, null, listOf(customType))
         assertThat(result).isNull()
     }
 
     @Test
     fun `resolveCustomType OTHER customTypeName 为 null 返回 null`() {
-        val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "聚餐", key = "other", color = null, icon = null, isDefault = false)
+        val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "聚餐", key = "other", color = null, icon = null, isDefault = false)
         val result = resolveCustomType(EventType.OTHER, null, listOf(customType))
         assertThat(result).isNull()
     }
@@ -99,7 +99,7 @@ class EventTypeStyleCoreTest {
 
     @Test
     fun `resolveEventIconCore 非 OTHER 有自定义类型 icon 字段 返回自定义图标`() {
-        val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = null, icon = "Restaurant", isDefault = false)
+        val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = null, icon = "Restaurant", isDefault = false)
         val result = resolveEventIconCore(
             type = EventType.MEETUP,
             customTypeName = null,
@@ -113,7 +113,7 @@ class EventTypeStyleCoreTest {
 
     @Test
     fun `resolveEventIconCore 非 OTHER 自定义类型 icon 字段为 null 返回默认图标`() {
-        val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = null, icon = null, isDefault = false)
+        val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = null, icon = null, isDefault = false)
         val result = resolveEventIconCore(
             type = EventType.MEETUP,
             customTypeName = null,
@@ -179,7 +179,7 @@ class EventTypeStyleCoreTest {
 
     @Test
     fun `resolveEventIconCore OTHER 有自定义类型 返回自定义图标`() {
-        val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "自定义活动", key = "OTHER", color = null, icon = "Flight", isDefault = false)
+        val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "自定义活动", key = "OTHER", color = null, icon = "Flight", isDefault = false)
         val result = resolveEventIconCore(
             type = EventType.OTHER,
             customTypeName = "自定义活动",
@@ -207,7 +207,7 @@ class EventTypeStyleCoreTest {
 
     @Test
     fun `resolveEventAccentColorCore 非 OTHER 有自定义类型 color 有效 返回自定义色`() {
-        val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = "#FF5733", icon = null, isDefault = false)
+        val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = "#FF5733", icon = null, isDefault = false)
         val result = resolveEventAccentColorCore(
             type = EventType.MEETUP,
             customTypeName = null,
@@ -220,7 +220,7 @@ class EventTypeStyleCoreTest {
 
     @Test
     fun `resolveEventAccentColorCore 非 OTHER 有自定义类型 color 无效 返回默认色`() {
-        val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = "invalid", icon = null, isDefault = false)
+        val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = "invalid", icon = null, isDefault = false)
         val result = resolveEventAccentColorCore(
             type = EventType.MEETUP,
             customTypeName = null,
@@ -233,7 +233,7 @@ class EventTypeStyleCoreTest {
 
     @Test
     fun `resolveEventAccentColorCore 非 OTHER 有自定义类型 color 为 null 返回默认色`() {
-        val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = null, icon = null, isDefault = false)
+        val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = null, icon = null, isDefault = false)
         val result = resolveEventAccentColorCore(
             type = EventType.MEETUP,
             customTypeName = null,
@@ -258,7 +258,7 @@ class EventTypeStyleCoreTest {
 
     @Test
     fun `resolveEventAccentColorCore OTHER 有自定义类型 color 有效 返回自定义色`() {
-        val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "自定义", key = "OTHER", color = "#00FF00", icon = null, isDefault = false)
+        val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "自定义", key = "OTHER", color = "#00FF00", icon = null, isDefault = false)
         val result = resolveEventAccentColorCore(
             type = EventType.OTHER,
             customTypeName = "自定义",

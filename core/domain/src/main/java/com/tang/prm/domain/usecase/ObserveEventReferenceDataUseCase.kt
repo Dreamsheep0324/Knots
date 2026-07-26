@@ -1,7 +1,7 @@
 package com.tang.prm.domain.usecase
 
 import com.tang.prm.domain.model.Contact
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.repository.ContactRepository
 import com.tang.prm.domain.repository.CustomTypeRepository
@@ -44,9 +44,9 @@ class ObserveEventReferenceDataUseCase @Inject constructor(
     operator fun invoke(): Flow<EventReferenceData> = combine(
         // C-5 修复：统一约定在 UseCase 层对 combine 上游加 distinctUntilChanged
         contactRepository.getAllContacts().distinctUntilChanged(),
-        customTypeRepository.getTypesByCategory(CustomCategories.EVENT_TYPE).distinctUntilChanged(),
-        customTypeRepository.getTypesByCategory(CustomCategories.EMOTION).distinctUntilChanged(),
-        customTypeRepository.getTypesByCategory(CustomCategories.WEATHER).distinctUntilChanged()
+        customTypeRepository.getTypesByCategory(CustomCategory.EVENT_TYPE).distinctUntilChanged(),
+        customTypeRepository.getTypesByCategory(CustomCategory.EMOTION).distinctUntilChanged(),
+        customTypeRepository.getTypesByCategory(CustomCategory.WEATHER).distinctUntilChanged()
     ) { contacts, eventTypes, emotions, weathers ->
         EventReferenceData(contacts, eventTypes, emotions, weathers)
     }

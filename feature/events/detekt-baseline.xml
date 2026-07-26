@@ -5,88 +5,6 @@
     <ID>CyclomaticComplexMethod:EventShareUtils.kt$internal fun shareEvent(context: Context, event: Event)</ID>
     <ID>CyclomaticComplexMethod:EventsComponents.kt$@Composable internal fun EventCard(event: Event, eventTypes: List&lt;CustomType&gt;, onClick: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
     <ID>ExplicitItLambdaParameter:EventsScreen.kt${ _, it -&gt; it.id }</ID>
-    <ID>FunctionNaming:AddEventComponents.kt$@Composable internal fun EditablePolaroidPhoto(photoUri: String, rotation: Float, onRemove: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:AddEventComponents.kt$@Composable internal fun EmotionSelector( items: List&lt;CustomType&gt;, selectedItem: String, onSelect: (String) -&gt; Unit )</ID>
-    <ID>FunctionNaming:AddEventComponents.kt$@Composable internal fun LinedPaperField(value: String, onValueChange: (String) -&gt; Unit, placeholder: String, minLines: Int = 3)</ID>
-    <ID>FunctionNaming:AddEventComponents.kt$@Composable internal fun PolaroidAddButton(onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:AddEventComponents.kt$@Composable internal fun PolaroidContact(contact: Contact, onRemove: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:AddEventComponents.kt$@Composable internal fun PolaroidPhotoAddButton(onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:AddEventComponents.kt$@Composable internal fun WeatherSelector( items: List&lt;CustomType&gt;, selectedItem: String, onSelect: (String) -&gt; Unit )</ID>
-    <ID>FunctionNaming:AddEventScreen.kt$@Composable private fun EventFormSections( uiState: AddEventUiState, viewModel: AddEventViewModel, photoPicker: com.tang.prm.ui.components.photo.ManagedPhotoPickerLauncher, onShowDatePicker: (Boolean) -&gt; Unit )</ID>
-    <ID>FunctionNaming:AddEventScreen.kt$@Composable private fun EventHeaderCard( uiState: AddEventUiState, viewModel: AddEventViewModel, titleFocusRequester: FocusRequester )</ID>
-    <ID>FunctionNaming:AddEventScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AddEventScreen( contactId: Long? = null, eventId: Long? = null, navController: NavController, viewModel: AddEventViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:EventDetailComponents.kt$@Composable internal fun EmotionTag(text: String, icon: ImageVector?, color: Color)</ID>
-    <ID>FunctionNaming:EventDetailComponents.kt$@Composable internal fun EventHeader(event: Event)</ID>
-    <ID>FunctionNaming:EventDetailComponents.kt$@Composable internal fun EventMainContent(event: Event)</ID>
-    <ID>FunctionNaming:EventDetailComponents.kt$@Composable internal fun EventNotFoundState( onBack: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:EventDetailComponents.kt$@Composable internal fun InfoTag(icon: ImageVector, text: String, bgColor: Color, textColor: Color)</ID>
-    <ID>FunctionNaming:EventDetailComponents.kt$@Composable internal fun InteractionButton( icon: ImageVector, text: String, onClick: () -&gt; Unit, tint: Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f) )</ID>
-    <ID>FunctionNaming:EventDetailComponents.kt$@Composable internal fun InteractionRow( isFavorite: Boolean = false, onCommentClick: () -&gt; Unit, onShareClick: () -&gt; Unit, onFavoriteClick: () -&gt; Unit = {} )</ID>
-    <ID>FunctionNaming:EventDetailComponents.kt$@Composable internal fun ParticipantAvatar( participant: com.tang.prm.domain.model.Contact, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailComponents.kt$@Composable internal fun ParticipantsSection( participants: List&lt;com.tang.prm.domain.model.Contact&gt;, onParticipantClick: (com.tang.prm.domain.model.Contact) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailComponents.kt$@Composable internal fun PolaroidPhoto( photoUri: String, rotation: Float, photoSize: PhotoSize, modifier: Modifier = Modifier, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailComponents.kt$@Composable internal fun PolaroidPhotosRow( photos: List&lt;String&gt;, onPhotoClick: (Int) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailComponents.kt$@Composable internal fun RemarkSection(remarks: String, onEdit: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:EventDetailComponents.kt$@Composable internal fun StatsRow(event: Event, modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:EventDetailComponents.kt$@Composable internal fun WeatherTag(text: String, icon: ImageVector?, color: Color)</ID>
-    <ID>FunctionNaming:EventDetailDialogs.kt$@Composable internal fun PhotoPreviewDialog( photos: List&lt;String&gt;, initialIndex: Int, onDismiss: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailDialogs.kt$@Composable internal fun RemarkInputDialog( existingRemark: String, onDismiss: () -&gt; Unit, onConfirm: (String) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailScreen.kt$@Composable fun EventDetailScreen( eventId: Long, navController: NavController, viewModel: EventDetailViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable fun EventDetailTabletScreen( eventId: Long, navController: NavController, viewModel: EventDetailViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun AddRemarkCard(onAdd: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun Dot()</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun HeroBackground( photos: List&lt;String&gt;, accentColor: Color, pagerState: PagerState, onPhotoClick: (Int) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun HeroBottomContent( event: Event, accentColor: Color, photos: List&lt;String&gt;, pagerState: PagerState, coroutineScope: CoroutineScope, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun HeroEmotionBadge(emotion: String)</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun HeroIconButton( icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -&gt; Unit, tint: Color = Color.White )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun HeroPhotoThumbnails( photos: List&lt;String&gt;, pagerState: PagerState, coroutineScope: CoroutineScope )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun HeroTimeItem(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String)</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun HeroTopActionBar( onBack: () -&gt; Unit, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun HeroTypeBadge(event: Event, accentColor: Color)</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun InfoGridItem( icon: androidx.compose.ui.graphics.vector.ImageVector, iconBg: Color, text: String, subText: String, iconTint: Color = MaterialTheme.colorScheme.onSurface, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun InfoSection( label: String, barColor: Color, count: String? = null, content: @Composable () -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun InfoSidebarBottomBar( isFavorite: Boolean, onRemarkEdit: () -&gt; Unit, onShareClick: () -&gt; Unit, onFavoriteClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun InfoSidebarHeader(event: Event)</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun InfoSidebarScrollContent( event: Event, onRemarkEdit: () -&gt; Unit, onParticipantClick: (Contact) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun InteractionButtonItem( icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -&gt; Unit, tint: Color = MaterialTheme.colorScheme.onSurfaceVariant )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun LocationWeatherRow( event: Event, hasLocation: Boolean, hasWeather: Boolean )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun ParticipantAvatarItem(participant: Contact, onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun RemarkCard(remarks: String, onEdit: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun TabletHeroLeft( event: Event, onBack: () -&gt; Unit, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit, onPhotoClick: (Int) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun TabletInfoRight( event: Event, isFavorite: Boolean, onRemarkEdit: () -&gt; Unit, onShareClick: () -&gt; Unit, onFavoriteClick: () -&gt; Unit, onParticipantClick: (Contact) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:EventDetailTabletScreen.kt$@Composable private fun TimeCard(event: Event)</ID>
-    <ID>FunctionNaming:EventViewUtils.kt$@Composable internal fun AvatarOrInitial( avatarUrl: String?, name: String, modifier: Modifier = Modifier, shape: Shape = CircleShape, bgColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint), initialColor: Color = MaterialTheme.colorScheme.primary, initialFontSize: TextUnit = TextUnit.Unspecified )</ID>
-    <ID>FunctionNaming:EventViewUtils.kt$@Composable internal fun EventTypeFilterRow( eventTypes: List&lt;CustomType&gt;, selectedType: String?, onTypeSelect: (String?) -&gt; Unit, modifier: Modifier = Modifier, style: FilterChipStyle = FilterChipStyle.Compact )</ID>
-    <ID>FunctionNaming:EventViewUtils.kt$@Composable private fun FilterChipItem( text: String, isSelected: Boolean, selectedColor: Color, onClick: () -&gt; Unit, shape: Shape, horizontalPadding: Dp, verticalPadding: Dp, isCompact: Boolean )</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable internal fun CalendarGrid( monthOffset: Int, selectedDate: Long, calendarEvents: List&lt;Event&gt;, onDateSelected: (Long) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable internal fun CalendarHeader( monthOffset: Int, onPrevious: () -&gt; Unit, onNext: () -&gt; Unit, onToday: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable internal fun CalendarStatsRow(stats: CalendarStats)</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable internal fun CalendarWeekdays()</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable internal fun DateGroupedEventList( events: List&lt;Event&gt;, eventTypes: List&lt;CustomType&gt;, onEventClick: (Event) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable internal fun SelectedDateEventsSection( events: List&lt;Event&gt;, eventTypes: List&lt;CustomType&gt;, onEventClick: (Event) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable private fun CalendarDayCell( cell: CalendarCell, onDateSelected: (Long) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable private fun CalendarEventCard( event: Event, eventTypes: List&lt;CustomType&gt;, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable private fun CalendarNavButton( icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable private fun CalendarStatItem( value: String, label: String, color: Color, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable private fun CompactEventCard( event: Event, eventTypes: List&lt;CustomType&gt;, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable private fun DateGroupHeader(dateLabel: String, eventCount: Int)</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable private fun EventCardHeader(event: Event)</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable private fun EventCardLocation(location: String?)</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable private fun EventCardParticipants(participants: List&lt;Contact&gt;)</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable private fun EventCardTagsRow( event: Event, accentColor: Color, lightColor: Color )</ID>
-    <ID>FunctionNaming:EventsCalendarComponents.kt$@Composable private fun EventTagChip(tag: EventTagData)</ID>
-    <ID>FunctionNaming:EventsComponents.kt$@Composable internal fun EventCard(event: Event, eventTypes: List&lt;CustomType&gt;, onClick: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:EventsComponents.kt$@Composable internal fun EventsTimelineView( events: List&lt;Event&gt;, onEventClick: (Event) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventsComponents.kt$@Composable internal fun MetaTag(icon: ImageVector, text: String, bgColor: Color, textColor: Color)</ID>
-    <ID>FunctionNaming:EventsScreen.kt$@Composable private fun EventsListContent( events: List&lt;Event&gt;, eventTypes: List&lt;CustomType&gt;, onEventClick: (Event) -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventsScreen.kt$@Composable private fun EventsPhoneContent( uiState: EventsUiState, searchState: SearchState, onSearchQueryChange: (String) -&gt; Unit, onTypeSelect: (String?) -&gt; Unit, onEventClick: (Event) -&gt; Unit, onCreateEvent: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:EventsScreen.kt$@Composable private fun EventsPhoneEmptyState(onCreateEvent: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:EventsScreen.kt$@Composable private fun TabletCalendarEventsContent( uiState: EventsUiState, searchState: SearchState, callbacks: EventsTabletCallbacks )</ID>
-    <ID>FunctionNaming:EventsScreen.kt$@Composable private fun TabletCalendarLeftPanel( uiState: EventsUiState, callbacks: EventsTabletCallbacks, appearKey: Any, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:EventsScreen.kt$@Composable private fun TabletCalendarRightPanel( uiState: EventsUiState, searchState: SearchState, callbacks: EventsTabletCallbacks, appearKey: Any, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:EventsScreen.kt$@Composable private fun TabletRightPanelEmptyState(onCreateEvent: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:EventsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun EventsScreen( navController: NavController, isTabletLayout: Boolean = false, viewModel: EventsViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:EventsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun EventsTopBar( isTabletLayout: Boolean, viewMode: String, viewModeOptions: List&lt;SegmentedOption&lt;String&gt;&gt;, onViewModeChange: (String) -&gt; Unit, onCreateEvent: () -&gt; Unit )</ID>
     <ID>LongMethod:AddEventScreen.kt$@Composable private fun EventFormSections( uiState: AddEventUiState, viewModel: AddEventViewModel, photoPicker: com.tang.prm.ui.components.photo.ManagedPhotoPickerLauncher, onShowDatePicker: (Boolean) -&gt; Unit )</ID>
     <ID>LongMethod:AddEventScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AddEventScreen( contactId: Long? = null, eventId: Long? = null, navController: NavController, viewModel: AddEventViewModel = hiltViewModel() )</ID>
     <ID>LongMethod:EventDetailScreen.kt$@Composable fun EventDetailScreen( eventId: Long, navController: NavController, viewModel: EventDetailViewModel = hiltViewModel() )</ID>
@@ -129,9 +47,6 @@
     <ID>MaxLineLength:AddEventScreen.kt$style = MaterialTheme.typography.bodyMedium</ID>
     <ID>MaxLineLength:AddEventScreen.kt$textStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)</ID>
     <ID>MaxLineLength:AddEventViewModel.kt$AddEventViewModel$fun removePhotoAt(index: Int)</ID>
-    <ID>MaxLineLength:AddEventViewModel.kt$AddEventViewModel$launchWithErrorHandling { customTypeRepository.insertType(CustomType(category = CustomCategories.EMOTION, name = name, color = color, sortOrder = _uiState.value.emotions.size)) }</ID>
-    <ID>MaxLineLength:AddEventViewModel.kt$AddEventViewModel$launchWithErrorHandling { customTypeRepository.insertType(CustomType(category = CustomCategories.EVENT_TYPE, name = name, color = color, icon = icon, sortOrder = _uiState.value.eventTypes.size)) }</ID>
-    <ID>MaxLineLength:AddEventViewModel.kt$AddEventViewModel$launchWithErrorHandling { customTypeRepository.insertType(CustomType(category = CustomCategories.WEATHER, name = name, color = color, sortOrder = _uiState.value.weathers.size)) }</ID>
     <ID>MaxLineLength:EventDetailComponents.kt$Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))</ID>
     <ID>MaxLineLength:EventDetailComponents.kt$Icon(Icons.Default.People, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))</ID>
     <ID>MaxLineLength:EventDetailComponents.kt$Icon(Icons.Default.Public, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), modifier = Modifier.size(12.dp))</ID>
@@ -154,7 +69,6 @@
     <ID>MaxLineLength:EventsComponents.kt$Icon(Icons.Default.Place, contentDescription = null, tint = SignalSky, modifier = Modifier.size(12.dp))</ID>
     <ID>MaxLineLength:EventsComponents.kt$Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(12.dp))</ID>
     <ID>MaxLineLength:EventsComponents.kt$Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible), modifier = Modifier.size(13.dp))</ID>
-    <ID>MaxLineLength:EventsComponents.kt$MetaTag(icon = Icons.Default.PhotoCamera, text = "${event.photos.size}", bgColor = EventLightIndigo, textColor = SignalPurple)</ID>
     <ID>MaxLineLength:EventsComponents.kt$MetaTag(icon = eIcon, text = emotion, bgColor = eColor.copy(alpha = AnimationTokens.Alpha.faint), textColor = eColor)</ID>
     <ID>MaxLineLength:EventsComponents.kt$MetaTag(icon = wIcon, text = weather, bgColor = wColor.copy(alpha = AnimationTokens.Alpha.faint), textColor = wColor)</ID>
     <ID>MaxLineLength:EventsComponents.kt$Row</ID>

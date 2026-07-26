@@ -1,6 +1,6 @@
 package com.tang.prm.domain.usecase
 
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.repository.CustomTypeRepository
 import kotlinx.coroutines.flow.Flow
@@ -34,20 +34,20 @@ class ObserveContactFormReferenceDataUseCase @Inject constructor(
     operator fun invoke(): Flow<ContactFormReferenceData> {
         return combine(
             combine(
-                customTypeRepository.getTypesByCategory(CustomCategories.RELATIONSHIP).distinctUntilChanged(),
-                customTypeRepository.getTypesByCategory(CustomCategories.EDUCATION).distinctUntilChanged(),
-                customTypeRepository.getTypesByCategory(CustomCategories.HOBBY).distinctUntilChanged()
+                customTypeRepository.getTypesByCategory(CustomCategory.RELATIONSHIP).distinctUntilChanged(),
+                customTypeRepository.getTypesByCategory(CustomCategory.EDUCATION).distinctUntilChanged(),
+                customTypeRepository.getTypesByCategory(CustomCategory.HOBBY).distinctUntilChanged()
             ) { relationships, educations, hobbies ->
                 Triple(relationships, educations, hobbies)
             },
             combine(
-                customTypeRepository.getTypesByCategory(CustomCategories.HABIT).distinctUntilChanged(),
-                customTypeRepository.getTypesByCategory(CustomCategories.DIET).distinctUntilChanged(),
-                customTypeRepository.getTypesByCategory(CustomCategories.SKILL).distinctUntilChanged()
+                customTypeRepository.getTypesByCategory(CustomCategory.HABIT).distinctUntilChanged(),
+                customTypeRepository.getTypesByCategory(CustomCategory.DIET).distinctUntilChanged(),
+                customTypeRepository.getTypesByCategory(CustomCategory.SKILL).distinctUntilChanged()
             ) { habits, diets, skills ->
                 Triple(habits, diets, skills)
             },
-            customTypeRepository.getTypesByCategory(CustomCategories.PERSON_RELATION).distinctUntilChanged()
+            customTypeRepository.getTypesByCategory(CustomCategory.PERSON_RELATION).distinctUntilChanged()
         ) { ref1, ref2, personRelationTypes ->
             ContactFormReferenceData(
                 relationships = ref1.first,

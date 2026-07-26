@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.util.DateUtils
+import com.tang.prm.feature.graph.graph.GraphTokens
 import com.tang.prm.feature.graph.graph.SelectedEventInfo
 import com.tang.prm.ui.theme.getEventTypeStyle
 import com.tang.prm.ui.theme.resolveEventAccentColor
@@ -99,200 +100,249 @@ fun EventInfoCard(
                 )
 
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    // 头部行
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // 事件类型图标徽章（轻色背景 + 彩色图标）
-                        Box(
-                            modifier = Modifier
-                                .size(46.dp)
-                                .clip(CircleShape)
-                                .background(lightColor.copy(alpha = 0.4f))
-                                .border(1.dp, typeColor.copy(alpha = 0.2f), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = eventIcon,
-                                contentDescription = null,
-                                tint = typeColor,
-                                modifier = Modifier.size(23.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = info.title,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Spacer(modifier = Modifier.height(5.dp))
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                TypeCapsule(
-                                    text = info.type.displayName,
-                                    color = typeColor
-                                )
-                                MetaInfo(
-                                    icon = Icons.Default.CalendarMonth,
-                                    text = DateUtils.formatMonthDayWeekday(info.time)
-                                )
-                            }
-                            if (!info.location.isNullOrBlank()) {
-                                Spacer(modifier = Modifier.height(3.dp))
-                                MetaInfo(
-                                    icon = Icons.Default.LocationOn,
-                                    text = info.location
-                                )
-                            }
-                        }
-
-                        // 关闭按钮
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFFF1F5F9))
-                                .clickable(onClick = onDismiss),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Default.Close,
-                                contentDescription = "关闭",
-                                tint = TextGray,
-                                modifier = Modifier.size(15.dp)
-                            )
-                        }
-                    }
-
-                    // 描述摘要
-                    if (!info.description.isNullOrBlank()) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 4.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFFF8FAFC))
-                                .padding(horizontal = 12.dp, vertical = 10.dp)
-                        ) {
-                            Text(
-                                text = info.description,
-                                fontSize = 13.sp,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                lineHeight = 19.sp
-                            )
-                        }
-                    }
-
-                    // 照片缩略图行
-                    if (info.photos.isNotEmpty()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            info.photos.take(4).forEach { uri ->
-                                AsyncImage(
-                                    model = uri,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(58.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(Color(0xFFF1F5F9))
-                                )
-                            }
-                            if (info.photos.size > 4) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(58.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(Color(0xFFF1F5F9)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = "+${info.photos.size - 4}",
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = TextGray
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    // 参与者标签
-                    if (info.participants.isNotEmpty()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.People,
-                                contentDescription = null,
-                                tint = TextGray.copy(alpha = 0.7f),
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                info.participants.forEach { name ->
-                                    ParticipantChip(name = name)
-                                }
-                            }
-                        }
-                    }
-
-                    // 底部：查看详情按钮（描边样式）
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color.White)
-                            .border(1.dp, typeColor.copy(alpha = 0.4f), RoundedCornerShape(50))
-                            .clickable { onNavigateDetail(info.eventId) }
-                            .padding(vertical = 11.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "查看事件详情",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = typeColor
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                imageVector = Icons.Default.ChevronRight,
-                                contentDescription = null,
-                                tint = typeColor,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
+                    EventInfoHeader(
+                        info = info,
+                        eventIcon = eventIcon,
+                        typeColor = typeColor,
+                        lightColor = lightColor,
+                        onDismiss = onDismiss
+                    )
+                    EventDescriptionSection(description = info.description)
+                    EventPhotoGrid(photos = info.photos)
+                    EventParticipantsSection(participants = info.participants)
+                    EventInfoActions(
+                        typeColor = typeColor,
+                        onNavigateDetail = { onNavigateDetail(info.eventId) }
+                    )
                 }
             }
         }
     }
 }
+
+/**
+ * 头部：事件图标徽章 + 标题 + 类型胶囊/时间/地点 + 关闭按钮。
+ */
+@Composable
+private fun EventInfoHeader(
+    info: SelectedEventInfo,
+    eventIcon: androidx.compose.ui.graphics.vector.ImageVector,
+    typeColor: Color,
+    lightColor: Color,
+    onDismiss: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // 事件类型图标徽章（轻色背景 + 彩色图标）
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .clip(CircleShape)
+                .background(lightColor.copy(alpha = 0.4f))
+                .border(1.dp, typeColor.copy(alpha = 0.2f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = eventIcon,
+                contentDescription = null,
+                tint = typeColor,
+                modifier = Modifier.size(23.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = info.title,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(5.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TypeCapsule(
+                    text = info.type.displayName,
+                    color = typeColor
+                )
+                MetaInfo(
+                    icon = Icons.Default.CalendarMonth,
+                    text = DateUtils.formatMonthDayWeekday(info.time)
+                )
+            }
+            if (!info.location.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(3.dp))
+                MetaInfo(
+                    icon = Icons.Default.LocationOn,
+                    text = info.location
+                )
+            }
+        }
+
+        // 关闭按钮
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(GraphTokens.CardSurface)
+                .clickable(onClick = onDismiss),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Default.Close,
+                contentDescription = "关闭",
+                tint = TextGray,
+                modifier = Modifier.size(15.dp)
+            )
+        }
+    }
+}
+
+/**
+ * 描述摘要：浅灰卡片展示事件描述（仅当 description 非空时显示）。
+ */
+@Composable
+private fun EventDescriptionSection(description: String?) {
+    if (description.isNullOrBlank()) return
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(GraphTokens.CardBackground)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+    ) {
+        Text(
+            text = description,
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            lineHeight = 19.sp
+        )
+    }
+}
+
+/**
+ * 照片缩略图行：最多展示 [MAX_PHOTOS] 张，超出显示 "+N"。
+ */
+@Composable
+private fun EventPhotoGrid(photos: List<String>) {
+    if (photos.isEmpty()) return
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        photos.take(MAX_PHOTOS).forEach { uri ->
+            AsyncImage(
+                model = uri,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(58.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(GraphTokens.CardSurface)
+            )
+        }
+        if (photos.size > MAX_PHOTOS) {
+            Box(
+                modifier = Modifier
+                    .size(58.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(GraphTokens.CardSurface),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "+${photos.size - MAX_PHOTOS}",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TextGray
+                )
+            }
+        }
+    }
+}
+
+/**
+ * 参与者标签：人员图标 + FlowRow 展示参与者 chip。
+ */
+@Composable
+private fun EventParticipantsSection(participants: List<String>) {
+    if (participants.isEmpty()) return
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Default.People,
+            contentDescription = null,
+            tint = TextGray.copy(alpha = 0.7f),
+            modifier = Modifier.size(15.dp)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            participants.forEach { name ->
+                ParticipantChip(name = name)
+            }
+        }
+    }
+}
+
+/**
+ * 底部：查看详情按钮（描边样式）。
+ */
+@Composable
+private fun EventInfoActions(
+    typeColor: Color,
+    onNavigateDetail: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .clip(RoundedCornerShape(50))
+            .background(Color.White)
+            .border(1.dp, typeColor.copy(alpha = 0.4f), RoundedCornerShape(50))
+            .clickable(onClick = onNavigateDetail)
+            .padding(vertical = 11.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "查看事件详情",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = typeColor
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                tint = typeColor,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
+/** 照片缩略图上限（超出显示 "+N"）。 */
+private const val MAX_PHOTOS = 4
 
 @Composable
 private fun TypeCapsule(
@@ -353,7 +403,7 @@ private fun ParticipantChip(name: String) {
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color(0xFFF1F5F9))
+            .background(GraphTokens.CardSurface)
             .padding(horizontal = 9.dp, vertical = 4.dp),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis

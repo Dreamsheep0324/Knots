@@ -5,7 +5,10 @@ package com.tang.prm.feature.graph.graph
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -13,6 +16,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -33,6 +38,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -40,7 +46,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.feature.graph.graph.components.GraphAppBar
 import com.tang.prm.feature.graph.graph.components.GraphEditBanner
 import com.tang.prm.feature.graph.graph.components.EdgeInfoCard
@@ -131,7 +137,7 @@ fun GraphScreen(
     if (sheet is RelationSheetState.SelectType) {
         RelationTypeSheet(
             state = sheet,
-            relationTypes = uiState.data.relationTypes.filter { it.category == CustomCategories.RELATIONSHIP },
+            relationTypes = uiState.data.relationTypes.filter { it.category == CustomCategory.RELATIONSHIP },
             onSelectType = { typeId -> viewModel.confirmRelationSheet(typeId) },
             onDismiss = { viewModel.dismissRelationSheet() }
         )
@@ -160,7 +166,7 @@ private fun GraphContent(
         viewModel.filterEdges(data.edges)
     }
     val visibleNodes = remember(data.nodes, view.showEventNodes) {
-        viewModel.filterNodes(data.nodes, visibleEdges)
+        viewModel.filterNodes(data.nodes)
     }
     // 星系视图专用节点列表：强制过滤掉事件节点（星系视图不显示事件节点）
     val galaxyVisibleNodes = remember(visibleNodes) {
@@ -198,36 +204,36 @@ private fun GraphContent(
                 externalRedrawTrigger = redrawTrigger,
                 eventTypes = data.eventTypes,
                 onCanvasReady = { /* 视口已由 Canvas 内部自动 centerOn */ },
-                onNodeClick = { id ->
-                    val pendingSource = uiState.dialog.pendingEdgeSource
-                    if (pendingSource != null) {
-                        viewModel.completeDrawingEdge(id)
-                    } else {
-                        viewModel.selectNode(id, onContactClick)
-                    }
-                },
-                onNodeLongPress = { id ->
-                    if (view.isEditMode) {
-                        viewModel.startDrawingEdge(id)
-                    }
-                },
-                onNodeDrag = { id, dx, dy -> viewModel.onNodeDrag(id, dx, dy) },
-                onNodeDragEnd = { id -> viewModel.onNodeDragEnd(id) },
-                onCanvasPan = { dx, dy -> viewModel.onCanvasPan(dx, dy) },
-                onCanvasZoom = { focusX, focusY, newScale ->
-                    viewModel.onCanvasZoom(focusX, focusY, newScale)
-                },
-                onEdgeTap = { id -> viewModel.selectEdge(id) },
-                onEdgeLongPress = { id -> viewModel.deleteRelation(id) },
-                onCanvasClick = { viewModel.clearSelection() }
+                callbacks = GraphCanvasCallbacks(
+                    onNodeClick = { id ->
+                        val pendingSource = uiState.dialog.pendingEdgeSource
+                        if (pendingSource != null) {
+                            viewModel.completeDrawingEdge(id)
+                        } else {
+                            viewModel.selectNode(id, onContactClick)
+                        }
+                    },
+                    onNodeLongPress = { id ->
+                        if (view.isEditMode) {
+                            viewModel.startDrawingEdge(id)
+                        }
+                    },
+                    onNodeDrag = { id, dx, dy -> viewModel.onNodeDrag(id, dx, dy) },
+                    onNodeDragEnd = { id -> viewModel.onNodeDragEnd(id) },
+                    onCanvasPan = { dx, dy -> viewModel.onCanvasPan(dx, dy) },
+                    onCanvasZoom = { focusX, focusY, newScale ->
+                        viewModel.onCanvasZoom(focusX, focusY, newScale)
+                    },
+                    onEdgeTap = { id -> viewModel.selectEdge(id) },
+                    onEdgeLongPress = { id -> viewModel.deleteRelation(id) },
+                    onCanvasClick = { viewModel.clearSelection() }
+                )
             )
             GraphViewMode.GALAXY -> GalaxyCanvas(
                 nodes = galaxyVisibleNodes,
-                edges = visibleEdges,
                 viewport = viewModel.viewport,
                 canvasSize = canvasSize,
                 selectedNodeId = view.selectedNodeId,
-                eventTypes = data.eventTypes,
                 onCanvasReady = { /* 视口已由 Canvas 内部自动 centerOn */ },
                 onNodeClick = { id -> viewModel.selectNode(id, onContactClick) },
                 onCanvasPan = { dx, dy -> viewModel.onCanvasPan(dx, dy) },
@@ -250,7 +256,7 @@ private fun GraphContent(
         // 筛选条件只展示"我对人物的标签"（RELATIONSHIP 类别），不展示人物之间的关系类型
         if (view.viewMode == GraphViewMode.FORCE && !isEmpty) {
             GraphFilterChips(
-                relationTypes = data.relationTypes.filter { it.category == CustomCategories.RELATIONSHIP },
+                relationTypes = data.relationTypes.filter { it.category == CustomCategory.RELATIONSHIP },
                 activeFilter = view.activeFilter,
                 showEventNodes = view.showEventNodes,
                 onSelectFilter = { viewModel.setFilter(it) },
@@ -315,6 +321,7 @@ private fun GraphContent(
             )
 
             // 选中边底部信息卡（与节点信息卡互斥显示）
+            // 虚拟边（id < 0，如"我→联系人"连线）不允许删除
             EdgeInfoCard(
                 info = selectedEdgeInfo,
                 onDelete = { id ->
@@ -322,7 +329,8 @@ private fun GraphContent(
                     viewModel.selectEdge(null)
                 },
                 onDismiss = { viewModel.selectEdge(null) },
-                modifier = Modifier.align(Alignment.BottomCenter)
+                modifier = Modifier.align(Alignment.BottomCenter),
+                canDelete = (selectedEdgeInfo?.id ?: 0L) >= 0L
             )
         } else if (view.viewMode == GraphViewMode.GALAXY) {
             // 星系视图：仅人物节点信息卡
@@ -370,27 +378,27 @@ private fun GraphEmptyState(
     onAddContact: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    androidx.compose.foundation.layout.Column(
+    Column(
         modifier = modifier
             .padding(horizontal = 32.dp)
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f))
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
+                shape = RoundedCornerShape(20.dp)
             )
             .padding(horizontal = 28.dp, vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // 简化图谱插画：中心金色"我"+ 虚线连接的空位
         Canvas(
             modifier = Modifier.size(120.dp)
         ) {
             val center = Offset(size.width / 2f, size.height / 2f)
-            val goldColor = Color(0xFFFBBF24)
-            val grayColor = Color(0xFF94A3B8)
+            val goldColor = GraphTokens.SelfGold
+            val grayColor = GraphTokens.NewGray
 
             // 4 条虚线指向空位（暗示待添加的联系人）
             val dashEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f), phase = 0f)
@@ -411,7 +419,7 @@ private fun GraphEmptyState(
                     color = grayColor.copy(alpha = 0.3f),
                     radius = 10f,
                     center = Offset(endX, endY),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    style = Stroke(
                         width = 1.2f,
                         pathEffect = dashEffect
                     )
@@ -444,21 +452,21 @@ private fun GraphEmptyState(
             text = "添加第一位朋友，开启你的关系图谱",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
-        androidx.compose.material3.Button(
+        Button(
             onClick = onAddContact,
-            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+            colors = ButtonDefaults.buttonColors(
                 containerColor = SignalPurple
             ),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(12.dp)
         ) {
             Icon(
                 Icons.Default.Add,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp)
             )
-            androidx.compose.foundation.layout.Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(6.dp))
             Text("添加联系人", fontWeight = FontWeight.SemiBold)
         }
     }

@@ -4,7 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tang.prm.domain.model.Contact
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.model.EventType
@@ -52,33 +52,45 @@ class AddEventViewModel @Inject constructor(
 
     init { loadReferenceData() }
 
+    /**
+     * 订阅参照数据流，确保新建/删除标签后 UI 实时刷新。
+     *
+     * 修复：原先用 `.first()` 只取一次数据，导致用户新建自定义类型后必须退出界面再重进才能看到，
+     * 改为 `.collect` 持续订阅，DB 变化会自动通过 Room Flow → UseCase combine → StateFlow 链路刷新。
+     * seed 默认情绪/天气用单独的挂起函数，仅执行一次，避免每次 Flow 发射都重复 seed。
+     */
     private fun loadReferenceData() {
         viewModelScope.launch {
-            val data = observeReferenceDataUseCase.invoke().first()
-            if (data.emotions.isEmpty()) seedDefaultEmotions()
-            if (data.weathers.isEmpty()) seedDefaultWeathers()
-            _uiState.update {
-                it.copy(
-                    availableContacts = data.contacts,
-                    eventTypes = data.eventTypes,
-                    emotions = data.emotions,
-                    weathers = data.weathers
-                )
+            var defaultsSeeded = false
+            observeReferenceDataUseCase.invoke().collect { data ->
+                if (!defaultsSeeded) {
+                    if (data.emotions.isEmpty()) seedDefaultEmotions()
+                    if (data.weathers.isEmpty()) seedDefaultWeathers()
+                    defaultsSeeded = true
+                }
+                _uiState.update {
+                    it.copy(
+                        availableContacts = data.contacts,
+                        eventTypes = data.eventTypes,
+                        emotions = data.emotions,
+                        weathers = data.weathers
+                    )
+                }
             }
         }
     }
 
     private suspend fun seedDefaultWeathers() {
-        if (customTypeRepository.getTypeCountByCategory(CustomCategories.WEATHER) > 0) return
+        if (customTypeRepository.getTypeCountByCategory(CustomCategory.WEATHER) > 0) return
         customTypeRepository.insertTypes(weatherIconDefs.mapIndexed { index, def ->
-            CustomType(category = CustomCategories.WEATHER, name = def.name, color = def.color, sortOrder = index)
+            CustomType(category = CustomCategory.WEATHER, name = def.name, color = def.color, sortOrder = index)
         })
     }
 
     private suspend fun seedDefaultEmotions() {
-        if (customTypeRepository.getTypeCountByCategory(CustomCategories.EMOTION) > 0) return
+        if (customTypeRepository.getTypeCountByCategory(CustomCategory.EMOTION) > 0) return
         customTypeRepository.insertTypes(emotionIconDefs.mapIndexed { index, def ->
-            CustomType(category = CustomCategories.EMOTION, name = def.name, color = def.color, sortOrder = index)
+            CustomType(category = CustomCategory.EMOTION, name = def.name, color = def.color, sortOrder = index)
         })
     }
 
@@ -129,15 +141,43 @@ class AddEventViewModel @Inject constructor(
     }
 
     fun addEventType(name: String, color: String? = null, icon: String? = null) {
-        launchWithErrorHandling { customTypeRepository.insertType(CustomType(category = CustomCategories.EVENT_TYPE, name = name, color = color, icon = icon, sortOrder = _uiState.value.eventTypes.size)) }
+        launchWithErrorHandling {
+            customTypeRepository.insertType(
+                CustomType(
+                    category = CustomCategory.EVENT_TYPE,
+                    name = name,
+                    color = color,
+                    icon = icon,
+                    sortOrder = _uiState.value.eventTypes.size
+                )
+            )
+        }
     }
     fun deleteEventType(type: CustomType) { launchWithErrorHandling { customTypeRepository.deleteTypeById(type.id) } }
     fun addEmotion(name: String, color: String? = null) {
-        launchWithErrorHandling { customTypeRepository.insertType(CustomType(category = CustomCategories.EMOTION, name = name, color = color, sortOrder = _uiState.value.emotions.size)) }
+        launchWithErrorHandling {
+            customTypeRepository.insertType(
+                CustomType(
+                    category = CustomCategory.EMOTION,
+                    name = name,
+                    color = color,
+                    sortOrder = _uiState.value.emotions.size
+                )
+            )
+        }
     }
     fun deleteEmotion(type: CustomType) { launchWithErrorHandling { customTypeRepository.deleteTypeById(type.id) } }
     fun addWeather(name: String, color: String? = null) {
-        launchWithErrorHandling { customTypeRepository.insertType(CustomType(category = CustomCategories.WEATHER, name = name, color = color, sortOrder = _uiState.value.weathers.size)) }
+        launchWithErrorHandling {
+            customTypeRepository.insertType(
+                CustomType(
+                    category = CustomCategory.WEATHER,
+                    name = name,
+                    color = color,
+                    sortOrder = _uiState.value.weathers.size
+                )
+            )
+        }
     }
     fun deleteWeather(type: CustomType) { launchWithErrorHandling { customTypeRepository.deleteTypeById(type.id) } }
 

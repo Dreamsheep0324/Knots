@@ -1,7 +1,7 @@
 package com.tang.prm.domain.usecase
 
 import com.tang.prm.domain.model.Contact
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.repository.ContactRepository
 import com.tang.prm.domain.repository.CustomTypeRepository
@@ -13,13 +13,27 @@ class DeleteCustomTypeUseCase @Inject constructor(
     private val contactRepository: ContactRepository,
     private val cleanCustomTypeUseCase: CleanCustomTypeUseCase
 ) {
+    /**
+     * Q-9 修复：`when (type.category)` 现在 exhaustive。
+     * 新增 category 时编译报错提示补全清理分支，避免遗漏导致脏数据残留。
+     */
     suspend operator fun invoke(type: CustomType) {
         customTypeRepository.deleteTypeById(type.id)
         when (type.category) {
-            CustomCategories.RELATIONSHIP -> clearSingleStringField(Contact::relationship, type.name)
-            CustomCategories.EDUCATION -> clearSingleStringField(Contact::education, type.name)
-            CustomCategories.HOBBY, CustomCategories.HABIT, CustomCategories.DIET, CustomCategories.SKILL ->
+            CustomCategory.RELATIONSHIP -> clearSingleStringField(Contact::relationship, type.name)
+            CustomCategory.EDUCATION -> clearSingleStringField(Contact::education, type.name)
+            CustomCategory.HOBBY,
+            CustomCategory.HABIT,
+            CustomCategory.DIET,
+            CustomCategory.SKILL ->
                 cleanCustomTypeUseCase.removeFromListFieldAll(type.category, type.name)
+            // 这些 category 不存储在联系人表，无需清理联系人
+            CustomCategory.EVENT_TYPE,
+            CustomCategory.EMOTION,
+            CustomCategory.WEATHER,
+            CustomCategory.PERSON_RELATION,
+            CustomCategory.ANNIVERSARY_TYPE,
+            CustomCategory.SUBSCRIPTION_CATEGORY -> Unit
         }
     }
 

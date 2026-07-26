@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tang.prm.feature.graph.graph.GraphCanvas
+import com.tang.prm.feature.graph.graph.GraphCanvasCallbacks
 import com.tang.prm.feature.graph.graph.GraphNode
 import com.tang.prm.feature.graph.graph.GraphViewModel
 import com.tang.prm.ui.components.AppCard
@@ -211,22 +212,24 @@ fun HomeForceGraphPreview(
                     onCanvasReady = { },
                     showAmbientBackground = false,
                     autoCenterOnReady = false,
-                    onNodeClick = { id ->
-                        // "我"节点不跳转；其他人物节点直接跳转详情
-                        if (id != GraphViewModel.SELF_NODE_ID) {
-                            onContactClick(id)
-                        }
-                    },
-                    onNodeLongPress = { },
-                    onNodeDrag = { id, dx, dy -> viewModel.onNodeDrag(id, dx, dy) },
-                    onNodeDragEnd = { id -> viewModel.onNodeDragEnd(id) },
-                    onCanvasPan = { dx, dy -> viewModel.onCanvasPan(dx, dy) },
-                    onCanvasZoom = { focusX, focusY, newScale ->
-                        viewModel.onCanvasZoom(focusX, focusY, newScale)
-                    },
-                    onEdgeTap = { },
-                    onEdgeLongPress = { },
-                    onCanvasClick = { },
+                    callbacks = GraphCanvasCallbacks(
+                        onNodeClick = { id ->
+                            // "我"节点不跳转；其他人物节点直接跳转详情
+                            if (id != GraphViewModel.SELF_NODE_ID) {
+                                onContactClick(id)
+                            }
+                        },
+                        onNodeLongPress = { },
+                        onNodeDrag = { id, dx, dy -> viewModel.onNodeDrag(id, dx, dy) },
+                        onNodeDragEnd = { id -> viewModel.onNodeDragEnd(id) },
+                        onCanvasPan = { dx, dy -> viewModel.onCanvasPan(dx, dy) },
+                        onCanvasZoom = { focusX, focusY, newScale ->
+                            viewModel.onCanvasZoom(focusX, focusY, newScale)
+                        },
+                        onEdgeTap = { },
+                        onEdgeLongPress = { },
+                        onCanvasClick = { }
+                    ),
                     modifier = Modifier.fillMaxSize()
                 )
             }

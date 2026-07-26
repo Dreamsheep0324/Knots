@@ -14,7 +14,12 @@ import kotlin.math.sqrt
  *    距离 > springLength 时吸引，< springLength 时排斥
  * 3. 中心引力：所有节点向 (centerX, centerY) 微弱拉力，防止漂散
  * 4. 速度更新：v = (v + a) × damping，受 maxSpeed 上限
- * 5. 位置更新：p = p + v（固定节点与"我"节点跳过）
+ * 5. 位置更新：p = p + v（仅固定节点 [GraphNode.isFixed] 跳过）
+ *
+ * 关于"我"节点：[GraphNode.isSelf] 仅作视觉/语义标识，**不影响物理行为**。
+ * "我"节点与其他非固定节点一样参与斥力/弹簧力/中心引力。
+ * 如需固定"我"节点，由调用方在构造时设置 [GraphNode.isFixed] = true
+ * （或拖拽期间临时设置，参见 GraphViewModel.onNodeDrag/onNodeDragEnd）。
  *
  * 性能优化：
  * - 节点数 > [ForceConfig.quadTreeThreshold] 时启用 Barnes-Hut 四叉树（O(n log n)）
@@ -73,14 +78,6 @@ class ForceSimulator(
             totalKineticEnergy += node.vx * node.vx + node.vy * node.vy
         }
         return totalKineticEnergy < config.convergenceThreshold
-    }
-
-    /**
-     * 重置内部状态（如四叉树缓存）。
-     * 节点位置/速度的重置由调用方负责。
-     */
-    fun reset() {
-        // 当前实现无跨帧内部状态，保留 API 以备未来扩展（如热启动缓存）
     }
 
     // ---------- 斥力 ----------

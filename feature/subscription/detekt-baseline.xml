@@ -3,35 +3,6 @@
   <ManuallySuppressedIssues></ManuallySuppressedIssues>
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:SubscriptionStatsScreen.kt$@Composable private fun BillingCalendarCard(state: SubscriptionStatsUiState)</ID>
-    <ID>FunctionNaming:AddSubscriptionScreen.kt$@Composable private fun SubscriptionFormSection( icon: ImageVector, iconColor: Color, title: String, content: @Composable () -&gt; Unit )</ID>
-    <ID>FunctionNaming:AddSubscriptionScreen.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable fun AddSubscriptionScreen( subscriptionId: Long, onBack: () -&gt; Unit, onSaved: () -&gt; Unit, viewModel: AddSubscriptionViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:SubscriptionDetailScreen.kt$@Composable private fun BillingProgressCard(sub: Subscription)</ID>
-    <ID>FunctionNaming:SubscriptionDetailScreen.kt$@Composable private fun ConversionCard(label: String, value: String, color: Color, modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:SubscriptionDetailScreen.kt$@Composable private fun CostConversionRow(sub: Subscription)</ID>
-    <ID>FunctionNaming:SubscriptionDetailScreen.kt$@Composable private fun CycleInfoRow(label: String, value: String)</ID>
-    <ID>FunctionNaming:SubscriptionDetailScreen.kt$@Composable private fun DateInfoCard(sub: Subscription)</ID>
-    <ID>FunctionNaming:SubscriptionDetailScreen.kt$@Composable private fun DateInfoRow(icon: ImageVector, label: String, value: String, iconColor: Color)</ID>
-    <ID>FunctionNaming:SubscriptionDetailScreen.kt$@Composable private fun NotesCard(notes: String)</ID>
-    <ID>FunctionNaming:SubscriptionDetailScreen.kt$@Composable private fun ProgressStatItem(label: String, value: String, color: Color)</ID>
-    <ID>FunctionNaming:SubscriptionDetailScreen.kt$@Composable private fun SubscriptionCycleInfoCard(sub: Subscription)</ID>
-    <ID>FunctionNaming:SubscriptionDetailScreen.kt$@Composable private fun SubscriptionHeroCard(sub: Subscription)</ID>
-    <ID>FunctionNaming:SubscriptionDetailScreen.kt$@Composable private fun SubscriptionTimelineCard(sub: Subscription)</ID>
-    <ID>FunctionNaming:SubscriptionDetailScreen.kt$@Composable private fun TimelineItem(unit: String, value: String, color: Color)</ID>
-    <ID>FunctionNaming:SubscriptionDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun SubscriptionDetailScreen( navController: NavController, viewModel: SubscriptionDetailViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:SubscriptionStatsScreen.kt$@Composable private fun BillingCalendarCard(state: SubscriptionStatsUiState)</ID>
-    <ID>FunctionNaming:SubscriptionStatsScreen.kt$@Composable private fun CategoryBreakdownCard(state: SubscriptionStatsUiState)</ID>
-    <ID>FunctionNaming:SubscriptionStatsScreen.kt$@Composable private fun KeyMetricsGrid(state: SubscriptionStatsUiState)</ID>
-    <ID>FunctionNaming:SubscriptionStatsScreen.kt$@Composable private fun MetricCard(modifier: Modifier = Modifier, icon: ImageVector, title: String, value: String, color: Color)</ID>
-    <ID>FunctionNaming:SubscriptionStatsScreen.kt$@Composable private fun ProjectionSubItem(label: String, value: String)</ID>
-    <ID>FunctionNaming:SubscriptionStatsScreen.kt$@Composable private fun YearlyProjectionCard(state: SubscriptionStatsUiState)</ID>
-    <ID>FunctionNaming:SubscriptionStatsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun SubscriptionStatsScreen( onBack: () -&gt; Unit, viewModel: SubscriptionStatsViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:SubscriptionsComponents.kt$@Composable fun CategoryGroupCard( category: String, subscriptions: List&lt;Subscription&gt;, onItemClick: (Subscription) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:SubscriptionsComponents.kt$@Composable fun CountdownBadge( subscription: Subscription, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:SubscriptionsComponents.kt$@Composable fun FilterTabs( selectedTab: Int, onTabSelected: (Int) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:SubscriptionsComponents.kt$@Composable fun StatsSummaryCard( monthlyTotal: Double, yearlyTotal: Double, expiringSoonCount: Int, activeCount: Int, onViewStats: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:SubscriptionsComponents.kt$@Composable fun SubscriptionRowItem( subscription: Subscription, onClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:SubscriptionsComponents.kt$@Composable private fun StatItem( label: String, value: String, valueColor: Color = MaterialTheme.colorScheme.onSurface, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:SubscriptionsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun SubscriptionsScreen( navController: NavHostController, viewModel: SubscriptionsViewModel = hiltViewModel() )</ID>
     <ID>LongMethod:AddSubscriptionScreen.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable fun AddSubscriptionScreen( subscriptionId: Long, onBack: () -&gt; Unit, onSaved: () -&gt; Unit, viewModel: AddSubscriptionViewModel = hiltViewModel() )</ID>
     <ID>LongMethod:SubscriptionStatsScreen.kt$@Composable private fun BillingCalendarCard(state: SubscriptionStatsUiState)</ID>
     <ID>LongMethod:SubscriptionStatsScreen.kt$@Composable private fun CategoryBreakdownCard(state: SubscriptionStatsUiState)</ID>

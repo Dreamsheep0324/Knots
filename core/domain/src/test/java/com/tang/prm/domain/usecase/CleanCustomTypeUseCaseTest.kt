@@ -2,7 +2,7 @@ package com.tang.prm.domain.usecase
 
 import com.google.common.truth.Truth.assertThat
 import com.tang.prm.domain.model.Contact
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.repository.ContactRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -48,7 +48,7 @@ class CleanCustomTypeUseCaseTest {
             coEvery { contactRepository.getAllContacts() } returns flowOf(listOf(contact))
             val captured = mockUpdateContacts()
 
-            useCase.removeFromListFieldAll(CustomCategories.HOBBY, "游泳")
+            useCase.removeFromListFieldAll(CustomCategory.HOBBY, "游泳")
 
             val updated = captured.single().single()
             assertThat(updated.hobby).isNotNull()
@@ -62,7 +62,7 @@ class CleanCustomTypeUseCaseTest {
             coEvery { contactRepository.getAllContacts() } returns flowOf(listOf(contact))
             val captured = mockUpdateContacts()
 
-            useCase.removeFromListFieldAll(CustomCategories.HOBBY, "阅读")
+            useCase.removeFromListFieldAll(CustomCategory.HOBBY, "阅读")
 
             assertThat(captured.single().single().hobby).isNull()
         }
@@ -73,7 +73,7 @@ class CleanCustomTypeUseCaseTest {
             coEvery { contactRepository.getAllContacts() } returns flowOf(listOf(contact))
             mockUpdateContacts()
 
-            useCase.removeFromListFieldAll(CustomCategories.HOBBY, "游泳")
+            useCase.removeFromListFieldAll(CustomCategory.HOBBY, "游泳")
 
             // 无变更，不应调用 updateContacts
             coVerify(exactly = 0) { contactRepository.updateContacts(any()) }
@@ -85,7 +85,7 @@ class CleanCustomTypeUseCaseTest {
             coEvery { contactRepository.getAllContacts() } returns flowOf(listOf(contact))
             mockUpdateContacts()
 
-            useCase.removeFromListFieldAll(CustomCategories.HOBBY, "阅读")
+            useCase.removeFromListFieldAll(CustomCategory.HOBBY, "阅读")
 
             coVerify(exactly = 0) { contactRepository.updateContacts(any()) }
         }
@@ -97,7 +97,7 @@ class CleanCustomTypeUseCaseTest {
             coEvery { contactRepository.getAllContacts() } returns flowOf(listOf(contact))
             val captured = mockUpdateContacts()
 
-            useCase.removeFromListFieldAll(CustomCategories.HOBBY, "游泳")
+            useCase.removeFromListFieldAll(CustomCategory.HOBBY, "游泳")
 
             val updated = captured.single().single()
             assertThat(updated.hobby).isNotNull()
@@ -112,7 +112,7 @@ class CleanCustomTypeUseCaseTest {
             coEvery { contactRepository.getAllContacts() } returns flowOf(listOf(contact1, contact2))
             val captured = mockUpdateContacts()
 
-            useCase.removeFromListFieldAll(CustomCategories.HOBBY, "游泳")
+            useCase.removeFromListFieldAll(CustomCategory.HOBBY, "游泳")
 
             assertThat(captured.single()).hasSize(2)
             assertThat(captured.single().map { it.id }).containsExactly(1L, 2L)
@@ -130,7 +130,7 @@ class CleanCustomTypeUseCaseTest {
             coEvery { contactRepository.getAllContacts() } returns flowOf(listOf(contact))
             val captured = mockUpdateContacts()
 
-            useCase.removeFromListFieldAll(CustomCategories.HOBBY, "音乐")
+            useCase.removeFromListFieldAll(CustomCategory.HOBBY, "音乐")
 
             val updated = captured.single().single()
             assertThat(updated.hobby).contains("阅读")
@@ -152,7 +152,7 @@ class CleanCustomTypeUseCaseTest {
             coEvery { contactRepository.getAllContacts() } returns flowOf(listOf(contact))
             val captured = mockUpdateContacts()
 
-            useCase.removeFromListFieldAll(CustomCategories.SKILL, "音乐")
+            useCase.removeFromListFieldAll(CustomCategory.SKILL, "音乐")
 
             val updated = captured.single().single()
             assertThat(updated.skill).contains("编程")
@@ -176,7 +176,7 @@ class CleanCustomTypeUseCaseTest {
             coEvery { contactRepository.getAllContacts() } returns flowOf(listOf(contact))
             val captured = mockUpdateContacts()
 
-            useCase.removeFromListFieldAll(CustomCategories.DIET, "咖啡")
+            useCase.removeFromListFieldAll(CustomCategory.DIET, "咖啡")
 
             val updated = captured.single().single()
             assertThat(updated.diet).contains("辣")
@@ -200,7 +200,7 @@ class CleanCustomTypeUseCaseTest {
             coEvery { contactRepository.getAllContacts() } returns flowOf(listOf(contact))
             val captured = mockUpdateContacts()
 
-            useCase.removeFromListFieldAll(CustomCategories.HABIT, "游泳")
+            useCase.removeFromListFieldAll(CustomCategory.HABIT, "游泳")
 
             val updated = captured.single().single()
             assertThat(updated.habit).contains("早起")
@@ -217,7 +217,7 @@ class CleanCustomTypeUseCaseTest {
             coEvery { contactRepository.getAllContacts() } returns flowOf(listOf(contact))
             mockUpdateContacts()
 
-            useCase.removeFromListFieldAll("UNKNOWN_CATEGORY", "阅读")
+            useCase.removeFromListFieldAll(CustomCategory.EVENT_TYPE, "阅读")
 
             coVerify(exactly = 0) { contactRepository.updateContacts(any()) }
         }

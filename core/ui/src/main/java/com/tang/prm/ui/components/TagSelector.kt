@@ -134,7 +134,7 @@ private fun TagChipList(
     } else {
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(0.dp)
         ) {
             items.forEach { item ->
                 val isSelected = selectedItems.contains(item.name)
@@ -166,19 +166,14 @@ private fun TagChipList(
                     } else null,
                     trailingIcon = if (!item.isDefault && showAddButton) {
                         {
-                            Box(
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .clickable { onDeleteRequest(item) },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    Icons.Default.Close,
-                                    contentDescription = "删除",
-                                    modifier = Modifier.size(10.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                )
-                            }
+                            // 恢复 v1.4.1 旧版样式：直接 Icon + clickable，不包 Box，
+                            // 避免 minimumInteractiveComponentSize/size(48dp) 反向撑大 FilterChip 视觉尺寸
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = "删除",
+                                modifier = Modifier.size(10.dp).clickable { onDeleteRequest(item) },
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                            )
                         }
                     } else null,
                     colors = FilterChipDefaults.filterChipColors(

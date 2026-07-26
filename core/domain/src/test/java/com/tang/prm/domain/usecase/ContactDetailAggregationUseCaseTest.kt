@@ -34,7 +34,7 @@ class ContactDetailAggregationUseCaseTest {
     private val testAnniversary = Anniversary(id = 1, contactId = 1, name = "纪念日", type = AnniversaryType.ANNIVERSARY, date = 1000L)
     private val testGift = Gift(id = 1, contactId = 1, giftName = "礼物", date = 1000L, isSent = true)
     private val testThought = Thought(id = 1, contactId = 1, content = "感悟")
-    private val testCustomType = CustomType(id = 1, category = CustomCategories.HOBBY, name = "阅读")
+    private val testCustomType = CustomType(id = 1, category = CustomCategory.HOBBY, name = "阅读")
 
     @BeforeEach
     fun setUp() {
@@ -53,7 +53,7 @@ class ContactDetailAggregationUseCaseTest {
         every { giftRepository.getGiftsByContactId(any()) } returns flowOf(listOf(testGift))
         every { thoughtRepository.getThoughtsByContact(any()) } returns flowOf(listOf(testThought))
         every { customTypeRepository.getAllTypesGroupedByCategory() } returns flowOf(
-            mapOf(CustomCategories.HOBBY to listOf(testCustomType))
+            mapOf(CustomCategory.HOBBY to listOf(testCustomType))
         )
         every { observeFavoritesUseCase.getFavoriteIds(SourceTypes.THOUGHT) } returns flowOf(setOf(1L))
         every { personRelationRepository.observeRelations(any()) } returns flowOf(emptyList())

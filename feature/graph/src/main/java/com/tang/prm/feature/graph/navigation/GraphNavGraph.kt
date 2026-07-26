@@ -15,8 +15,6 @@ import com.tang.prm.ui.navigation.GraphRoute
  * 注册 [GraphRoute] → [GraphScreen] 路由，并在节点二次点击时
  * 导航到 [ContactDetailRoute]（联系人详情）或 [EventDetailRoute]（事件详情）。
  *
- * 平板模式：本次仅手机端，平板适配留待 v1.5.4 后续迭代。
- *
  * @param navController 全局导航控制器
  */
 fun NavGraphBuilder.graphGraph(

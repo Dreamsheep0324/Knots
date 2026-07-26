@@ -2,6 +2,7 @@ package com.tang.prm.data.mapper
 
 import com.google.common.truth.Truth.assertThat
 import com.tang.prm.data.local.entity.CustomTypeEntity
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import org.junit.jupiter.api.Test
 
@@ -18,7 +19,7 @@ class CustomTypeMapperTest {
         val domain = entity.toDomain()
 
         assertThat(domain.id).isEqualTo(1)
-        assertThat(domain.category).isEqualTo("EVENT_TYPE")
+        assertThat(domain.category).isEqualTo(CustomCategory.EVENT_TYPE)
         assertThat(domain.name).isEqualTo("面试")
         assertThat(domain.key).isEqualTo("INTERVIEW")
         assertThat(domain.color).isEqualTo("#FF0000")
@@ -31,7 +32,7 @@ class CustomTypeMapperTest {
     @Test
     fun customType_toEntity_mapsAllFields() {
         val domain = CustomType(
-            id = 1, category = "EMOTION", name = "感动", key = "TOUCHED",
+            id = 1, category = CustomCategory.EMOTION, name = "感动", key = "TOUCHED",
             color = "#00FF00", icon = "heart", sortOrder = 5,
             isDefault = false, createdAt = 2000L
         )
@@ -81,7 +82,7 @@ class CustomTypeMapperTest {
         val domain = entity.toDomain()
         val roundtrip = domain.toEntity()
 
-        assertThat(domain.category).isEqualTo("ANNIVERSARY_TYPE")
+        assertThat(domain.category).isEqualTo(CustomCategory.ANNIVERSARY_TYPE)
         assertThat(roundtrip.category).isEqualTo("ANNIVERSARY_TYPE")
     }
 }

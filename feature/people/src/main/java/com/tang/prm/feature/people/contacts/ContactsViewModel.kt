@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.ContactGroup
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.repository.ContactGroupRepository
 import com.tang.prm.domain.repository.ContactRepository
@@ -105,7 +105,7 @@ class ContactsViewModel @Inject constructor(
         combine(
             filteredContacts,
             groupRepository.getAllGroups(),
-            customTypeRepository.getTypesByCategory(CustomCategories.RELATIONSHIP)
+            customTypeRepository.getTypesByCategory(CustomCategory.RELATIONSHIP)
         ) { contacts, groups, relationships ->
             DataBundle(contacts, groups, relationships)
         },

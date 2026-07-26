@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.tang.prm.domain.model.Anniversary
 import com.tang.prm.domain.model.AnniversaryType
 import com.tang.prm.domain.model.Contact
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.repository.AnniversaryRepository
 import com.tang.prm.domain.repository.ContactRepository
@@ -44,15 +44,21 @@ class AddAnniversaryViewModel @Inject constructor(
 
     private fun loadContacts() {
         viewModelScope.launch {
-            val contacts = contactRepository.getAllContacts().first()
-            _uiState.update { it.copy(contacts = contacts) }
+            contactRepository.getAllContacts().collect { contacts ->
+                _uiState.update { it.copy(contacts = contacts) }
+            }
         }
     }
 
+    /**
+     * 订阅纪念日类型流，新建/删除类型后 UI 实时刷新。
+     * 修复：原先用 `.first()` 只取一次，用户新建类型后必须退出再重进才能看到。
+     */
     private fun loadAnniversaryTypes() {
         viewModelScope.launch {
-            val types = customTypeRepository.getTypesByCategory(CustomCategories.ANNIVERSARY_TYPE).first()
-            _uiState.update { it.copy(anniversaryTypes = types) }
+            customTypeRepository.getTypesByCategory(CustomCategory.ANNIVERSARY_TYPE).collect { types ->
+                _uiState.update { it.copy(anniversaryTypes = types) }
+            }
         }
     }
 
@@ -98,7 +104,7 @@ class AddAnniversaryViewModel @Inject constructor(
     fun addAnniversaryType(name: String) {
         viewModelScope.launch {
             val newType = CustomType(
-                category = CustomCategories.ANNIVERSARY_TYPE,
+                category = CustomCategory.ANNIVERSARY_TYPE,
                 name = name,
                 sortOrder = _uiState.value.anniversaryTypes.size
             )

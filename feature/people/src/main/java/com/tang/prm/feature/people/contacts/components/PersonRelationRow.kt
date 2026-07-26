@@ -1,10 +1,5 @@
 package com.tang.prm.feature.people.contacts.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.tang.prm.domain.model.PersonRelation
+import com.tang.prm.ui.components.contactInitial
 
 /**
  * 方案 B · 极简行式：单行关系条目（精装版）。
@@ -167,7 +163,7 @@ private fun PersonRelationAvatar(
     name: String,
     borderColor: Color
 ) {
-    val initial = name.firstOrNull()?.toString() ?: "?"
+    val initial = contactInitial(name)
     val fallbackBg = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
     val ringColor = borderColor.copy(alpha = 0.55f)
 
@@ -245,33 +241,4 @@ private fun ArrowButton() {
         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
         modifier = Modifier.size(18.dp)
     )
-}
-
-/**
- * 包装行可见性动画，用于新增/删除时的平滑过渡。
- */
-@Composable
-fun AnimatedPersonRelationRow(
-    visible: Boolean,
-    relation: PersonRelation,
-    typeName: String?,
-    typeColor: Color?,
-    mode: PersonRelationRowMode,
-    onClick: () -> Unit,
-    onDelete: () -> Unit
-) {
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn() + slideInVertically(initialOffsetY = { -it / 2 }),
-        exit = fadeOut() + slideOutVertically(targetOffsetY = { -it / 2 })
-    ) {
-        PersonRelationRow(
-            relation = relation,
-            typeName = typeName,
-            typeColor = typeColor,
-            mode = mode,
-            onClick = onClick,
-            onDelete = onDelete
-        )
-    }
 }

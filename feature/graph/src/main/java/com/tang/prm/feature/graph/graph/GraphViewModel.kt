@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.ContactRelation
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.model.EventType
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.random.Random
 
 /**
  * 图谱 ViewModel。
@@ -39,7 +41,8 @@ import kotlin.math.sin
  * - 持有 [viewport]/[simulator] 实例供 Canvas 使用
  *
  * 不变量：
- * - "我"节点（id=[SELF_NODE_ID]）始终位于 (0,0) 且 isFixed=true，不参与物理模拟
+ * - "我"节点（id=[SELF_NODE_ID]）位于 (0,0)，默认 isFixed=false，完全参与物理模拟
+ *   （斥力/弹簧力/中心引力）。靠中心引力保持在画布中心附近，可被推动但不会漂走。
  * - 节点位置由 [ForceSimulator] in-place 修改，ViewModel 不主动读位置
  * - 编辑模式下拖拽连线流程：startDrawingEdge → completeDrawingEdge（弹 sheet）→ confirmRelation（持久化）
  */
@@ -50,6 +53,16 @@ class GraphViewModel @Inject constructor(
     private val personRelationRepository: PersonRelationRepository,
     private val eventRepository: EventRepository
 ) : ViewModel() {
+
+    /**
+     * 布局随机源，可注入用于测试确定性布局。
+     *
+     * - 默认 [Random.Default]：生产环境非确定性
+     * - 测试可注入 `Random(seed)`：实现可复现的初始节点位置
+     *
+     * 同时用于 [toGraphNodesIncremental] / [toEventNodesIncremental] / [resetLayout]。
+     */
+    internal var layoutRandom: Random = Random.Default
 
     companion object {
         private const val TAG = "GraphViewModel"
@@ -119,19 +132,12 @@ class GraphViewModel @Inject constructor(
     private var cachedEventNodes: MutableList<GraphNode>? = null
     private val eventNodeIndex: MutableMap<Long, GraphNode> = mutableMapOf()
 
-    /**
-     * 最近事件原始对象缓存：用于 [computeSelectedEventInfo] 查找完整 Event（含 description/location/photos）。
-     * 每次 uiState combine 时更新。
-     */
-    private var cachedRecentEvents: List<Event> = emptyList()
-
     val uiState: StateFlow<GraphUiState> = combine(
         observeGraphDataUseCase(),
         eventRepository.getRecentEvents(RECENT_EVENT_LIMIT),
         _viewState,
         _dialogState
     ) { data, recentEvents, view, dialog ->
-        cachedRecentEvents = recentEvents
         val personNodes = data.toGraphNodesIncremental()
         val eventNodes = recentEvents.toEventNodesIncremental(personNodes)
         val allNodes = personNodes + eventNodes
@@ -147,6 +153,7 @@ class GraphViewModel @Inject constructor(
                 edges = edges,
                 relationTypes = data.relationTypes,
                 eventTypes = data.eventTypes,
+                recentEvents = recentEvents,
                 isLoading = false
             ),
             view = view.copy(stats = stats),
@@ -235,32 +242,13 @@ class GraphViewModel @Inject constructor(
     /**
      * 计算选中边的展示信息（用于 EdgeInfoCard）。
      *
+     * 委托给 [GraphSelectionCalculator.computeSelectedEdgeInfo]，便于单测覆盖。
+     *
      * 虚拟"我→联系人"边（id < 0）显示来源标识为"亲密度等级"，
-     * 真实手动边显示"手动添加"，真实自动边显示"自动推断"。
+     * 真实手动边显示"手动添加"，人物关系边显示"人物关系"。
      */
-    fun computeSelectedEdgeInfo(): SelectedEdgeInfo? {
-        val state = uiState.value
-        val edgeId = state.view.selectedEdgeId ?: return null
-        val edge = state.data.edges.firstOrNull { it.id == edgeId } ?: return null
-        val nodes = state.data.nodes
-        val source = nodes.firstOrNull { it.id == edge.sourceId }
-        val target = nodes.firstOrNull { it.id == edge.targetId }
-        if (source == null || target == null) return null
-        val sourceLabel = when {
-            edge.isVirtual -> "亲密度等级"
-            edge.isPersonRelation -> "人物关系"
-            else -> "手动添加"
-        }
-        return SelectedEdgeInfo(
-            id = edge.id,
-            sourceName = if (source.isSelf) "我" else source.name,
-            targetName = if (target.isSelf) "我" else target.name,
-            relationTypeName = edge.relationType.name,
-            relationTypeColor = edge.relationType.color,
-            label = edge.label,
-            sourceLabel = sourceLabel
-        )
-    }
+    fun computeSelectedEdgeInfo(): SelectedEdgeInfo? =
+        GraphSelectionCalculator.computeSelectedEdgeInfo(uiState.value)
 
     fun setFilter(filter: RelationFilter) {
         _viewState.value = _viewState.value.copy(activeFilter = filter)
@@ -426,13 +414,15 @@ class GraphViewModel @Inject constructor(
     /**
      * 重置布局：重新随机分布节点位置，触发物理引擎重新收敛。
      * 实现：人物节点放在初始圆环上，事件节点放在更远的外圈圆环（避免与人物节点重叠）。
+     *
+     * 随机源统一使用 [layoutRandom]，测试时注入 `Random(seed)` 即可实现可复现的布局。
      */
     fun resetLayout() {
         val nodes = uiState.value.data.nodes
         val personNodes = nodes.filter { !it.isSelf && !it.isEvent }
         val eventNodes = nodes.filter { it.isEvent }
         personNodes.forEachIndexed { index, node ->
-            val angle = (2 * Math.PI * index / personNodes.size.coerceAtLeast(1)) + Math.random() * 0.3
+            val angle = (2 * Math.PI * index / personNodes.size.coerceAtLeast(1)) + layoutRandom.nextDouble() * 0.3
             node.x = (INITIAL_RADIUS * cos(angle)).toFloat()
             node.y = (INITIAL_RADIUS * sin(angle)).toFloat()
             node.vx = 0f
@@ -441,8 +431,8 @@ class GraphViewModel @Inject constructor(
         }
         // 事件节点在人物分布范围内随机分布，不形成独立外圈
         eventNodes.forEachIndexed { index, node ->
-            val angle = (2 * Math.PI * index / eventNodes.size.coerceAtLeast(1)) + Math.random() * 0.3
-            val radius = INITIAL_RADIUS * (0.7f + Math.random() * 0.6f)
+            val angle = (2 * Math.PI * index / eventNodes.size.coerceAtLeast(1)) + layoutRandom.nextDouble() * 0.3
+            val radius = INITIAL_RADIUS * (0.7f + layoutRandom.nextDouble() * 0.6f)
             node.x = (radius * cos(angle)).toFloat()
             node.y = (radius * sin(angle)).toFloat()
             node.vx = 0f
@@ -457,117 +447,34 @@ class GraphViewModel @Inject constructor(
             it.vy = 0f
             it.isFixed = false
         }
-        simulator.reset()
         _redrawTrigger.value++
     }
 
     /**
      * 计算变暗节点集合：选中节点时，非邻居节点变暗。
+     * 委托给 [GraphSelectionCalculator.computeDimmedNodeIds]。
      */
-    fun computeDimmedNodeIds(): Set<Long> {
-        val state = uiState.value
-        val selectedId = state.view.selectedNodeId ?: return emptySet()
-        if (selectedId == SELF_NODE_ID) return emptySet()
-
-        val neighborIds = mutableSetOf<Long>(selectedId, SELF_NODE_ID)
-        state.data.edges.forEach { edge ->
-            if (edge.sourceId == selectedId) neighborIds.add(edge.targetId)
-            if (edge.targetId == selectedId) neighborIds.add(edge.sourceId)
-        }
-        return state.data.nodes.map { it.id }.filter { it !in neighborIds }.toSet()
-    }
+    fun computeDimmedNodeIds(): Set<Long> =
+        GraphSelectionCalculator.computeDimmedNodeIds(uiState.value, SELF_NODE_ID)
 
     /**
      * 计算选中节点的展示信息（用于底部 NodeInfoCard）。
      * 返回 null 表示无选中或选中"我"节点且无任何邻居。
      * 注意：事件节点不返回 [SelectedNodeInfo]，由 [computeSelectedEventInfo] 单独处理。
+     * 委托给 [GraphSelectionCalculator.computeSelectedNodeInfo]。
      */
-    fun computeSelectedNodeInfo(): SelectedNodeInfo? {
-        val state = uiState.value
-        val selectedId = state.view.selectedNodeId ?: return null
-        val nodes = state.data.nodes
-        val node = nodes.firstOrNull { it.id == selectedId } ?: return null
-        // 事件节点不显示 NodeInfoCard，改用 EventInfoCard
-        if (node.isEvent) return null
-
-        // 找出所有邻居 + 关系
-        val neighbors = mutableListOf<NeighborRelation>()
-        state.data.edges.forEach { edge ->
-            val otherId = when {
-                edge.sourceId == selectedId -> edge.targetId
-                edge.targetId == selectedId -> edge.sourceId
-                else -> return@forEach
-            }
-            val other = nodes.firstOrNull { it.id == otherId }
-            if (other != null && other.id != SELF_NODE_ID) {
-                neighbors.add(
-                    NeighborRelation(
-                        otherName = other.name,
-                        relationTypeName = edge.relationType.name,
-                        relationTypeColor = edge.relationType.color
-                    )
-                )
-            }
-        }
-
-        return SelectedNodeInfo(
-            id = node.id,
-            name = node.name,
-            avatarUri = node.avatarUri,
-            tier = node.tier,
-            tierLabel = node.tier.label,
-            neighborCount = neighbors.size,
-            topRelations = neighbors.take(3),
-            isSelf = node.isSelf
-        )
-    }
+    fun computeSelectedNodeInfo(): SelectedNodeInfo? =
+        GraphSelectionCalculator.computeSelectedNodeInfo(uiState.value, SELF_NODE_ID)
 
     /**
      * 计算选中事件节点的展示信息（用于底部 EventInfoCard）。
      * 返回 null 表示无选中或选中的不是事件节点。
      *
-     * 完整 Event 对象（含 description/location/photos）从 [cachedRecentEvents] 中反查。
+     * 完整 Event 对象（含 description/location/photos）从 [GraphDataState.recentEvents] 中反查。
+     * 委托给 [GraphSelectionCalculator.computeSelectedEventInfo]。
      */
-    fun computeSelectedEventInfo(): SelectedEventInfo? {
-        val state = uiState.value
-        val selectedId = state.view.selectedNodeId ?: return null
-        val nodes = state.data.nodes
-        val node = nodes.firstOrNull { it.id == selectedId } ?: return null
-        if (!node.isEvent) return null
-        val eventInfo = node.eventInfo ?: return null
-
-        // 找出该事件的所有参与者（通过事件边反查）
-        val participantIds = mutableSetOf<Long>()
-        state.data.edges.forEach { edge ->
-            if (edge.isEventRelation) {
-                when {
-                    edge.sourceId == selectedId -> participantIds.add(edge.targetId)
-                    edge.targetId == selectedId -> participantIds.add(edge.sourceId)
-                }
-            }
-        }
-        val participantNames = nodes
-            .filter { it.id in participantIds && !it.isSelf && !it.isEvent }
-            .map { it.name }
-
-        // 反查 eventId：节点 ID = EVENT_NODE_ID_OFFSET - eventId
-        val eventId = EVENT_NODE_ID_OFFSET - node.id
-        // 从缓存中获取完整 Event 对象（含 description/location/photos）
-        val event = cachedRecentEvents.firstOrNull { it.id == eventId }
-
-        return SelectedEventInfo(
-            id = node.id,
-            eventId = eventId,
-            title = eventInfo.title,
-            type = eventInfo.type,
-            customTypeName = eventInfo.customTypeName,
-            time = eventInfo.time,
-            location = event?.location,
-            description = event?.description,
-            photos = event?.photos?.take(4) ?: emptyList(),
-            participants = participantNames
-        )
-    }
+    fun computeSelectedEventInfo(): SelectedEventInfo? =
+        GraphSelectionCalculator.computeSelectedEventInfo(uiState.value, EVENT_NODE_ID_OFFSET)
 
     /**
      * 根据筛选条件过滤可见边。
@@ -601,7 +508,7 @@ class GraphViewModel @Inject constructor(
      * - [showEventNodes]=false 时去除所有事件节点，仅保留人物节点
      * - 星系视图本身不需要事件节点（调用方在 GraphScreen 已处理），但此函数也会兜底过滤
      */
-    fun filterNodes(nodes: List<GraphNode>, @Suppress("UNUSED_PARAMETER") visibleEdges: List<GraphEdge>): List<GraphNode> {
+    fun filterNodes(nodes: List<GraphNode>): List<GraphNode> {
         val view = _viewState.value
         // 隐藏事件节点开关：过滤所有事件节点
         if (!view.showEventNodes) {
@@ -621,8 +528,7 @@ class GraphViewModel @Inject constructor(
      * - "我"节点恒为列表首个元素
      *
      * "我"节点 isFixed=false，完全参与物理模拟（斥力/弹簧力/中心引力），
-     * 但在 [ForceSimulator.integrate] 中使用更强阻尼 + [ForceSimulator.applyCenterGravity] 中更强引力，
-     * 让它大致停留在画布中心，可被推动但不会漂走。
+     * 靠 [ForceSimulator.applyCenterGravity] 的中心引力保持在画布中心附近，可被推动但不会漂走。
      *
      * 这样物理模拟状态与用户拖拽位置能跨数据流 emit 保留。
      */
@@ -693,7 +599,7 @@ class GraphViewModel @Inject constructor(
             } else {
                 // 新增节点：放在外圈随机角度，避免与现有节点重叠
                 val baseAngle = 2 * Math.PI * index / contacts.size.coerceAtLeast(1)
-                val jitter = (Math.random() - 0.5) * 0.5
+                val jitter = (layoutRandom.nextDouble() - 0.5) * 0.5
                 val node = GraphNode(
                     id = contact.id,
                     name = contact.name,
@@ -735,53 +641,91 @@ class GraphViewModel @Inject constructor(
     private fun GraphData.toGraphEdges(recentEvents: List<Event>): List<GraphEdge> {
         val typeMap = relationTypes.associateBy { it.id }
         val fallbackType = relationTypes.firstOrNull()
-            ?: CustomType(category = "RELATIONSHIP", name = "关系", color = "#888888")
-        // 关系类型按 name 索引，用于匹配 Contact.relationship 字段
+            ?: CustomType(category = CustomCategory.RELATIONSHIP, name = "关系", color = "#888888")
         val typeByName = relationTypes.associateBy { it.name }
-        // 1. ContactRelation 真实边（联系人↔联系人，双向对称）
-        val realEdges = relations.map { relation ->
-            val type = typeMap[relation.relationTypeId] ?: fallbackType
-            GraphEdge(
-                id = relation.id,
-                sourceId = relation.contactIdA,
-                targetId = relation.contactIdB,
-                relationType = type,
-                label = relation.note
-            )
-        }
-        // 2. PersonRelation 人物关系边（owner→target，单向）
-        //    仅当 target 为 App 联系人（targetContactId != null）时才能作为图谱边，
-        //    外部人物（targetName 非 null）无对应节点，跳过。
-        //    ID 加 PERSON_RELATION_ID_OFFSET 偏移避免与 ContactRelation.id 冲突。
-        //    label 显示关系类型名称（优先 customLabel，其次关系类型 name）
-        val personRelationEdges = personRelations.mapNotNull { relation ->
-            val targetId = relation.targetContactId ?: return@mapNotNull null
-            val type = relation.relationTypeId?.let { typeMap[it] } ?: fallbackType
-            // label 优先 customLabel（自由文本关系词），其次关系类型名称
-            val label = relation.customLabel?.takeIf { it.isNotBlank() } ?: type.name
-            GraphEdge(
-                id = PERSON_RELATION_ID_OFFSET + relation.id,
-                sourceId = relation.ownerContactId,
-                targetId = targetId,
-                relationType = type,
-                label = label,
-                isPersonRelation = true
-            )
-        }
-        // 3. 虚拟"我→联系人"边（画布展示用，关系类型来自 Contact.relationship 标签）
-        val selfEdges = contacts.map { contact ->
-            GraphEdge(
-                id = -(contact.id),
-                sourceId = SELF_NODE_ID,
-                targetId = contact.id,
-                relationType = contactToRelationType(contact, typeByName),
-                label = null,
-                isVirtual = true
-            )
-        }
-        // 4. 事件↔人物边：每个事件连接到其所有参与者
-        //    仅当参与者存在于 contacts 列表时才生成边（避免连接到不存在的节点）
-        //    事件类型色优先取用户自定义 EVENT_TYPE 类型的颜色，找不到时回退到默认事件类型色
+
+        // 拼接 4 类边：虚拟"我→联系人" + ContactRelation 真实边 + PersonRelation 边 + 事件↔人物边
+        return buildSelfVirtualEdges(contacts, typeByName) +
+            buildContactRelationEdges(relations, typeMap, fallbackType) +
+            buildPersonRelationEdges(personRelations, typeMap, fallbackType) +
+            buildEventEdges(recentEvents, contacts, eventTypes)
+    }
+
+    /**
+     * 1. ContactRelation 真实边（联系人↔联系人，双向对称）。
+     * id = relation.id（正数，从 1 自增）。
+     */
+    private fun buildContactRelationEdges(
+        relations: List<ContactRelation>,
+        typeMap: Map<Long, CustomType>,
+        fallbackType: CustomType
+    ): List<GraphEdge> = relations.map { relation ->
+        val type = typeMap[relation.relationTypeId] ?: fallbackType
+        GraphEdge(
+            id = relation.id,
+            sourceId = relation.contactIdA,
+            targetId = relation.contactIdB,
+            relationType = type,
+            label = relation.note
+        )
+    }
+
+    /**
+     * 2. PersonRelation 人物关系边（owner→target，单向）。
+     *
+     * 仅当 target 为 App 联系人（targetContactId != null）时才能作为图谱边，
+     * 外部人物（targetName 非 null）无对应节点，跳过。
+     * id = [PERSON_RELATION_ID_OFFSET] + relation.id（避免与 ContactRelation.id 冲突）。
+     * label 优先 customLabel（自由文本关系词），其次关系类型 name。
+     */
+    private fun buildPersonRelationEdges(
+        personRelations: List<PersonRelation>,
+        typeMap: Map<Long, CustomType>,
+        fallbackType: CustomType
+    ): List<GraphEdge> = personRelations.mapNotNull { relation ->
+        val targetId = relation.targetContactId ?: return@mapNotNull null
+        val type = relation.relationTypeId?.let { typeMap[it] } ?: fallbackType
+        val label = relation.customLabel?.takeIf { it.isNotBlank() } ?: type.name
+        GraphEdge(
+            id = PERSON_RELATION_ID_OFFSET + relation.id,
+            sourceId = relation.ownerContactId,
+            targetId = targetId,
+            relationType = type,
+            label = label,
+            isPersonRelation = true
+        )
+    }
+
+    /**
+     * 3. 虚拟"我→联系人"边（画布展示用，关系类型来自 Contact.relationship 标签）。
+     * id = -contact.id（负数，避免与 ContactRelation.id 冲突）。
+     */
+    private fun buildSelfVirtualEdges(
+        contacts: List<Contact>,
+        typeByName: Map<String, CustomType>
+    ): List<GraphEdge> = contacts.map { contact ->
+        GraphEdge(
+            id = -(contact.id),
+            sourceId = SELF_NODE_ID,
+            targetId = contact.id,
+            relationType = contactToRelationType(contact, typeByName),
+            label = null,
+            isVirtual = true
+        )
+    }
+
+    /**
+     * 4. 事件↔人物边：每个事件连接到其所有参与者。
+     *
+     * 仅当参与者存在于 contacts 列表时才生成边（避免连接到不存在的节点）。
+     * id = [EVENT_EDGE_ID_OFFSET] + seq（避免与上述冲突）。
+     * 事件类型色优先取用户自定义 EVENT_TYPE 类型的颜色，找不到时回退到默认事件类型色。
+     */
+    private fun buildEventEdges(
+        recentEvents: List<Event>,
+        contacts: List<Contact>,
+        eventTypes: List<CustomType>
+    ): List<GraphEdge> {
         val contactIdSet = contacts.map { it.id }.toHashSet()
         val eventTypeByName = eventTypes.associateBy { it.name }
         val eventTypeByKey = eventTypes.associateBy { it.key }
@@ -804,7 +748,7 @@ class GraphViewModel @Inject constructor(
                 }
             }
         }
-        return selfEdges + realEdges + personRelationEdges + eventEdges
+        return eventEdges
     }
 
     /**
@@ -849,8 +793,8 @@ class GraphViewModel @Inject constructor(
             } else {
                 // 新增事件节点：在人物分布范围内随机分布，不形成独立外圈
                 // 事件会通过弹簧力自然贴近其参与者
-                val angle = Math.random() * 2 * Math.PI
-                val radius = INITIAL_RADIUS * (0.6f + Math.random() * 0.8f).toFloat()
+                val angle = layoutRandom.nextDouble() * 2 * Math.PI
+                val radius = INITIAL_RADIUS * (0.6f + layoutRandom.nextDouble() * 0.8f).toFloat()
                 val node = GraphNode(
                     id = nodeId,
                     name = event.title,
@@ -902,20 +846,20 @@ class GraphViewModel @Inject constructor(
         }
         if (custom != null) return custom
 
-        // 2. 回退到默认事件类型色（与 EventTypeStyle 对齐）
+        // 2. 回退到默认事件类型色（色值集中在 EventTypeColors，便于统一调整）
         val (name, colorHex) = when (event.type) {
-            EventType.MEETUP -> "见面" to "#22C55E"
-            EventType.DINING -> "聚餐" to "#F59E0B"
-            EventType.TRAVEL -> "旅游" to "#0EA5E9"
-            EventType.CALL -> "通话" to "#8B5CF6"
-            EventType.GIFT_SENT -> "送礼" to "#FB7185"
-            EventType.GIFT_RECEIVED -> "收礼" to "#FB7185"
-            EventType.CONVERSATION -> "对话记录" to "#6366F1"
-            EventType.OTHER -> (event.customTypeName ?: "其他") to "#64748B"
+            EventType.MEETUP -> "见面" to EventTypeColors.MEETUP
+            EventType.DINING -> "聚餐" to EventTypeColors.DINING
+            EventType.TRAVEL -> "旅游" to EventTypeColors.TRAVEL
+            EventType.CALL -> "通话" to EventTypeColors.CALL
+            EventType.GIFT_SENT -> "送礼" to EventTypeColors.GIFT
+            EventType.GIFT_RECEIVED -> "收礼" to EventTypeColors.GIFT
+            EventType.CONVERSATION -> "对话记录" to EventTypeColors.CONVERSATION
+            EventType.OTHER -> (event.customTypeName ?: "其他") to EventTypeColors.OTHER
         }
         return CustomType(
             id = -event.type.ordinal.toLong(),
-            category = "EVENT",
+            category = CustomCategory.EVENT_TYPE,
             name = name,
             color = colorHex
         )
@@ -937,15 +881,15 @@ class GraphViewModel @Inject constructor(
         return when {
             rel.isNullOrBlank() -> CustomType(
                 id = 0L,
-                category = "RELATIONSHIP",
+                category = CustomCategory.RELATIONSHIP,
                 name = "未标注",
-                color = "#9CA3AF"
+                color = GraphTokens.UnlabeledRelationColor
             )
             else -> typeByName[rel] ?: CustomType(
                 id = 0L,
-                category = "RELATIONSHIP",
+                category = CustomCategory.RELATIONSHIP,
                 name = rel,
-                color = "#9CA3AF"
+                color = GraphTokens.UnlabeledRelationColor
             )
         }
     }

@@ -1,5 +1,6 @@
 package com.tang.prm.feature.people.navigation
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,23 +37,8 @@ fun NavGraphBuilder.peopleGraph(
     }
     composable<AddContactRoute> {
         val viewModel: AddContactViewModel = hiltViewModel()
-        var pendingCropPath by remember { mutableStateOf<String?>(null) }
-        val avatarPicker = rememberPhotoPickerLauncher(
-            config = PhotoPickerConfig(maxCount = 1, prefix = "avatar")
-        ) { result ->
-            result.localPaths.firstOrNull()?.let { pendingCropPath = it }
-        }
-        pendingCropPath?.let { path ->
-            AvatarCropDialog(
-                imagePath = path,
-                onCropComplete = { croppedPath ->
-                    viewModel.updateAvatar(croppedPath)
-                    pendingCropPath = null
-                },
-                onDismiss = { pendingCropPath = null }
-            )
-        }
-        AddContactScreen(navController = navController, onPickAvatar = { avatarPicker.launch() }, viewModel = viewModel)
+        val onPickAvatar = rememberAvatarPickerFlow(viewModel::updateAvatar)
+        AddContactScreen(navController = navController, onPickAvatar = onPickAvatar, viewModel = viewModel)
     }
     composable<ContactDetailRoute> { backStackEntry ->
         val route = backStackEntry.toRoute<ContactDetailRoute>()
@@ -65,22 +51,37 @@ fun NavGraphBuilder.peopleGraph(
     composable<EditContactRoute> { backStackEntry ->
         val route = backStackEntry.toRoute<EditContactRoute>()
         val viewModel: AddContactViewModel = hiltViewModel()
-        var pendingCropPath by remember { mutableStateOf<String?>(null) }
-        val avatarPicker = rememberPhotoPickerLauncher(
-            config = PhotoPickerConfig(maxCount = 1, prefix = "avatar")
-        ) { result ->
-            result.localPaths.firstOrNull()?.let { pendingCropPath = it }
-        }
-        pendingCropPath?.let { path ->
-            AvatarCropDialog(
-                imagePath = path,
-                onCropComplete = { croppedPath ->
-                    viewModel.updateAvatar(croppedPath)
-                    pendingCropPath = null
-                },
-                onDismiss = { pendingCropPath = null }
-            )
-        }
-        AddContactScreen(navController = navController, onPickAvatar = { avatarPicker.launch() }, viewModel = viewModel)
+        val onPickAvatar = rememberAvatarPickerFlow(viewModel::updateAvatar)
+        AddContactScreen(navController = navController, onPickAvatar = onPickAvatar, viewModel = viewModel)
     }
+}
+
+/**
+ * 头像选择 + 裁剪流程的统一封装。
+ *
+ * 内部管理 pendingCropPath 状态与 [AvatarCropDialog] 渲染，
+ * 调用方只需提供裁剪完成回调 [onCropped]，返回触发选择的 lambda。
+ *
+ * 抽取目的：消除 AddContactRoute 与 EditContactRoute 中近乎逐字相同的样板代码，
+ * 避免两个 route 的头像行为漂移（修改裁剪参数或 prefix 时只改一处）。
+ */
+@Composable
+private fun rememberAvatarPickerFlow(onCropped: (String) -> Unit): () -> Unit {
+    var pendingCropPath by remember { mutableStateOf<String?>(null) }
+    val avatarPicker = rememberPhotoPickerLauncher(
+        config = PhotoPickerConfig(maxCount = 1, prefix = "avatar")
+    ) { result ->
+        result.localPaths.firstOrNull()?.let { pendingCropPath = it }
+    }
+    pendingCropPath?.let { path ->
+        AvatarCropDialog(
+            imagePath = path,
+            onCropComplete = { croppedPath ->
+                onCropped(croppedPath)
+                pendingCropPath = null
+            },
+            onDismiss = { pendingCropPath = null }
+        )
+    }
+    return avatarPicker::launch
 }

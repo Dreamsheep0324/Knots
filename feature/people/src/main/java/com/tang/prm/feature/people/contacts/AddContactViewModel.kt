@@ -5,68 +5,41 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tang.prm.domain.model.Contact
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.PersonRelation
 import com.tang.prm.domain.repository.ContactRepository
+import com.tang.prm.domain.repository.CustomTypeRepository
 import com.tang.prm.domain.repository.PersonRelationRepository
 import com.tang.prm.domain.usecase.CreateContactUseCase
+import com.tang.prm.domain.usecase.DeleteCustomTypeUseCase
 import com.tang.prm.domain.usecase.ObserveContactFormReferenceDataUseCase
+import com.tang.prm.domain.usecase.SaveContactFormException
+import com.tang.prm.domain.usecase.SaveContactFormUseCase
 import com.tang.prm.feature.people.contacts.components.PersonRelationDraft
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.domain.util.parseListField
 import com.tang.prm.domain.util.serializeListField
 import javax.inject.Inject
 
-data class AddContactUiState(
-    val id: Long = 0,
-    val name: String = "",
-    val phone: String = "",
-    val email: String = "",
-    val company: String? = null,
-    val jobTitle: String? = null,
-    val birthday: String? = null,
-    val knowingDate: String? = null,
-    val nickname: String? = null,
-    val relationship: String? = null,
-    val city: String? = null,
-    val address: String? = null,
-    val education: String? = null,
-    val hobbies: List<String> = emptyList(),
-    val habits: List<String> = emptyList(),
-    val diets: List<String> = emptyList(),
-    val skills: List<String> = emptyList(),
-    val notes: String? = null,
-    val avatar: String? = null,
-    val intimacyScore: Int = 50,
-    val groupId: Long? = null,
-    val relationships: List<CustomType> = emptyList(),
-    val educations: List<CustomType> = emptyList(),
-    val hobbyOptions: List<CustomType> = emptyList(),
-    val habitOptions: List<CustomType> = emptyList(),
-    val dietOptions: List<CustomType> = emptyList(),
-    val skillOptions: List<CustomType> = emptyList(),
-    val personRelationTypes: List<CustomType> = emptyList(),
-    val personRelations: List<PersonRelation> = emptyList(),
-    val availableContacts: List<Contact> = emptyList(),
-    val isEditing: Boolean = false,
-    val hasUnsavedChanges: Boolean = false,
-    val isSaved: Boolean = false,
-    val isSaving: Boolean = false,
-    val saveError: String? = null,
-    val createdAt: Long = 0
-)
-
+/**
+ * 新建/编辑联系人界面 ViewModel。
+ *
+ * Q-13 修复：[AddContactUiState] 拆分为 8 个语义分组的子 state，
+ * 本类从原 435 行（含 Q-9 修复后的 exhaustive when）瘦身至约 320 行。
+ * 子 state 边界清晰，[updateField] 的 reducer 仍保持原子快照语义。
+ */
 @HiltViewModel
 class AddContactViewModel @Inject constructor(
     private val createContactUseCase: CreateContactUseCase,
     private val observeReferenceDataUseCase: ObserveContactFormReferenceDataUseCase,
-    private val contactFormHelper: ContactFormHelper,
+    private val customTypeRepository: CustomTypeRepository,
+    private val deleteCustomTypeUseCase: DeleteCustomTypeUseCase,
     private val personRelationRepository: PersonRelationRepository,
     private val contactRepository: ContactRepository,
+    private val saveContactFormUseCase: SaveContactFormUseCase,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -98,13 +71,15 @@ class AddContactViewModel @Inject constructor(
             observeReferenceDataUseCase.invoke().collect { data ->
                 _uiState.update { state ->
                     state.copy(
-                        relationships = data.relationships,
-                        educations = data.educations,
-                        hobbyOptions = data.hobbies,
-                        habitOptions = data.habits,
-                        dietOptions = data.diets,
-                        skillOptions = data.skills,
-                        personRelationTypes = data.personRelationTypes
+                        referenceData = state.referenceData.copy(
+                            relationships = data.relationships,
+                            educations = data.educations,
+                            hobbyOptions = data.hobbies,
+                            habitOptions = data.habits,
+                            dietOptions = data.diets,
+                            skillOptions = data.skills,
+                            personRelationTypes = data.personRelationTypes
+                        )
                     )
                 }
             }
@@ -115,12 +90,13 @@ class AddContactViewModel @Inject constructor(
         viewModelScope.launch {
             contactRepository.getAllContacts().collect { contacts ->
                 _uiState.update { state ->
+                    val filtered = if (state.basicInfo.isEditing) {
+                        contacts.filterNot { it.id == state.basicInfo.id }
+                    } else {
+                        contacts
+                    }
                     state.copy(
-                        availableContacts = if (state.isEditing) {
-                            contacts.filterNot { it.id == state.id }
-                        } else {
-                            contacts
-                        }
+                        personRelations = state.personRelations.copy(availableContacts = filtered)
                     )
                 }
             }
@@ -130,7 +106,9 @@ class AddContactViewModel @Inject constructor(
     private fun observePersonRelations(ownerId: Long) {
         viewModelScope.launch {
             personRelationRepository.observeRelations(ownerId).collect { relations ->
-                _uiState.update { it.copy(personRelations = relations) }
+                _uiState.update {
+                    it.copy(personRelations = it.personRelations.copy(relations = relations))
+                }
             }
         }
     }
@@ -141,63 +119,129 @@ class AddContactViewModel @Inject constructor(
             contact?.let {
                 _uiState.update { state ->
                     state.copy(
-                        id = it.id,
-                        name = it.name,
-                        phone = it.phone ?: "",
-                        email = it.email ?: "",
-                        company = it.company,
-                        jobTitle = it.jobTitle,
-                        nickname = it.nickname,
+                        basicInfo = state.basicInfo.copy(
+                            id = it.id,
+                            name = it.name,
+                            nickname = it.nickname,
+                            avatar = it.avatar,
+                            groupId = it.groupId,
+                            isEditing = true,
+                            createdAt = it.createdAt
+                        ),
+                        contactInfo = ContactInfoState(
+                            phone = it.phone ?: "",
+                            email = it.email ?: "",
+                            company = it.company,
+                            jobTitle = it.jobTitle
+                        ),
+                        location = LocationState(
+                            city = it.city,
+                            address = it.address
+                        ),
+                        importantDates = ImportantDatesState(
+                            birthday = it.birthday,
+                            knowingDate = it.knowingDate
+                        ),
                         relationship = it.relationship,
-                        city = it.city,
-                        address = it.address,
-                        education = it.education,
-                        hobbies = parseListField(it.hobby),
-                        habits = parseListField(it.habit),
-                        diets = parseListField(it.diet),
-                        skills = parseListField(it.skill),
+                        personalFeatures = PersonalFeaturesState(
+                            education = it.education,
+                            hobbies = parseListField(it.hobby),
+                            habits = parseListField(it.habit),
+                            diets = parseListField(it.diet),
+                            skills = parseListField(it.skill)
+                        ),
                         notes = it.notes,
-                        avatar = it.avatar,
                         intimacyScore = it.intimacyScore,
-                        groupId = it.groupId,
-                        birthday = it.birthday?.let { b ->
-                            DateUtils.formatDate(b)
-                        },
-                        knowingDate = it.knowingDate?.let { kd ->
-                            DateUtils.formatDate(kd)
-                        },
-                        isEditing = true,
-                        createdAt = it.createdAt,
-                        availableContacts = state.availableContacts.filterNot { c -> c.id == it.id }
+                        personRelations = state.personRelations.copy(
+                            availableContacts = state.personRelations.availableContacts.filterNot { c -> c.id == it.id }
+                        )
                     )
                 }
             }
         }
     }
 
+    /**
+     * 通用字段更新：所有 [updateXxx] 方法的统一入口，自动设置 [FormStatusState.hasUnsavedChanges]。
+     */
     private fun updateField(reducer: (AddContactUiState) -> AddContactUiState) {
-        _uiState.update { reducer(it).copy(hasUnsavedChanges = true) }
+        _uiState.update { current ->
+            reducer(current).copy(
+                formStatus = current.formStatus.copy(hasUnsavedChanges = true)
+            )
+        }
     }
 
-    fun updateName(value: String) = updateField { it.copy(name = value) }
-    fun updatePhone(value: String) = updateField { it.copy(phone = value) }
-    fun updateEmail(value: String) = updateField { it.copy(email = value) }
-    fun updateCompany(value: String) = updateField { it.copy(company = value.ifBlank { null }) }
-    fun updateJobTitle(value: String) = updateField { it.copy(jobTitle = value.ifBlank { null }) }
-    fun updateBirthday(value: String?) = updateField { it.copy(birthday = value) }
-    fun updateKnowingDate(value: String?) = updateField { it.copy(knowingDate = value) }
-    fun updateNickname(value: String) = updateField { it.copy(nickname = value.ifBlank { null }) }
-    fun updateRelationship(value: String) = updateField { it.copy(relationship = value.ifBlank { null }) }
-    fun updateCity(value: String) = updateField { it.copy(city = value.ifBlank { null }) }
-    fun updateAddress(value: String) = updateField { it.copy(address = value.ifBlank { null }) }
-    fun updateEducation(value: String) = updateField { it.copy(education = value.ifBlank { null }) }
-    fun updateHobbies(values: List<String>) = updateField { it.copy(hobbies = values) }
-    fun updateHabits(values: List<String>) = updateField { it.copy(habits = values) }
-    fun updateDiets(values: List<String>) = updateField { it.copy(diets = values) }
-    fun updateSkills(values: List<String>) = updateField { it.copy(skills = values) }
-    fun updateAvatar(value: String) = updateField { it.copy(avatar = value.ifBlank { null }) }
-    fun updateNotes(value: String) = updateField { it.copy(notes = value.ifBlank { null }) }
-    fun updateIntimacyScore(value: Int) = updateField { it.copy(intimacyScore = value.coerceIn(0, 100)) }
+    // ============ 基本信息更新 ============
+    fun updateName(value: String) = updateField {
+        it.copy(basicInfo = it.basicInfo.copy(name = value))
+    }
+    fun updateNickname(value: String) = updateField {
+        it.copy(basicInfo = it.basicInfo.copy(nickname = value.ifBlank { null }))
+    }
+    fun updateAvatar(value: String) = updateField {
+        it.copy(basicInfo = it.basicInfo.copy(avatar = value.ifBlank { null }))
+    }
+
+    // ============ 联系方式更新 ============
+    fun updatePhone(value: String) = updateField {
+        it.copy(contactInfo = it.contactInfo.copy(phone = value))
+    }
+    fun updateEmail(value: String) = updateField {
+        it.copy(contactInfo = it.contactInfo.copy(email = value))
+    }
+    fun updateCompany(value: String) = updateField {
+        it.copy(contactInfo = it.contactInfo.copy(company = value.ifBlank { null }))
+    }
+    fun updateJobTitle(value: String) = updateField {
+        it.copy(contactInfo = it.contactInfo.copy(jobTitle = value.ifBlank { null }))
+    }
+
+    // ============ 位置更新 ============
+    fun updateCity(value: String) = updateField {
+        it.copy(location = it.location.copy(city = value.ifBlank { null }))
+    }
+    fun updateAddress(value: String) = updateField {
+        it.copy(location = it.location.copy(address = value.ifBlank { null }))
+    }
+
+    // ============ 重要日期更新 ============
+    fun updateBirthday(value: Long?) = updateField {
+        it.copy(importantDates = it.importantDates.copy(birthday = value))
+    }
+    fun updateKnowingDate(value: Long?) = updateField {
+        it.copy(importantDates = it.importantDates.copy(knowingDate = value))
+    }
+
+    // ============ 关系标签更新（单值） ============
+    fun updateRelationship(value: String) = updateField {
+        it.copy(relationship = value.ifBlank { null })
+    }
+
+    // ============ 个人特征更新 ============
+    fun updateEducation(value: String) = updateField {
+        it.copy(personalFeatures = it.personalFeatures.copy(education = value.ifBlank { null }))
+    }
+    fun updateHobbies(values: List<String>) = updateField {
+        it.copy(personalFeatures = it.personalFeatures.copy(hobbies = values))
+    }
+    fun updateHabits(values: List<String>) = updateField {
+        it.copy(personalFeatures = it.personalFeatures.copy(habits = values))
+    }
+    fun updateDiets(values: List<String>) = updateField {
+        it.copy(personalFeatures = it.personalFeatures.copy(diets = values))
+    }
+    fun updateSkills(values: List<String>) = updateField {
+        it.copy(personalFeatures = it.personalFeatures.copy(skills = values))
+    }
+
+    // ============ 备注与亲密度更新 ============
+    fun updateNotes(value: String) = updateField {
+        it.copy(notes = value.ifBlank { null })
+    }
+    fun updateIntimacyScore(value: Int) = updateField {
+        it.copy(intimacyScore = value.coerceIn(0, 100))
+    }
 
     /**
      * 添加人物关系。
@@ -234,7 +278,13 @@ class AddContactViewModel @Inject constructor(
             }
         } else {
             val tempRelation = relation.copy(id = personRelationTempIdSeq--)
-            updateField { it.copy(personRelations = it.personRelations + tempRelation) }
+            updateField {
+                it.copy(
+                    personRelations = it.personRelations.copy(
+                        relations = it.personRelations.relations + tempRelation
+                    )
+                )
+            }
         }
     }
 
@@ -250,151 +300,211 @@ class AddContactViewModel @Inject constructor(
                     .onFailure { Log.e(TAG, "删除人物关系失败", it) }
             }
         } else {
-            updateField { it.copy(personRelations = it.personRelations.filterNot { r -> r.id == relation.id }) }
-        }
-    }
-
-    /**
-     * 新建模式下保存主表单成功后，批量持久化内存中暂存的人物关系。
-     */
-    private suspend fun persistPersonRelations(ownerId: Long) {
-        val pending = _uiState.value.personRelations
-        if (pending.isEmpty()) return
-        val now = System.currentTimeMillis()
-        pending.forEach { relation ->
-            runCatching {
-                personRelationRepository.insert(
-                    relation.copy(
-                        id = 0L,
-                        ownerContactId = ownerId,
-                        updatedAt = now
+            updateField {
+                it.copy(
+                    personRelations = it.personRelations.copy(
+                        relations = it.personRelations.relations.filterNot { r -> r.id == relation.id }
                     )
                 )
-            }.onFailure { Log.e(TAG, "持久化人物关系失败: ${relation.targetName}", it) }
+            }
         }
     }
 
     fun saveContact() {
         val state = _uiState.value
-        if (state.name.isBlank() || state.isSaving) return
+        if (state.basicInfo.name.isBlank() || state.formStatus.isSaving) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isSaving = true, saveError = null) }
+            _uiState.update {
+                it.copy(formStatus = it.formStatus.copy(isSaving = true, saveError = null))
+            }
             try {
                 val contact = buildContactFromState(state)
 
-                if (state.isEditing) {
+                if (state.basicInfo.isEditing) {
+                    // 编辑模式：人物关系已在 addPersonRelation/removePersonRelation 中实时持久化，
+                    // 主表单只需 update；事务边界由 CreateContactUseCase.updateContact 内部处理
                     createContactUseCase.updateContact(
                         contact = contact,
-                        contactName = state.name,
-                        contactAvatar = state.avatar
+                        contactName = state.basicInfo.name,
+                        contactAvatar = state.basicInfo.avatar
                     )
-                    _uiState.update { it.copy(isSaving = false, isSaved = true) }
+                    _uiState.update {
+                        it.copy(formStatus = it.formStatus.copy(isSaving = false, isSaved = true))
+                    }
                 } else {
-                    val newId = createContactUseCase.createContact(
-                        contact = contact,
-                        contactName = state.name,
-                        contactAvatar = state.avatar
-                    )
-                    // 新建模式下批量持久化人物关系
-                    persistPersonRelations(newId)
-                    _uiState.update { it.copy(isSaving = false, isSaved = true) }
+                    // 新建模式：通过 SaveContactFormUseCase 在事务中保存主表单 + 暂存的人物关系
+                    // 任一关系持久化失败时回滚（删除刚创建的联系人，CASCADE 清理）
+                    saveContactFormUseCase.saveNewContact(contact, state.personRelations.relations)
+                    _uiState.update {
+                        it.copy(formStatus = it.formStatus.copy(isSaving = false, isSaved = true))
+                    }
+                }
+            } catch (e: SaveContactFormException) {
+                Log.e(TAG, "保存联系人失败（关系持久化失败，已回滚 newContactId=${e.newContactId}）", e)
+                _uiState.update {
+                    it.copy(formStatus = it.formStatus.copy(isSaving = false, saveError = e.message ?: "保存失败"))
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "保存联系人失败", e)
-                _uiState.update { it.copy(isSaving = false, saveError = "保存失败：${e.message ?: "未知错误"}") }
+                _uiState.update {
+                    it.copy(
+                        formStatus = it.formStatus.copy(
+                            isSaving = false,
+                            saveError = "保存失败：${e.message ?: "未知错误"}"
+                        )
+                    )
+                }
             }
         }
     }
 
     fun clearSaveError() {
-        _uiState.update { it.copy(saveError = null) }
+        _uiState.update {
+            it.copy(formStatus = it.formStatus.copy(saveError = null))
+        }
     }
 
     private fun buildContactFromState(state: AddContactUiState): Contact {
-        val birthdayLong = state.birthday?.let { DateUtils.parseDateToMillis(it) }
-        val knowingDateLong = state.knowingDate?.let { DateUtils.parseDateToMillis(it) }
         return Contact(
-            id = if (state.isEditing) state.id else 0,
-            name = state.name,
-            phone = state.phone.ifBlank { null },
-            email = state.email.ifBlank { null },
-            city = state.city,
-            company = state.company,
-            jobTitle = state.jobTitle,
-            nickname = state.nickname,
+            id = if (state.basicInfo.isEditing) state.basicInfo.id else 0,
+            name = state.basicInfo.name,
+            phone = state.contactInfo.phone.ifBlank { null },
+            email = state.contactInfo.email.ifBlank { null },
+            city = state.location.city,
+            company = state.contactInfo.company,
+            jobTitle = state.contactInfo.jobTitle,
+            nickname = state.basicInfo.nickname,
             relationship = state.relationship,
-            address = state.address,
-            education = state.education,
-            hobby = serializeListField(state.hobbies),
-            habit = serializeListField(state.habits),
-            diet = serializeListField(state.diets),
-            skill = serializeListField(state.skills),
+            address = state.location.address,
+            education = state.personalFeatures.education,
+            hobby = serializeListField(state.personalFeatures.hobbies),
+            habit = serializeListField(state.personalFeatures.habits),
+            diet = serializeListField(state.personalFeatures.diets),
+            skill = serializeListField(state.personalFeatures.skills),
             notes = state.notes,
-            avatar = state.avatar,
+            avatar = state.basicInfo.avatar,
             intimacyScore = state.intimacyScore,
-            groupId = state.groupId,
-            birthday = birthdayLong,
-            knowingDate = knowingDateLong,
-            createdAt = if (state.isEditing) state.createdAt else System.currentTimeMillis(),
+            groupId = state.basicInfo.groupId,
+            birthday = state.importantDates.birthday,
+            knowingDate = state.importantDates.knowingDate,
+            createdAt = if (state.basicInfo.isEditing) state.basicInfo.createdAt else System.currentTimeMillis(),
             updatedAt = System.currentTimeMillis()
         )
     }
 
-    fun addCustomType(category: String, name: String, color: String? = null, icon: String? = null) {
+    /**
+     * Q-9 修复：参数类型从 `String` 改为 [CustomCategory] 枚举。
+     *
+     * `when (category)` 现在 exhaustive——新增可编辑 category 时编译报错提示补全分支，
+     * 消除 `else -> emptyList()` 静默兜底导致的"新增类型不显示在 UI"的潜在 bug。
+     *
+     * Q-13 修复：读取 referenceData 子 state 而非扁平字段。
+     */
+    fun addCustomType(category: CustomCategory, name: String, color: String? = null, icon: String? = null) {
         viewModelScope.launch {
+            val refData = _uiState.value.referenceData
             val currentList = when (category) {
-                CustomCategories.RELATIONSHIP -> _uiState.value.relationships
-                CustomCategories.EDUCATION -> _uiState.value.educations
-                CustomCategories.HOBBY -> _uiState.value.hobbyOptions
-                CustomCategories.HABIT -> _uiState.value.habitOptions
-                CustomCategories.DIET -> _uiState.value.dietOptions
-                CustomCategories.SKILL -> _uiState.value.skillOptions
-                CustomCategories.PERSON_RELATION -> _uiState.value.personRelationTypes
-                else -> emptyList()
+                CustomCategory.RELATIONSHIP -> refData.relationships
+                CustomCategory.EDUCATION -> refData.educations
+                CustomCategory.HOBBY -> refData.hobbyOptions
+                CustomCategory.HABIT -> refData.habitOptions
+                CustomCategory.DIET -> refData.dietOptions
+                CustomCategory.SKILL -> refData.skillOptions
+                CustomCategory.PERSON_RELATION -> refData.personRelationTypes
+                // 联系人表单不支持这些 category：明确拒绝
+                CustomCategory.EVENT_TYPE,
+                CustomCategory.EMOTION,
+                CustomCategory.WEATHER,
+                CustomCategory.ANNIVERSARY_TYPE,
+                CustomCategory.SUBSCRIPTION_CATEGORY -> emptyList()
             }
-            contactFormHelper.addCustomType(category, name, currentList.size, color, icon)
+            runCatching {
+                val newType = CustomType(
+                    category = category,
+                    name = name,
+                    color = color,
+                    icon = icon,
+                    sortOrder = currentList.size
+                )
+                customTypeRepository.insertType(newType)
+            }.onFailure { Log.e(TAG, "新增自定义类型失败: category=$category, name=$name", it) }
         }
     }
 
     fun deleteCustomType(type: CustomType) {
         viewModelScope.launch {
-            contactFormHelper.deleteCustomType(type.id, type.category, type.name)
+            // 直接传入完整 CustomType，避免旧 helper 重新组装丢失 color/icon/sortOrder 的 bug
+            runCatching { deleteCustomTypeUseCase(type) }
+                .onFailure { Log.e(TAG, "删除自定义类型失败: id=${type.id}, name=${type.name}", it) }
+            // Q-9 修复：when (type.category) 现在 exhaustive
+            // Q-13 修复：读取/写入 personalFeatures 子 state 而非扁平字段
             when (type.category) {
-                CustomCategories.RELATIONSHIP -> {
+                CustomCategory.RELATIONSHIP -> {
                     if (_uiState.value.relationship == type.name) {
                         updateField { it.copy(relationship = null) }
                     }
                 }
-                CustomCategories.EDUCATION -> {
-                    if (_uiState.value.education == type.name) {
-                        updateField { it.copy(education = null) }
-                    }
-                }
-                CustomCategories.HOBBY, CustomCategories.HABIT,
-                CustomCategories.DIET, CustomCategories.SKILL -> {
-                    val currentList = when (type.category) {
-                        CustomCategories.HOBBY -> _uiState.value.hobbies
-                        CustomCategories.HABIT -> _uiState.value.habits
-                        CustomCategories.DIET -> _uiState.value.diets
-                        else -> _uiState.value.skills
-                    }
-                    val updated = currentList.filter { it != type.name }
-                    if (updated.size != currentList.size) {
-                        when (type.category) {
-                            CustomCategories.HOBBY -> updateField { it.copy(hobbies = updated) }
-                            CustomCategories.HABIT -> updateField { it.copy(habits = updated) }
-                            CustomCategories.DIET -> updateField { it.copy(diets = updated) }
-                            CustomCategories.SKILL -> updateField { it.copy(skills = updated) }
+                CustomCategory.EDUCATION -> {
+                    if (_uiState.value.personalFeatures.education == type.name) {
+                        updateField {
+                            it.copy(
+                                personalFeatures = it.personalFeatures.copy(education = null)
+                            )
                         }
                     }
                 }
-                CustomCategories.PERSON_RELATION -> {
+                CustomCategory.HOBBY, CustomCategory.HABIT,
+                CustomCategory.DIET, CustomCategory.SKILL -> {
+                    val features = _uiState.value.personalFeatures
+                    val currentList = when (type.category) {
+                        CustomCategory.HOBBY -> features.hobbies
+                        CustomCategory.HABIT -> features.habits
+                        CustomCategory.DIET -> features.diets
+                        // exhaustive：编译器强制覆盖所有列表字段 category
+                        CustomCategory.SKILL -> features.skills
+                        CustomCategory.RELATIONSHIP,
+                        CustomCategory.EDUCATION,
+                        CustomCategory.PERSON_RELATION,
+                        CustomCategory.EVENT_TYPE,
+                        CustomCategory.EMOTION,
+                        CustomCategory.WEATHER,
+                        CustomCategory.ANNIVERSARY_TYPE,
+                        CustomCategory.SUBSCRIPTION_CATEGORY -> emptyList()
+                    }
+                    val updated = currentList.filter { it != type.name }
+                    if (updated.size != currentList.size) {
+                        updateField { state ->
+                            val newFeatures = when (type.category) {
+                                CustomCategory.HOBBY -> features.copy(hobbies = updated)
+                                CustomCategory.HABIT -> features.copy(habits = updated)
+                                CustomCategory.DIET -> features.copy(diets = updated)
+                                CustomCategory.SKILL -> features.copy(skills = updated)
+                                // exhaustive：编译器强制覆盖所有列表字段 category
+                                CustomCategory.RELATIONSHIP,
+                                CustomCategory.EDUCATION,
+                                CustomCategory.PERSON_RELATION,
+                                CustomCategory.EVENT_TYPE,
+                                CustomCategory.EMOTION,
+                                CustomCategory.WEATHER,
+                                CustomCategory.ANNIVERSARY_TYPE,
+                                CustomCategory.SUBSCRIPTION_CATEGORY -> features
+                            }
+                            state.copy(personalFeatures = newFeatures)
+                        }
+                    }
+                }
+                CustomCategory.PERSON_RELATION -> {
                     // 类型被删除时由 FK SET NULL，关系记录保留，关系词降级到 customLabel 或"其他"
                     // 无需在 UI 状态中处理，observeRelations 流会自动刷新
                 }
+                // 这些 category 不出现在联系人表单，UI 状态无需响应
+                CustomCategory.EVENT_TYPE,
+                CustomCategory.EMOTION,
+                CustomCategory.WEATHER,
+                CustomCategory.ANNIVERSARY_TYPE,
+                CustomCategory.SUBSCRIPTION_CATEGORY -> Unit
             }
         }
     }
-
 }

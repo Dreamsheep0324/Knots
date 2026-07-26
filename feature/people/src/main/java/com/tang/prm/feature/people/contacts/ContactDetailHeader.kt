@@ -31,8 +31,11 @@ import coil.compose.AsyncImage
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.components.contactInitial
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.icon
+import com.tang.prm.ui.theme.toComposeColor
 import com.tang.prm.domain.util.Zodiac
 import com.tang.prm.domain.util.ZodiacUtils
 import androidx.compose.ui.res.painterResource
@@ -115,7 +118,7 @@ internal fun ProfileHeader(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = contact.name.firstOrNull()?.toString() ?: "?",
+                            text = contactInitial(contact.name),
                             style = MaterialTheme.typography.headlineMedium,
                             color = Color.White,
                             fontWeight = FontWeight.Bold
@@ -175,7 +178,7 @@ internal fun ProfileHeader(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     contact.relationship?.takeIf { it.isNotBlank() }?.let { rel ->
-                        val relColor = relationshipTypes.find { it.name == rel }?.color?.let { parseHexColor(it) } ?: SignalAmber
+                        val relColor = relationshipTypes.find { it.name == rel }?.color.toComposeColor(SignalAmber)
                         HeaderTagChip(text = rel, color = relColor, icon = Icons.Default.Link)
                     }
                     ZodiacUtils.fromBirthday(contact.birthday)?.let { zodiac ->
@@ -316,25 +319,7 @@ internal fun getIntimacyColor(score: Int): Color =
 
 internal fun getIntimacyLevel(score: Int): IntimacyLevelInfo {
     val tier = com.tang.prm.domain.model.IntimacyTier.of(score)
-    val icon = when (tier) {
-        com.tang.prm.domain.model.IntimacyTier.FAMILY -> Icons.Default.FavoriteBorder
-        com.tang.prm.domain.model.IntimacyTier.CLOSE -> Icons.Default.Favorite
-        com.tang.prm.domain.model.IntimacyTier.FRIEND -> Icons.Default.People
-        com.tang.prm.domain.model.IntimacyTier.ACQUAINTANCE -> Icons.Default.PersonOutline
-        com.tang.prm.domain.model.IntimacyTier.NEW -> Icons.Default.PersonAdd
-    }
-    return IntimacyLevelInfo(tier.label, icon)
+    return IntimacyLevelInfo(tier.label, tier.icon)
 }
 
 internal data class IntimacyLevelInfo(val name: String, val icon: ImageVector)
-
-internal fun parseHexColor(hex: String): Color {
-    val cleaned = hex.removePrefix("#")
-    return try {
-        when (cleaned.length) {
-            6 -> Color(("FF$cleaned").toLong(16).toInt())
-            8 -> Color(cleaned.toLong(16).toInt())
-            else -> SignalAmber
-        }
-    } catch (_: Exception) { SignalAmber }
-}

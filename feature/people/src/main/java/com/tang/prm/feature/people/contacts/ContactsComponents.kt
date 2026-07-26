@@ -203,6 +203,32 @@ internal fun ContactsGrid(
     }
 }
 
+/**
+ * 拖拽重排的纯逻辑：根据当前拖拽偏移量与阈值计算目标交换索引。
+ *
+ * - 向下拖拽越过阈值且非最后一项 → 返回 [index + 1]
+ * - 向上拖拽越过阈值且非第一项 → 返回 [index - 1]
+ * - 未达阈值或越界 → 返回 null（不交换）
+ *
+ * 抽离为纯函数以便单元测试，与 Composable 的手势状态机解耦。
+ *
+ * @param currentIndex 当前拖拽项索引
+ * @param dragOffsetY 当前拖拽累计偏移量（px，正=向下，负=向上）
+ * @param swapThreshold 触发交换的偏移阈值（px，通常为卡片高度的一半）
+ * @param listSize 列表总长度
+ * @return 目标交换索引，或 null 表示不交换
+ */
+internal fun computeSwapIndex(
+    currentIndex: Int,
+    dragOffsetY: Float,
+    swapThreshold: Float,
+    listSize: Int
+): Int? = when {
+    dragOffsetY > swapThreshold && currentIndex < listSize - 1 -> currentIndex + 1
+    dragOffsetY < -swapThreshold && currentIndex > 0 -> currentIndex - 1
+    else -> null
+}
+
 @Composable
 internal fun ContactsList(
     contacts: List<Contact>,
@@ -290,13 +316,15 @@ internal fun ContactsList(
                                             change.consume()
                                             dragOffsetY += dragAmount.y
 
-                                            if (dragOffsetY > swapThreshold && index < contacts.size - 1) {
-                                                onMoveContact(index, index + 1)
-                                                dragIndex = index + 1
-                                                dragOffsetY = 0f
-                                            } else if (dragOffsetY < -swapThreshold && index > 0) {
-                                                onMoveContact(index, index - 1)
-                                                dragIndex = index - 1
+                                            val target = computeSwapIndex(
+                                                currentIndex = index,
+                                                dragOffsetY = dragOffsetY,
+                                                swapThreshold = swapThreshold,
+                                                listSize = contacts.size
+                                            )
+                                            if (target != null) {
+                                                onMoveContact(index, target)
+                                                dragIndex = target
                                                 dragOffsetY = 0f
                                             }
                                         },

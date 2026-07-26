@@ -23,6 +23,13 @@ import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 
 /**
+ * 提取联系人姓名的首字母作为头像兜底文字。
+ *
+ * 单一来源：当占位策略从"首字母"调整为"全名缩写"等新方案时，只需修改此函数。
+ */
+fun contactInitial(name: String): String = name.firstOrNull()?.toString() ?: "?"
+
+/**
  * 统一联系人头像组件。
  *
  * - 有 avatar：加载远程/本地图片，加载中显示 primary 色块，加载失败回退到首字母色块。
@@ -43,7 +50,7 @@ fun ContactAvatar(
     size: Dp = 48.dp,
     modifier: Modifier = Modifier
 ) {
-    val initial = name.firstOrNull()?.toString() ?: "?"
+    val initial = contactInitial(name)
     val fallbackBg = MaterialTheme.colorScheme.primary
     val textStyle = MaterialTheme.typography.titleMedium
 

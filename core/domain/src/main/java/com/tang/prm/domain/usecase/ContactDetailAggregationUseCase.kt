@@ -2,7 +2,7 @@ package com.tang.prm.domain.usecase
 
 import com.tang.prm.domain.model.Anniversary
 import com.tang.prm.domain.model.Contact
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.model.Gift
@@ -97,14 +97,14 @@ class ContactDetailAggregationUseCase @Inject constructor(
                 gifts = contactData.gifts,
                 thoughts = contactData.thoughts,
                 favoriteIds = thoughtFavoriteIds,
-                hobbyOptions = customTypesMap[CustomCategories.HOBBY].orEmpty(),
-                habitOptions = customTypesMap[CustomCategories.HABIT].orEmpty(),
-                dietOptions = customTypesMap[CustomCategories.DIET].orEmpty(),
-                skillOptions = customTypesMap[CustomCategories.SKILL].orEmpty(),
-                eventTypes = customTypesMap[CustomCategories.EVENT_TYPE].orEmpty(),
-                relationshipTypes = customTypesMap[CustomCategories.RELATIONSHIP].orEmpty(),
+                hobbyOptions = customTypesMap[CustomCategory.HOBBY].orEmpty(),
+                habitOptions = customTypesMap[CustomCategory.HABIT].orEmpty(),
+                dietOptions = customTypesMap[CustomCategory.DIET].orEmpty(),
+                skillOptions = customTypesMap[CustomCategory.SKILL].orEmpty(),
+                eventTypes = customTypesMap[CustomCategory.EVENT_TYPE].orEmpty(),
+                relationshipTypes = customTypesMap[CustomCategory.RELATIONSHIP].orEmpty(),
                 personRelations = personRelations,
-                personRelationTypes = customTypesMap[CustomCategories.PERSON_RELATION].orEmpty(),
+                personRelationTypes = customTypesMap[CustomCategory.PERSON_RELATION].orEmpty(),
                 isLoading = false
             )
         }

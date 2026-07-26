@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -100,22 +101,15 @@ private fun EventToggleChip(
     showEventNodes: Boolean,
     onClick: () -> Unit
 ) {
-    val color = if (showEventNodes) SignalPurple else TextGray
-    val bg = if (showEventNodes) color.copy(alpha = 0.18f) else Color.Transparent
-    val border = if (showEventNodes) color else MaterialTheme.colorScheme.outlineVariant
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(bg)
-            .border(1.dp, border, RoundedCornerShape(50))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
+    GraphChipContainer(
+        selected = showEventNodes,
+        color = if (showEventNodes) SignalPurple else TextGray,
+        onClick = onClick
     ) {
         Icon(
             imageVector = Icons.Default.Event,
             contentDescription = null,
-            tint = color,
+            tint = if (showEventNodes) SignalPurple else TextGray,
             modifier = Modifier.size(14.dp)
         )
         Spacer(modifier = Modifier.width(6.dp))
@@ -123,7 +117,7 @@ private fun EventToggleChip(
             text = "事件",
             fontSize = 13.sp,
             fontWeight = if (showEventNodes) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (showEventNodes) color else TextGray
+            color = if (showEventNodes) SignalPurple else TextGray
         )
     }
 }
@@ -135,16 +129,10 @@ private fun FilterChip(
     color: Color,
     onClick: () -> Unit
 ) {
-    val bg = if (selected) color.copy(alpha = 0.18f) else Color.Transparent
-    val border = if (selected) color else MaterialTheme.colorScheme.outlineVariant
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(bg)
-            .border(1.dp, border, RoundedCornerShape(50))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
+    GraphChipContainer(
+        selected = selected,
+        color = color,
+        onClick = onClick
     ) {
         Box(
             modifier = Modifier
@@ -160,4 +148,37 @@ private fun FilterChip(
             color = if (selected) color else TextGray
         )
     }
+}
+
+/**
+ * 关系筛选 chip 公共容器。
+ *
+ * 提供统一的圆角胶囊外观：选中态用 [color] 高亮（背景半透明 + 实色边框），
+ * 未选中态用 outlineVariant 兜底。左侧内容由 [content] slot 注入（图标或色点），
+ * 后接 6dp 间距与文案——具体文案与字号由调用方在 [content] 中决定。
+ *
+ * @param selected 是否选中（决定背景与边框颜色）
+ * @param color 选中态主色
+ * @param onClick 点击回调
+ * @param content chip 内部内容（左侧节点 + 文案）
+ */
+@Composable
+private fun GraphChipContainer(
+    selected: Boolean,
+    color: Color,
+    onClick: () -> Unit,
+    content: @Composable RowScope.() -> Unit
+) {
+    val bg = if (selected) color.copy(alpha = 0.18f) else Color.Transparent
+    val border = if (selected) color else MaterialTheme.colorScheme.outlineVariant
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(bg)
+            .border(1.dp, border, RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content
+    )
 }

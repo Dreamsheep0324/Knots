@@ -3,8 +3,6 @@ package com.tang.prm.feature.graph.graph
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import kotlin.math.max
-import kotlin.math.min
 
 /**
  * 图谱视口：管理世界坐标 ↔ 屏幕坐标的变换。
@@ -23,7 +21,7 @@ import kotlin.math.min
  *
  * 约束：
  * - [scale] 限制在 [minScale, maxScale]，防止过度缩放
- * - [offset] 无硬限制，但 [clampToContent] 可在内容范围已知时收敛视口
+ * - [offset] 无硬限制，由手势（pan/zoom）直接驱动
  */
 class GraphViewport(
     val minScale: Float = 0.3f,
@@ -109,41 +107,5 @@ class GraphViewport(
         val sy = worldToScreenY(worldY)
         return sx >= -margin && sx <= viewWidth + margin &&
             sy >= -margin && sy <= viewHeight + margin
-    }
-
-    @Suppress("LongParameterList")
-    fun clampToContent(
-        contentMinX: Float,
-        contentMinY: Float,
-        contentMaxX: Float,
-        contentMaxY: Float,
-        viewWidth: Float,
-        viewHeight: Float,
-        padding: Float = 100f
-    ) {
-        val contentWidth = (contentMaxX - contentMinX) * scale
-        val contentHeight = (contentMaxY - contentMinY) * scale
-        val minX = if (contentWidth < viewWidth) {
-            contentMaxX - viewWidth / scale + padding / scale
-        } else {
-            contentMaxX - viewWidth / scale + padding / scale
-        }
-        val maxX = if (contentWidth < viewWidth) {
-            contentMinX - padding / scale
-        } else {
-            contentMinX - padding / scale
-        }
-        val minY = if (contentHeight < viewHeight) {
-            contentMaxY - viewHeight / scale + padding / scale
-        } else {
-            contentMaxY - viewHeight / scale + padding / scale
-        }
-        val maxY = if (contentHeight < viewHeight) {
-            contentMinY - padding / scale
-        } else {
-            contentMinY - padding / scale
-        }
-        offsetX = if (minX < maxX) offsetX.coerceIn(minX, maxX) else min(minX, maxX)
-        offsetY = if (minY < maxY) offsetY.coerceIn(minY, maxY) else min(minY, maxY)
     }
 }

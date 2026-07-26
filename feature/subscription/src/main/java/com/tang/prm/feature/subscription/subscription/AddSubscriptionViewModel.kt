@@ -2,7 +2,7 @@ package com.tang.prm.feature.subscription.subscription
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.model.SubscriptionCycle
@@ -13,7 +13,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -50,10 +49,15 @@ class AddSubscriptionViewModel @Inject constructor(
         loadCategoryOptions()
     }
 
+    /**
+     * 订阅分类流，新建/删除分类后 UI 实时刷新。
+     * 修复：原先用 `.first()` 只取一次，用户新建分类后必须退出再重进才能看到。
+     */
     private fun loadCategoryOptions() {
         viewModelScope.launch {
-            val types = customTypeRepository.getTypesByCategory(CustomCategories.SUBSCRIPTION_CATEGORY).first()
-            _uiState.update { it.copy(categoryOptions = types) }
+            customTypeRepository.getTypesByCategory(CustomCategory.SUBSCRIPTION_CATEGORY).collect { types ->
+                _uiState.update { it.copy(categoryOptions = types) }
+            }
         }
     }
 
@@ -134,7 +138,7 @@ class AddSubscriptionViewModel @Inject constructor(
         viewModelScope.launch {
             val sortOrder = _uiState.value.categoryOptions.size
             customTypeRepository.insertType(CustomType(
-                category = CustomCategories.SUBSCRIPTION_CATEGORY,
+                category = CustomCategory.SUBSCRIPTION_CATEGORY,
                 name = name,
                 color = color,
                 icon = icon,

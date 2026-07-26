@@ -38,6 +38,7 @@ import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.feature.people.contacts.formatKnownDuration
+import com.tang.prm.ui.components.contactInitial
 import com.tang.prm.ui.theme.SignalGold
 
 // ═══════════════════════════════════════════════════════════════
@@ -151,20 +152,20 @@ internal fun GalleryPortraitFrame(contact: Contact, tierColor: Color) {
                     contentScale = ContentScale.Crop
                 )
             } else {
-                // 无头像：衬线大首字母
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = contact.name.firstOrNull()?.toString() ?: "?",
-                        fontSize = 200.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color.White.copy(alpha = 0.3f),
-                        fontFamily = FontFamily.Serif
-                    )
+                    // 无头像：衬线大首字母
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = contactInitial(contact.name),
+                            fontSize = 200.sp,
+                            fontWeight = FontWeight.Black,
+                            color = Color.White.copy(alpha = 0.3f),
+                            fontFamily = FontFamily.Serif
+                        )
+                    }
                 }
-            }
         }
     }
 }

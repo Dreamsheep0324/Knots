@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.feature.graph.graph.GraphTokens
 import com.tang.prm.feature.graph.graph.NeighborRelation
 import com.tang.prm.feature.graph.graph.SelectedNodeInfo
 import com.tang.prm.ui.components.ContactAvatar
@@ -80,134 +81,156 @@ fun NodeInfoCard(
             Column(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // 左侧亲密度色条
-                    Box(
-                        modifier = Modifier
-                            .size(width = 4.dp, height = 44.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(Color(info.tier.colorValue))
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    // 头像
-                    ContactAvatar(
-                        avatar = info.avatarUri,
-                        name = info.name,
-                        size = 44.dp
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = info.name,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(info.tier.colorValue))
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = info.tierLabel,
-                                fontSize = 12.sp,
-                                color = TextGray
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = "·",
-                                fontSize = 12.sp,
-                                color = TextGray
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = "${info.neighborCount} 段关系",
-                                fontSize = 12.sp,
-                                color = TextGray
-                            )
-                        }
-                    }
-                    // 关闭
-                    Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFFF1F5F9))
-                            .clickable(onClick = onDismiss),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Default.Close,
-                            contentDescription = "关闭",
-                            tint = TextGray,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                }
-
-                // 邻居关系预览
-                if (info.topRelations.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(1.dp)
-                            .background(Divider)
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        info.topRelations.forEach { rel ->
-                            NeighborRow(rel)
-                        }
-                        if (info.neighborCount > info.topRelations.size) {
-                            Text(
-                                text = "还有 ${info.neighborCount - info.topRelations.size} 段关系…",
-                                fontSize = 11.sp,
-                                color = TextGray,
-                                modifier = Modifier.padding(start = 4.dp, top = 2.dp)
-                            )
-                        }
-                    }
-                }
-
-                // 查看详情入口（"我"节点不显示）
+                NodeInfoHeader(info = info, onDismiss = onDismiss)
+                NodeNeighborPreview(info = info)
                 if (!info.isSelf) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(SignalPurple.copy(alpha = 0.08f))
-                            .border(
-                                width = 1.dp,
-                                color = SignalPurple.copy(alpha = 0.18f),
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                            .clickable { onNavigateDetail(info.id) }
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "查看联系人详情",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = SignalPurple,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Icon(
-                            Icons.Default.ChevronRight,
-                            contentDescription = null,
-                            tint = SignalPurple,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
+                    NodeInfoActions(onNavigateDetail = { onNavigateDetail(info.id) })
                 }
             }
         }
+    }
+}
+
+/**
+ * 头部：亲密度色条 + 头像 + 名称 + tier 标签 + 邻居数 + 关闭按钮。
+ */
+@Composable
+private fun NodeInfoHeader(
+    info: SelectedNodeInfo,
+    onDismiss: () -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        // 左侧亲密度色条
+        Box(
+            modifier = Modifier
+                .size(width = 4.dp, height = 44.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(Color(info.tier.colorValue))
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        // 头像
+        ContactAvatar(
+            avatar = info.avatarUri,
+            name = info.name,
+            size = 44.dp
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = info.name,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(Color(info.tier.colorValue))
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = info.tierLabel,
+                    fontSize = 12.sp,
+                    color = TextGray
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = "·",
+                    fontSize = 12.sp,
+                    color = TextGray
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = "${info.neighborCount} 段关系",
+                    fontSize = 12.sp,
+                    color = TextGray
+                )
+            }
+        }
+        // 关闭
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(GraphTokens.CardSurface)
+                .clickable(onClick = onDismiss),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Default.Close,
+                contentDescription = "关闭",
+                tint = TextGray,
+                modifier = Modifier.size(16.dp)
+            )
+        }
+    }
+}
+
+/**
+ * 邻居关系预览：分隔线 + top 关系列表 + "还有 N 段关系…"提示。
+ */
+@Composable
+private fun NodeNeighborPreview(info: SelectedNodeInfo) {
+    if (info.topRelations.isEmpty()) return
+    Spacer(modifier = Modifier.height(10.dp))
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(Divider)
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        info.topRelations.forEach { rel ->
+            NeighborRow(rel)
+        }
+        if (info.neighborCount > info.topRelations.size) {
+            Text(
+                text = "还有 ${info.neighborCount - info.topRelations.size} 段关系…",
+                fontSize = 11.sp,
+                color = TextGray,
+                modifier = Modifier.padding(start = 4.dp, top = 2.dp)
+            )
+        }
+    }
+}
+
+/**
+ * 操作区：查看联系人详情入口（描边按钮）。
+ */
+@Composable
+private fun NodeInfoActions(onNavigateDetail: () -> Unit) {
+    Spacer(modifier = Modifier.height(10.dp))
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(SignalPurple.copy(alpha = 0.08f))
+            .border(
+                width = 1.dp,
+                color = SignalPurple.copy(alpha = 0.18f),
+                shape = RoundedCornerShape(12.dp)
+            )
+            .clickable(onClick = onNavigateDetail)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "查看联系人详情",
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            color = SignalPurple,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(
+            Icons.Default.ChevronRight,
+            contentDescription = null,
+            tint = SignalPurple,
+            modifier = Modifier.size(18.dp)
+        )
     }
 }
 

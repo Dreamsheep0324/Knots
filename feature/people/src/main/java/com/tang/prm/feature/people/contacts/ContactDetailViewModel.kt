@@ -35,7 +35,7 @@ data class ContactDetailDataState(
 )
 
 data class ContactDetailDialogState(
-    val selectedTab: Int = 0,
+    val selectedTab: ContactDetailTab = ContactDetailTab.PROFILE,
     val showDeleteDialog: Boolean = false
 )
 
@@ -112,8 +112,8 @@ class ContactDetailViewModel @Inject constructor(
         }
     }
 
-    fun onTabSelected(tabIndex: Int) {
-        _dialogState.update { it.copy(selectedTab = tabIndex) }
+    fun onTabSelected(tab: ContactDetailTab) {
+        _dialogState.update { it.copy(selectedTab = tab) }
     }
 
     fun showDeleteDialog() {

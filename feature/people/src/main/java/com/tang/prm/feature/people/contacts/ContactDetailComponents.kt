@@ -62,7 +62,7 @@ import com.tang.prm.domain.model.ThoughtType
 import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.DialogDefaults
-import com.tang.prm.ui.theme.SceneOrange
+import com.tang.prm.ui.theme.SectionAccentColors
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalCoral
 import com.tang.prm.ui.theme.SignalGreen
@@ -70,39 +70,68 @@ import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.domain.util.DateUtils
 
-internal val TabIcons = listOf(
-    Icons.Default.Person, Icons.Default.Event, Icons.Default.Cake,
-    Icons.Default.CardGiftcard, Icons.Default.Lightbulb, Icons.AutoMirrored.Filled.Chat
+/**
+ * 联系人详情页 Tab 定义。
+ *
+ * 用枚举替代位置式索引，确保 Tab 顺序、图标、颜色、标题的修改有编译期保障。
+ * 新增 Tab 只需在此添加一个枚举值，[ContactDetailScreen] 的 when 分支会编译报错提示补全。
+ * 色值统一来源于 [SectionAccentColors]，与表单层 [FormSectionType] 复用语义化色板。
+ */
+enum class ContactDetailTab(
+    val icon: ImageVector,
+    val color: Color,
+    val title: String
+) {
+    PROFILE(Icons.Default.Person, SectionAccentColors.basicInfo, "档案"),
+    EVENTS(Icons.Default.Event, SectionAccentColors.importantDates, "事件"),
+    ANNIVERSARY(Icons.Default.Cake, SectionAccentColors.personalFeatures, "纪念日"),
+    GIFTS(Icons.Default.CardGiftcard, SectionAccentColors.intimacy, "礼物"),
+    THOUGHTS(Icons.Default.Lightbulb, SectionAccentColors.thoughts, "心绪"),
+    CHATS(Icons.AutoMirrored.Filled.Chat, SectionAccentColors.location, "对话")
+}
+
+/**
+ * ThoughtType 的视觉风格集合。
+ *
+ * 将颜色、背景色、图标、文案四张并行映射表合并为单一数据类，
+ * 新增 ThoughtType 只需在此添加一个条目，消除漏改风险。
+ */
+internal data class ThoughtTypeStyle(
+    val color: Color,
+    val bg: Color,
+    val icon: ImageVector,
+    val label: String
 )
 
-internal val TabColors = listOf(
-    Color(0xFF42A5F5), Color(0xFF66BB6A), Color(0xFFF43F5E),
-    SceneOrange, Color(0xFFEAB308), Color(0xFF9575CD)
+private val thoughtTypeStyles = mapOf(
+    ThoughtType.FRIEND to ThoughtTypeStyle(
+        color = SignalAmber,
+        bg = SignalAmber.copy(alpha = AnimationTokens.Alpha.faint),
+        icon = Icons.Default.Group,
+        label = "伙伴"
+    ),
+    ThoughtType.PLAN to ThoughtTypeStyle(
+        color = SignalSky,
+        bg = SignalSky.copy(alpha = AnimationTokens.Alpha.faint),
+        icon = Icons.Default.TaskAlt,
+        label = "计划"
+    ),
+    ThoughtType.MURMUR to ThoughtTypeStyle(
+        color = SignalPurple,
+        bg = SignalPurple.copy(alpha = AnimationTokens.Alpha.faint),
+        icon = Icons.Default.Lightbulb,
+        label = "碎碎念"
+    )
 )
 
-internal val ThoughtTypeColor = mapOf(
-    ThoughtType.FRIEND to SignalAmber,
-    ThoughtType.PLAN to SignalSky,
-    ThoughtType.MURMUR to SignalPurple
-)
-
-internal val ThoughtTypeBg = mapOf(
-    ThoughtType.FRIEND to SignalAmber.copy(alpha = AnimationTokens.Alpha.faint),
-    ThoughtType.PLAN to SignalSky.copy(alpha = AnimationTokens.Alpha.faint),
-    ThoughtType.MURMUR to SignalPurple.copy(alpha = AnimationTokens.Alpha.faint)
-)
-
-internal val ThoughtTypeIcon = mapOf(
-    ThoughtType.FRIEND to Icons.Default.Group,
-    ThoughtType.PLAN to Icons.Default.TaskAlt,
-    ThoughtType.MURMUR to Icons.Default.Lightbulb
-)
-
-internal val ThoughtTypeLabel = mapOf(
-    ThoughtType.FRIEND to "伙伴",
-    ThoughtType.PLAN to "计划",
-    ThoughtType.MURMUR to "碎碎念"
-)
+/** 获取 ThoughtType 的视觉风格，无匹配时返回默认风格。 */
+internal fun thoughtTypeStyleOf(type: ThoughtType): ThoughtTypeStyle =
+    thoughtTypeStyles[type] ?: ThoughtTypeStyle(
+        color = SignalAmber,
+        bg = SignalAmber.copy(alpha = AnimationTokens.Alpha.faint),
+        icon = Icons.Default.Lightbulb,
+        label = "想法"
+    )
 
 /**
  * 联系人加载失败或已被删除时的兜底界面。
@@ -156,10 +185,7 @@ internal fun ContactThoughtDetailDialog(
     onToggleTodo: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val typeColor = ThoughtTypeColor[thought.type] ?: SignalAmber
-    val typeBg = ThoughtTypeBg[thought.type] ?: SignalAmber.copy(alpha = AnimationTokens.Alpha.faint)
-    val typeIcon = ThoughtTypeIcon[thought.type] ?: Icons.Default.Lightbulb
-    val typeLabel = ThoughtTypeLabel[thought.type] ?: "想法"
+    val style = thoughtTypeStyleOf(thought.type)
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -170,10 +196,7 @@ internal fun ContactThoughtDetailDialog(
             Column(modifier = Modifier.fillMaxWidth()) {
                 ThoughtDialogHeader(
                     thought = thought,
-                    typeColor = typeColor,
-                    typeBg = typeBg,
-                    typeIcon = typeIcon,
-                    typeLabel = typeLabel,
+                    style = style,
                     onDismiss = onDismiss
                 )
 
@@ -207,10 +230,7 @@ internal fun ContactThoughtDetailDialog(
 @Composable
 private fun ThoughtDialogHeader(
     thought: Thought,
-    typeColor: Color,
-    typeBg: Color,
-    typeIcon: ImageVector,
-    typeLabel: String,
+    style: ThoughtTypeStyle,
     onDismiss: () -> Unit
 ) {
     Row(
@@ -221,15 +241,15 @@ private fun ThoughtDialogHeader(
     ) {
         Surface(
             shape = CircleShape,
-            color = typeBg,
+            color = style.bg,
             modifier = Modifier.size(32.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    typeIcon,
+                    style.icon,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
-                    tint = typeColor
+                    tint = style.color
                 )
             }
         }
@@ -238,7 +258,7 @@ private fun ThoughtDialogHeader(
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                typeLabel,
+                style.label,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -397,10 +417,15 @@ private fun ThoughtDialogActions(
 }
 
 @Composable
-internal fun TabSection(selectedTab: Int, onTabSelected: (Int) -> Unit, tabs: List<String>) {
+internal fun TabSection(
+    selectedTab: ContactDetailTab,
+    onTabSelected: (ContactDetailTab) -> Unit,
+    tabs: List<ContactDetailTab> = ContactDetailTab.entries
+) {
+    val selectedIndex = tabs.indexOf(selectedTab)
     val scrollState = rememberLazyListState()
-    LaunchedEffect(selectedTab) {
-        scrollState.animateScrollToItem((selectedTab - 1).coerceAtLeast(0))
+    LaunchedEffect(selectedIndex) {
+        scrollState.animateScrollToItem((selectedIndex - 1).coerceAtLeast(0))
     }
 
     Column(
@@ -413,13 +438,12 @@ internal fun TabSection(selectedTab: Int, onTabSelected: (Int) -> Unit, tabs: Li
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            itemsIndexed(tabs, key = { _, title -> title }) { index, title ->
-                val isSelected = selectedTab == index
-                val tabIcon = TabIcons.getOrNull(index)
-                val selectedColor = TabColors.getOrElse(index) { MaterialTheme.colorScheme.primary }
+            itemsIndexed(tabs, key = { _, tab -> tab.name }) { _, tab ->
+                val isSelected = tab == selectedTab
+                val selectedColor = tab.color
 
                 Surface(
-                    onClick = { onTabSelected(index) },
+                    onClick = { onTabSelected(tab) },
                     shape = RoundedCornerShape(12.dp),
                     color = if (isSelected) selectedColor.copy(alpha = 0.1f) else Color.Transparent
                 ) {
@@ -428,16 +452,14 @@ internal fun TabSection(selectedTab: Int, onTabSelected: (Int) -> Unit, tabs: Li
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        if (tabIcon != null) {
-                            Icon(
-                                tabIcon,
-                                contentDescription = null,
-                                tint = if (isSelected) selectedColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
+                        Icon(
+                            tab.icon,
+                            contentDescription = null,
+                            tint = if (isSelected) selectedColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
                         Text(
-                            text = title,
+                            text = tab.title,
                             style = MaterialTheme.typography.labelLarge,
                             color = if (isSelected) selectedColor else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,

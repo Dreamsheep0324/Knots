@@ -53,11 +53,7 @@ fun GraphZoomControls(
                 onClick = onZoomIn
             )
             Spacer(modifier = Modifier.height(2.dp))
-            Box(
-                modifier = Modifier
-                    .size(width = 24.dp, height = 1.dp)
-                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-            )
+            ZoomButtonDivider()
             Spacer(modifier = Modifier.height(2.dp))
             ZoomButton(
                 icon = Icons.Default.CenterFocusStrong,
@@ -66,11 +62,7 @@ fun GraphZoomControls(
                 tint = SignalPurple
             )
             Spacer(modifier = Modifier.height(2.dp))
-            Box(
-                modifier = Modifier
-                    .size(width = 24.dp, height = 1.dp)
-                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-            )
+            ZoomButtonDivider()
             Spacer(modifier = Modifier.height(2.dp))
             ZoomButton(
                 icon = Icons.Default.Remove,
@@ -79,6 +71,18 @@ fun GraphZoomControls(
             )
         }
     }
+}
+
+/**
+ * 缩放按钮之间的横向分隔线。
+ */
+@Composable
+private fun ZoomButtonDivider() {
+    Box(
+        modifier = Modifier
+            .size(width = 24.dp, height = 1.dp)
+            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+    )
 }
 
 @Composable

@@ -44,17 +44,8 @@ import com.tang.prm.ui.theme.toComposeColor
 // ═══════════════════════════════════════════════════════════════
 
 /**
- * 平板详情页四栏内容区所需的回调集合。
- * 将 6 个 onClick 打包，避免 GalleryBody 参数列表过长。
+ * 平板详情页四栏内容区所需的回调集合定义于 [GalleryClicks]。
  */
-internal data class GalleryClicks(
-    val onEventClick: (Long) -> Unit,
-    val onAnniversaryClick: (Long) -> Unit,
-    val onGiftClick: (Long) -> Unit,
-    val onThoughtClick: (Long) -> Unit,
-    val onConversationClick: (Long) -> Unit,
-    val onPersonRelationClick: (Long) -> Unit = {}
-)
 
 @Composable
 internal fun GalleryBody(
@@ -80,7 +71,7 @@ internal fun GalleryBody(
     ) {
         // ── 左栏：档案（完整字段）──
         Column(modifier = Modifier.weight(1f)) {
-            GallerySectionTitle(title = "PROFILE · 档案", accentColor = tierColor)
+            GallerySectionTitle(title = "PROFILE · 档案")
 
             // 联系方式
             if (hasAny(contact.phone, contact.email, contact.city, contact.address)) {
@@ -173,7 +164,7 @@ internal fun GalleryBody(
 
         // ── 中左栏：时光（事件画廊）──
         Column(modifier = Modifier.weight(1.25f)) {
-            GallerySectionTitle(title = "MOMENTS · 时光", accentColor = tierColor)
+            GallerySectionTitle(title = "MOMENTS · 时光")
             if (events.isEmpty()) {
                 GalleryEmptyHint(text = "暂无事件记录")
             } else {
@@ -203,7 +194,7 @@ internal fun GalleryBody(
 
         // ── 中右栏：纪念 + 礼物 ──
         Column(modifier = Modifier.weight(1.1f)) {
-            GallerySectionTitle(title = "MILESTONES · 纪念", accentColor = tierColor)
+            GallerySectionTitle(title = "MILESTONES · 纪念")
             if (anniversaries.isEmpty()) {
                 GalleryEmptyHint(text = "暂无纪念日")
             } else {
@@ -217,7 +208,7 @@ internal fun GalleryBody(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            GallerySectionTitle(title = "GIFTS · 礼物", accentColor = tierColor)
+            GallerySectionTitle(title = "GIFTS · 礼物")
             if (gifts.isEmpty()) {
                 GalleryEmptyHint(text = "暂无礼物记录")
             } else {
@@ -232,7 +223,7 @@ internal fun GalleryBody(
 
         // ── 右栏：心绪（想法笔记）+ 对话 ──
         Column(modifier = Modifier.weight(0.95f)) {
-            GallerySectionTitle(title = "THOUGHTS · 心绪", accentColor = tierColor)
+            GallerySectionTitle(title = "THOUGHTS · 心绪")
             if (thoughts.isEmpty()) {
                 GalleryEmptyHint(text = "暂无想法记录")
             } else {
@@ -247,7 +238,7 @@ internal fun GalleryBody(
 
             // 对话记录
             Spacer(modifier = Modifier.height(24.dp))
-            GallerySectionTitle(title = "DIALOGUES · 对话", accentColor = tierColor)
+            GallerySectionTitle(title = "DIALOGUES · 对话")
             if (conversations.isEmpty()) {
                 GalleryEmptyHint(text = "暂无对话记录")
             } else {
@@ -265,7 +256,7 @@ internal fun GalleryBody(
 internal fun hasAny(vararg values: String?): Boolean = values.any { !it.isNullOrBlank() }
 
 @Composable
-internal fun GallerySectionTitle(title: String, accentColor: Color) {
+internal fun GallerySectionTitle(title: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

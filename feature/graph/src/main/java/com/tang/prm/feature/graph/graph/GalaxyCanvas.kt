@@ -4,7 +4,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -12,7 +11,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -58,7 +56,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
-import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.ui.theme.SignalPurple
 import kotlin.math.cos
@@ -79,16 +76,18 @@ import kotlin.math.sin
  * 2. 轨道呼吸光效：轨道圆圈 alpha 随时间正弦波动
  * 3. 节点拖尾粒子：节点运动方向留下渐隐尾迹
  * 4. 图例可点击筛选：点击 tier 图例高亮对应轨道
+ *
+ * 主 Composable 仅做状态持有与组合分层；具体渲染逻辑见 [GalaxyBackgroundLayer] /
+ * [GalaxyForegroundLayer] / [GalaxyLegend]，副作用见 [galaxyTickEffect] /
+ * [galaxyCenterEffect] / [galaxyTrailCleanupEffect]。
  */
 @Suppress("LongParameterList")
 @Composable
 fun GalaxyCanvas(
     nodes: List<GraphNode>,
-    @Suppress("UNUSED_PARAMETER") edges: List<GraphEdge>,
     viewport: GraphViewport,
     canvasSize: IntSize,
     selectedNodeId: Long?,
-    @Suppress("UNUSED_PARAMETER") eventTypes: List<CustomType> = emptyList(),
     onCanvasReady: () -> Unit,
     onNodeClick: (Long) -> Unit,
     onCanvasPan: (Float, Float) -> Unit,
@@ -96,33 +95,166 @@ fun GalaxyCanvas(
     onCanvasClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    // 每个节点的初始相位
+    // ── 状态持有（remember 保证跨重组稳定） ──
     val phases = remember(nodes) {
         nodes.associate { it.id to ((it.id * 37) % 360).toFloat() }
     }
     var tick by remember { mutableLongStateOf(0L) }
     var globalAngle by remember { mutableStateOf(0f) }
     var hasCentered by remember { mutableStateOf(false) }
+    val trailHistory = remember { mutableMapOf<Long, MutableList<Offset>>() }
+    var selectedTier by remember { mutableStateOf<IntimacyTier?>(null) }
 
-    // 星点背景：稳定随机位置 + 闪烁相位
-    val stars = remember(canvasSize) {
-        if (canvasSize.width <= 0 || canvasSize.height <= 0) emptyList()
-        else List(60) { i ->
-            StarPoint(
-                x = (i * 137.5f % canvasSize.width),
-                y = (i * 271.3f % canvasSize.height),
-                baseAlpha = 0.15f + (i % 5) * 0.08f,
-                phaseOffset = (i * 53) % 360
+    val stars = remember(canvasSize) { buildStarfield(canvasSize) }
+
+    // ── 副作用 ──
+    galaxyTrailCleanupEffect(nodes, trailHistory)
+    galaxyCenterEffect(canvasSize, hasCentered, viewport, onCanvasReady) { hasCentered = true; tick++ }
+    galaxyTickEffect(nodes) { nano ->
+        globalAngle += 0.0025f
+        tick = nano
+    }
+
+    // ── 节点位置（按当前 tick 重算） ──
+    val currentTick = tick
+    val nodePositions = remember(nodes, currentTick, globalAngle, phases) {
+        computeNodePositions(nodes, phases, globalAngle)
+    }
+
+    // ── 拖尾更新（每帧） ──
+    updateTrailHistory(nodes, nodePositions, trailHistory)
+
+    // ── 组合分层 ──
+    Box(modifier = modifier.fillMaxSize()) {
+        GalaxyBackgroundLayer(
+            viewport = viewport,
+            currentTick = tick,
+            stars = stars,
+            selectedTier = selectedTier,
+            nodes = nodes,
+            trailHistory = trailHistory,
+            gestures = GalaxyBackgroundGestures(
+                onCanvasPan = onCanvasPan,
+                onCanvasZoom = onCanvasZoom,
+                onCanvasClick = onCanvasClick
+            )
+        )
+
+        GalaxyForegroundLayer(
+            nodes = nodes,
+            viewport = viewport,
+            nodePositions = nodePositions,
+            selectedNodeId = selectedNodeId,
+            selectedTier = selectedTier,
+            onNodeClick = onNodeClick
+        )
+
+        GalaxyLegend(
+            selectedTier = selectedTier,
+            onTierClick = { tier ->
+                selectedTier = if (selectedTier == tier) null else tier
+            },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 16.dp, start = 16.dp, end = 16.dp)
+        )
+    }
+}
+
+/**
+ * 构建星点列表。
+ *
+ * 抽出为纯函数便于单测 + 避免在主 Composable 中混入循环逻辑。
+ */
+private fun buildStarfield(canvasSize: IntSize): List<StarPoint> {
+    if (canvasSize.width <= 0 || canvasSize.height <= 0) return emptyList()
+    return List(60) { i ->
+        StarPoint(
+            x = (i * 137.5f % canvasSize.width),
+            y = (i * 271.3f % canvasSize.height),
+            baseAlpha = 0.15f + (i % 5) * 0.08f,
+            phaseOffset = (i * 53) % 360
+        )
+    }
+}
+
+/**
+ * 计算所有节点当前位置（"我"节点固定原点，其他节点按 tier 围绕原点旋转）。
+ *
+ * 抽出为纯函数便于测试 + 减少 [GalaxyCanvas] 主函数的复杂度。
+ */
+private fun computeNodePositions(
+    nodes: List<GraphNode>,
+    phases: Map<Long, Float>,
+    globalAngle: Float
+): Map<Long, Offset> {
+    val map = HashMap<Long, Offset>(nodes.size)
+    nodes.forEach { node ->
+        map[node.id] = if (node.isSelf) {
+            Offset(0f, 0f)
+        } else {
+            val tier = node.tier
+            val orbitRadius = galaxyOrbitRadius(tier)
+            val angularSpeed = orbitAngularSpeed(tier)
+            val phase = phases[node.id] ?: 0f
+            val angleRad = Math.toRadians(phase.toDouble()).toFloat() + globalAngle * angularSpeed
+            Offset(
+                x = orbitRadius * cos(angleRad),
+                y = orbitRadius * sin(angleRad)
             )
         }
     }
+    return map
+}
 
-    // 节点轨迹历史（用于绘制拖尾粒子）
-    val trailHistory = remember { mutableMapOf<Long, MutableList<Offset>>() }
+/**
+ * 更新拖尾历史（仅非"我"节点）。
+ *
+ * 节点移动超过阈值（3f）时追加位置，保留最近 8 个点。
+ */
+private fun updateTrailHistory(
+    nodes: List<GraphNode>,
+    nodePositions: Map<Long, Offset>,
+    trailHistory: MutableMap<Long, MutableList<Offset>>
+) {
+    nodes.forEach { node ->
+        if (node.isSelf) return@forEach
+        val pos = nodePositions[node.id] ?: return@forEach
+        val history = trailHistory.getOrPut(node.id) { mutableListOf() }
+        if (history.isEmpty() ||
+            kotlin.math.hypot(pos.x - history.last().x, pos.y - history.last().y) > 3f
+        ) {
+            history.add(pos)
+            if (history.size > 8) history.removeAt(0)
+        }
+    }
+}
 
-    // 图例筛选：选中的 tier（null=全部）
-    var selectedTier by remember { mutableStateOf<IntimacyTier?>(null) }
+/**
+ * 清理已删除节点的拖尾历史，避免内存泄漏。
+ */
+@Composable
+private fun galaxyTrailCleanupEffect(
+    nodes: List<GraphNode>,
+    trailHistory: MutableMap<Long, MutableList<Offset>>
+) {
+    LaunchedEffect(nodes) {
+        val currentIds = nodes.mapTo(HashSet()) { it.id }
+        trailHistory.keys.retainAll(currentIds)
+    }
+}
 
+/**
+ * 首次 canvas 尺寸就绪时居中并触发 onCanvasReady。
+ */
+@Composable
+private fun galaxyCenterEffect(
+    canvasSize: IntSize,
+    hasCentered: Boolean,
+    viewport: GraphViewport,
+    onCanvasReady: () -> Unit,
+    onCentered: () -> Unit
+) {
     LaunchedEffect(canvasSize) {
         if (!hasCentered && canvasSize.width > 0 && canvasSize.height > 0) {
             viewport.centerOn(
@@ -132,191 +264,225 @@ fun GalaxyCanvas(
                 targetWorldY = 0f,
                 targetScale = 1f
             )
-            hasCentered = true
+            onCentered()
             onCanvasReady()
-            tick++
         }
     }
+}
 
-    // 旋转主循环
+/**
+ * 旋转主循环：每帧推进 globalAngle + tick。
+ */
+@Composable
+private fun galaxyTickEffect(
+    nodes: List<GraphNode>,
+    onFrame: (Long) -> Unit
+) {
     LaunchedEffect(nodes) {
         while (true) {
-            withFrameNanos { nano ->
-                globalAngle += 0.0025f
-                tick = nano
-            }
+            withFrameNanos { nano -> onFrame(nano) }
         }
     }
+}
 
+/**
+ * 星系画布手势回调（仅含背景层需要的三种手势）。
+ *
+ * 提取目的：将 [GalaxyBackgroundLayer] 的参数列表从 9 个降至 7 个，
+ * 新增手势只需扩展本数据类。
+ */
+private data class GalaxyBackgroundGestures(
+    val onCanvasPan: (Float, Float) -> Unit,
+    val onCanvasZoom: (Float, Float, Float) -> Unit,
+    val onCanvasClick: () -> Unit
+)
+
+/**
+ * 底层 Canvas：星点背景 + 中心辉光 + 轨道圆圈 + 拖尾。
+ */
+@Composable
+private fun GalaxyBackgroundLayer(
+    viewport: GraphViewport,
+    currentTick: Long,
+    stars: List<StarPoint>,
+    selectedTier: IntimacyTier?,
+    nodes: List<GraphNode>,
+    trailHistory: Map<Long, MutableList<Offset>>,
+    gestures: GalaxyBackgroundGestures
+) {
     val density = LocalDensity.current
-    val nodeRadiusPx = with(density) { 20.dp.toPx() }
-    val selfRadiusPx = with(density) { 18.dp.toPx() }
     val orbitStrokePx = with(density) { 1.dp.toPx() }
     val centerGlowRadiusPx = with(density) { 120.dp.toPx() }
 
-    // 计算每个节点当前的世界坐标
-    val currentTick = tick
-    val nodePositions = remember(nodes, currentTick, globalAngle) {
-        val map = HashMap<Long, Offset>(nodes.size)
-        nodes.forEach { node ->
-            map[node.id] = if (node.isSelf) {
-                Offset(0f, 0f)
-            } else {
-                val tier = node.tier
-                val orbitRadius = galaxyOrbitRadius(tier)
-                val angularSpeed = orbitAngularSpeed(tier)
-                val phase = phases[node.id] ?: 0f
-                val angleRad = Math.toRadians(phase.toDouble()).toFloat() + globalAngle * angularSpeed
-                Offset(
-                    x = orbitRadius * cos(angleRad),
-                    y = orbitRadius * sin(angleRad)
-                )
-            }
-        }
-        map
-    }
-
-    // 更新拖尾历史（仅非"我"节点）
-    nodes.forEach { node ->
-        if (node.isSelf) return@forEach
-        val pos = nodePositions[node.id] ?: return@forEach
-        val history = trailHistory.getOrPut(node.id) { mutableListOf() }
-        if (history.isEmpty() || kotlin.math.hypot(pos.x - history.last().x, pos.y - history.last().y) > 3f) {
-            history.add(pos)
-            if (history.size > 8) history.removeAt(0)
-        }
-    }
-
-    Box(modifier = modifier.fillMaxSize()) {
-        // 底层 Canvas：星点背景 + 中心辉光 + 轨道圆圈 + 拖尾
-        Canvas(
-            modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(Unit) {
-                    detectTransformGestures { centroid, _, zoom, _ ->
-                        if (zoom != 1f) {
-                            onCanvasZoom(centroid.x, centroid.y, viewport.scale * zoom)
-                        }
+    Canvas(
+        modifier = Modifier
+            .fillMaxSize()
+            // 统一手势分派：detectTransformGestures 同时处理单指拖拽（pan）与双指缩放，
+            // 避免与 detectDragGestures 共存时的手势消费冲突（与 GraphCanvas 风格一致）。
+            .pointerInput(Unit) {
+                detectTransformGestures { centroid, pan, zoom, _ ->
+                    if (zoom != 1f) {
+                        gestures.onCanvasZoom(centroid.x, centroid.y, viewport.scale * zoom)
+                    }
+                    if (pan != Offset.Zero) {
+                        gestures.onCanvasPan(pan.x, pan.y)
                     }
                 }
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onTap = { onCanvasClick() }
-                    )
-                }
-                .pointerInput(Unit) {
-                    detectDragGestures(
-                        onDrag = { change, dragAmount ->
-                            change.consume()
-                            onCanvasPan(dragAmount.x, dragAmount.y)
-                        }
-                    )
-                }
-        ) {
-            val centerScreenX = viewport.worldToScreenX(0f)
-            val centerScreenY = viewport.worldToScreenY(0f)
-
-            // 1. 星点背景（随机闪烁）
-            val starPhase = (currentTick / 100L) % 360L
-            stars.forEach { star ->
-                val twinkle = (0.5f + 0.5f * kotlin.math.sin(Math.toRadians((starPhase + star.phaseOffset).toDouble()).toFloat()))
-                drawCircle(
-                    color = Color.White.copy(alpha = star.baseAlpha * twinkle),
-                    radius = 1f + (star.phaseOffset % 3) * 0.3f,
-                    center = Offset(star.x, star.y)
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onTap = { gestures.onCanvasClick() }
                 )
             }
+    ) {
+        val centerScreenX = viewport.worldToScreenX(0f)
+        val centerScreenY = viewport.worldToScreenY(0f)
 
-            // 2. 中心辉光
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        Color(0xFFFBBF24).copy(alpha = 0.35f),
-                        Color(0xFFF59E0B).copy(alpha = 0.15f),
-                        Color.Transparent
-                    ),
-                    center = Offset(centerScreenX, centerScreenY),
-                    radius = centerGlowRadiusPx
+        // 1. 星点背景（随机闪烁）
+        drawStarfield(stars, currentTick)
+
+        // 2. 中心辉光
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    GraphTokens.SelfGold.copy(alpha = 0.35f),
+                    GraphTokens.FamilyAmber.copy(alpha = 0.15f),
+                    Color.Transparent
                 ),
                 center = Offset(centerScreenX, centerScreenY),
                 radius = centerGlowRadiusPx
+            ),
+            center = Offset(centerScreenX, centerScreenY),
+            radius = centerGlowRadiusPx
+        )
+
+        // 3. 轨道圆圈（虚线 + 呼吸光效）
+        drawOrbits(
+            centerScreenX = centerScreenX,
+            centerScreenY = centerScreenY,
+            viewportScale = viewport.scale,
+            orbitStrokePx = orbitStrokePx,
+            currentTick = currentTick,
+            selectedTier = selectedTier
+        )
+
+        // 4. 节点拖尾粒子（渐隐尾迹）
+        drawNodeTrails(nodes, trailHistory, viewport)
+    }
+}
+
+/**
+ * 绘制星点背景。
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStarfield(
+    stars: List<StarPoint>,
+    currentTick: Long
+) {
+    val starPhase = (currentTick / 100L) % 360L
+    stars.forEach { star ->
+        val twinkle = (0.5f + 0.5f * kotlin.math.sin(Math.toRadians((starPhase + star.phaseOffset).toDouble()).toFloat()))
+        drawCircle(
+            color = Color.White.copy(alpha = star.baseAlpha * twinkle),
+            radius = 1f + (star.phaseOffset % 3) * 0.3f,
+            center = Offset(star.x, star.y)
+        )
+    }
+}
+
+/**
+ * 绘制所有 tier 的轨道圆圈（虚线 + 呼吸光效）。
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawOrbits(
+    centerScreenX: Float,
+    centerScreenY: Float,
+    viewportScale: Float,
+    orbitStrokePx: Float,
+    currentTick: Long,
+    selectedTier: IntimacyTier?
+) {
+    val orbitTiers = listOf(
+        IntimacyTier.FAMILY,
+        IntimacyTier.CLOSE,
+        IntimacyTier.FRIEND,
+        IntimacyTier.ACQUAINTANCE,
+        IntimacyTier.NEW
+    )
+    val breathPhase = (currentTick / 50L) % 360L
+    val breathValue = 0.3f + 0.1f * kotlin.math.sin(Math.toRadians(breathPhase.toDouble()).toFloat())
+    for (tier in orbitTiers) {
+        val r = galaxyOrbitRadius(tier)
+        val radiusScreen = r * viewportScale
+        if (radiusScreen < 8f) continue
+        val isHighlighted = selectedTier == null || selectedTier == tier
+        val alpha = if (isHighlighted) breathValue else 0.08f
+        drawCircle(
+            color = tierOrbitColor(tier).copy(alpha = alpha),
+            radius = radiusScreen,
+            center = Offset(centerScreenX, centerScreenY),
+            style = Stroke(
+                width = orbitStrokePx,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 8f), phase = 0f)
             )
+        )
+    }
+}
 
-            // 3. 轨道圆圈（虚线 + 呼吸光效）
-            val orbitTiers = listOf(
-                IntimacyTier.FAMILY,
-                IntimacyTier.CLOSE,
-                IntimacyTier.FRIEND,
-                IntimacyTier.ACQUAINTANCE,
-                IntimacyTier.NEW
-            )
-            val breathPhase = (currentTick / 50L) % 360L
-            val breathValue = 0.3f + 0.1f * kotlin.math.sin(Math.toRadians(breathPhase.toDouble()).toFloat())
-            for (tier in orbitTiers) {
-                val r = galaxyOrbitRadius(tier)
-                val radiusScreen = r * viewport.scale
-                if (radiusScreen < 8f) continue
-                val isHighlighted = selectedTier == null || selectedTier == tier
-                val alpha = if (isHighlighted) breathValue else 0.08f
-                drawCircle(
-                    color = tierOrbitColor(tier).copy(alpha = alpha),
-                    radius = radiusScreen,
-                    center = Offset(centerScreenX, centerScreenY),
-                    style = Stroke(
-                        width = orbitStrokePx,
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 8f), phase = 0f)
-                    )
-                )
-            }
-
-            // 4. 节点拖尾粒子（渐隐尾迹）
-            nodes.forEach { node ->
-                if (node.isSelf) return@forEach
-                val history = trailHistory[node.id] ?: return@forEach
-                val tierColor = tierOrbitColor(node.tier)
-                history.forEachIndexed { index, pos ->
-                    val sx = viewport.worldToScreenX(pos.x)
-                    val sy = viewport.worldToScreenY(pos.y)
-                    val trailAlpha = (index.toFloat() / history.size) * 0.3f
-                    drawCircle(
-                        color = tierColor.copy(alpha = trailAlpha),
-                        radius = 3f,
-                        center = Offset(sx, sy)
-                    )
-                }
-            }
-        }
-
-        // 顶层：节点 Composable
-        nodes.forEach { node ->
-            val pos = nodePositions[node.id] ?: return@forEach
-            // 筛选态：非选中 tier 的节点变暗
-            val isDimmedByFilter = selectedTier != null && !node.isSelf && node.tier != selectedTier
-            val radiusDp: Dp = if (node.isSelf) 18.dp else 20.dp
+/**
+ * 绘制节点拖尾粒子。
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawNodeTrails(
+    nodes: List<GraphNode>,
+    trailHistory: Map<Long, MutableList<Offset>>,
+    viewport: GraphViewport
+) {
+    nodes.forEach { node ->
+        if (node.isSelf) return@forEach
+        val history = trailHistory[node.id] ?: return@forEach
+        val tierColor = tierOrbitColor(node.tier)
+        history.forEachIndexed { index, pos ->
             val sx = viewport.worldToScreenX(pos.x)
             val sy = viewport.worldToScreenY(pos.y)
-            val radiusPx = with(density) { radiusDp.toPx() }
-            GalaxyNodeComposable(
-                node = node,
-                radiusDp = radiusDp,
-                radiusPx = radiusPx,
-                screenX = sx,
-                screenY = sy,
-                isSelected = selectedNodeId == node.id,
-                isDimmed = (selectedNodeId != null && selectedNodeId != node.id) || isDimmedByFilter,
-                onClick = { onNodeClick(node.id) }
+            val trailAlpha = (index.toFloat() / history.size) * 0.3f
+            drawCircle(
+                color = tierColor.copy(alpha = trailAlpha),
+                radius = 3f,
+                center = Offset(sx, sy)
             )
         }
+    }
+}
 
-        // 底部亲密度图例（可点击筛选）
-        GalaxyLegend(
-            selectedTier = selectedTier,
-            onTierClick = { tier ->
-                selectedTier = if (selectedTier == tier) null else tier
-            },
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 16.dp, start = 16.dp, end = 16.dp)
+/**
+ * 顶层：节点 Composable 列表（按当前 tick 渲染）。
+ */
+@Composable
+private fun GalaxyForegroundLayer(
+    nodes: List<GraphNode>,
+    viewport: GraphViewport,
+    nodePositions: Map<Long, Offset>,
+    selectedNodeId: Long?,
+    selectedTier: IntimacyTier?,
+    onNodeClick: (Long) -> Unit
+) {
+    val density = LocalDensity.current
+    nodes.forEach { node ->
+        val pos = nodePositions[node.id] ?: return@forEach
+        // 筛选态：非选中 tier 的节点变暗
+        val isDimmedByFilter = selectedTier != null && !node.isSelf && node.tier != selectedTier
+        // 半径统一引用 GraphTokens，确保与 GraphCanvas 视图一致
+        val radiusDp: Dp = if (node.isSelf) GraphTokens.SelfNodeRadiusDp else GraphTokens.NodeRadiusDp
+        val sx = viewport.worldToScreenX(pos.x)
+        val sy = viewport.worldToScreenY(pos.y)
+        val radiusPx = with(density) { radiusDp.toPx() }
+        GalaxyNodeComposable(
+            node = node,
+            radiusDp = radiusDp,
+            radiusPx = radiusPx,
+            screenX = sx,
+            screenY = sy,
+            isSelected = selectedNodeId == node.id,
+            isDimmed = (selectedNodeId != null && selectedNodeId != node.id) || isDimmedByFilter,
+            onClick = { onNodeClick(node.id) }
         )
     }
 }
@@ -353,14 +519,11 @@ private fun orbitAngularSpeed(tier: IntimacyTier): Float {
 
 /**
  * 亲密度等级 → 轨道圆圈颜色。
+ *
+ * 统一派生自 [IntimacyTier.colorValue]（Domain SSOT），与节点主体色保持一致，
+ * 避免轨道色与节点色分叉。深色模式由 [IntimacyTier.darkColorValue] 提供。
  */
-private fun tierOrbitColor(tier: IntimacyTier): Color = when (tier) {
-    IntimacyTier.FAMILY -> Color(0xFFF59E0B)
-    IntimacyTier.CLOSE -> Color(0xFFEF4444)
-    IntimacyTier.FRIEND -> Color(0xFF8B5CF6)
-    IntimacyTier.ACQUAINTANCE -> Color(0xFF3B82F6)
-    IntimacyTier.NEW -> Color(0xFF94A3B8)
-}
+private fun tierOrbitColor(tier: IntimacyTier): Color = Color(tier.colorValue)
 
 /**
  * 星系视图的节点 Composable（带辉光效果）。
@@ -378,56 +541,13 @@ private fun GalaxyNodeComposable(
 ) {
     val context = LocalContext.current
     val tierColor = Color(node.tier.colorValue)
-    val selfGoldColor = Color(0xFFFBBF24)
+    val selfGoldColor = GraphTokens.SelfGold
     val placeholderText = if (node.isSelf) "我" else node.name.firstOrNull()?.toString() ?: "·"
     val alpha = if (isDimmed) 0.3f else 1f
     val isHighTier = node.tier == IntimacyTier.FAMILY || node.tier == IntimacyTier.CLOSE
 
     // ── 节点光晕系统：与 GraphCanvas.NodeComposable 一致的 4 类动画 ──
-    // 1. 高 tier(FAMILY/CLOSE) 呼吸光晕
-    val breathTransition = rememberInfiniteTransition(label = "galaxy_breath")
-    val breathAlpha by breathTransition.animateFloat(
-        initialValue = 0.2f,
-        targetValue = 0.55f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "galaxy_breath_alpha"
-    )
-
-    // 2. "我"节点金色脉冲光环（外扩动画）
-    val pulseTransition = rememberInfiniteTransition(label = "galaxy_pulse")
-    val pulseScale by pulseTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.8f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1800, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "galaxy_pulse_scale"
-    )
-    val pulseAlpha by pulseTransition.animateFloat(
-        initialValue = 0.6f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1800, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "galaxy_pulse_alpha"
-    )
-
-    // 3. 选中节点旋转双色光环
-    val ringTransition = rememberInfiniteTransition(label = "galaxy_ring")
-    val ringRotation by ringTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2800, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "galaxy_ring_rotation"
-    )
+    val animations = rememberNodeAnimations(labelPrefix = "galaxy")
 
     Box(
         modifier = Modifier
@@ -457,8 +577,8 @@ private fun GalaxyNodeComposable(
                     .background(
                         brush = Brush.radialGradient(
                             colors = listOf(
-                                tierColor.copy(alpha = breathAlpha * 0.55f),
-                                tierColor.copy(alpha = breathAlpha * 0.2f),
+                                tierColor.copy(alpha = animations.breathAlpha.value * 0.55f),
+                                tierColor.copy(alpha = animations.breathAlpha.value * 0.2f),
                                 Color.Transparent
                             )
                         ),
@@ -473,9 +593,9 @@ private fun GalaxyNodeComposable(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        scaleX = pulseScale
-                        scaleY = pulseScale
-                        this.alpha = pulseAlpha
+                        scaleX = animations.pulseScale.value
+                        scaleY = animations.pulseScale.value
+                        this.alpha = animations.pulseAlpha.value
                     }
                     .border(
                         width = 2.dp,
@@ -508,7 +628,7 @@ private fun GalaxyNodeComposable(
                         (size.height - arcDiameter) / 2f
                     )
                     val arcSize = androidx.compose.ui.geometry.Size(arcDiameter, arcDiameter)
-                    rotate(degrees = ringRotation) {
+                    rotate(degrees = animations.ringRotation.value) {
                         drawArc(
                             color = SignalPurple,
                             startAngle = -90f,
@@ -680,7 +800,7 @@ private fun GalaxyLegend(
                 Text(
                     text = label,
                     fontSize = 11.sp,
-                    color = if (isSelected) Color(0xFF1F2937) else Color(0xFF4A4A4A),
+                    color = if (isSelected) GraphTokens.LegendTextSelected else GraphTokens.LegendTextUnselected,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                     modifier = Modifier.padding(start = 4.dp)
                 )

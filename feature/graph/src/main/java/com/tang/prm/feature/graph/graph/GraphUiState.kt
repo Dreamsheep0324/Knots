@@ -1,6 +1,7 @@
 package com.tang.prm.feature.graph.graph
 
 import com.tang.prm.domain.model.CustomType
+import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.model.EventType
 import com.tang.prm.domain.model.IntimacyTier
 
@@ -28,6 +29,10 @@ data class GraphUiState(
  * 当数据源（contacts/relations）变化时，UseCase 重新发射，ViewModel 重建节点/边列表。
  *
  * [eventTypes]：EVENT_TYPE 自定义类型列表，用于事件节点的图标/颜色解析。
+ *
+ * [recentEvents]：最近事件原始对象，供 [GraphViewModel.computeSelectedEventInfo] 反查
+ * 完整 Event（含 description/location/photos）。嵌入 data state 而非外部 var，
+ * 保证与 uiState emit 的原子性（避免 var 跨 emit 的隐式时序依赖）。
  */
 data class GraphDataState(
     val isLoading: Boolean = false,
@@ -35,6 +40,7 @@ data class GraphDataState(
     val edges: List<GraphEdge> = emptyList(),
     val relationTypes: List<CustomType> = emptyList(),
     val eventTypes: List<CustomType> = emptyList(),
+    val recentEvents: List<Event> = emptyList(),
     val errorMessage: String? = null
 )
 

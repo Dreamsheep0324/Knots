@@ -1,7 +1,7 @@
 package com.tang.prm.domain.usecase
 
 import com.tang.prm.domain.model.Contact
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.model.FootprintItem
@@ -35,7 +35,7 @@ class FootprintAggregationUseCase @Inject constructor(
     operator fun invoke(): Flow<FootprintAggregateData> = combine(
         eventRepository.getEventsWithLocation().distinctUntilChanged(),
         contactRepository.getAllContacts().distinctUntilChanged(),
-        customTypeRepository.getTypesByCategory(CustomCategories.EVENT_TYPE).distinctUntilChanged()
+        customTypeRepository.getTypesByCategory(CustomCategory.EVENT_TYPE).distinctUntilChanged()
     ) { events, contacts, eventTypes ->
         val footprints = events
             .filter { !it.location.isNullOrBlank() }

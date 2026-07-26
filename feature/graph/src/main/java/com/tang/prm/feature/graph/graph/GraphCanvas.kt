@@ -1,15 +1,8 @@
 package com.tang.prm.feature.graph.graph
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import com.tang.prm.ui.animation.core.rememberIsResumed
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,9 +33,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -49,9 +41,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
@@ -67,7 +56,6 @@ import com.tang.prm.domain.model.CustomType
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.resolveEventIcon
 import com.tang.prm.ui.theme.resolveEventAccentColor
-import com.tang.prm.ui.theme.toComposeColor
 
 /**
  * 图谱画布 Composable。
@@ -100,17 +88,9 @@ fun GraphCanvas(
     selectedEdgeId: Long?,
     dimmedNodeIds: Set<Long>,
     externalRedrawTrigger: Long,
+    callbacks: GraphCanvasCallbacks,
     eventTypes: List<CustomType> = emptyList(),
     onCanvasReady: () -> Unit,
-    onNodeClick: (Long) -> Unit,
-    onNodeLongPress: (Long) -> Unit,
-    onNodeDrag: (Long, Float, Float) -> Unit,
-    onNodeDragEnd: (Long) -> Unit,
-    onCanvasPan: (Float, Float) -> Unit,
-    onCanvasZoom: (Float, Float, Float) -> Unit,
-    onEdgeTap: (Long) -> Unit,
-    onEdgeLongPress: (Long) -> Unit,
-    onCanvasClick: () -> Unit = {},
     showAmbientBackground: Boolean = true,
     autoCenterOnReady: Boolean = true,
     modifier: Modifier = Modifier
@@ -148,20 +128,21 @@ fun GraphCanvas(
         onFlowPhase = { phase -> flowPhase = phase }
     )
 
+    // 包装回调：每次触发后 bump frameTick，驱动 BackgroundCanvas + NodeLayer 重组
     val handleNodeDrag: (Long, Float, Float) -> Unit = { id, dx, dy ->
-        onNodeDrag(id, dx, dy)
+        callbacks.onNodeDrag(id, dx, dy)
         frameTick++
     }
     val handleNodeDragEnd: (Long) -> Unit = { id ->
-        onNodeDragEnd(id)
+        callbacks.onNodeDragEnd(id)
         frameTick++
     }
     val handleCanvasPan: (Float, Float) -> Unit = { dx, dy ->
-        onCanvasPan(dx, dy)
+        callbacks.onCanvasPan(dx, dy)
         frameTick++
     }
     val handleCanvasZoom: (Float, Float, Float) -> Unit = { fx, fy, s ->
-        onCanvasZoom(fx, fy, s)
+        callbacks.onCanvasZoom(fx, fy, s)
         frameTick++
     }
 
@@ -179,9 +160,9 @@ fun GraphCanvas(
             showAmbientBackground = showAmbientBackground,
             onCanvasPan = handleCanvasPan,
             onCanvasZoom = handleCanvasZoom,
-            onEdgeTap = onEdgeTap,
-            onEdgeLongPress = onEdgeLongPress,
-            onCanvasClick = onCanvasClick
+            onEdgeTap = callbacks.onEdgeTap,
+            onEdgeLongPress = callbacks.onEdgeLongPress,
+            onCanvasClick = callbacks.onCanvasClick
         )
         NodeLayer(
             nodes = nodes,
@@ -191,8 +172,8 @@ fun GraphCanvas(
             isEditMode = isEditMode,
             frameTick = tick,
             eventTypes = eventTypes,
-            onNodeClick = onNodeClick,
-            onNodeLongPress = onNodeLongPress,
+            onNodeClick = callbacks.onNodeClick,
+            onNodeLongPress = callbacks.onNodeLongPress,
             onNodeDrag = handleNodeDrag,
             onNodeDragEnd = handleNodeDragEnd
         )
@@ -235,7 +216,10 @@ private fun PhysicsLoopEffect(
     onFrame: (Long, Boolean) -> Unit,
     onFlowPhase: (Float) -> Unit
 ) {
-    LaunchedEffect(nodes, edges) {
+    // App 进入后台时暂停物理模拟，避免无谓的电量损耗（withFrameNanos 已暂停，但 delay 仍会唤醒）
+    val isResumed by rememberIsResumed()
+    LaunchedEffect(nodes, edges, isResumed) {
+        if (!isResumed) return@LaunchedEffect
         while (true) {
             withFrameNanos { nano ->
                 simulator.step(nodes, edges, centerX = 0f, centerY = 0f)
@@ -277,14 +261,14 @@ private fun BackgroundCanvas(
 ) {
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    // 命中测试阈值：点击点到线段距离 < 14dp 视为点击该边
-    val hitThresholdPx = with(density) { 14.dp.toPx() }
+    // 命中测试阈值：点击点到线段距离 < GraphTokens.EdgeHitThresholdDp 视为点击该边
+    val hitThresholdPx = with(density) { GraphTokens.EdgeHitThresholdDp.toPx() }
     // 节点半径（px）：必须与 NodeLayer 中 NodeComposable 的 size(radiusDp * 2) 一致，
     // 否则连线收缩位置与节点视觉尺寸不匹配，导致连线穿入节点或悬空。
-    // 普通节点 20dp，"我"节点 17dp（更小，凸显星系中心），事件节点 18dp（略小，凸显人物为主）。
-    val nodeRadiusPx = with(density) { 20.dp.toPx() }
-    val selfNodeRadiusPx = with(density) { 17.dp.toPx() }
-    val eventNodeRadiusPx = with(density) { 18.dp.toPx() }
+    // 半径常量集中在 GraphTokens，确保与 NodeLayer 一致。
+    val nodeRadiusPx = with(density) { GraphTokens.NodeRadiusDp.toPx() }
+    val selfNodeRadiusPx = with(density) { GraphTokens.SelfNodeRadiusDp.toPx() }
+    val eventNodeRadiusPx = with(density) { GraphTokens.EventNodeRadiusDp.toPx() }
     // 关键：读取 frameTick 建立状态依赖。
     // GraphNode.x 是普通 var Float，物理引擎 in-place 修改不触发重组。
     // 若不读 frameTick，Compose 会因参数（nodes/edges/viewport 对象引用）不变跳过重组，
@@ -337,8 +321,8 @@ private fun BackgroundCanvas(
             drawRect(
                 brush = androidx.compose.ui.graphics.Brush.radialGradient(
                     colors = listOf(
-                        Color(0xFFF8FAFC).copy(alpha = 0.6f),
-                        Color(0xFFEEF2F7).copy(alpha = 0.3f),
+                        GraphTokens.AmbientBgCenter.copy(alpha = 0.6f),
+                        GraphTokens.AmbientBgEdge.copy(alpha = 0.3f),
                         Color.Transparent
                     ),
                     center = Offset(centerX, centerY),
@@ -353,532 +337,32 @@ private fun BackgroundCanvas(
 
         // 渲染所有边（选中边由 drawSelectedEdgeGlow 单独绘制，drawEdgeLine 内部会跳过）
         // 渲染顺序：虚拟"我→联系人"边（底层）→ 真实关系边（上层）
+        val edgeCtx = EdgeRenderContext(
+            viewport = viewport,
+            selectedNodeId = selectedNodeId,
+            selectedEdgeId = selectedEdgeId,
+            flowPhase = flowPhase,
+            nodeRadiusPx = nodeRadiusPx,
+            selfNodeRadiusPx = selfNodeRadiusPx,
+            eventNodeRadiusPx = eventNodeRadiusPx
+        )
         for (edge in edges) {
             if (!edge.isVirtual) continue
-            drawEdgeLine(edge, nodeIndex, viewport, selectedNodeId, selectedEdgeId, flowPhase,
-                nodeRadiusPx = nodeRadiusPx, selfNodeRadiusPx = selfNodeRadiusPx,
-                eventNodeRadiusPx = eventNodeRadiusPx)
+            drawEdgeLine(edge, nodeIndex, edgeCtx)
         }
         for (edge in edges) {
             if (edge.isVirtual) continue
-            drawEdgeLine(edge, nodeIndex, viewport, selectedNodeId, selectedEdgeId, flowPhase,
-                nodeRadiusPx = nodeRadiusPx, selfNodeRadiusPx = selfNodeRadiusPx,
-                eventNodeRadiusPx = eventNodeRadiusPx)
+            drawEdgeLine(edge, nodeIndex, edgeCtx)
         }
         // 选中边的发光层 + 流动动画 + 标签（最上层）
         if (currentTick >= 0L) {
             for (edge in edges) {
                 if (edge.id != selectedEdgeId) continue
-                drawSelectedEdgeGlow(edge, nodeIndex, viewport, flowPhase,
-                    nodeRadiusPx = nodeRadiusPx, selfNodeRadiusPx = selfNodeRadiusPx,
-                    eventNodeRadiusPx = eventNodeRadiusPx)
+                drawSelectedEdgeGlow(edge, nodeIndex, edgeCtx, flowPhase)
                 drawEdgeLabelIfHighlighted(edge, nodeIndex, viewport, selectedNodeId ?: edge.sourceId, textMeasurer)
             }
         }
     }
-}
-
-/**
- * 命中测试：找到距离点击位置最近的边（距离 < threshold）。
- *
- * 算法：计算点 P 到线段 AB 的最短距离。
- * - 先将节点世界坐标转为屏幕坐标
- * - 若 P 在 AB 的垂足落在线段内，距离 = |AP·垂直方向|
- * - 否则距离 = min(|PA|, |PB|)
- *
- * @return 命中的边，或 null
- */
-private fun findHitEdge(
-    point: Offset,
-    edges: List<GraphEdge>,
-    nodes: List<GraphNode>,
-    viewport: GraphViewport,
-    threshold: Float
-): GraphEdge? {
-    val nodeIndex = nodes.associateBy { it.id }
-    var bestEdge: GraphEdge? = null
-    var bestDist = threshold
-    for (edge in edges) {
-        val a = nodeIndex[edge.sourceId] ?: continue
-        val b = nodeIndex[edge.targetId] ?: continue
-        val ax = viewport.worldToScreenX(a.x)
-        val ay = viewport.worldToScreenY(a.y)
-        val bx = viewport.worldToScreenX(b.x)
-        val by = viewport.worldToScreenY(b.y)
-        val dist = distancePointToSegment(point.x, point.y, ax, ay, bx, by)
-        if (dist < bestDist) {
-            bestDist = dist
-            bestEdge = edge
-        }
-    }
-    return bestEdge
-}
-
-/**
- * 计算点 P(px,py) 到线段 AB(ax,ay)-(bx,by) 的最短距离。
- */
-private fun distancePointToSegment(
-    px: Float, py: Float,
-    ax: Float, ay: Float,
-    bx: Float, by: Float
-): Float {
-    val dx = bx - ax
-    val dy = by - ay
-    val lenSq = dx * dx + dy * dy
-    if (lenSq < 1e-5f) {
-        // A、B 重合，退化到点到点距离
-        return kotlin.math.hypot(px - ax, py - ay)
-    }
-    // 投影参数 t ∈ [0,1] 表示垂足在线段上的位置
-    var t = ((px - ax) * dx + (py - ay) * dy) / lenSq
-    t = t.coerceIn(0f, 1f)
-    val projX = ax + t * dx
-    val projY = ay + t * dy
-    return kotlin.math.hypot(px - projX, py - projY)
-}
-
-/**
- * 绘制单条边线段（无标签）。
- *
- * 视觉规则（P1 增强版：渐变色 + 宽度梯度）：
- * - 虚拟"我→联系人"边（id<0 或 sourceId=SELF_NODE_ID）：
- *   实线，宽度按目标 tier 递减（FAMILY 3.0 → NEW 1.6），
- *   渐变色（金色 → tier 色），opacity 0.8
- * - 真实手动边（isManual）：实线，关系类型色渐变，opacity 1.0
- * - 真实自动边：虚线 1.8px，tier 色渐变，opacity 0.5（替代灰色，让关系强弱可感知）
- * - 选中节点相关：opacity 1.0，宽度 +1px
- * - 选中边：跳过（由 drawSelectedEdgeGlow 单独绘制）
- * - 选中节点/边时非相关边：opacity 0.08
- */
-private fun DrawScope.drawEdgeLine(
-    edge: GraphEdge,
-    nodeIndex: Map<Long, GraphNode>,
-    viewport: GraphViewport,
-    selectedNodeId: Long?,
-    selectedEdgeId: Long?,
-    flowPhase: Float,
-    nodeRadiusPx: Float,
-    selfNodeRadiusPx: Float,
-    eventNodeRadiusPx: Float
-) {
-    // 选中边由 drawSelectedEdgeGlow 单独绘制，此处跳过避免重叠
-    if (edge.id == selectedEdgeId) return
-
-    val a = nodeIndex[edge.sourceId] ?: return
-    val b = nodeIndex[edge.targetId] ?: return
-    if (!viewport.isVisible(a.x, a.y, size.width, size.height) &&
-        !viewport.isVisible(b.x, b.y, size.width, size.height)) return
-
-    val sx1 = viewport.worldToScreenX(a.x)
-    val sy1 = viewport.worldToScreenY(a.y)
-    val sx2 = viewport.worldToScreenX(b.x)
-    val sy2 = viewport.worldToScreenY(b.y)
-
-    // 边起点/终点收缩到节点边缘（事件节点用更小的半径）
-    val r1 = when {
-        a.isSelf -> selfNodeRadiusPx
-        a.isEvent -> eventNodeRadiusPx
-        else -> nodeRadiusPx
-    }
-    val r2 = when {
-        b.isSelf -> selfNodeRadiusPx
-        b.isEvent -> eventNodeRadiusPx
-        else -> nodeRadiusPx
-    }
-    val (start, end) = shrinkLineToNodeEdges(sx1, sy1, sx2, sy2, r1, r2)
-
-    val isRelated = selectedNodeId != null &&
-        (edge.sourceId == selectedNodeId || edge.targetId == selectedNodeId)
-    val isDimmed = (selectedNodeId != null && !isRelated) || (selectedEdgeId != null)
-
-    // 边类型判定：
-    // - isVirtual：虚拟"我→联系人"边（基于 Contact.relationship 标签），实线金色渐变
-    // - isPersonRelation：人物关系边（PersonRelation），虚线关系色
-    // - isEventRelation：事件↔人物边，虚线事件类型色 + 流光
-    // - 其他：ContactRelation 真实关系边，实线关系色
-    val isSelfEdge = edge.isVirtual
-
-    // 关系类型色（fallback 到紫/灰）
-    val relationColor = edge.relationType.color.toComposeColor(Color(0xFF8B5CF6L))
-
-    // 端点颜色：用于渐变（"我"端金色，联系人端 tier 色，事件端事件类型色）
-    val selfGold = Color(0xFFFBBF24)
-    val tierColorA = Color(a.tier.colorValue)
-    val tierColorB = Color(b.tier.colorValue)
-
-    // 边宽度按 tier 递减（亲密度越高边越粗）；事件边统一较细，凸显人物关系主导
-    val tierWidth = tierEdgeWidth(if (a.isSelf) b.tier else if (b.isSelf) a.tier else a.tier)
-
-    val alpha = when {
-        isDimmed -> 0.08f
-        isRelated -> 1.0f
-        edge.isEventRelation -> 0.7f  // 事件边默认略淡，避免抢人物关系的视觉重心
-        else -> 0.85f
-    }
-    val strokeWidth = when {
-        isRelated -> tierWidth + 1f
-        isSelfEdge -> tierWidth
-        edge.isPersonRelation -> 2.0f
-        edge.isEventRelation -> 1.6f  // 事件边更细
-        else -> 2.5f
-    }
-
-    // 渐变色端点：
-    // - isSelfEdge：金色→tier 色
-    // - isEventRelation：事件类型色（两端同色，因事件边只连事件↔人物）
-    // - 其他：关系色渐变
-    val (colorA, colorB) = when {
-        isSelfEdge -> if (a.isSelf) selfGold to tierColorB else tierColorA to selfGold
-        edge.isEventRelation -> relationColor to relationColor
-        else -> relationColor to relationColor
-    }
-
-    // 高 tier 边光晕扩散：FAMILY/CLOSE 边的外层光晕加粗
-    val tier = if (a.isSelf) b.tier else if (b.isSelf) a.tier else a.tier
-    val isHighTier = !edge.isEventRelation && (tier == com.tang.prm.domain.model.IntimacyTier.FAMILY ||
-        tier == com.tang.prm.domain.model.IntimacyTier.CLOSE)
-    val haloExtra = if (isHighTier) 5f else 3f
-
-    // 人物关系边 + 事件边使用虚线 + 脉搏波，其他边使用实线
-    val useDash = edge.isPersonRelation || edge.isEventRelation
-    if (useDash) {
-        // 虚线边：dashPhase 随 flowPhase 变化形成脉搏波流动
-        val dashPhase = flowPhase * 1.2f
-        // 事件边用更短的 dash 节奏，与人物关系边区分
-        val dashPattern = if (edge.isEventRelation) floatArrayOf(4f, 4f) else floatArrayOf(6f, 5f)
-        drawLine(
-            brush = androidx.compose.ui.graphics.Brush.linearGradient(
-                colors = listOf(colorA.copy(alpha = alpha), colorB.copy(alpha = alpha)),
-                start = start,
-                end = end
-            ),
-            start = start,
-            end = end,
-            strokeWidth = strokeWidth,
-            pathEffect = PathEffect.dashPathEffect(dashPattern, phase = dashPhase),
-            cap = StrokeCap.Round
-        )
-    } else {
-        // 实线边：先画柔和光晕（高 tier 加粗），再画主线（渐变色）
-        if (alpha > 0.5f) {
-            drawLine(
-                color = colorA.copy(alpha = alpha * 0.22f),
-                start = start,
-                end = end,
-                strokeWidth = strokeWidth + haloExtra,
-                cap = StrokeCap.Round
-            )
-        }
-        drawLine(
-            brush = androidx.compose.ui.graphics.Brush.linearGradient(
-                colors = listOf(colorA.copy(alpha = alpha), colorB.copy(alpha = alpha)),
-                start = start,
-                end = end
-            ),
-            start = start,
-            end = end,
-            strokeWidth = strokeWidth,
-            cap = StrokeCap.Round
-        )
-    }
-
-    // ── 边流光系统：所有边持续流动光粒子 ──
-    // 选中态相关边：3 个强光粒子（alpha 0.9）
-    // 普通显示边：1 个弱光粒子（alpha 0.5），营造"能量流动"氛围
-    // 事件边粒子使用事件类型色（而非白色），强化事件类型识别
-    if (alpha > 0.3f && !isDimmed) {
-        val particleCount = if (isRelated) 3 else 1
-        val particleAlpha = if (isRelated) 0.9f else 0.5f
-        val particleRadius = if (isRelated) 2.8f else 2.0f
-        // 事件边粒子用事件类型色，人物关系边/真实边用白色
-        val particleColor = if (edge.isEventRelation) relationColor else Color.White
-        // flowPhase 范围 [-1000, 0]，取模映射到 [0, 1] 进度
-        val baseProgress = ((-flowPhase % 1000f) / 1000f).coerceIn(0f, 1f)
-        for (i in 0 until particleCount) {
-            val t = ((baseProgress + i.toFloat() / particleCount) % 1f)
-            val px = start.x + (end.x - start.x) * t
-            val py = start.y + (end.y - start.y) * t
-            // 外层柔光
-            drawCircle(
-                color = particleColor.copy(alpha = particleAlpha * 0.3f),
-                radius = particleRadius * 2.2f,
-                center = Offset(px, py)
-            )
-            // 内层亮点
-            drawCircle(
-                color = particleColor.copy(alpha = particleAlpha),
-                radius = particleRadius,
-                center = Offset(px, py)
-            )
-        }
-    }
-}
-
-/**
- * 亲密度 tier → 边宽度（px）。亲密度越高边越粗，关系越紧密。
- */
-private fun tierEdgeWidth(tier: com.tang.prm.domain.model.IntimacyTier): Float = when (tier) {
-    com.tang.prm.domain.model.IntimacyTier.FAMILY -> 3.0f
-    com.tang.prm.domain.model.IntimacyTier.CLOSE -> 2.7f
-    com.tang.prm.domain.model.IntimacyTier.FRIEND -> 2.4f
-    com.tang.prm.domain.model.IntimacyTier.ACQUAINTANCE -> 2.0f
-    com.tang.prm.domain.model.IntimacyTier.NEW -> 1.6f
-}
-
-/**
- * 绘制点阵背景纹理。
- *
- * 视觉效果：世界坐标中的点阵网格，随缩放密度变化，营造空间深度感。
- * - 点阵间距：世界坐标 60f 单位
- * - 点半径：1.2px，alpha 0.18，颜色浅灰
- * - 仅绘制屏幕可见范围内的点阵（性能优化）
- */
-private fun DrawScope.drawDotGrid(
-    viewport: GraphViewport,
-    canvasSize: androidx.compose.ui.geometry.Size
-) {
-    // 屏幕像素恒定方案：无论缩放多少，屏幕上网格点间距视觉一致（约 48px）
-    // 世界间距 = 屏幕间距 / scale，缩小时世界间距变大（覆盖更大范围），放大时变小（更精细）
-    val screenSpacing = 48f
-    val gridSpacing = (screenSpacing / viewport.scale).coerceIn(30f, 240f)
-    // 点半径固定屏幕像素，不随缩放变化
-    val dotRadius = 1.4f
-    // alpha 随缩放微调：极度缩小时更淡（避免密集），极度放大时稍清晰
-    val baseAlpha = 0.22f
-    val alphaScale = when {
-        viewport.scale < 0.5f -> 0.6f
-        viewport.scale > 2.5f -> 1.2f
-        else -> 1f
-    }
-    val dotColor = Color(0xFF94A3B8).copy(alpha = (baseAlpha * alphaScale).coerceAtMost(0.35f))
-
-    // 计算屏幕可见范围对应的世界坐标范围
-    val worldLeft = viewport.offsetX - (canvasSize.width / 2f) / viewport.scale
-    val worldRight = viewport.offsetX + (canvasSize.width / 2f) / viewport.scale
-    val worldTop = viewport.offsetY - (canvasSize.height / 2f) / viewport.scale
-    val worldBottom = viewport.offsetY + (canvasSize.height / 2f) / viewport.scale
-
-    // 对齐到网格
-    val startX = kotlin.math.floor(worldLeft / gridSpacing) * gridSpacing
-    val startY = kotlin.math.floor(worldTop / gridSpacing) * gridSpacing
-
-    var wx = startX
-    while (wx <= worldRight) {
-        var wy = startY
-        while (wy <= worldBottom) {
-            val sx = viewport.worldToScreenX(wx)
-            val sy = viewport.worldToScreenY(wy)
-            drawCircle(
-                color = dotColor,
-                radius = dotRadius,
-                center = Offset(sx, sy)
-            )
-            wy += gridSpacing
-        }
-        wx += gridSpacing
-    }
-}
-
-/**
- * 将线段两端沿连线方向收缩到节点边缘。
- *
- * 视觉上让边"从节点边缘出发，到节点边缘结束"，而不是从中心被圆形遮挡。
- *
- * @param r1 起点节点半径（像素）
- * @param r2 终点节点半径（像素）
- * @return 收缩后的 (start, end)
- */
-private fun shrinkLineToNodeEdges(
-    x1: Float, y1: Float,
-    x2: Float, y2: Float,
-    r1: Float, r2: Float
-): Pair<Offset, Offset> {
-    val dx = x2 - x1
-    val dy = y2 - y1
-    val dist = kotlin.math.hypot(dx, dy).coerceAtLeast(0.001f)
-    val ux = dx / dist  // 单位向量 x
-    val uy = dy / dist  // 单位向量 y
-    val startX = x1 + ux * r1
-    val startY = y1 + uy * r1
-    val endX = x2 - ux * r2
-    val endY = y2 - uy * r2
-    return Offset(startX, startY) to Offset(endX, endY)
-}
-
-/**
- * 绘制选中边的发光效果 + 流动虚线 + 流动光粒子。
- *
- * 视觉创新设计（四层叠加）：
- * 1. 外层光晕：14px 宽，关系色 alpha 0.18，营造发光感
- * 2. 中层主线：5px 宽，关系色渐变 alpha 1.0
- * 3. 顶层流动虚线：白色 alpha 0.85，dashPathEffect 动画，营造"能量流动"
- * 4. 流动光粒子：3 个发光小圆沿边路径运动，增强能量感
- *
- * @param phase 流动相位（每帧递减，负方向流动）
- */
-private fun DrawScope.drawSelectedEdgeGlow(
-    edge: GraphEdge,
-    nodeIndex: Map<Long, GraphNode>,
-    viewport: GraphViewport,
-    phase: Float,
-    nodeRadiusPx: Float,
-    selfNodeRadiusPx: Float,
-    eventNodeRadiusPx: Float
-) {
-    val a = nodeIndex[edge.sourceId] ?: return
-    val b = nodeIndex[edge.targetId] ?: return
-    val sx1 = viewport.worldToScreenX(a.x)
-    val sy1 = viewport.worldToScreenY(a.y)
-    val sx2 = viewport.worldToScreenX(b.x)
-    val sy2 = viewport.worldToScreenY(b.y)
-
-    val r1 = when {
-        a.isSelf -> selfNodeRadiusPx
-        a.isEvent -> eventNodeRadiusPx
-        else -> nodeRadiusPx
-    }
-    val r2 = when {
-        b.isSelf -> selfNodeRadiusPx
-        b.isEvent -> eventNodeRadiusPx
-        else -> nodeRadiusPx
-    }
-    val (start, end) = shrinkLineToNodeEdges(sx1, sy1, sx2, sy2, r1, r2)
-
-    val isSelfEdge = edge.id < 0L || edge.sourceId == -1L || edge.targetId == -1L
-    val relationColor = edge.relationType.color.toComposeColor(Color(0xFF8B5CF6L))
-    val selfGold = Color(0xFFFBBF24)
-    val tierColorA = Color(a.tier.colorValue)
-    val tierColorB = Color(b.tier.colorValue)
-
-    // 渐变色端点：事件边用事件类型色两端同色
-    val (colorA, colorB) = when {
-        isSelfEdge -> if (a.isSelf) selfGold to tierColorB else tierColorA to selfGold
-        edge.isEventRelation -> relationColor to relationColor
-        else -> relationColor to relationColor
-    }
-
-    // 1. 外层光晕（更宽更柔）
-    drawLine(
-        color = colorA.copy(alpha = 0.18f),
-        start = start,
-        end = end,
-        strokeWidth = 14f,
-        cap = StrokeCap.Round
-    )
-    // 2. 中层主线（渐变色）
-    drawLine(
-        brush = androidx.compose.ui.graphics.Brush.linearGradient(
-            colors = listOf(colorA, colorB),
-            start = start,
-            end = end
-        ),
-        start = start,
-        end = end,
-        strokeWidth = 5f,
-        cap = StrokeCap.Round
-    )
-    // 3. 顶层流动虚线（白色能量流；事件边用更细更柔的虚线，凸显其"轻量"属性）
-    val dashWidth = when {
-        edge.isEventRelation -> 6f
-        else -> 12f
-    }
-    val dashGap = when {
-        edge.isEventRelation -> 5f
-        else -> 8f
-    }
-    val flowWidth = when {
-        edge.isEventRelation -> 1.4f
-        else -> 2.2f
-    }
-    val flowAlpha = when {
-        edge.isEventRelation -> 0.75f
-        else -> 0.85f
-    }
-    drawLine(
-        color = Color.White.copy(alpha = flowAlpha),
-        start = start,
-        end = end,
-        strokeWidth = flowWidth,
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(dashWidth, dashGap), phase = phase),
-        cap = StrokeCap.Round
-    )
-
-    // 4. 流动光粒子：3 个发光小圆沿边路径运动
-    // 事件边粒子用事件类型色，强化类型识别
-    // phase 范围 [-1000, 0]，映射到 [0, 1] 的粒子位置 t
-    val particleColor = if (edge.isEventRelation) relationColor else Color.White
-    val particleProgress = ((-phase % 1000f) / 1000f).coerceIn(0f, 1f)
-    val particleCount = 3
-    for (i in 0 until particleCount) {
-        val t = ((particleProgress + i.toFloat() / particleCount) % 1f)
-        val px = start.x + (end.x - start.x) * t
-        val py = start.y + (end.y - start.y) * t
-        // 粒子发光（外层柔光 + 内层亮点）
-        drawCircle(
-            color = particleColor.copy(alpha = 0.25f),
-            radius = 6f,
-            center = Offset(px, py)
-        )
-        drawCircle(
-            color = particleColor.copy(alpha = 0.9f),
-            radius = 2.5f,
-            center = Offset(px, py)
-        )
-    }
-}
-
-/**
- * 高亮状态下绘制边标签。
- * 仅当 selectedNodeId 与该边相关 且 edge 为 manual 时绘制。
- *
- * 标签样式（对齐 HTML）：
- * - 白色圆角背景（rx=8，alpha 0.92）
- * - 文字 9sp（约 18px @2x），#4A4A4A
- * - 居中于边中点
- */
-private fun DrawScope.drawEdgeLabelIfHighlighted(
-    edge: GraphEdge,
-    nodeIndex: Map<Long, GraphNode>,
-    viewport: GraphViewport,
-    selectedNodeId: Long?,
-    textMeasurer: TextMeasurer
-) {
-    val sid = selectedNodeId ?: return
-    if (edge.sourceId != sid && edge.targetId != sid) return
-    val a = nodeIndex[edge.sourceId] ?: return
-    val b = nodeIndex[edge.targetId] ?: return
-    val label = edge.label?.takeIf { it.isNotBlank() } ?: edge.relationType.name.takeIf { it.isNotBlank() } ?: return
-
-    val midX = (viewport.worldToScreenX(a.x) + viewport.worldToScreenX(b.x)) / 2f
-    val midY = (viewport.worldToScreenY(a.y) + viewport.worldToScreenY(b.y)) / 2f
-
-    val textResult = textMeasurer.measure(
-        text = AnnotatedString(label),
-        style = androidx.compose.ui.text.TextStyle(
-            color = Color(0xFF4A4A4AL),
-            fontSize = 11.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
-        )
-    )
-    val textWidth = textResult.size.width.toFloat()
-    val textHeight = textResult.size.height.toFloat()
-    val padX = 8f
-    val padY = 3f
-    val bgLeft = midX - textWidth / 2f - padX
-    val bgTop = midY - textHeight / 2f - padY
-    val bgWidth = textWidth + padX * 2
-    val bgHeight = textHeight + padY * 2
-
-    drawRoundRect(
-        color = Color.White.copy(alpha = 0.92f),
-        topLeft = Offset(bgLeft, bgTop),
-        size = androidx.compose.ui.geometry.Size(bgWidth, bgHeight),
-        cornerRadius = androidx.compose.ui.geometry.CornerRadius(8f, 8f)
-    )
-    drawText(
-        textLayoutResult = textResult,
-        topLeft = Offset(midX - textWidth / 2f, midY - textHeight / 2f)
-    )
 }
 
 @Composable
@@ -899,9 +383,9 @@ private fun NodeLayer(
     val offsetX = viewport.offsetX
     val offsetY = viewport.offsetY
     val density = LocalDensity.current
-    val nodeRadiusDp = 20.dp
-    val selfNodeRadiusDp = 17.dp
-    val eventNodeRadiusDp = 18.dp
+    val nodeRadiusDp = GraphTokens.NodeRadiusDp
+    val selfNodeRadiusDp = GraphTokens.SelfNodeRadiusDp
+    val eventNodeRadiusDp = GraphTokens.EventNodeRadiusDp
     // 关键：radiusPx 必须用 density 把 dp 转 px，与 Box.size(radiusDp * 2) 保持一致。
     // 之前写死 26f（px），但 Box 尺寸是 26.dp（≈67px @density=2.6），
     // 导致 offset(sx - 26) 把节点中心放偏了 41px，与连线错位。
@@ -960,7 +444,7 @@ private fun NodeLayer(
  * 7. 头像（AsyncImage）或 placeholder（tier 色背景 + 首字母/"我"）
  *
  * "我"节点特殊处理：
- * - 外边框为金色（0xFFF59E0B）
+ * - 外边框为金色（[GraphTokens.SelfGold] = 0xFFFBBF24）
  * - 阴影更深（elevation 8dp）
  * - 头像 placeholder 显示"我"字
  * - 边框宽度 3dp（普通节点 2dp）
@@ -989,7 +473,7 @@ private fun NodeComposable(
     val alpha = if (isDimmed) 0.35f else 1f
     val context = LocalContext.current
     val tierColor = Color(node.tier.colorValue)
-    val selfGoldColor = Color(0xFFF59E0B)
+    val selfGoldColor = GraphTokens.SelfGold
     // 事件节点：用事件类型主色 + 智能匹配的事件类型图标
     // 注意：getEventTypeStyle 是 @Composable 函数，不能在 if 条件分支中调用
     // （Compose 调用位置追踪在条件分支中行为不一致），因此始终调用，仅在 isEvent 时使用返回值
@@ -1019,50 +503,13 @@ private fun NodeComposable(
         node.tier == IntimacyTier.FAMILY || node.tier == IntimacyTier.CLOSE
 
     // ── 节点光晕系统：4 类无限动画 ──
-    // 1. 高 tier(FAMILY/CLOSE) 呼吸光晕：alpha 在 0.2~0.55 之间正弦呼吸
-    val breathTransition = rememberInfiniteTransition(label = "node_breath")
-    val breathAlpha by breathTransition.animateFloat(
-        initialValue = 0.2f,
-        targetValue = 0.55f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "breath_alpha"
-    )
-
-    // 2. "我"节点金色脉冲光环：从节点边缘向外扩散并渐隐
-    val pulseTransition = rememberInfiniteTransition(label = "self_pulse")
-    val pulseScale by pulseTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.8f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1800, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "pulse_scale"
-    )
-    val pulseAlpha by pulseTransition.animateFloat(
-        initialValue = 0.6f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1800, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "pulse_alpha"
-    )
-
-    // 3. 选中节点旋转双色光环：双色弧线绕节点旋转
-    val ringTransition = rememberInfiniteTransition(label = "select_ring")
-    val ringRotation by ringTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2800, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "ring_rotation"
-    )
+    // 共享动画状态由 rememberNodeAnimations 提供，与 GalaxyCanvas 完全一致，
+    // 调整任一动画参数（时长/初值/终值）只需修改 NodeAnimations.kt 一处。
+    val animations = rememberNodeAnimations(labelPrefix = "node")
+    val breathAlpha by animations.breathAlpha
+    val pulseScale by animations.pulseScale
+    val pulseAlpha by animations.pulseAlpha
+    val ringRotation by animations.ringRotation
 
     // ── P2-2 交互反馈：拖拽状态追踪 ──
     // isDragging 在 onDragStart 时置 true，onDragEnd/onDragCancel 时置 false

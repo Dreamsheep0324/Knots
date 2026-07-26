@@ -26,8 +26,6 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PersonAdd
-import androidx.compose.material.icons.filled.PersonOutline
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,39 +53,52 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
-import com.tang.prm.ui.theme.SceneOrange
+import com.tang.prm.ui.theme.SectionAccentColors
+import com.tang.prm.ui.theme.icon
 
 internal val SectionIconSize = 36.dp
 internal val SectionIconInnerSize = 18.dp
 
 internal data class SectionStyle(val icon: ImageVector, val color: Color)
 
-internal val sectionStyles = mapOf(
-    "基本信息" to SectionStyle(Icons.Default.Person, Color(0xFF42A5F5)),
-    "关系" to SectionStyle(Icons.Default.FavoriteBorder, Color(0xFFE65100)),
-    "人物关系" to SectionStyle(Icons.Default.People, Color(0xFF0F766E)),
-    "重要日期" to SectionStyle(Icons.Default.CalendarToday, Color(0xFF66BB6A)),
-    "联系方式" to SectionStyle(Icons.Default.Phone, Color(0xFF4DD0E1)),
-    "位置信息" to SectionStyle(Icons.Default.LocationOn, Color(0xFF9575CD)),
-    "个人特征" to SectionStyle(Icons.Default.EmojiEmotions, Color(0xFFF43F5E)),
-    "简介" to SectionStyle(Icons.Default.EditNote, Color(0xFF64748B)),
-    "亲密度" to SectionStyle(Icons.Default.Favorite, SceneOrange)
+/**
+ * 表单分区类型枚举。
+ *
+ * 用枚举替代中文显示文案作为查找键，避免"重命名文案"和"漏改 sectionStyles 键"导致的图标静默丢失。
+ * 显示文案通过 [FormSection.title] 传入，查找键与文案解耦。
+ */
+internal enum class FormSectionType {
+    BASIC_INFO,
+    RELATIONSHIP,
+    PERSON_RELATION,
+    IMPORTANT_DATES,
+    CONTACT_INFO,
+    LOCATION,
+    PERSONAL_FEATURES,
+    NOTES,
+    INTIMACY
+}
+
+/** 各分区的图标与色调；查找键统一使用 [FormSectionType]，色值集中来源于 [SectionAccentColors]。 */
+internal val sectionStyles: Map<FormSectionType, SectionStyle> = mapOf(
+    FormSectionType.BASIC_INFO to SectionStyle(Icons.Default.Person, SectionAccentColors.basicInfo),
+    FormSectionType.RELATIONSHIP to SectionStyle(Icons.Default.FavoriteBorder, SectionAccentColors.relationship),
+    FormSectionType.PERSON_RELATION to SectionStyle(Icons.Default.People, SectionAccentColors.personRelation),
+    FormSectionType.IMPORTANT_DATES to SectionStyle(Icons.Default.CalendarToday, SectionAccentColors.importantDates),
+    FormSectionType.CONTACT_INFO to SectionStyle(Icons.Default.Phone, SectionAccentColors.contactInfo),
+    FormSectionType.LOCATION to SectionStyle(Icons.Default.LocationOn, SectionAccentColors.location),
+    FormSectionType.PERSONAL_FEATURES to SectionStyle(Icons.Default.EmojiEmotions, SectionAccentColors.personalFeatures),
+    FormSectionType.NOTES to SectionStyle(Icons.Default.EditNote, SectionAccentColors.notes),
+    FormSectionType.INTIMACY to SectionStyle(Icons.Default.Favorite, SectionAccentColors.intimacy)
 )
 
 internal data class IntimacyLevel(val range: IntRange, val name: String, val color: Color, val icon: ImageVector)
 
 internal val IntimacyLevels = com.tang.prm.domain.model.IntimacyTier.entries.map { tier ->
-    val color = Color(tier.colorValue)
-    val icon = when (tier) {
-        com.tang.prm.domain.model.IntimacyTier.NEW -> Icons.Default.PersonAdd
-        com.tang.prm.domain.model.IntimacyTier.ACQUAINTANCE -> Icons.Default.PersonOutline
-        com.tang.prm.domain.model.IntimacyTier.FRIEND -> Icons.Default.People
-        com.tang.prm.domain.model.IntimacyTier.CLOSE -> Icons.Default.Favorite
-        com.tang.prm.domain.model.IntimacyTier.FAMILY -> Icons.Default.FavoriteBorder
-    }
-    IntimacyLevel(tier.minScore..tier.maxScore, tier.label, color, icon)
+    IntimacyLevel(tier.minScore..tier.maxScore, tier.label, Color(tier.colorValue), tier.icon)
 }
 
 @Composable
@@ -126,8 +137,13 @@ internal fun AddContactProfileHeader(avatar: String?, onAvatarClick: () -> Unit)
 }
 
 @Composable
-internal fun FormSection(title: String, action: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val style = sectionStyles[title]
+internal fun FormSection(
+    type: FormSectionType,
+    title: String,
+    action: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val style = sectionStyles[type]
     AppCard(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -190,12 +206,13 @@ internal fun NotesField(value: String, onValueChange: (String) -> Unit) {
 }
 
 @Composable
-internal fun DatePickerField(label: String, value: String?, onValueChange: (String?) -> Unit, onClick: () -> Unit) {
+internal fun DatePickerField(label: String, value: Long?, onClick: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
         Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
-            value = value ?: "", onValueChange = onValueChange, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+            value = value?.let { DateUtils.formatDate(it) } ?: "", onValueChange = { /* readOnly，由 onClick 触发选择 */ },
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
             placeholder = { Text("请选择日期", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
             trailingIcon = { Icon(Icons.Default.CalendarToday, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             singleLine = true, readOnly = true, enabled = false, shape = RoundedCornerShape(12.dp),

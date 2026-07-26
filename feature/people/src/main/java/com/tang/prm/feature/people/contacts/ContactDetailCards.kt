@@ -145,7 +145,7 @@ private fun ContentSection(
 
 @Composable
 private fun EventCard(event: Event, eventTypes: List<CustomType>, onClick: () -> Unit) {
-    val typeLabel = event.customTypeName ?: getEventTypeLabel(event.type)
+    val typeLabel = event.customTypeName ?: event.type.displayName
     val customType = resolveEventCustomType(event, eventTypes)
     val accentColor: Color
     val icon: ImageVector
@@ -260,5 +260,3 @@ private fun ContentCard(onClick: () -> Unit, icon: ImageVector, iconColor: Color
         }
     }
 }
-
-internal fun getEventTypeLabel(type: EventType): String = type.displayName

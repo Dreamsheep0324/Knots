@@ -6,6 +6,10 @@ android {
     namespace = "com.tang.prm.feature.graph"
 }
 
+tasks.withType<Test> {
+    useJUnitPlatform()
+}
+
 dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:ui"))

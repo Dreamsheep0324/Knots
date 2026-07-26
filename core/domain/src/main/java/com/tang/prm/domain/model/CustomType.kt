@@ -3,13 +3,13 @@ package com.tang.prm.domain.model
 /**
  * 用户自定义类型条目。
  *
- * @param category 所属分类键，取值见 [CustomCategories]（如 "EVENT_TYPE" / "EMOTION"）
+ * @param category 所属分类，取值见 [CustomCategory]（如 [CustomCategory.EVENT_TYPE] / [CustomCategory.EMOTION]）
  * @param key 业务去重键（同 category 内唯一），用于程序比对；为空时以 [name] 为键
  * @param isDefault 是否为系统预置默认项（不可删除）
  */
 data class CustomType(
     val id: Long = 0,
-    val category: String,
+    val category: CustomCategory,
     val name: String,
     val key: String = "",
     val color: String? = null,
@@ -20,42 +20,64 @@ data class CustomType(
 )
 
 /**
- * Q-7 修复：CustomCategories 文档化。
+ * Q-9 修复：CustomCategory 改为枚举类。
  *
- * 自定义类型分类键的单一来源。所有常量用于 [CustomType.category] 字段，作为 custom_types 表的
- * 分组维度。新增分类时必须在此添加常量，避免散落字符串字面量。
+ * 自定义类型分类的单一来源。所有取值用于 [CustomType.category] 字段，作为 custom_types 表的
+ * 分组维度。新增分类时必须在此添加枚举值，编译期穷尽性检查可防止遗漏。
+ *
+ * **DB 兼容性**：数据库存储为 String（[CustomCategory.name]），由 [com.tang.prm.data.mapper.CustomTypeMapper]
+ * 与 [com.tang.prm.data.repository.CustomTypeRepositoryImpl] 在边界做转换。
+ * 现有 DB 数据无需迁移——枚举名与历史存储值完全一致。
  *
  * 调用方：ContactFormReferenceDataUseCase（关系/教育/爱好/习惯/饮食/技能）、
  * AddEventViewModel（事件类型/情绪/天气）、AddAnniversaryViewModel（纪念日类型）、
  * AddSubscriptionViewModel（订阅分类）、FootprintAggregationUseCase、
  * CleanCustomTypeUseCase、DeleteCustomTypeUseCase、ObserveEventsAggregateUseCase。
  *
- * 保留 object + const val 形式（而非改 enum）：数据库存储为 String，enum 会引入额外序列化，
- * 且当前 12 个分类无行为差异，不需要 enum 的方法绑定。
+ * `when (category)` 现在是 exhaustive：漏改分支会编译报错，消除 `else -> emptyList()` 兜底。
+ *
+ * @property displayName 用户可见的中文显示名（用于 UI 展示与日志可读性，不参与 DB 存储）
  */
-object CustomCategories {
+enum class CustomCategory(val displayName: String) {
     /** 事件自定义类型（如"聚餐"/"见面"之外的扩展类型） */
-    const val EVENT_TYPE = "EVENT_TYPE"
+    EVENT_TYPE("事件类型"),
+
     /** 事件情绪标签 */
-    const val EMOTION = "EMOTION"
+    EMOTION("情绪"),
+
     /** 事件天气标签 */
-    const val WEATHER = "WEATHER"
+    WEATHER("天气"),
+
     /** 联系人关系标签（如"同事"/"朋友"） */
-    const val RELATIONSHIP = "RELATIONSHIP"
+    RELATIONSHIP("关系"),
+
     /** 人物关系类型（此人物与其他人物的关系，如"配偶"/"父母"/"大学同学"） */
-    const val PERSON_RELATION = "PERSON_RELATION"
+    PERSON_RELATION("人物关系"),
+
     /** 纪念日自定义类型（如"生日"/"纪念日"之外的扩展类型） */
-    const val ANNIVERSARY_TYPE = "ANNIVERSARY_TYPE"
+    ANNIVERSARY_TYPE("纪念日类型"),
+
     /** 联系人教育背景（如"本科"/"硕士"） */
-    const val EDUCATION = "EDUCATION"
+    EDUCATION("教育背景"),
+
     /** 联系人爱好标签 */
-    const val HOBBY = "HOBBY"
+    HOBBY("爱好"),
+
     /** 联系人习惯标签 */
-    const val HABIT = "HABIT"
+    HABIT("习惯"),
+
     /** 联系人饮食偏好 */
-    const val DIET = "DIET"
+    DIET("饮食偏好"),
+
     /** 联系人技能标签 */
-    const val SKILL = "SKILL"
+    SKILL("技能"),
+
     /** 订阅自定义分类（如"娱乐"/"工具"） */
-    const val SUBSCRIPTION_CATEGORY = "SUBSCRIPTION_CATEGORY"
+    SUBSCRIPTION_CATEGORY("订阅分类");
+
+    companion object {
+        /** 安全转换：DB 脏数据兜底，未知字符串返回 null（由调用方按需过滤） */
+        fun fromNameOrNull(name: String?): CustomCategory? =
+            entries.firstOrNull { it.name == name }
+    }
 }

@@ -2,81 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues></ManuallySuppressedIssues>
   <CurrentIssues>
-    <ID>FunctionNaming:AppCard.kt$@Composable fun AppCard( modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(Dimens.cornerCard), color: Color = MaterialTheme.colorScheme.surface, border: BorderStroke = BorderStroke(1.dp, MaterialTheme.colorScheme.outline), shadowElevation: Dp = Dimens.elevationCard, onClick: (() -&gt; Unit)? = null, content: @Composable () -&gt; Unit )</ID>
-    <ID>FunctionNaming:AvatarCropDialog.kt$@Composable fun AvatarCropDialog( imagePath: String, onCropComplete: (String) -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:AvatarCropDialog.kt$@Composable private fun CropCanvas( imageBitmap: ImageBitmap, userScale: Float, userOffsetX: Float, userOffsetY: Float, onOffsetChange: (Float, Float) -&gt; Unit, onScaleChange: (Float, Float, Float) -&gt; Unit, onCanvasSizeChanged: (Float) -&gt; Unit )</ID>
-    <ID>FunctionNaming:AvatarCropDialog.kt$@Composable private fun CropDialogButtons( onReset: () -&gt; Unit, onCancel: () -&gt; Unit, onConfirm: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:AvatarCropDialog.kt$@Composable private fun CropDialogHeader()</ID>
-    <ID>FunctionNaming:Avatars.kt$@Composable fun ContactAvatar( avatar: String?, name: String, size: Dp = 48.dp, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:Avatars.kt$@Composable private fun FallbackAvatarBlock( initial: String, bg: Color, textStyle: TextStyle, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:ContactPickerDialog.kt$@Composable fun ContactPickerDialog( contacts: List&lt;com.tang.prm.domain.model.Contact&gt;, onDismiss: () -&gt; Unit, config: ContactPickerConfig = ContactPickerConfig(), onContactSelected: (com.tang.prm.domain.model.Contact) -&gt; Unit, selectedContacts: List&lt;com.tang.prm.domain.model.Contact&gt; = emptyList() )</ID>
-    <ID>FunctionNaming:ContactPickerDialog.kt$@Composable private fun ContactPickerEmptyState( emptyText: String, onCreateContact: (() -&gt; Unit)? )</ID>
-    <ID>FunctionNaming:ContactPickerDialog.kt$@Composable private fun ContactPickerItem( contact: com.tang.prm.domain.model.Contact, isSelected: Boolean, multiSelect: Boolean, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:ContactRelationshipBadge.kt$@Composable fun ContactRelationshipBadge( relationship: String?, bracketed: Boolean = false, color: Color, style: BadgeTextStyle = BadgeTextStyle.Default )</ID>
-    <ID>FunctionNaming:Dialogs.kt$@Composable fun AppConfirmDialog( title: String, text: String, confirmLabel: String = "确认", dismissLabel: String = "取消", onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, isDestructive: Boolean = false )</ID>
-    <ID>FunctionNaming:Dialogs.kt$@Composable fun DeleteConfirmDialog( title: String = "确认删除", message: String, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:Dialogs.kt$@Composable fun DiscardEditDialog( onDiscard: () -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:Dialogs.kt$@Composable private fun DialogButtonRow( confirmLabel: String, dismissLabel: String, isDestructive: Boolean, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:Dialogs.kt$@Composable private fun DialogIconBlock( isDestructive: Boolean, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:EmptyState.kt$@Composable fun EmptyState( icon: ImageVector, title: String, description: String = "", actionLabel: String = "", onAction: (() -&gt; Unit)? = null, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:FormComponents.kt$@Composable fun AppDatePicker( show: Boolean, onDismiss: () -&gt; Unit, onDateSelected: (Long) -&gt; Unit, initialDate: Long? = null, colors: DatePickerColors = DatePickerColors( confirmColor = MaterialTheme.colorScheme.primary, dismissColor = MaterialTheme.colorScheme.onSurfaceVariant ), labels: DatePickerLabels = DatePickerLabels(confirmText = "确定", dismissText = "取消") )</ID>
-    <ID>FunctionNaming:FormComponents.kt$@Composable fun DetailInfoRow( icon: ImageVector, label: String, value: String, iconColor: Color = MaterialTheme.colorScheme.primary, valueColor: Color = MaterialTheme.colorScheme.onSurface, maxLines: Int = 1 )</ID>
-    <ID>FunctionNaming:FormComponents.kt$@Composable fun DetailSection( title: String, accentColor: Color = MaterialTheme.colorScheme.primary, content: @Composable ColumnScope.() -&gt; Unit )</ID>
-    <ID>FunctionNaming:FormComponents.kt$@Composable fun FormScreenScaffold( title: String, onSaveClick: () -&gt; Unit, saveEnabled: Boolean = true, onBackClick: () -&gt; Unit, containerColor: Color = MaterialTheme.colorScheme.surface, snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }, content: @Composable (PaddingValues) -&gt; Unit )</ID>
-    <ID>FunctionNaming:FormComponents.kt$@Composable fun IconGradientSectionHeader( icon: ImageVector, iconColor: Color, title: String, action: String?, onActionClick: (() -&gt; Unit)?, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:FormComponents.kt$@Composable fun SectionCard( title: String, icon: ImageVector, iconTint: Color, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -&gt; Unit )</ID>
-    <ID>FunctionNaming:FormFields.kt$@Composable fun FormSection( label: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -&gt; Unit )</ID>
-    <ID>FunctionNaming:FormFields.kt$@Composable fun FormTextField( value: String, onValueChange: (String) -&gt; Unit, label: String, modifier: Modifier = Modifier, singleLine: Boolean = true, maxLines: Int = if (singleLine) 1 else 5, isError: Boolean = false, errorMessage: String = "", trailingIcon: @Composable (() -&gt; Unit)? = null )</ID>
-    <ID>FunctionNaming:GlassNavigation.kt$@Composable fun GlassBottomBar( items: List&lt;BottomNavItem&gt;, currentDestination: NavDestination?, onNavigate: (Any) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:GlassNavigation.kt$@Composable fun GlassNavItem( item: BottomNavItem, selected: Boolean, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:GlassNavigation.kt$@Composable fun GlassSideBar( items: List&lt;BottomNavItem&gt;, currentDestination: NavDestination?, onNavigate: (Any) -&gt; Unit, onSettingsClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:GlassNavigation.kt$@Composable private fun SideNavItem( item: BottomNavItem, selected: Boolean, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:GlassNavigation.kt$@Composable private fun SideNavSettingsItem(onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:HoloEffects.kt$@Composable fun CardCornerBrackets(color: Color)</ID>
-    <ID>FunctionNaming:HoloEffects.kt$@Composable fun CardScanLineOverlay(scanLineOffset: Float)</ID>
-    <ID>FunctionNaming:HoloEffects.kt$@Composable fun HoloCornerMarks(tintColor: Color)</ID>
-    <ID>FunctionNaming:HoloEffects.kt$@Composable fun HoloDataCell( label: String, value: String, valueColor: Color, tintColor: Color, labelColor: Color = MaterialTheme.colorScheme.onSurfaceVariant, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:HoloEffects.kt$@Composable fun HoloScanLine(scanLineOffset: Float, tintColor: Color)</ID>
-    <ID>FunctionNaming:HoloEffects.kt$@Composable fun HoloScanLineTexture(tintColor: Color)</ID>
-    <ID>FunctionNaming:HoloEffects.kt$@Composable private fun CornerMarks(length: Dp, thickness: Dp, offset: Dp, color: Color)</ID>
-    <ID>FunctionNaming:HolographicCard.kt$@Composable fun HolographicCardOverlay( isFlipped: Boolean, onFlip: () -&gt; Unit, onClose: () -&gt; Unit, modifier: Modifier = Modifier, config: HolographicConfig = HolographicConfig.default, frontContent: @Composable () -&gt; Unit, backContent: @Composable () -&gt; Unit )</ID>
-    <ID>FunctionNaming:HolographicCard.kt$@Composable private fun HolographicAnimationOffsets(config: HolographicConfig): HolographicOffsets</ID>
-    <ID>FunctionNaming:HolographicCard.kt$@Composable private fun HolographicCardAnimations( visible: Boolean, dismissRequested: Boolean, isFlipped: Boolean, config: HolographicConfig, onClose: () -&gt; Unit ): HolographicAnimState</ID>
-    <ID>FunctionNaming:HolographicCard.kt$@Composable private fun HolographicCardContent( config: HolographicConfig, onFlip: () -&gt; Unit, content: @Composable () -&gt; Unit )</ID>
-    <ID>FunctionNaming:HolographicCard.kt$@Composable private fun HolographicScanLineOverlay( offset: Float, color: Color )</ID>
-    <ID>FunctionNaming:HolographicCard.kt$@Composable private fun HolographicShimmerOverlay( offset: Float, color: Color )</ID>
-    <ID>FunctionNaming:PhotoSlot.kt$@Composable fun PhotoAddSlot( mode: PhotoSlotMode, label: String = "添加照片", onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:PhotoSlot.kt$@Composable fun PhotoSelectionArea( photos: List&lt;String&gt;, mode: PhotoSlotMode, maxCount: Int = Int.MAX_VALUE, onAdd: () -&gt; Unit, onRemove: (Int) -&gt; Unit, onPhotoClick: ((Int) -&gt; Unit)? = null )</ID>
-    <ID>FunctionNaming:PhotoSlot.kt$@Composable fun PhotoSlot( mode: PhotoSlotMode, photoUri: String, onRemove: (() -&gt; Unit)? = null, onClick: (() -&gt; Unit)? = null )</ID>
-    <ID>FunctionNaming:PhotoSlot.kt$@Composable private fun AvatarAddSlot(label: String, onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:PhotoSlot.kt$@Composable private fun AvatarPhotoSlot(photoUri: String, onClick: (() -&gt; Unit)?)</ID>
-    <ID>FunctionNaming:PhotoSlot.kt$@Composable private fun PhotoRemoveButton( onRemove: () -&gt; Unit, modifier: Modifier = Modifier, iconSize: Dp = 14.dp )</ID>
-    <ID>FunctionNaming:PhotoSlot.kt$@Composable private fun PolaroidAddSlot(label: String, onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:PhotoSlot.kt$@Composable private fun PolaroidPhotoSlot(photoUri: String, onRemove: (() -&gt; Unit)?, onClick: (() -&gt; Unit)?)</ID>
-    <ID>FunctionNaming:PhotoSlot.kt$@Composable private fun ThumbnailAddSlot(label: String, onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:PhotoSlot.kt$@Composable private fun ThumbnailPhotoSlot(photoUri: String, onRemove: (() -&gt; Unit)?, onClick: (() -&gt; Unit)?)</ID>
-    <ID>FunctionNaming:SearchBar.kt$@Composable fun SearchBar( query: String, onQueryChange: (String) -&gt; Unit, modifier: Modifier = Modifier, placeholder: String = "搜索", focusRequester: FocusRequester? = null, autoFocus: Boolean = false )</ID>
-    <ID>FunctionNaming:SearchBar.kt$@Composable internal fun SearchTextFieldInternal( query: String, onQueryChange: (String) -&gt; Unit, modifier: Modifier, placeholder: String, shape: Shape, containerColor: Color, shadowElevation: Dp, textFieldModifier: Modifier, focusRequester: FocusRequester?, iconTint: Color, textStyle: TextStyle, placeholderTextStyle: TextStyle, placeholderColor: Color, clearButton: (@Composable () -&gt; Unit)? )</ID>
-    <ID>FunctionNaming:SectionHeader.kt$@Composable fun FormSectionLabel( icon: ImageVector, label: String, color: Color, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:SectionHeader.kt$@Composable fun SectionHeader( title: String, modifier: Modifier = Modifier, action: @Composable (() -&gt; Unit)? = null )</ID>
-    <ID>FunctionNaming:SectionHeader.kt$@Composable fun SimpleSectionLabel( title: String, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:SectionHeader.kt$@Composable fun TerminalSectionHeader( title: String, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:SegmentedToggleButton.kt$@Composable fun &lt;T&gt; SegmentedToggleButton( options: List&lt;SegmentedOption&lt;T&gt;&gt;, selectedKey: T, onSelectionChange: (T) -&gt; Unit, modifier: Modifier = Modifier, showLabel: Boolean = false )</ID>
-    <ID>FunctionNaming:SignalProgress.kt$@Composable fun SignalProgress( value: Int, maxValue: Int, color: Color, modifier: Modifier = Modifier, style: SignalProgressStyle = SignalProgressStyle.Linear, strokeWidth: Float = 3f )</ID>
-    <ID>FunctionNaming:SignalProgress.kt$@Composable private fun DrawBarsProgress(value: Int, maxValue: Int, color: Color, modifier: Modifier)</ID>
-    <ID>FunctionNaming:SignalProgress.kt$@Composable private fun DrawLinearProgress(progress: Float, color: Color, modifier: Modifier)</ID>
-    <ID>FunctionNaming:SignalProgress.kt$@Composable private fun DrawRadialProgress(progress: Float, color: Color, modifier: Modifier, strokeWidth: Float)</ID>
-    <ID>FunctionNaming:TabletSearchBar.kt$@Composable fun TabletSearchBar( query: String, onQueryChange: (String) -&gt; Unit, modifier: Modifier = Modifier, placeholder: String = "搜索" )</ID>
-    <ID>FunctionNaming:TagSelector.kt$@Composable fun AddTypeDialog( title: String, onDismiss: () -&gt; Unit, onConfirm: (String, String?, String?) -&gt; Unit, showIconPicker: Boolean = false )</ID>
-    <ID>FunctionNaming:TagSelector.kt$@Composable fun DeleteTypeDialog( typeName: String, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:TagSelector.kt$@Composable private fun ColorPickerGrid( options: List&lt;String&gt;, selected: String?, onSelect: (String?) -&gt; Unit )</ID>
-    <ID>FunctionNaming:TagSelector.kt$@Composable private fun GridRow(items: List&lt;String&gt;, columns: Int, content: @Composable (String) -&gt; Unit)</ID>
-    <ID>FunctionNaming:TagSelector.kt$@Composable private fun IconPickerGrid( options: List&lt;String&gt;, selected: String?, onSelect: (String?) -&gt; Unit )</ID>
-    <ID>FunctionNaming:TagSelector.kt$@Composable private fun TagSelectorDialogs( isAddVisible: Boolean, addDialogTitle: String, showIconPicker: Boolean, onAddDismiss: () -&gt; Unit, onAddConfirm: (String, String?, String?) -&gt; Unit, deleteTarget: CustomType?, onDeleteDismiss: () -&gt; Unit, onDeleteConfirm: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:TagSelector.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun TagSelector( config: TagSelectorConfig, availableItems: List&lt;CustomType&gt;, selectedItems: List&lt;String&gt;, callbacks: TagSelectorCallbacks, showAddDialog: Boolean = false )</ID>
-    <ID>FunctionNaming:TagSelector.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun TagChipList( items: List&lt;CustomType&gt;, selectedItems: List&lt;String&gt;, mode: TagSelectorMode, emptyText: String, showAddButton: Boolean, iconResolver: ((String) -&gt; ImageVector?)?, onSelectionChange: (List&lt;String&gt;) -&gt; Unit, onAddClick: () -&gt; Unit, onDeleteRequest: (CustomType) -&gt; Unit )</ID>
-    <ID>FunctionNaming:Theme.kt$@Composable fun TangTheme( darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -&gt; Unit )</ID>
-    <ID>FunctionNaming:densityfix.kt$@Composable fun FixedDensityProvider( context: Context, content: @Composable () -&gt; Unit )</ID>
     <ID>LongMethod:AvatarCropDialog.kt$@Composable fun AvatarCropDialog( imagePath: String, onCropComplete: (String) -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
     <ID>LongMethod:TagSelector.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun TagChipList( items: List&lt;CustomType&gt;, selectedItems: List&lt;String&gt;, mode: TagSelectorMode, emptyText: String, showAddButton: Boolean, iconResolver: ((String) -&gt; ImageVector?)?, onSelectionChange: (List&lt;String&gt;) -&gt; Unit, onAddClick: () -&gt; Unit, onDeleteRequest: (CustomType) -&gt; Unit )</ID>
     <ID>LongParameterList:FormFields.kt$( value: String, onValueChange: (String) -&gt; Unit, label: String, modifier: Modifier = Modifier, singleLine: Boolean = true, maxLines: Int = if (singleLine) 1 else 5, isError: Boolean = false, errorMessage: String = "", trailingIcon: @Composable (() -&gt; Unit)? = null )</ID>
@@ -98,16 +23,16 @@
     <ID>MaxLineLength:ContactPickerDialog.kt$Text(contact.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)</ID>
     <ID>MaxLineLength:ContactPickerDialog.kt$modifier = Modifier.size(56.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint), CircleShape)</ID>
     <ID>MaxLineLength:Dialogs.kt$if (isDestructive) MaterialTheme.colorScheme.error.copy(alpha = 0.1f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)</ID>
-    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = "#FF5733", icon = null, isDefault = false)</ID>
-    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = "invalid", icon = null, isDefault = false)</ID>
-    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = null, icon = "Restaurant", isDefault = false)</ID>
-    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = null, icon = null, isDefault = false)</ID>
-    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "MEETUP", key = "other_key", color = null, icon = null, isDefault = false)</ID>
-    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "其他", key = "OTHER", color = null, icon = null, isDefault = false)</ID>
-    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "聚餐", key = "other", color = null, icon = null, isDefault = false)</ID>
-    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "自定义", key = "MEETUP", color = null, icon = null, isDefault = false)</ID>
-    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "自定义", key = "OTHER", color = "#00FF00", icon = null, isDefault = false)</ID>
-    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategories.EVENT_TYPE, name = "自定义活动", key = "OTHER", color = null, icon = "Flight", isDefault = false)</ID>
+    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = "#FF5733", icon = null, isDefault = false)</ID>
+    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = "invalid", icon = null, isDefault = false)</ID>
+    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = null, icon = "Restaurant", isDefault = false)</ID>
+    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "MEETUP", key = "MEETUP", color = null, icon = null, isDefault = false)</ID>
+    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "MEETUP", key = "other_key", color = null, icon = null, isDefault = false)</ID>
+    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "其他", key = "OTHER", color = null, icon = null, isDefault = false)</ID>
+    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "聚餐", key = "other", color = null, icon = null, isDefault = false)</ID>
+    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "自定义", key = "MEETUP", color = null, icon = null, isDefault = false)</ID>
+    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "自定义", key = "OTHER", color = "#00FF00", icon = null, isDefault = false)</ID>
+    <ID>MaxLineLength:EventTypeStyleCoreTest.kt$EventTypeStyleCoreTest$val customType = CustomType(category = CustomCategory.EVENT_TYPE, name = "自定义活动", key = "OTHER", color = null, icon = "Flight", isDefault = false)</ID>
     <ID>MaxLineLength:FormComponents.kt$Box</ID>
     <ID>MaxLineLength:FormComponents.kt$Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)</ID>
     <ID>MaxLineLength:FormComponents.kt$Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)</ID>

@@ -36,6 +36,7 @@ import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.ui.theme.*
 import com.tang.prm.ui.components.TabletSearchBar
+import com.tang.prm.ui.components.contactInitial
 import com.tang.prm.ui.animation.primitives.staggeredAppear
 
 /**
@@ -375,7 +376,7 @@ private fun ContactTabletCard(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = contact.name.firstOrNull()?.toString() ?: "?",
+                            text = contactInitial(contact.name),
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Black,
                             color = Color.White.copy(alpha = 0.95f)

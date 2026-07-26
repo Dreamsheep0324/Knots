@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.ui.components.TagSelector
 import com.tang.prm.ui.components.TagSelectorCallbacks
@@ -27,9 +28,9 @@ class TagSelectorTest {
     val composeTestRule = createComposeRule()
 
     private val testTags = listOf(
-        CustomType(id = 1, category = "TEST", name = "朋友"),
-        CustomType(id = 2, category = "TEST", name = "同事"),
-        CustomType(id = 3, category = "TEST", name = "家人")
+        CustomType(id = 1, category = CustomCategory.RELATIONSHIP, name = "朋友"),
+        CustomType(id = 2, category = CustomCategory.RELATIONSHIP, name = "同事"),
+        CustomType(id = 3, category = CustomCategory.RELATIONSHIP, name = "家人")
     )
 
     @Test

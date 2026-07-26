@@ -2,7 +2,7 @@ package com.tang.prm.feature.subscription.subscription
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
-import com.tang.prm.domain.model.CustomCategories
+import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.model.SubscriptionCycle
 import com.tang.prm.domain.model.SubscriptionStatus
@@ -38,7 +38,7 @@ class AddSubscriptionViewModelTest {
         subscriptionRepository = mockk()
         customTypeRepository = mockk()
 
-        every { customTypeRepository.getTypesByCategory(CustomCategories.SUBSCRIPTION_CATEGORY) } returns flowOf(emptyList())
+        every { customTypeRepository.getTypesByCategory(CustomCategory.SUBSCRIPTION_CATEGORY) } returns flowOf(emptyList())
         coEvery { subscriptionRepository.insertSubscription(any()) } returns 1L
         coEvery { subscriptionRepository.updateSubscription(any()) } returns Unit
         coEvery { subscriptionRepository.getSubscriptionById(any()) } returns null
