@@ -4,6 +4,14 @@ plugins {
 
 android {
     namespace = "com.tang.prm.feature.recipes"
+    defaultConfig {
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    testOptions {
+        unitTests {
+            isReturnDefaultValues = true
+        }
+    }
 }
 
 dependencies {
@@ -11,4 +19,15 @@ dependencies {
     implementation(project(":core:ui"))
 
     implementation(libs.coil.compose)
+
+    // Test
+    testImplementation(libs.junit.jupiter.params)
+
+    // Android Test
+    androidTestImplementation(libs.bundles.android.test)
+    androidTestImplementation(platform(libs.compose.bom))
+}
+
+tasks.withType<Test> {
+    useJUnitPlatform()
 }

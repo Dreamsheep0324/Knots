@@ -171,16 +171,8 @@ private fun ChannelProgressBar(channel: ChannelDef, signalStrength: Int) {
     )
 }
 
-/** 频道信号 4 格条（Q-15 修复），委托 SignalProgress Bars 样式。 */
-@Composable
-private fun ChannelSignalBars(channel: ChannelDef, signalStrength: Int) {
-    SignalProgress(
-        value = signalStrength,
-        maxValue = MAX_SIGNAL_STRENGTH,
-        color = channel.color,
-        style = SignalProgressStyle.Bars
-    )
-}
+// #7 修复：ChannelSignalBars 已删除——与 ChannelProgressBar 表达相同信号强度数据，
+// 视觉冗余。保留 ChannelProgressBar（Linear 样式），右上角 Surface 数值徽章已提供精确数值。
 
 @Composable
 private fun GlassChannelItem(
@@ -256,10 +248,10 @@ private fun GlassChannelItem(
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(6.dp))
+                // #7 修复：移除冗余的 ChannelSignalBars（与 ChannelProgressBar 表达相同信号强度数据）。
+                // 右上角已有数值徽章，底部仅保留 Linear 进度条作为视觉补充，避免视觉噪声与维护负担。
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ChannelProgressBar(channel = channel, signalStrength = signalStrength)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    ChannelSignalBars(channel = channel, signalStrength = signalStrength)
                 }
             }
 

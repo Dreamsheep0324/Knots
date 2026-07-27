@@ -50,6 +50,7 @@ import com.tang.prm.feature.circle.navigation.circleGraph
 import com.tang.prm.feature.divination.navigation.divinationGraph
 import com.tang.prm.feature.events.navigation.eventsGraph
 import com.tang.prm.feature.gifts.navigation.giftsGraph
+import com.tang.prm.feature.graph.GraphPreviewCard
 import com.tang.prm.feature.graph.navigation.graphGraph
 import com.tang.prm.feature.home.navigation.homeGraph
 import com.tang.prm.feature.people.navigation.peopleGraph
@@ -189,7 +190,15 @@ fun TangNavHost(
                     popEnterTransition = transitions.popEnterTransition,
                     popExitTransition = transitions.popExitTransition
                 ) {
-                    homeGraph(navController, isTabletLayout)
+                    homeGraph(
+                        navController = navController,
+                        isTabletLayout = isTabletLayout,
+                        // #1 修复：通过 Composable lambda 注入 GraphPreviewCard，
+                        // 解除 :feature:home 对 :feature:graph 的直接依赖
+                        forceGraphPreview = { onContactClick ->
+                            GraphPreviewCard(onContactClick = onContactClick)
+                        }
+                    )
                     giftsGraph(navController)
                     reflectGraph(navController, isTabletLayout)
                     circleGraph(navController)
@@ -216,7 +225,13 @@ fun TangNavHost(
                 popEnterTransition = transitions.popEnterTransition,
                 popExitTransition = transitions.popExitTransition
             ) {
-                homeGraph(navController, isTabletLayout)
+                homeGraph(
+                    navController = navController,
+                    isTabletLayout = isTabletLayout,
+                    forceGraphPreview = { onContactClick ->
+                        GraphPreviewCard(onContactClick = onContactClick)
+                    }
+                )
                 giftsGraph(navController)
                 reflectGraph(navController)
                 circleGraph(navController)

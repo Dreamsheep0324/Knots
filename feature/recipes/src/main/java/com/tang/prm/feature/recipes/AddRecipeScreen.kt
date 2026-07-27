@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BreakfastDining
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.LocalDining
@@ -36,7 +35,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,7 +49,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -82,6 +79,7 @@ fun AddRecipeScreen(
     viewModel: AddRecipeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val data = uiState.data
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var showContactPicker by remember { mutableStateOf(false) }
@@ -89,8 +87,15 @@ fun AddRecipeScreen(
     LaunchedEffect(recipeId) {
         if (recipeId != 0L) viewModel.loadForEdit(recipeId)
     }
-    LaunchedEffect(uiState.isSaved) {
-        if (uiState.isSaved) navController.popBackStack()
+    // #9 修复：通过事件流订阅 ViewModel 一次性事件，原 uiState.isSaved 会因不重置而误触发。
+    LaunchedEffect(Unit) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is AddRecipeEvent.Saved -> navController.popBackStack()
+                is AddRecipeEvent.Error -> scope.launch { snackbarHostState.showSnackbar(event.message) }
+                is AddRecipeEvent.TagChanged -> { /* 标签列表由 Flow 自动刷新，无需额外动作 */ }
+            }
+        }
     }
 
     val photoPicker = rememberPhotoPickerLauncher(
@@ -102,9 +107,9 @@ fun AddRecipeScreen(
     }
 
     if (showContactPicker) {
-        val selectedContacts = uiState.availableContacts.filter { it.id in uiState.selectedContactIds }
+        val selectedContacts = data.availableContacts.filter { it.id in data.selectedContactIds }
         ContactPickerDialog(
-            contacts = uiState.availableContacts,
+            contacts = data.availableContacts,
             onDismiss = { showContactPicker = false },
             config = ContactPickerConfig(title = "关联人物", subtitle = "选择喜欢这道菜的人", multiSelect = true),
             onContactSelected = { viewModel.toggleContact(it.id) },
@@ -113,14 +118,9 @@ fun AddRecipeScreen(
     }
 
     FormScreenScaffold(
-        title = if (uiState.isEditing) "编辑菜谱" else "新建菜谱",
-        onSaveClick = {
-            viewModel.save(
-                onSuccess = { navController.popBackStack() },
-                onError = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
-            )
-        },
-        saveEnabled = uiState.title.isNotBlank(),
+        title = if (data.isEditing) "编辑菜谱" else "新建菜谱",
+        onSaveClick = { viewModel.save() },
+        saveEnabled = data.title.isNotBlank(),
         onBackClick = { navController.popBackStack() },
         containerColor = MaterialTheme.colorScheme.surface,
         snackbarHostState = snackbarHostState
@@ -130,19 +130,19 @@ fun AddRecipeScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            item(key = "title") { TitleSection(uiState, viewModel) }
-            item(key = "description") { DescriptionSection(uiState, viewModel) }
-            item(key = "cuisine_difficulty") { CuisineDifficultySection(uiState, viewModel) }
-            item(key = "time_servings") { TimeServingsSection(uiState, viewModel) }
-            item(key = "photos") { PhotosSection(uiState, viewModel, photoPicker) }
-            item(key = "ingredients") { IngredientsSection(uiState, viewModel) }
-            item(key = "steps") { StepsSection(uiState, viewModel) }
+            item(key = "title") { TitleSection(data, viewModel) }
+            item(key = "description") { DescriptionSection(data, viewModel) }
+            item(key = "cuisine_difficulty") { CuisineDifficultySection(data, viewModel) }
+            item(key = "time_servings") { TimeServingsSection(data, viewModel) }
+            item(key = "photos") { PhotosSection(data, viewModel, photoPicker) }
+            item(key = "ingredients") { IngredientsSection(data, viewModel) }
+            item(key = "steps") { StepsSection(data, viewModel) }
             item(key = "contacts") {
-                ContactsSection(uiState, viewModel, onShowContactPicker = { showContactPicker = true })
+                ContactsSection(data, viewModel, onShowContactPicker = { showContactPicker = true })
             }
-            item(key = "tags") { TagsSection(uiState, viewModel) }
-            item(key = "rating") { RatingSection(uiState, viewModel) }
-            item(key = "notes") { NotesSection(uiState, viewModel) }
+            item(key = "tags") { TagsSection(data, viewModel) }
+            item(key = "rating") { RatingSection(data, viewModel) }
+            item(key = "notes") { NotesSection(data, viewModel) }
             item(key = "bottom_spacer") { Spacer(modifier = Modifier.height(32.dp)) }
         }
     }
@@ -154,7 +154,7 @@ fun AddRecipeScreen(
 
 @Composable
 private fun TitleSection(
-    state: AddRecipeUiState,
+    state: AddRecipeDataState,
     viewModel: AddRecipeViewModel
 ) {
     SectionCard(title = "菜名", icon = Icons.Default.LocalDining, iconTint = SignalElectric) {
@@ -164,21 +164,16 @@ private fun TitleSection(
             modifier = Modifier.fillMaxWidth(),
             placeholder = { Text("给这道菜起个名字", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)) },
             singleLine = true,
-            isError = state.titleError != null,
-            supportingText = {
-                state.titleError?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                }
-            },
+            isError = false,
             shape = RoundedCornerShape(12.dp),
-            colors = recipeFieldColors()
+            colors = RecipeFieldColors()
         )
     }
 }
 
 @Composable
 private fun DescriptionSection(
-    state: AddRecipeUiState,
+    state: AddRecipeDataState,
     viewModel: AddRecipeViewModel
 ) {
     SectionCard(title = "简介", icon = Icons.Default.Edit, iconTint = SignalElectric) {
@@ -189,14 +184,14 @@ private fun DescriptionSection(
             placeholder = { Text("简单描述这道菜的特色...", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)) },
             minLines = 3,
             shape = RoundedCornerShape(12.dp),
-            colors = recipeFieldColors()
+            colors = RecipeFieldColors()
         )
     }
 }
 
 @Composable
 private fun CuisineDifficultySection(
-    state: AddRecipeUiState,
+    state: AddRecipeDataState,
     viewModel: AddRecipeViewModel
 ) {
     SectionCard(title = "菜系与难度", icon = Icons.Default.RestaurantMenu, iconTint = SignalAmber) {
@@ -217,7 +212,7 @@ private fun CuisineDifficultySection(
                     placeholder = { Text("请输入菜系", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
-                    colors = recipeFieldColors()
+                    colors = RecipeFieldColors()
                 )
                 CuisineQuickSelector(
                     selected = state.cuisine,
@@ -244,7 +239,7 @@ private fun CuisineDifficultySection(
 
 @Composable
 private fun TimeServingsSection(
-    state: AddRecipeUiState,
+    state: AddRecipeDataState,
     viewModel: AddRecipeViewModel
 ) {
     SectionCard(title = "时间与份数", icon = Icons.Default.Timer, iconTint = SignalGreen) {
@@ -252,25 +247,27 @@ private fun TimeServingsSection(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // #26 修复：cookingTime 改为 Int?，UI 层做 toString/空值显示。
             OutlinedTextField(
-                value = state.cookingTime,
+                value = state.cookingTime?.toString() ?: "",
                 onValueChange = viewModel::updateCookingTime,
                 modifier = Modifier.weight(1f),
                 placeholder = { Text("时间(分钟)", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)) },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                colors = recipeFieldColors()
+                colors = RecipeFieldColors()
             )
+            // #26 修复：servings 改为 Int?，与详情页保持一致。
             OutlinedTextField(
-                value = state.servings,
+                value = state.servings?.toString() ?: "",
                 onValueChange = viewModel::updateServings,
                 modifier = Modifier.weight(1f),
                 placeholder = { Text("份数", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)) },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                colors = recipeFieldColors()
+                colors = RecipeFieldColors()
             )
         }
     }
@@ -278,7 +275,7 @@ private fun TimeServingsSection(
 
 @Composable
 private fun PhotosSection(
-    state: AddRecipeUiState,
+    state: AddRecipeDataState,
     viewModel: AddRecipeViewModel,
     photoPicker: ManagedPhotoPickerLauncher
 ) {
@@ -295,7 +292,7 @@ private fun PhotosSection(
 
 @Composable
 private fun IngredientsSection(
-    state: AddRecipeUiState,
+    state: AddRecipeDataState,
     viewModel: AddRecipeViewModel
 ) {
     SectionCard(title = "食材", icon = Icons.Default.BreakfastDining, iconTint = SignalAmber) {
@@ -327,7 +324,7 @@ private fun IngredientsSection(
 
 @Composable
 private fun StepsSection(
-    state: AddRecipeUiState,
+    state: AddRecipeDataState,
     viewModel: AddRecipeViewModel
 ) {
     SectionCard(title = "步骤", icon = Icons.Default.RestaurantMenu, iconTint = SignalGreen) {
@@ -341,14 +338,14 @@ private fun StepsSection(
                     onRemove = { viewModel.removeStep(index) }
                 )
             }
-            AddStepButton(onClick = viewModel::addStep)
+            AddRowButton(text = "添加步骤", onClick = viewModel::addStep)
         }
     }
 }
 
 @Composable
 private fun ContactsSection(
-    state: AddRecipeUiState,
+    state: AddRecipeDataState,
     viewModel: AddRecipeViewModel,
     onShowContactPicker: () -> Unit
 ) {
@@ -364,7 +361,7 @@ private fun ContactsSection(
 
 @Composable
 private fun TagsSection(
-    state: AddRecipeUiState,
+    state: AddRecipeDataState,
     viewModel: AddRecipeViewModel
 ) {
     SectionCard(title = "标签", icon = Icons.Default.Sell, iconTint = SignalPurple) {
@@ -380,7 +377,7 @@ private fun TagsSection(
 
 @Composable
 private fun RatingSection(
-    state: AddRecipeUiState,
+    state: AddRecipeDataState,
     viewModel: AddRecipeViewModel
 ) {
     SectionCard(title = "评分", icon = Icons.Default.StarRate, iconTint = SignalAmber) {
@@ -393,7 +390,7 @@ private fun RatingSection(
 
 @Composable
 private fun NotesSection(
-    state: AddRecipeUiState,
+    state: AddRecipeDataState,
     viewModel: AddRecipeViewModel
 ) {
     SectionCard(title = "笔记", icon = Icons.Default.AutoAwesome, iconTint = SignalPurple) {
@@ -404,56 +401,10 @@ private fun NotesSection(
             placeholder = { Text("记录烹饪心得、注意事项...", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)) },
             minLines = 3,
             shape = RoundedCornerShape(12.dp),
-            colors = recipeFieldColors()
+            colors = RecipeFieldColors()
         )
     }
 }
 
-// ─────────────────────────────────────────────────────────────────
-// 添加步骤按钮
-// ─────────────────────────────────────────────────────────────────
-
-@Composable
-private fun AddStepButton(onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(40.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
-            .clickable(onClick = onClick),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            Icons.Default.Add,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(16.dp)
-        )
-        Spacer(modifier = Modifier.width(4.dp))
-        Text(
-            text = "添加步骤",
-            style = MaterialTheme.typography.labelLarge,
-            fontSize = 13.sp,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.SemiBold
-        )
-    }
-}
-
-// ─────────────────────────────────────────────────────────────────
-// 公共：表单字段颜色
-// ─────────────────────────────────────────────────────────────────
-
-@Composable
-private fun recipeFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = MaterialTheme.colorScheme.primary,
-    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-    focusedContainerColor = MaterialTheme.colorScheme.surface,
-    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-    cursorColor = MaterialTheme.colorScheme.primary,
-    focusedLabelColor = MaterialTheme.colorScheme.primary,
-    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    errorBorderColor = MaterialTheme.colorScheme.error
-)
+// AddStepButton 已合并到 AddRecipeComponents.AddRowButton（#27 修复：与「添加食材」按钮统一实现）。
+// recipeFieldColors() 已合并到 RecipeFormDefaults.RecipeFieldColors()（#8/#21 修复）。

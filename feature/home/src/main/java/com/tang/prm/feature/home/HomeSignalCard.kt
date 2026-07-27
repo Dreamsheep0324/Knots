@@ -2,7 +2,10 @@
 
 package com.tang.prm.feature.home
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +55,7 @@ import com.tang.prm.ui.components.SignalProgressStyle
 import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.core.rememberIsResumed
 import com.tang.prm.ui.animation.core.rememberPausableInfiniteFloatLoop
+import com.tang.prm.ui.animation.primitives.pausableDelay
 import com.tang.prm.ui.animation.primitives.rememberBlinkingAlpha
 import com.tang.prm.ui.animation.primitives.rememberBreathingPulse
 import com.tang.prm.ui.theme.GridLine
@@ -92,7 +96,9 @@ internal fun IncomingSignalCard(
     // Q-6/C-1 修复：品牌文案提取为 HOME_TAGLINE 常量，与 HomeTabletJournal 共用
     val fullText = HOME_TAGLINE
     var displayedText by remember { mutableStateOf("") }
-    var textAlpha by remember { mutableStateOf(0f) }
+    // #17 修复：打字机淡入/淡出从 11 步手动插值改为 Animatable，动画更平滑，
+    // 状态更新从 11 次降到 1 次。配合 isResumed 检查保留 Lifecycle 感知（切后台不推进）。
+    val textAlpha = remember { Animatable(0f) }
     var typewriterDone by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -104,7 +110,8 @@ internal fun IncomingSignalCard(
             if (!isResumed) { kotlinx.coroutines.delay(100); continue }
             displayedText = ""
             typewriterDone = false
-            for (a in 0..10) { textAlpha = a / 10f; pausableDelay(30) { isResumed } }
+            // 淡入：330ms (原 11 步 × 30ms)
+            textAlpha.animateTo(1f, tween(330, easing = LinearEasing))
             fullText.forEachIndexed { index, char ->
                 val baseDelay = 160L
                 val randomExtra = (0..120).random().toLong()
@@ -120,7 +127,8 @@ internal fun IncomingSignalCard(
             pausableDelay(300) { isResumed }
             typewriterDone = true
             pausableDelay(5000) { isResumed }
-            for (a in 10 downTo 0) { textAlpha = a / 10f; pausableDelay(50) { isResumed } }
+            // 淡出：550ms (原 11 步 × 50ms)
+            textAlpha.animateTo(0f, tween(550, easing = LinearEasing))
             pausableDelay(800) { isResumed }
         }
     }
@@ -184,13 +192,13 @@ internal fun IncomingSignalCard(
             Spacer(modifier = Modifier.height(14.dp))
 
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                Text("「", fontFamily = PixelFontFamily, fontSize = 14.sp, color = SignalPurple.copy(alpha = textAlpha * 0.6f))
+                Text("「", fontFamily = PixelFontFamily, fontSize = 14.sp, color = SignalPurple.copy(alpha = textAlpha.value * 0.6f))
                 Spacer(modifier = Modifier.width(2.dp))
                 Text(
                     displayedText,
                     fontFamily = PixelFontFamily,
                     fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = textAlpha),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = textAlpha.value),
                     lineHeight = 20.sp,
                     modifier = Modifier
                         .weight(1f)
@@ -204,7 +212,7 @@ internal fun IncomingSignalCard(
                     Box(modifier = Modifier.width(2.dp).height(16.dp).background(SignalPurple.copy(alpha = cursorAlpha)))
                 }
                 Spacer(modifier = Modifier.width(2.dp))
-                Text("」", fontFamily = PixelFontFamily, fontSize = 14.sp, color = SignalPurple.copy(alpha = textAlpha * 0.6f))
+                Text("」", fontFamily = PixelFontFamily, fontSize = 14.sp, color = SignalPurple.copy(alpha = textAlpha.value * 0.6f))
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -266,24 +274,7 @@ private fun StatGauge(value: Int, label: String, color: Color, icon: ImageVector
     }
 }
 
-/**
- * B-3 修复：可暂停的 delay——以 50ms 步长轮询 isResumed，App 切后台时立即暂停。
- * 替代裸 [kotlinx.coroutines.delay]，让打字机每个等待点都能响应生命周期。
- * 提为顶层函数避免增加 IncomingSignalCard 的圈复杂度。
- * internal 可见性让 HomeScreen 的 dateStr 跨日检查也能复用（P-6 修复）。
- *
- * N-1 修复：[isResumed] 改为 `() -> Boolean` lambda，每次循环都读取最新 State.value，
- * 避免长延迟点（如 5000ms 停留期）执行期间切后台时仍继续推进的边界 bug——
- * 原签名 `isResumed: Boolean` 在调用时被快照，函数内固定值无法响应后续状态变化。
- */
-internal suspend fun pausableDelay(ms: Long, isResumed: () -> Boolean) {
-    val step = 50L
-    var remaining = ms
-    while (remaining > 0) {
-        if (!isResumed()) { kotlinx.coroutines.delay(100); continue }
-        kotlinx.coroutines.delay(minOf(step, remaining))
-        remaining -= step
-    }
-}
+// #10 修复：pausableDelay 已移至 :core:ui 的 animation/primitives 包，全项目复用。
+// 原 internal 顶层函数已删除。调用方改为 import com.tang.prm.ui.animation.primitives.pausableDelay。
 
 

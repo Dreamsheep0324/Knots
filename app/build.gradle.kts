@@ -19,8 +19,8 @@ android {
 
     defaultConfig {
         applicationId = "com.tang.prm"
-        versionCode = 10603
-        versionName = "1.6.3"
+        versionCode = 10604
+        versionName = "1.6.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

@@ -97,12 +97,41 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** 问候语随时间更新，每 30 分钟检查一次跨越早/中/晚分界 */
+    /**
+     * 问候语随时间更新（#8 修复）。
+     *
+     * 原实现固定 30 分钟轮询，跨 12:00/18:00 时段分界时最多延迟 30 分钟才更新问候语
+     * （如 11:50 打开 App，12:20 才切换为"下午好"）。
+     *
+     * 现动态计算到下一时段分界（12 / 18 / 次日 0 点）的延迟，确保时段切换及时。
+     */
     private val greetingFlow: Flow<String> = flow {
         while (true) {
             emit(calculateGreeting())
-            delay(30 * 60 * 1000L)
+            delay(millisecondsUntilNextGreetingBoundary())
         }
+    }
+
+    /** 计算到下一 [Greeting] 时段分界的毫秒数 */
+    private fun millisecondsUntilNextGreetingBoundary(): Long {
+        val now = Calendar.getInstance()
+        val currentHour = now.get(Calendar.HOUR_OF_DAY)
+        val nextHour = when (Greeting.forHour(currentHour)) {
+            Greeting.MORNING -> 12
+            Greeting.AFTERNOON -> 18
+            Greeting.EVENING -> 0  // 次日 0 点
+        }
+        val nextCal = Calendar.getInstance().apply {
+            timeInMillis = now.timeInMillis
+            if (nextHour == 0) {
+                add(Calendar.DAY_OF_MONTH, 1)
+            }
+            set(Calendar.HOUR_OF_DAY, nextHour)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        return (nextCal.timeInMillis - now.timeInMillis).coerceAtLeast(60_000L)
     }
 
     // Q-13 修复：用 Greeting enum 替代硬编码 when 分支，单一来源、易测试、易 i18n
@@ -115,6 +144,12 @@ class HomeViewModel @Inject constructor(
     // 原实现 .catch 后 flow 进入完成态，StateFlow 缓存错误态永不再发新值，
     // 即使 UI 重新订阅也无效——retry() 空函数导致错误态成为死胡同，用户必须杀进程。
     // 现每次 retry() 都触发 flatMapLatest 重新构建上游 combine，错误态可恢复。
+    //
+    // 关键点：.catch 必须放在 flatMapLatest 内部（捕获 combine 内部异常），
+    // 而非外层。否则 .catch 发射 error 态后整条 flow 完成终止，_retryTrigger 后续
+    // emit 将无人订阅，retry() 失效。内层 .catch 仅完成 flatMapLatest 当前内部 flow，
+    // 外层（_retryTrigger → flatMapLatest → combine(_transientError) → stateIn）
+    // 仍保持活跃，retry() emit Unit 后 flatMapLatest 会启动全新内部 flow。
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<HomeUiState> = _retryTrigger
         // 初始订阅时立即触发一次加载（emit Unit），无需 UI 显式调用 retry
@@ -143,28 +178,28 @@ class HomeViewModel @Inject constructor(
                     )
                 )
             }
+            // B-2/A-5 修复：combine 上游异常不再让 uiState 进入失败终止态。
+            // .catch 放在 flatMapLatest 内部：仅完成当前内部 flow，外层 _retryTrigger
+            // 仍保持订阅活跃，retry() 可触发 flatMapLatest 启动全新内部 flow 恢复加载。
+            .catch { th ->
+                Log.e(TAG, "首页数据加载失败", th)
+                emit(HomeUiState(data = HomeDataState(isLoading = false, error = th)))
+            }
         }
         .combine(_transientError) { state, transientError ->
             // 第二阶段：合并瞬时错误到 dialog state，UI 据此显示 Snackbar
             state.copy(dialog = state.dialog.copy(transientError = transientError))
-        }
-        .catch { th ->
-            // B-2/A-5 修复：combine 上游异常不再让 uiState 进入失败终止态
-            // 发射一个 isLoading=false + error 的状态，UI 据此渲染错误态与重试入口
-            // 注：catch 只捕获到 flatMapLatest 内部的异常；retry() 通过重新触发
-            // flatMapLatest 创建全新上游 flow，可绕过已完成的错误态恢复加载。
-            Log.e(TAG, "首页数据加载失败", th)
-            emit(HomeUiState(data = HomeDataState(isLoading = false, error = th)))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
 
     /**
      * U-2/N-2 修复：UI 错误态点击重试，触发 [_retryTrigger] emit，
      * flatMapLatest 会取消当前上游订阅并重新构建 combine，真正重启数据加载。
+     *
+     * @return tryEmit 结果。true=已投递到缓冲或订阅者；false=缓冲满且无订阅者（实际不会发生，
+     *   extraBufferCapacity=1 + DROP_OLDEST 保证永不丢失）。
      */
-    fun retry() {
-        _retryTrigger.tryEmit(Unit)
-    }
+    fun retry(): Boolean = _retryTrigger.tryEmit(Unit)
 
     /** 清空瞬时错误（UI 显示 Snackbar 后调用） */
     fun consumeTransientError() {

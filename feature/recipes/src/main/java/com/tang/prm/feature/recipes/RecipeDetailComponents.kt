@@ -32,10 +32,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tang.prm.domain.model.CookingStep
 import com.tang.prm.domain.model.Ingredient
 import com.tang.prm.domain.model.IngredientGroupType
 import com.tang.prm.ui.theme.SignalAmber
@@ -73,7 +73,7 @@ fun PortionScaler(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.width(48.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                textAlign = TextAlign.Center
             )
             ScalerButton(
                 icon = Icons.Default.Add,
@@ -211,7 +211,7 @@ fun IngredientGroupSection(
         )
         // 食材胶囊列表
         ingredients.forEach { ingredient ->
-            IngredientRow(
+            IngredientDisplayRow(
                 ingredient = ingredient,
                 accentColor = accentColor,
                 amountTextColor = amountTextColor,
@@ -221,9 +221,15 @@ fun IngredientGroupSection(
     }
 }
 
+/**
+ * 食材展示行（详情页版本）。
+ *
+ * #32 修复：原 `IngredientRow` 与 `AddRecipeComponents.kt` 中编辑版本的 `IngredientRow` 同名，
+ * 但参数与语义完全不同（一个用于展示、一个用于编辑）。重命名为 `IngredientDisplayRow` 以消歧义。
+ */
 @Suppress("FunctionNaming")
 @Composable
-private fun IngredientRow(
+private fun IngredientDisplayRow(
     ingredient: Ingredient,
     accentColor: Color,
     amountTextColor: Color,
@@ -239,7 +245,7 @@ private fun IngredientRow(
             .fillMaxWidth()
             .padding(vertical = 3.dp)
             .height(38.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(RecipeDimens.cornerField))
     ) {
         // 左栏：食材名（淡灰底，左圆角，前置序号点）
         Box(
@@ -299,49 +305,6 @@ private fun formatIngredientAmount(ingredient: Ingredient): String {
 }
 
 /**
- * 关联人物 chip：圆形头像 + 姓名。
- */
-@Composable
-fun PersonChip(
-    name: String,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(24.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = name.firstOrNull()?.toString() ?: "?",
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
-            )
-        }
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = name,
-            style = MaterialTheme.typography.bodyMedium,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-/**
  * 区块标题：图标 + 标签 + 可选尾部内容。
  */
 @Composable
@@ -389,20 +352,3 @@ fun DetailSectionLabel(
     }
 }
 
-/**
- * 根据菜系返回对应的食物 emoji。
- */
-fun FoodEmoji(cuisine: String?): String {
-    if (cuisine == null) return "🍽️"
-    return when {
-        cuisine.contains("中") || cuisine.contains("川") ||
-            cuisine.contains("粤") || cuisine.contains("鲁") -> "🍚"
-        cuisine.contains("日") || cuisine.contains("和") -> "🍣"
-        cuisine.contains("韩") -> "🍲"
-        cuisine.contains("意") || cuisine.contains("西") -> "🍝"
-        cuisine.contains("烤") || cuisine.contains("烧") -> "🥩"
-        cuisine.contains("面") || cuisine.contains("汤") -> "🍜"
-        cuisine.contains("甜") || cuisine.contains("烘焙") || cuisine.contains("蛋糕") -> "🍰"
-        else -> "🍽️"
-    }
-}

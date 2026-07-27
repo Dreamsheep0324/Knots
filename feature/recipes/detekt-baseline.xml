@@ -2,80 +2,40 @@
 <SmellBaseline>
   <ManuallySuppressedIssues></ManuallySuppressedIssues>
   <CurrentIssues>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable fun DifficultySelector( selected: RecipeDifficulty, onSelect: (RecipeDifficulty) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable fun IngredientGroupEditor( groupType: IngredientGroupType, ingredients: List&lt;Ingredient&gt;, onAdd: () -&gt; Unit, onUpdate: (Int, Ingredient) -&gt; Unit, onRemove: (Int) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable fun PersonAvatarSelector( contacts: List&lt;Contact&gt;, selectedIds: Set&lt;Long&gt;, onToggle: (Long) -&gt; Unit, onAdd: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable fun StarRating( rating: Int, onRatingChange: (Int) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable fun StepEditor( index: Int, step: CookingStep, onUpdate: (String) -&gt; Unit, onUpdateTimer: (Int?) -&gt; Unit, onRemove: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable private fun AddContactButton(onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable private fun AddRowButton(text: String, onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable private fun AddTagChip(onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable private fun IngredientRow( ingredient: Ingredient, onUpdate: (Ingredient) -&gt; Unit, onRemove: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable private fun RecipeTagAddDialog( name: String, onNameChange: (String) -&gt; Unit, onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable private fun SelectedContactChip( contact: Contact, onRemove: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable private fun SelectedTagChip(tag: String, onToggle: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable private fun TimerToggleButton( timerSeconds: Int?, onToggle: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable private fun TimerValueChip( seconds: Int, onChange: (Int?) -&gt; Unit )</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@Composable private fun UnselectedTagChip( tag: String, onToggle: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun CuisineQuickSelector( selected: String, onSelect: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:AddRecipeComponents.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun TagSelector( availableTags: List&lt;RecipeTag&gt;, selectedTags: List&lt;String&gt;, onToggle: (String) -&gt; Unit, onAdd: (String) -&gt; Unit, onDelete: (RecipeTag) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable fun AddRecipeScreen( navController: NavController, recipeId: Long = 0L, viewModel: AddRecipeViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun AddStepButton(onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun ContactsSection( state: AddRecipeUiState, viewModel: AddRecipeViewModel, onShowContactPicker: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun CuisineDifficultySection( state: AddRecipeUiState, viewModel: AddRecipeViewModel )</ID>
-    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun DescriptionSection( state: AddRecipeUiState, viewModel: AddRecipeViewModel )</ID>
-    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun IngredientsSection( state: AddRecipeUiState, viewModel: AddRecipeViewModel )</ID>
-    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun NotesSection( state: AddRecipeUiState, viewModel: AddRecipeViewModel )</ID>
-    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun PhotosSection( state: AddRecipeUiState, viewModel: AddRecipeViewModel, photoPicker: ManagedPhotoPickerLauncher )</ID>
-    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun RatingSection( state: AddRecipeUiState, viewModel: AddRecipeViewModel )</ID>
-    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun StepsSection( state: AddRecipeUiState, viewModel: AddRecipeViewModel )</ID>
-    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun TagsSection( state: AddRecipeUiState, viewModel: AddRecipeViewModel )</ID>
-    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun TimeServingsSection( state: AddRecipeUiState, viewModel: AddRecipeViewModel )</ID>
-    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun TitleSection( state: AddRecipeUiState, viewModel: AddRecipeViewModel )</ID>
-    <ID>FunctionNaming:RecipeDetailComponents.kt$@Composable fun DetailSectionLabel( text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant, trailing: @Composable (() -&gt; Unit)? = null )</ID>
-    <ID>FunctionNaming:RecipeDetailComponents.kt$@Composable fun IngredientGroupSection( groupName: String, groupType: IngredientGroupType, ingredients: List&lt;Ingredient&gt;, isScaled: Boolean, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:RecipeDetailComponents.kt$@Composable fun PersonChip( name: String, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:RecipeDetailComponents.kt$@Composable fun PortionScaler( currentServings: Int, onAdjust: (Int) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:RecipeDetailComponents.kt$@Composable private fun IngredientRow( ingredient: Ingredient, dotColor: Color, isScaled: Boolean )</ID>
-    <ID>FunctionNaming:RecipeDetailComponents.kt$@Composable private fun ScalerButton( icon: ImageVector, contentDescription: String, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:RecipeDetailComponents.kt$fun FoodEmoji(cuisine: String?): String</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable fun RecipeDetailScreen( recipeId: Long, navController: NavController, viewModel: RecipeDetailViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun BasicInfoCard( recipe: Recipe, currentServings: Int, onAdjustServings: (Int) -&gt; Unit )</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun DeleteButton(onDelete: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun DescriptionSection(description: String)</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun GlassIconButton( onClick: () -&gt; Unit, icon: ImageVector, contentDescription: String?, modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorScheme.onSurface, backgroundColor: Color = Color.White.copy(alpha = 0.88f), size: Int = 38 )</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun HeroSection( recipe: Recipe, onBack: () -&gt; Unit, onToggleFavorite: () -&gt; Unit, onEdit: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun InfoCapsule( text: String, tint: Color, leadingIcon: ImageVector? = null )</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun InfoStat( icon: ImageVector, iconTint: Color, label: String, value: String, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun IngredientsSection( ingredients: List&lt;Ingredient&gt;, currentServings: Int, originalServings: Int )</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun LoadingState()</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun NotesSection(notes: String)</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun PhotosGallerySection(photos: List&lt;String&gt;)</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun RatingBadge(rating: Int)</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun RecipeDetailContent( recipe: Recipe, currentServings: Int, originalServings: Int, scaledIngredients: List&lt;Ingredient&gt;, contacts: List&lt;Contact&gt;, actions: RecipeDetailActions )</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun RelatedPeopleSection(contacts: List&lt;Contact&gt;)</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun StatDivider()</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun StepsSection(steps: List&lt;CookingStep&gt;)</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun TimelineStep( step: CookingStep, isLast: Boolean )</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@Composable private fun TitleRow(recipe: Recipe)</ID>
-    <ID>FunctionNaming:RecipeDetailScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun TagsSection(tags: List&lt;String&gt;)</ID>
-    <ID>FunctionNaming:RecipesScreen.kt$@Composable fun RecipesScreen( navController: NavController, viewModel: RecipesViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:RecipesScreen.kt$@Composable private fun CategoryTag(text: String)</ID>
-    <ID>FunctionNaming:RecipesScreen.kt$@Composable private fun FilterChipRow( availableTags: List&lt;String&gt;, selectedTag: String?, onSelectTag: (String?) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:RecipesScreen.kt$@Composable private fun PersonTag(text: String)</ID>
-    <ID>FunctionNaming:RecipesScreen.kt$@Composable private fun RecipeCard( item: RecipeListItem, searchQuery: String, onClick: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:RecipesScreen.kt$@Composable private fun RecipeFilterChip( text: String, selected: Boolean, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:RecipesScreen.kt$@Composable private fun RecipeGalleryCard( item: RecipeListItem, onClick: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:RecipesScreen.kt$@Composable private fun RecipeGalleryView( items: List&lt;RecipeListItem&gt;, onItemClick: (Long) -&gt; Unit, onItemDelete: (Long) -&gt; Unit )</ID>
-    <ID>FunctionNaming:RecipesScreen.kt$@Composable private fun RecipeGridCard( item: RecipeListItem, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:RecipesScreen.kt$@Composable private fun RecipeGridView( items: List&lt;RecipeListItem&gt;, onItemClick: (Long) -&gt; Unit )</ID>
-    <ID>FunctionNaming:RecipesScreen.kt$@Composable private fun RecipeSearchBar( query: String, onQueryChange: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>LongMethod:RecipeDetailScreen.kt$@Composable private fun HeroSection( recipe: Recipe, onBack: () -&gt; Unit, onToggleFavorite: () -&gt; Unit, onEdit: () -&gt; Unit )</ID>
+    <!-- CyclomaticComplexMethod 豁免：RecipeTagChip 需根据 selected/isActionChip/onTrailingClick
+         三维度组合出 5+ 种视觉态（选中主色/动作浅色/可删除/可点击/纯展示），分支密度与 UI 需求
+         一致，拆分会引入过多参数对象而损害可读性。 -->
+    <ID>CyclomaticComplexMethod:RecipeTagChip.kt$@Composable internal fun RecipeTagChip( text: String, modifier: Modifier = Modifier, selected: Boolean = false, leadingIcon: ImageVector? = null, trailingIcon: ImageVector? = null, onTrailingClick: (() -&gt; Unit)? = null, onClick: (() -&gt; Unit)? = null )</ID>
+    <!-- LargeClass 豁免：AddRecipeViewModel 管理多分组表单字段（标题/描述/菜系/难度/时间/份数/
+         主辅料+调料/步骤/照片/笔记/评分/关联联系人/标签），状态已拆分为 AddRecipeDataState +
+         AddRecipeDialogState。方法多为单行状态更新，进一步拆分会引入额外状态持有类而损害可读性。 -->
+    <ID>LargeClass:AddRecipeViewModel.kt$AddRecipeViewModel : ViewModel</ID>
+    <!-- LargeClass 豁免：测试类包含 8+ 业务场景的单元测试（addNewTag/deleteTag/save/
+         updateCookingTime/updateServings/toggleContact/toggleTag/loadForEdit），方法数多但每个
+         测试体短小独立，拆分测试类会破坏按 ViewModel 维度的测试聚合。 -->
+    <ID>LargeClass:AddRecipeViewModelTest.kt$AddRecipeViewModelTest</ID>
+    <!-- LargeClass 豁免：RecipeDetailViewModelTest 覆盖 adjustServings/loadRecipe/scaledIngredients/
+         deleteRecipe/toggleFavorite 五大业务场景，方法数多但每个测试体独立。 -->
+    <ID>LargeClass:RecipeDetailViewModelTest.kt$RecipeDetailViewModelTest</ID>
+    <!-- LongMethod 豁免：以下 Composable 主体超过 80 行阈值，但因视图卡片视觉密度高
+         且已按区块拆分子 Composable，整体可读性可接受，故保留豁免。
+         FunctionNaming 的 @Composable 豁免已移至 config/detekt/detekt.yml
+         的 ignoreAnnotated: ['Composable'] 配置，baseline 不再逐条列出。 -->
+    <ID>LongMethod:RecipeDetailSections.kt$@Composable internal fun HeroSection( recipe: Recipe, onBack: () -&gt; Unit, onToggleFavorite: () -&gt; Unit, onEdit: () -&gt; Unit )</ID>
+    <ID>LongMethod:RecipeGalleryView.kt$@Composable private fun RecipeGalleryCard( item: RecipeListItem, onClick: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
+    <ID>LongMethod:RecipeGridView.kt$@Composable private fun RecipeGridCard( item: RecipeListItem, onClick: () -&gt; Unit )</ID>
+    <ID>LongMethod:RecipeTagChip.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun TagSelector( availableTags: List&lt;RecipeTag&gt;, selectedTags: List&lt;String&gt;, onToggle: (String) -&gt; Unit, onAdd: (String) -&gt; Unit, onDelete: (RecipeTag) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:RecipesListCard.kt$@Composable internal fun RecipeCard( item: RecipeListItem, searchQuery: String, onClick: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
     <ID>LongMethod:RecipesScreen.kt$@Composable fun RecipesScreen( navController: NavController, viewModel: RecipesViewModel = hiltViewModel() )</ID>
-    <ID>LongMethod:RecipesScreen.kt$@Composable private fun RecipeCard( item: RecipeListItem, searchQuery: String, onClick: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
-    <ID>LongMethod:RecipesScreen.kt$@Composable private fun RecipeGalleryCard( item: RecipeListItem, onClick: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
-    <ID>LongMethod:RecipesScreen.kt$@Composable private fun RecipeGridCard( item: RecipeListItem, onClick: () -&gt; Unit )</ID>
-    <ID>MatchingDeclarationName:RecipeDetailScreen.kt$RecipeDetailActions</ID>
-    <ID>MaxLineLength:AddRecipeComponents.kt$placeholder = { Text("描述这一步的做法...", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) }</ID>
+    <!-- MaxLineLength 豁免：CookingStepEditor 的 placeholder Text 单行表达，拆行会破坏
+         Compose DSL 链式调用可读性。该行原在 AddRecipeComponents.kt（已豁免），#10 拆分后
+         随 CookingStepEditor 迁移，豁免随之迁移。 -->
+    <ID>MaxLineLength:CookingStepEditor.kt$placeholder = { Text("描述这一步的做法...", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) }</ID>
+    <!-- TooGenericExceptionCaught 豁免：以下 catch(e: Exception) 块为 ViewModel 向 UI 传递
+         用户友好错误信息的统一兜底。仓库/UseCase 可能抛出 IO/SQL/序列化等多种异常，逐个精确捕获
+         会导致大量重复代码且遗漏新异常类型时用户无反馈。此处捕获 Exception 后统一通过事件流
+         通知 UI 展示 Snackbar，是 Android ViewModel 的标准错误兜底模式。 -->
+    <ID>TooGenericExceptionCaught:AddRecipeViewModel.kt$AddRecipeViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:RecipeDetailViewModel.kt$RecipeDetailViewModel$e: Exception</ID>
   </CurrentIssues>
 </SmellBaseline>

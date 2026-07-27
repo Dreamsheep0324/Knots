@@ -55,6 +55,8 @@ private data class ParticleState(
  * 把原本散落在主函数内的 10+ 个几何常量集中到一个 data class，
  * 让每个 [DrawScope] 扩展函数只需接收一个 [OrbitalRadii] 即可定位，
  * 不再需要逐函数罗列 9 个 Float 参数。
+ *
+ * #16 修复：几何系数提取为 [OrbitalGeometry] 常量对象，让魔法数字具备语义化名称。
  */
 private data class OrbitalRadii(
     val center: Offset,
@@ -70,21 +72,50 @@ private data class OrbitalRadii(
 ) {
     companion object {
         fun from(size: Size): OrbitalRadii {
-            val minDim = minOf(size.width, size.height) * 1.05f
+            val minDim = minOf(size.width, size.height) * OrbitalGeometry.SIZE_SCALE
             return OrbitalRadii(
                 center = Offset(size.width / 2, size.height / 2),
-                innerDecorR = minDim * 0.10f,
-                innerR = minDim * 0.15f,
-                weekR = minDim * 0.21f,
-                mainR = minDim * 0.26f,
-                dateTextR = minDim * 0.31f,
-                weekTextR = minDim * 0.35f,
-                outerR = minDim * 0.41f,
-                outerR2 = minDim * 0.44f,
-                particleR = minDim * 0.48f
+                innerDecorR = minDim * OrbitalGeometry.INNER_DECOR_R,
+                innerR = minDim * OrbitalGeometry.INNER_R,
+                weekR = minDim * OrbitalGeometry.WEEK_R,
+                mainR = minDim * OrbitalGeometry.MAIN_R,
+                dateTextR = minDim * OrbitalGeometry.DATE_TEXT_R,
+                weekTextR = minDim * OrbitalGeometry.WEEK_TEXT_R,
+                outerR = minDim * OrbitalGeometry.OUTER_R,
+                outerR2 = minDim * OrbitalGeometry.OUTER_R2,
+                particleR = minDim * OrbitalGeometry.PARTICLE_R
             )
         }
     }
+}
+
+/**
+ * 轨道日历几何系数集中定义（#16 修复）。
+ *
+ * 这些系数决定各层轨道圆的半径占画布短边的比例，
+ * 数值经过视觉调优，从内到外递增形成层次感。
+ */
+private object OrbitalGeometry {
+    /** 画布短边的放大系数，让轨道略大于画布以营造"溢出"视觉 */
+    const val SIZE_SCALE = 1.05f
+    /** 内层装饰线半径（最内圈，八卦/十字准星基底） */
+    const val INNER_DECOR_R = 0.10f
+    /** 内圈半径（中心日期文字底色圆） */
+    const val INNER_R = 0.15f
+    /** 星期标注圈半径 */
+    const val WEEK_R = 0.21f
+    /** 主轨道半径（日点分布圈，今日高亮） */
+    const val MAIN_R = 0.26f
+    /** 日期数字标注圈半径 */
+    const val DATE_TEXT_R = 0.31f
+    /** 星期文字标注圈半径 */
+    const val WEEK_TEXT_R = 0.35f
+    /** 外层装饰圈半径（含刻度） */
+    const val OUTER_R = 0.41f
+    /** 最外层光晕圈半径（含虚线脉动） */
+    const val OUTER_R2 = 0.44f
+    /** 粒子分布圈半径 */
+    const val PARTICLE_R = 0.48f
 }
 
 @Composable
@@ -105,7 +136,8 @@ internal fun OrbitalCalendarCanvas(
 
     val particles = remember {
         // P-2 修复：用固定种子 Random，确保每次进程启动粒子初始位置一致，视觉稳定性好
-        val rng = Random(42L)
+        // #12 修复：种子提取为 HomeConstants.ORBITAL_PARTICLE_SEED 常量
+        val rng = Random(ORBITAL_PARTICLE_SEED)
         val colors = listOf(SignalElectric, SignalSky, SignalPurple, SignalGreen)
         (0 until 25).map {
             ParticleState(

@@ -55,11 +55,15 @@ import com.tang.prm.ui.navigation.ContactListRoute
 import com.tang.prm.ui.theme.*
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.ui.animation.core.rememberIsResumed
+import com.tang.prm.ui.animation.primitives.pausableDelay
 
 @Composable
 fun HomeScreen(
     navController: NavController,
     isTabletLayout: Boolean = false,
+    // #1 修复：力导向图预览通过 Composable lambda 注入，避免 :feature:home 直接依赖 :feature:graph。
+    // :app 在 NavGraph 中传入 GraphPreviewCard；若调用方未提供（如测试），则回退到 OrbitalCalendar。
+    forceGraphPreview: (@Composable (onContactClick: (Long) -> Unit) -> Unit)? = null,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -105,8 +109,8 @@ fun HomeScreen(
             .background(MaterialTheme.colorScheme.surface)
     ) {
         // N-7 + U-10 修复：平板模式不显示秒级时间，避免与 JournalDateBanner 日级时间语义冲突
+        // #4 修复：移除 showSettings 死参数（唯一调用点永远传 true）
         HomeTopBar(
-            showSettings = true,
             showTime = !isTabletLayout,
             isResumedProvider = { isResumed },
             onSettingsClick = onSettingsClick
@@ -140,7 +144,8 @@ fun HomeScreen(
                     channels = channels,
                     signalStrengths = signalStrengths,
                     onChannelClick = onChannelClick,
-                    onContactClick = onContactClick
+                    onContactClick = onContactClick,
+                    forceGraphPreview = forceGraphPreview
                 )
             }
         }
@@ -154,6 +159,9 @@ fun HomeScreen(
 }
 
 // U-1 修复：加载骨架屏——用淡色占位块替代全 0 空数据，避免"加载中显示空首页"的误导
+// #18 设计决策：加载态用 Column + repeat 而非 LazyColumn。
+// channels 当前 10 项，10 个简单 Box 组合开销极低（每个仅一个 background modifier）。
+// 若未来 channels 增长到 20+，应改为 LazyColumn 以支持回收。
 @Composable
 private fun HomeLoadingSkeleton() {
     Column(
@@ -276,11 +284,11 @@ private fun HomeEmptyGuide(onChannelClick: (Any) -> Unit) {
 
 @Composable
 private fun HomeTopBar(
-    showSettings: Boolean = true,
     // N-7 + U-10 修复：平板模式传 false 不显示秒级时间，交给 JournalDateBanner 统一呈现日级时间
-    showTime: Boolean = true,
+    showTime: Boolean,
     // N-4 修复：isResumed 通过 lambda 传入，让 pausableDelay 每秒读取最新 State.value
-    isResumedProvider: () -> Boolean = { true },
+    // #4 修复：移除默认值 { true }，强制调用方显式传入（避免误用默认值绕过 Lifecycle 感知）
+    isResumedProvider: () -> Boolean,
     onSettingsClick: () -> Unit
 ) {
     // 秒级时钟状态下沉到 TopBar 内部，避免每秒触发整个 HomeScreen 重组
@@ -325,15 +333,14 @@ private fun HomeTopBar(
             }
         },
         actions = {
-            if (showSettings) {
-                IconButton(onClick = onSettingsClick) {
-                    Icon(
-                        Icons.Default.Settings,
-                        contentDescription = "设置",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+            // #4 修复：showSettings 死参数已移除，始终渲染设置按钮
+            IconButton(onClick = onSettingsClick) {
+                Icon(
+                    Icons.Default.Settings,
+                    contentDescription = "设置",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp)
+                )
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
@@ -349,7 +356,9 @@ private fun PhoneHomeContent(
     channels: List<ChannelDef>,
     signalStrengths: Map<Any, Int>,
     onChannelClick: (Any) -> Unit,
-    onContactClick: (Long) -> Unit
+    onContactClick: (Long) -> Unit,
+    // #1 修复：力导向图预览通过 lambda 注入，避免依赖 :feature:graph
+    forceGraphPreview: (@Composable (onContactClick: (Long) -> Unit) -> Unit)? = null
 ) {
     LazyColumn(
         modifier = Modifier
@@ -373,9 +382,19 @@ private fun PhoneHomeContent(
                     // N-3 修复：dateStr 作为 todayDateKey，跨日时 OrbitalCalendar 内部 todayCal 失效重建
                     todayDateKey = dateStr
                 )
-                HomeOrbitalMode.FORCE_GRAPH -> HomeForceGraphPreview(
-                    onContactClick = onContactClick
-                )
+                // #1 修复：调用注入的 GraphPreviewCard；若未注入则回退到 OrbitalCalendar
+                HomeOrbitalMode.FORCE_GRAPH -> {
+                    val preview = forceGraphPreview
+                    if (preview != null) {
+                        preview(onContactClick)
+                    } else {
+                        OrbitalCalendar(
+                            anniversaries = uiState.data.upcomingAnniversaries,
+                            events = uiState.data.recentEvents,
+                            todayDateKey = dateStr
+                        )
+                    }
+                }
             }
         }
 

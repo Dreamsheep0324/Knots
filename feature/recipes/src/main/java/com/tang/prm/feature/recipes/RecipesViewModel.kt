@@ -48,8 +48,6 @@ class RecipesViewModel @Inject constructor(
     private val _dialogState = MutableStateFlow(RecipesDialogState())
     private val _isLoading = MutableStateFlow(false)
 
-    private val _categorized = MutableStateFlow<Pair<List<RecipeListItem>, List<String>>>(emptyList<RecipeListItem>() to emptyList())
-
     val uiState = combine(
         combine(
             observeRecipeListItemsUseCase(),
@@ -59,16 +57,7 @@ class RecipesViewModel @Inject constructor(
         ) { aggregate, search, selectedTag, isLoading ->
             val items = aggregate.items
             val allTags = aggregate.availableTags
-            _categorized.value = items to allTags
-
-            val filtered = items.filter { item ->
-                val matchesTag = selectedTag == null || item.tags.contains(selectedTag)
-                val matchesSearch = search.query.isBlank() ||
-                    item.title.contains(search.query, ignoreCase = true) ||
-                    item.description?.contains(search.query, ignoreCase = true) == true ||
-                    item.cuisine?.contains(search.query, ignoreCase = true) == true
-                matchesTag && matchesSearch
-            }
+            val filtered = items.filter { item -> matchesFilter(item, search.query, selectedTag) }
             RecipesDataState(
                 allRecipes = items,
                 displayList = filtered,
@@ -83,9 +72,26 @@ class RecipesViewModel @Inject constructor(
         RecipesUiState(data = data, dialog = dialog)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), RecipesUiState())
 
+    /**
+     * 过滤单条菜谱：标签精确匹配 + 关键字在标题/描述/菜系/联系人/标签中模糊匹配。
+     * 占位文案「搜索菜名、食材或人物」要求搜索范围必须包含联系人与标签。
+     */
+    private fun matchesFilter(
+        item: RecipeListItem,
+        query: String,
+        selectedTag: String?
+    ): Boolean {
+        val matchesTag = selectedTag == null || item.tags.contains(selectedTag)
+        val matchesSearch = query.isBlank() ||
+            item.title.contains(query, ignoreCase = true) ||
+            item.description?.contains(query, ignoreCase = true) == true ||
+            item.cuisine?.contains(query, ignoreCase = true) == true ||
+            item.contactNames.any { it.contains(query, ignoreCase = true) } ||
+            item.tags.any { it.contains(query, ignoreCase = true) }
+        return matchesTag && matchesSearch
+    }
+
     fun onSearchQueryChange(query: String) = searchManager.onQueryChange(query)
-    fun toggleSearch() = searchManager.toggleSearch()
-    fun deactivateSearch() = searchManager.deactivate()
 
     fun selectTag(tag: String?) {
         _selectedTag.value = tag

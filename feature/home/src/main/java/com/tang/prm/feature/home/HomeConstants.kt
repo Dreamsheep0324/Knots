@@ -52,6 +52,14 @@ internal const val HOME_TAGLINE = "但今天只是今天，未来也只是今天
 internal const val MAX_SIGNAL_STRENGTH = 50
 
 /**
+ * 轨道日历粒子随机种子（#12 修复）。
+ *
+ * 固定种子确保每次进程启动粒子初始位置一致，视觉稳定性好（P-2 修复）。
+ * 集中到 HomeConstants 让种子值可见、可调，避免散落在画布实现里。
+ */
+internal const val ORBITAL_PARTICLE_SEED = 42L
+
+/**
  * 时段问候语（Q-13）。
  *
  * 用枚举替代散落的 `hour < 12 / hour < 18` 分支，单一来源；
@@ -127,9 +135,18 @@ internal data class ChannelDef(
     val signalProvider: (HomeStats) -> Int = { 0 }
 )
 
-/** 频道列表，UI 与 stats 通过 signalProvider 关联，单一来源（C-7 修复）。 */
+/**
+ * 频道列表，UI 与 stats 通过 signalProvider 关联，单一来源（C-7 修复）。
+ *
+ * #15 修复：与 [HomeStatDef] 概念直接对应且语义一致的频道（礼物）改为引用 [HomeStatDef] 的颜色，
+ * 让"概念→颜色"映射单一来源，避免两处分散维护导致颜色漂移。
+ * 其余频道（圈子/相册/足迹等）保留独立颜色——这些频道在 stat 中无直接对应项，
+ * 或虽有对应但视觉色已固化（如圈子用紫色与"图谱"形成视觉呼应），保持现状。
+ */
 internal val channels = listOf(
-    ChannelDef("礼物", SignalCoral, GiftsRoute, "收送记录与心愿单", Icons.Default.CardGiftcard) { it.giftCount },
+    // 与 HomeStatDef 直接对应且语义一致的频道：颜色引用 stat 定义
+    ChannelDef("礼物", HomeStatDef.GIFTS.color, GiftsRoute, "收送记录与心愿单", Icons.Default.CardGiftcard) { it.giftCount },
+    // 其余频道保留独立颜色（视觉已固化或在 stat 中无对应项）
     ChannelDef("圈子", SignalPurple, ContactListRoute, "社交分组与关系管理", Icons.Default.Hub) { it.circleCount },
     ChannelDef("相册", SignalSky, PhotoAlbumRoute.default(), "共享回忆与时光轴", Icons.Default.Image) { it.photoCount },
     ChannelDef("足迹", SignalGreen, FootprintsRoute, "共同地点与旅行轨迹", Icons.Default.Map) { it.footprintCount },
