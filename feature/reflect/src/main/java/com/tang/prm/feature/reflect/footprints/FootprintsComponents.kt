@@ -1,4 +1,4 @@
-package com.tang.prm.feature.reflect.footprints
+﻿package com.tang.prm.feature.reflect.footprints
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -6,19 +6,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,7 +27,6 @@ import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.CardBorder
 import com.tang.prm.ui.theme.GridLine
 import com.tang.prm.ui.theme.SignalElectric
-import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.TextGray
 
 @Composable

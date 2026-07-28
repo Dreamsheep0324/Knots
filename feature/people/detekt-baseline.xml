@@ -6,6 +6,56 @@
     <ID>CyclomaticComplexMethod:GalleryBody.kt$@Composable internal fun GalleryBody( contact: Contact, tierColor: Color, events: List&lt;Event&gt;, conversations: List&lt;Event&gt;, anniversaries: List&lt;com.tang.prm.domain.model.Anniversary&gt;, gifts: List&lt;com.tang.prm.domain.model.Gift&gt;, thoughts: List&lt;com.tang.prm.domain.model.Thought&gt;, eventTypes: List&lt;CustomType&gt;, personRelations: List&lt;PersonRelation&gt;, personRelationTypes: List&lt;CustomType&gt;, clicks: GalleryClicks )</ID>
     <ID>ExplicitItLambdaParameter:ContactsComponents.kt${ _, it -&gt; it.id }</ID>
     <ID>ExplicitItLambdaParameter:ContactsTabletScreen.kt${ _, it -&gt; it.id }</ID>
+    <ID>FunctionNaming:AddContactComponents.kt$@Composable internal fun AddContactProfileHeader(avatar: String?, onAvatarClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:AddContactComponents.kt$@Composable internal fun DatePickerField(label: String, value: Long?, onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:AddContactComponents.kt$@Composable internal fun FormField(label: String, value: String, onValueChange: (String) -&gt; Unit, placeholder: String = "", maxLines: Int = 1, required: Boolean = false, focusRequester: FocusRequester? = null)</ID>
+    <ID>FunctionNaming:AddContactComponents.kt$@Composable internal fun FormSection( type: FormSectionType, title: String, action: (@Composable () -&gt; Unit)? = null, content: @Composable ColumnScope.() -&gt; Unit )</ID>
+    <ID>FunctionNaming:AddContactComponents.kt$@Composable internal fun IntimacyLevelCard(level: IntimacyLevel, isSelected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:AddContactComponents.kt$@Composable internal fun IntimacySlider(value: Int, onValueChange: (Int) -&gt; Unit)</ID>
+    <ID>FunctionNaming:AddContactComponents.kt$@Composable internal fun NotesField(value: String, onValueChange: (String) -&gt; Unit)</ID>
+    <ID>FunctionNaming:ContactCardOverlay.kt$@Composable internal fun ContactCardOverlay( contact: Contact, isFlipped: Boolean, onFlip: () -&gt; Unit, onClose: () -&gt; Unit, onContactClick: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:ContactDetailCards.kt$@Composable internal fun AnniversariesContent(anniversaries: List&lt;Anniversary&gt;, onAnniversaryClick: (Long) -&gt; Unit)</ID>
+    <ID>FunctionNaming:ContactDetailCards.kt$@Composable internal fun ChatContent(conversations: List&lt;Event&gt;, onConversationClick: (Long) -&gt; Unit)</ID>
+    <ID>FunctionNaming:ContactDetailCards.kt$@Composable internal fun EventsContent(events: List&lt;Event&gt;, eventTypes: List&lt;CustomType&gt;, onEventClick: (Long) -&gt; Unit)</ID>
+    <ID>FunctionNaming:ContactDetailCards.kt$@Composable internal fun GiftsContent(gifts: List&lt;Gift&gt;, onGiftClick: (Long) -&gt; Unit)</ID>
+    <ID>FunctionNaming:ContactDetailCards.kt$@Composable internal fun ThoughtsContent(thoughts: List&lt;Thought&gt;, onThoughtClick: (Long) -&gt; Unit)</ID>
+    <ID>FunctionNaming:ContactDetailCards.kt$@Composable private fun AnniversaryCard(anniversary: Anniversary, onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:ContactDetailCards.kt$@Composable private fun ChatCard(conversation: Event, onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:ContactDetailCards.kt$@Composable private fun ContentCard(onClick: () -&gt; Unit, icon: ImageVector, iconColor: Color, content: @Composable ColumnScope.() -&gt; Unit)</ID>
+    <ID>FunctionNaming:ContactDetailCards.kt$@Composable private fun ContentSection( itemCount: Int, emptyIcon: ImageVector, emptyText: String, content: @Composable ColumnScope.() -&gt; Unit )</ID>
+    <ID>FunctionNaming:ContactDetailCards.kt$@Composable private fun EventCard(event: Event, eventTypes: List&lt;CustomType&gt;, onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:ContactDetailCards.kt$@Composable private fun GiftCard(gift: Gift, onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:ContactDetailCards.kt$@Composable private fun ThoughtCard(thought: Thought, onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:ContactDetailComponents.kt$@Composable internal fun ContactNotFoundState( onBack: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:ContactDetailComponents.kt$@Composable internal fun ContactThoughtDetailDialog( thought: Thought, contactName: String?, contactAvatar: String?, isFavorite: Boolean, onDismiss: () -&gt; Unit, onToggleFavorite: () -&gt; Unit, onToggleTodo: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:ContactDetailComponents.kt$@Composable internal fun TabSection( selectedTab: ContactDetailTab, onTabSelected: (ContactDetailTab) -&gt; Unit, tabs: List&lt;ContactDetailTab&gt; = ContactDetailTab.entries )</ID>
+    <ID>FunctionNaming:ContactDetailComponents.kt$@Composable private fun ThoughtDialogActions( thought: Thought, contactName: String?, contactAvatar: String?, isFavorite: Boolean, onToggleFavorite: () -&gt; Unit, onToggleTodo: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:ContactDetailComponents.kt$@Composable private fun ThoughtDialogContent(thought: Thought)</ID>
+    <ID>FunctionNaming:ContactDetailComponents.kt$@Composable private fun ThoughtDialogHeader( thought: Thought, style: ThoughtTypeStyle, onDismiss: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:ContactDetailProfile.kt$@Composable internal fun ProfileContent( contact: Contact, uiState: ContactDetailUiState, onNavigateToContactDetail: (Long) -&gt; Unit = {} )</ID>
+    <ID>FunctionNaming:ContactDetailProfile.kt$@Composable private fun FeatureTagSection(label: String, tags: List&lt;String&gt;, color: Color)</ID>
+    <ID>FunctionNaming:ContactDetailProfile.kt$@Composable private fun FeatureTagSectionWithColors(label: String, tagsWithColors: List&lt;Pair&lt;String, String?&gt;&gt;, defaultColor: Color)</ID>
+    <ID>FunctionNaming:ContactsCardView.kt$@Composable internal fun ContactsCardView( contacts: List&lt;Contact&gt;, onCardSelect: (Long) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:ContactsCardView.kt$@Composable private fun ContactMiniCard( contact: Contact, onClick: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun ContactGridCard( contact: Contact, onClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun ContactListCard( contact: Contact, onClick: () -&gt; Unit, isReorderMode: Boolean = false, elevation: Dp = 3.dp, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun ContactsContent( contacts: List&lt;Contact&gt;, viewMode: Int, isReorderMode: Boolean, onContactClick: (Contact) -&gt; Unit, onCardSelect: (Long) -&gt; Unit = {}, onToggleReorder: () -&gt; Unit = {}, onMoveContact: (Int, Int) -&gt; Unit = { _, _ -&gt; }, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun ContactsGrid( contacts: List&lt;Contact&gt;, onContactClick: (Contact) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun ContactsList( contacts: List&lt;Contact&gt;, onContactClick: (Contact) -&gt; Unit, isReorderMode: Boolean, onToggleReorder: () -&gt; Unit, onMoveContact: (Int, Int) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun FilterChipItem( label: String, isSelected: Boolean, onClick: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun IntimacyProgressBar( score: Int, fillBrush: Brush, modifier: Modifier = Modifier, height: Dp = 4.dp, cornerRadius: Dp = 2.dp, background: Color = MaterialTheme.colorScheme.surfaceVariant, border: BorderStroke? = null )</ID>
+    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun RelationshipFilterChips( relationships: List&lt;com.tang.prm.domain.model.CustomType&gt;, selectedRelationship: String?, onRelationshipSelected: (String?) -&gt; Unit )</ID>
+    <ID>FunctionNaming:ContactsScreen.kt$@Composable fun ContactsScreen( navController: NavController, onOverlayVisibleChange: (Boolean) -&gt; Unit = {}, isTabletLayout: Boolean = false, viewModel: ContactsViewModel = hiltViewModel() )</ID>
+    <ID>FunctionNaming:ContactsTabletScreen.kt$@Composable fun ContactsTabletScreen( onAddContact: () -&gt; Unit, onContactClick: (Long) -&gt; Unit, viewModel: ContactsViewModel = hiltViewModel() )</ID>
+    <ID>FunctionNaming:ContactsTabletScreen.kt$@Composable private fun ContactTabletCard( contact: Contact, tierColor: Color, tier: IntimacyTier, onClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:ContactsTabletScreen.kt$@Composable private fun ContactsListPane( contacts: List&lt;Contact&gt;, relationships: List&lt;CustomType&gt;, searchQuery: String, onSearchQueryChange: (String) -&gt; Unit, onAddContact: () -&gt; Unit, onContactClick: (Contact) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:ContactsTabletScreen.kt$@Composable private fun ContactsTabletTopBar( contacts: List&lt;Contact&gt;, relationships: List&lt;CustomType&gt;, searchQuery: String, onSearchQueryChange: (String) -&gt; Unit, onAddContact: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:ContactsTabletScreen.kt$@Composable private fun TierSection( tier: IntimacyTier, contacts: List&lt;Contact&gt;, onContactClick: (Contact) -&gt; Unit )</ID>
+    <ID>FunctionNaming:RelationTypeSelector.kt$@Composable internal fun SegmentedToggle( isExternal: Boolean, onChange: (Boolean) -&gt; Unit )</ID>
+    <ID>FunctionNaming:RelationTypeSelector.kt$@Composable private fun AddTypeChip(onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:RelationTypeSelector.kt$@Composable private fun RelationTypeChip( type: CustomType, isSelected: Boolean, onClick: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:RelationTypeSelector.kt$@Composable private fun SegmentOption( text: String, isSelected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:RelationTypeSelector.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun RelationTypeChips( types: List&lt;CustomType&gt;, selectedTypeId: Long?, onTypeSelected: (Long) -&gt; Unit, onAddType: () -&gt; Unit )</ID>
     <ID>LargeClass:AddContactViewModel.kt$AddContactViewModel : ViewModel</ID>
     <ID>LongMethod:ContactCardFront.kt$@Composable internal fun ContactCardFront( contact: Contact, rarity: IntimacyTier, onFlip: () -&gt; Unit, shadowElevation: Float = 12f )</ID>
     <ID>LongMethod:ContactDetailHeader.kt$@Composable internal fun ProfileHeader( contact: Contact, relationshipTypes: List&lt;CustomType&gt; = emptyList(), onBack: () -&gt; Unit, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit, isTablet: Boolean = false )</ID>

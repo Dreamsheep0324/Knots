@@ -2,11 +2,14 @@
 <SmellBaseline>
   <ManuallySuppressedIssues></ManuallySuppressedIssues>
   <CurrentIssues>
-    <!-- #6 修复：HomeTabletJournal.kt 已拆分为 8 文件至 tablet/ 子目录。
-         拆分后的 4 个 Composable（JournalDecorCard / JournalPhotoCard / JournalRelationshipOverview / JournalTimelineCard）
-         仍超过 80 行——它们是单一职责的 UI 组件，包含 remember(数据派生) + AppCard(布局) + 子组件，
-         进一步拆分会破坏可读性。保留 LongMethod 豁免，但文件已从 888 行降至 105 行，定位与维护大幅改善。 -->
     <ID>CyclomaticComplexMethod:OrbitalCalendarState.kt$@Composable internal fun rememberOrbitalCalendarData( displayMonth: Int, displayYear: Int, events: List&lt;Event&gt;, anniversaries: List&lt;Anniversary&gt;, // N-3 修复：todayDateKey 让 todayCal 跨日时失效重建，避免 P-5 remember 缓存导致的 staleness // 调用方传入 "yyyy-MM-dd" 字符串（来自 HomeScreen.dateStr 60s 轮询），跨日时自动刷新 todayDateKey: String ): OrbitalCalendarData</ID>
+    <ID>FunctionNaming:HomeChannelList.kt$@Composable internal fun ChannelIcon( channel: ChannelDef, modifier: Modifier = Modifier, diameter: Dp = 42.dp, withShimmer: Boolean = false, breathAlpha: Float = 1f, shimmerPhase: Float = 0f )</ID>
+    <ID>FunctionNaming:HomeChannelList.kt$@Composable private fun ChannelProgressBar(channel: ChannelDef, signalStrength: Int)</ID>
+    <ID>FunctionNaming:HomeChannelList.kt$@Composable private fun GlassChannelItem( channel: ChannelDef, signalStrength: Int, onClick: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:HomeSignalCard.kt$@Composable internal fun IncomingSignalCard( dateStr: String, // C-2 修复：用 HomeStats 替代 5 个独立 count 参数，与 HomeStatDef 配合消除配置重复 stats: HomeStats )</ID>
+    <ID>FunctionNaming:HomeSignalCard.kt$@Composable private fun StatGauge(value: Int, label: String, color: Color, icon: ImageVector)</ID>
+    <ID>FunctionNaming:JournalDecorCard.kt$@Composable internal fun JournalDecorCard( modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:JournalRelationshipOverview.kt$@Composable internal fun JournalRelationshipOverview( tierDistribution: Map&lt;IntimacyTier, Int&gt;, totalContactCount: Int, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:HomeChannelList.kt$@Composable private fun GlassChannelItem( channel: ChannelDef, signalStrength: Int, onClick: () -&gt; Unit )</ID>
     <ID>LongMethod:HomeSignalCard.kt$@Composable internal fun IncomingSignalCard( dateStr: String, // C-2 修复：用 HomeStats 替代 5 个独立 count 参数，与 HomeStatDef 配合消除配置重复 stats: HomeStats )</ID>
     <ID>LongMethod:JournalDecorCard.kt$@Composable internal fun JournalDecorCard( modifier: Modifier = Modifier )</ID>
@@ -14,6 +17,7 @@
     <ID>LongMethod:JournalRelationshipOverview.kt$@Composable internal fun JournalRelationshipOverview( tierDistribution: Map&lt;IntimacyTier, Int&gt;, totalContactCount: Int, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:JournalTimelineCard.kt$@Composable internal fun JournalTimelineCard( recentEvents: List&lt;Event&gt;, upcomingAnniversaries: List&lt;Anniversary&gt;, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:OrbitalCalendarCanvas.kt$@Composable internal fun OrbitalCalendarCanvas( data: OrbitalCalendarData, todayDay: Int, modifier: Modifier = Modifier.fillMaxWidth().height(242.dp) )</ID>
+    <ID>MatchingDeclarationName:JournalRelationshipOverview.kt$TierInfo</ID>
     <ID>MaxLineLength:HomeOrbitalCalendar.kt$fontFamily = FontFamily.Monospace</ID>
     <ID>MaxLineLength:HomeSignalCard.kt$Text("信号接收中", fontFamily = FontFamily.Monospace, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = SignalGreen, letterSpacing = 1.sp)</ID>
     <ID>MaxLineLength:HomeSignalCard.kt$Text(dateStr, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible))</ID>

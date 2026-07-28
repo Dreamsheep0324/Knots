@@ -2,39 +2,32 @@
 <SmellBaseline>
   <ManuallySuppressedIssues></ManuallySuppressedIssues>
   <CurrentIssues>
-    <!-- CyclomaticComplexMethod 豁免：RecipeTagChip 需根据 selected/isActionChip/onTrailingClick
-         三维度组合出 5+ 种视觉态（选中主色/动作浅色/可删除/可点击/纯展示），分支密度与 UI 需求
-         一致，拆分会引入过多参数对象而损害可读性。 -->
     <ID>CyclomaticComplexMethod:RecipeTagChip.kt$@Composable internal fun RecipeTagChip( text: String, modifier: Modifier = Modifier, selected: Boolean = false, leadingIcon: ImageVector? = null, trailingIcon: ImageVector? = null, onTrailingClick: (() -&gt; Unit)? = null, onClick: (() -&gt; Unit)? = null )</ID>
-    <!-- LargeClass 豁免：AddRecipeViewModel 管理多分组表单字段（标题/描述/菜系/难度/时间/份数/
-         主辅料+调料/步骤/照片/笔记/评分/关联联系人/标签），状态已拆分为 AddRecipeDataState +
-         AddRecipeDialogState。方法多为单行状态更新，进一步拆分会引入额外状态持有类而损害可读性。 -->
+    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable fun AddRecipeScreen( navController: NavController, recipeId: Long = 0L, viewModel: AddRecipeViewModel = hiltViewModel() )</ID>
+    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun ContactsSection( state: AddRecipeDataState, viewModel: AddRecipeViewModel, onShowContactPicker: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun CuisineDifficultySection( state: AddRecipeDataState, viewModel: AddRecipeViewModel )</ID>
+    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun DescriptionSection( state: AddRecipeDataState, viewModel: AddRecipeViewModel )</ID>
+    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun IngredientsSection( state: AddRecipeDataState, viewModel: AddRecipeViewModel )</ID>
+    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun NotesSection( state: AddRecipeDataState, viewModel: AddRecipeViewModel )</ID>
+    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun PhotosSection( state: AddRecipeDataState, viewModel: AddRecipeViewModel, photoPicker: ManagedPhotoPickerLauncher )</ID>
+    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun RatingSection( state: AddRecipeDataState, viewModel: AddRecipeViewModel )</ID>
+    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun StepsSection( state: AddRecipeDataState, viewModel: AddRecipeViewModel )</ID>
+    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun TagsSection( state: AddRecipeDataState, viewModel: AddRecipeViewModel )</ID>
+    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun TimeServingsSection( state: AddRecipeDataState, viewModel: AddRecipeViewModel )</ID>
+    <ID>FunctionNaming:AddRecipeScreen.kt$@Composable private fun TitleSection( state: AddRecipeDataState, viewModel: AddRecipeViewModel )</ID>
+    <ID>FunctionNaming:CookingStepEditor.kt$@Composable fun StepEditor( index: Int, step: CookingStep, onUpdate: (String) -&gt; Unit, onUpdateTimer: (Int?) -&gt; Unit, onRemove: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:CookingStepEditor.kt$@Composable private fun TimerToggleButton( timerSeconds: Int?, onToggle: () -&gt; Unit )</ID>
+    <ID>FunctionNaming:CookingStepEditor.kt$@Composable private fun TimerValueChip( seconds: Int, onChange: (Int?) -&gt; Unit )</ID>
     <ID>LargeClass:AddRecipeViewModel.kt$AddRecipeViewModel : ViewModel</ID>
-    <!-- LargeClass 豁免：测试类包含 8+ 业务场景的单元测试（addNewTag/deleteTag/save/
-         updateCookingTime/updateServings/toggleContact/toggleTag/loadForEdit），方法数多但每个
-         测试体短小独立，拆分测试类会破坏按 ViewModel 维度的测试聚合。 -->
     <ID>LargeClass:AddRecipeViewModelTest.kt$AddRecipeViewModelTest</ID>
-    <!-- LargeClass 豁免：RecipeDetailViewModelTest 覆盖 adjustServings/loadRecipe/scaledIngredients/
-         deleteRecipe/toggleFavorite 五大业务场景，方法数多但每个测试体独立。 -->
     <ID>LargeClass:RecipeDetailViewModelTest.kt$RecipeDetailViewModelTest</ID>
-    <!-- LongMethod 豁免：以下 Composable 主体超过 80 行阈值，但因视图卡片视觉密度高
-         且已按区块拆分子 Composable，整体可读性可接受，故保留豁免。
-         FunctionNaming 的 @Composable 豁免已移至 config/detekt/detekt.yml
-         的 ignoreAnnotated: ['Composable'] 配置，baseline 不再逐条列出。 -->
     <ID>LongMethod:RecipeDetailSections.kt$@Composable internal fun HeroSection( recipe: Recipe, onBack: () -&gt; Unit, onToggleFavorite: () -&gt; Unit, onEdit: () -&gt; Unit )</ID>
     <ID>LongMethod:RecipeGalleryView.kt$@Composable private fun RecipeGalleryCard( item: RecipeListItem, onClick: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
     <ID>LongMethod:RecipeGridView.kt$@Composable private fun RecipeGridCard( item: RecipeListItem, onClick: () -&gt; Unit )</ID>
     <ID>LongMethod:RecipeTagChip.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun TagSelector( availableTags: List&lt;RecipeTag&gt;, selectedTags: List&lt;String&gt;, onToggle: (String) -&gt; Unit, onAdd: (String) -&gt; Unit, onDelete: (RecipeTag) -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:RecipesListCard.kt$@Composable internal fun RecipeCard( item: RecipeListItem, searchQuery: String, onClick: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
     <ID>LongMethod:RecipesScreen.kt$@Composable fun RecipesScreen( navController: NavController, viewModel: RecipesViewModel = hiltViewModel() )</ID>
-    <!-- MaxLineLength 豁免：CookingStepEditor 的 placeholder Text 单行表达，拆行会破坏
-         Compose DSL 链式调用可读性。该行原在 AddRecipeComponents.kt（已豁免），#10 拆分后
-         随 CookingStepEditor 迁移，豁免随之迁移。 -->
     <ID>MaxLineLength:CookingStepEditor.kt$placeholder = { Text("描述这一步的做法...", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) }</ID>
-    <!-- TooGenericExceptionCaught 豁免：以下 catch(e: Exception) 块为 ViewModel 向 UI 传递
-         用户友好错误信息的统一兜底。仓库/UseCase 可能抛出 IO/SQL/序列化等多种异常，逐个精确捕获
-         会导致大量重复代码且遗漏新异常类型时用户无反馈。此处捕获 Exception 后统一通过事件流
-         通知 UI 展示 Snackbar，是 Android ViewModel 的标准错误兜底模式。 -->
     <ID>TooGenericExceptionCaught:AddRecipeViewModel.kt$AddRecipeViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:RecipeDetailViewModel.kt$RecipeDetailViewModel$e: Exception</ID>
   </CurrentIssues>

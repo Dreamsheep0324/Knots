@@ -1,4 +1,4 @@
-package com.tang.prm.feature.people.contacts
+﻿package com.tang.prm.feature.people.contacts
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -41,7 +40,6 @@ import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.animation.primitives.staggeredAppear
 import com.tang.prm.ui.theme.*
-import com.tang.prm.domain.model.AppStrings
 import java.util.Locale
 
 /**

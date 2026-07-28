@@ -3,8 +3,6 @@
   <ManuallySuppressedIssues></ManuallySuppressedIssues>
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:PhotoAlbumScreen.kt$@Composable fun PhotoAlbumScreen( navController: NavController, viewModel: PhotoAlbumViewModel = hiltViewModel(), initialPhotoId: Long? = null, isTabletLayout: Boolean = false )</ID>
-    <ID>FunctionNaming:ContactNameChip.kt$@Composable internal fun ContactNameChip( name: String, avatar: String?, avatarSize: Int, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:ContactStoriesRow.kt$@Composable internal fun ContactStoriesRow( contactThoughts: List&lt;ContactThoughts&gt;, selectedContactId: Long?, onContactClick: (Long) -&gt; Unit = {} )</ID>
     <ID>FunctionNaming:FavoritesScreen.kt$@OptIn(ExperimentalFoundationApi::class) @Composable fun FavoritesScreen( navController: NavController, isTabletLayout: Boolean = false, viewModel: FavoritesViewModel = hiltViewModel() )</ID>
     <ID>FunctionNaming:FavoritesTermComponents.kt$@Composable internal fun TermCommentLine(text: String)</ID>
     <ID>FunctionNaming:FavoritesTermComponents.kt$@Composable internal fun TermFilterRow( filters: List&lt;String&gt;, selectedIndex: Int, onFilterClick: (Int) -&gt; Unit )</ID>
@@ -17,43 +15,18 @@
     <ID>FunctionNaming:FavoritesTermComponents.kt$@Composable internal fun TermTableHeader()</ID>
     <ID>FunctionNaming:FavoritesTermComponents.kt$@Composable internal fun TermTableRow( favorite: Favorite, dateFormat: (Long) -&gt; String, isSelected: Boolean = false, onClick: () -&gt; Unit )</ID>
     <ID>FunctionNaming:FavoritesTermComponents.kt$@Composable internal fun TermThickSeparator()</ID>
-    <ID>FunctionNaming:FavoritesTermDetail.kt$@Composable internal fun TermDetailPanel( favorite: Favorite?, modifier: Modifier = Modifier, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:FilterTabRow.kt$@Composable internal fun FilterTabRow( selectedFilter: String, onFilterSelected: (String) -&gt; Unit, counts: Map&lt;String, Int&gt; = emptyMap() )</ID>
     <ID>FunctionNaming:FootprintsComponents.kt$@Composable internal fun YearTabChip( label: String, count: Int, selected: Boolean, onClick: () -&gt; Unit )</ID>
     <ID>FunctionNaming:FootprintsComponents.kt$@Composable internal fun YearTabs( availableYears: List&lt;Int&gt;, selectedYear: Int?, totalCount: Int, totalFootprintsByYear: Map&lt;Int, Int&gt;, onYearSelect: (Int?) -&gt; Unit )</ID>
-    <ID>FunctionNaming:FootprintsHeroCard.kt$@Composable internal fun HeroCard( footprint: FootprintItem, eventTypes: List&lt;com.tang.prm.domain.model.CustomType&gt; = emptyList(), label: String = "最新足迹", onClick: () -&gt; Unit = {} )</ID>
-    <ID>FunctionNaming:FootprintsHeroCard.kt$@Composable internal fun StatsRow( footprintCount: Int, cityCount: Int, contactCount: Int )</ID>
-    <ID>FunctionNaming:FootprintsHeroCard.kt$@Composable private fun StatCard( modifier: Modifier = Modifier, value: String, label: String, icon: ImageVector, iconBg: Color, iconTint: Color )</ID>
     <ID>FunctionNaming:FootprintsListCard.kt$@Composable internal fun FootprintMetaTag( icon: ImageVector, text: String, bgColor: Color, textColor: Color )</ID>
     <ID>FunctionNaming:FootprintsListCard.kt$@Composable internal fun ListCard( footprint: FootprintItem, dayFormat: (Long) -&gt; String, eventTypes: List&lt;CustomType&gt;, onClick: () -&gt; Unit = {} )</ID>
     <ID>FunctionNaming:FootprintsScreen.kt$@Composable fun FootprintsScreen( navController: NavController, isTabletLayout: Boolean = false, viewModel: FootprintsViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:FootprintsTimeline.kt$@Composable private fun MonthHeader(monthLabel: String)</ID>
-    <ID>FunctionNaming:FootprintsTimeline.kt$@Composable private fun TimelineCard( footprint: FootprintItem, accentColor: Color, lightColor: Color, icon: ImageVector, displayName: String, onClick: () -&gt; Unit = {} )</ID>
-    <ID>FunctionNaming:FootprintsTimeline.kt$@Composable private fun TimelineItem( footprint: FootprintItem, isLeft: Boolean, eventTypes: List&lt;com.tang.prm.domain.model.CustomType&gt;, onClick: () -&gt; Unit = {} )</ID>
-    <ID>FunctionNaming:FootprintsTimeline.kt$@Composable private fun TimelineSpacer(height: Dp)</ID>
-    <ID>FunctionNaming:PhotoAlbumComponents.kt$@Composable internal fun FilterTabsSection( viewMode: String, onViewModeChange: (String) -&gt; Unit )</ID>
-    <ID>FunctionNaming:PhotoAlbumComponents.kt$@Composable internal fun PhotoFilterDialog( contacts: List&lt;Contact&gt;, selectedContactId: Long?, filterSourceType: String?, onContactSelect: (Long?) -&gt; Unit, onSourceTypeSelect: (String?) -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:PhotoAlbumComponents.kt$@Composable internal fun PhotoStatCardItem( modifier: Modifier = Modifier, title: String, value: String, icon: ImageVector, color: Color )</ID>
-    <ID>FunctionNaming:PhotoAlbumComponents.kt$@Composable internal fun PhotoStatsSection( photoCount: Int, contactCount: Int, locationCount: Int, isTabletLayout: Boolean = false )</ID>
-    <ID>FunctionNaming:PhotoAlbumScreen.kt$@Composable fun PhotoAlbumScreen( navController: NavController, viewModel: PhotoAlbumViewModel = hiltViewModel(), initialPhotoId: Long? = null, isTabletLayout: Boolean = false )</ID>
-    <ID>FunctionNaming:PhotoAlbumViewer.kt$@OptIn(ExperimentalFoundationApi::class) @Composable internal fun SwipeablePhotoViewerDialog( photos: List&lt;AlbumPhoto&gt;, initialIndex: Int, onDismiss: () -&gt; Unit, onToggleFavorite: (AlbumPhoto) -&gt; Unit, favoritePhotoIds: Set&lt;Long&gt; )</ID>
-    <ID>FunctionNaming:PhotoDayView.kt$@Composable internal fun DailyPhotoView( groups: List&lt;PhotoGroup&gt;, onPhotoClick: (List&lt;AlbumPhoto&gt;, Int) -&gt; Unit, isTabletLayout: Boolean = false )</ID>
-    <ID>FunctionNaming:PhotoDayView.kt$@Composable private fun DailyPhotoCard( group: PhotoGroup, photos: List&lt;AlbumPhoto&gt;, onPhotoClick: (Int) -&gt; Unit, showTimeline: Boolean = false, isLast: Boolean = false, isTabletLayout: Boolean = false )</ID>
-    <ID>FunctionNaming:PhotoEventView.kt$@Composable internal fun EventPhotoView( groups: List&lt;PhotoGroup&gt;, onPhotoClick: (List&lt;AlbumPhoto&gt;, Int) -&gt; Unit, isTabletLayout: Boolean = false )</ID>
-    <ID>FunctionNaming:PhotoEventView.kt$@Composable private fun EventPhotoCard( group: PhotoGroup, photos: List&lt;AlbumPhoto&gt;, onPhotoClick: (Int) -&gt; Unit, showTimeline: Boolean = false, isLast: Boolean = false, isTabletLayout: Boolean = false )</ID>
     <ID>FunctionNaming:PhotoGrid.kt$@Composable internal fun PhotoGridView( photos: List&lt;AlbumPhoto&gt;, onPhotoClick: (Int) -&gt; Unit, isTabletLayout: Boolean = false )</ID>
     <ID>FunctionNaming:PhotoGrid.kt$@Composable private fun PhotoGridItem( photo: AlbumPhoto, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:PhotoGridLayout.kt$@Composable internal fun PhotoGridLayout( photos: List&lt;AlbumPhoto&gt;, onPhotoClick: (Int) -&gt; Unit, isTabletLayout: Boolean, heights: PhotoGridHeights, overflowTextSize: TextUnit = 14.sp )</ID>
-    <ID>FunctionNaming:PhotoGridLayout.kt$@Composable private fun PhotoCell( photo: AlbumPhoto, height: Dp, cornerRadius: Dp, modifier: Modifier = Modifier, onPhotoClick: () -&gt; Unit, content: @Composable () -&gt; Unit = {} )</ID>
-    <ID>FunctionNaming:TabDetailContent.kt$@Composable internal fun TabDetailContent( favorites: List&lt;Favorite&gt;, viewModel: FavoritesViewModel, uiState: FavoritesUiState, onFavoriteClick: (Favorite) -&gt; Unit )</ID>
     <ID>FunctionNaming:TabListContent.kt$@Composable internal fun ColumnScope.TabListContent( favorites: List&lt;Favorite&gt;, viewModel: FavoritesViewModel, uiState: FavoritesUiState, dateFormat: (Long) -&gt; String, selectedFavorite: Favorite?, onFavoriteClick: (Favorite) -&gt; Unit, onFavoriteNavigate: (Favorite) -&gt; Unit )</ID>
-    <ID>FunctionNaming:TabLogContent.kt$@Composable internal fun TabLogContent(favorites: List&lt;Favorite&gt;)</ID>
     <ID>FunctionNaming:TabTreeContent.kt$@Composable internal fun TabTreeContent(favorites: List&lt;Favorite&gt;)</ID>
-    <ID>FunctionNaming:ThoughtDetailDialog.kt$@Composable internal fun ThoughtDetailDialog( thought: Thought, contactName: String?, contactAvatar: String?, isFavorite: Boolean, onDismiss: () -&gt; Unit, onToggleFavorite: () -&gt; Unit, onToggleTodo: () -&gt; Unit, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
     <ID>FunctionNaming:ThoughtDialog.kt$@Composable internal fun ThoughtDialog( thought: Thought?, dialogType: ThoughtType, contacts: List&lt;Contact&gt;, onDismiss: () -&gt; Unit, onConfirm: (content: String, type: ThoughtType, contactId: Long?, isPrivate: Boolean, isTodo: Boolean, dueDate: Long?) -&gt; Unit )</ID>
     <ID>FunctionNaming:ThoughtDialog.kt$@Composable private fun TogglePill( selected: Boolean, onToggle: () -&gt; Unit, icon: ImageVector, selectedLabel: String, unselectedLabel: String, selectedColor: Color, modifier: Modifier = Modifier )</ID>
     <ID>FunctionNaming:ThoughtFeedCard.kt$@Composable internal fun ThoughtFeedCard( thought: Thought, contactName: String?, contactAvatar: String?, isFavorite: Boolean, exp: Int, onToggleTodo: () -&gt; Unit, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit, onToggleFavorite: () -&gt; Unit, onCardClick: () -&gt; Unit = {} )</ID>
-    <ID>FunctionNaming:ThoughtLevelBanner.kt$@Composable internal fun ThoughtLevelBanner(uiState: ThoughtsUiState)</ID>
     <ID>FunctionNaming:ThoughtsScreen.kt$@Composable fun ThoughtsScreen( onBack: () -&gt; Unit, isTabletLayout: Boolean = false, viewModel: ThoughtsViewModel = hiltViewModel() )</ID>
     <ID>LongMethod:FavoritesScreen.kt$@OptIn(ExperimentalFoundationApi::class) @Composable fun FavoritesScreen( navController: NavController, isTabletLayout: Boolean = false, viewModel: FavoritesViewModel = hiltViewModel() )</ID>
     <ID>LongMethod:FavoritesTermDetail.kt$@Composable internal fun TermDetailPanel( favorite: Favorite?, modifier: Modifier = Modifier, onClick: () -&gt; Unit )</ID>

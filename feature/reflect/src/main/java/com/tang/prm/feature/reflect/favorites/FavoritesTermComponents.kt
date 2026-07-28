@@ -1,4 +1,4 @@
-package com.tang.prm.feature.reflect.favorites
+﻿package com.tang.prm.feature.reflect.favorites
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Favorite
 import com.tang.prm.ui.theme.SignalGreen
-import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.ui.animation.primitives.rememberBreathingPulse
 import com.tang.prm.ui.theme.Dimens
 

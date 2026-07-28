@@ -2,36 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues></ManuallySuppressedIssues>
   <CurrentIssues>
-    <ID>FunctionNaming:AddGiftComponents.kt$@Composable internal fun ContactSelectionCard( selectedContact: Contact?, isSent: Boolean, onSelectClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:AddGiftComponents.kt$@Composable internal fun DateSelectionCard(selectedDate: Long, onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:AddGiftComponents.kt$@Composable internal fun DescriptionFieldCard(description: String, onDescriptionChange: (String) -&gt; Unit)</ID>
-    <ID>FunctionNaming:AddGiftComponents.kt$@Composable internal fun DirectionButton( modifier: Modifier = Modifier, label: String, icon: ImageVector, color: Color, isSelected: Boolean, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:AddGiftComponents.kt$@Composable internal fun DirectionToggleCard(isSent: Boolean, onToggle: (Boolean) -&gt; Unit)</ID>
-    <ID>FunctionNaming:AddGiftComponents.kt$@Composable internal fun GiftNameCard(giftName: String, onNameChange: (String) -&gt; Unit, focusRequester: FocusRequester? = null)</ID>
-    <ID>FunctionNaming:AddGiftComponents.kt$@Composable internal fun GiftTypeCard(selectedType: GiftType, onTypeSelect: (GiftType) -&gt; Unit)</ID>
-    <ID>FunctionNaming:AddGiftComponents.kt$@Composable internal fun OccasionFieldCard(occasion: String, onOccasionChange: (String) -&gt; Unit)</ID>
-    <ID>FunctionNaming:AddGiftComponents.kt$@Composable internal fun PhotoSelectionCard( photos: List&lt;String&gt;, onAddPhoto: () -&gt; Unit, onRemovePhoto: (Int) -&gt; Unit )</ID>
-    <ID>FunctionNaming:AddGiftScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AddGiftScreen( navController: NavController, giftId: Long = 0L, viewModel: GiftsViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:GiftDetailComponents.kt$@Composable internal fun DetailInfoCard( gift: GiftRecord, giftTypeData: GiftType, dateFormat: (Long) -&gt; String )</ID>
-    <ID>FunctionNaming:GiftDetailComponents.kt$@Composable internal fun DetailReel( color: Color, rotation: Float, size: androidx.compose.ui.unit.Dp )</ID>
-    <ID>FunctionNaming:GiftDetailComponents.kt$@Composable internal fun DetailRow(label: String, value: String)</ID>
-    <ID>FunctionNaming:GiftDetailComponents.kt$@Composable internal fun MainInfoCard( gift: GiftRecord, giftTypeData: GiftType, reelRotation: Float )</ID>
-    <ID>FunctionNaming:GiftDetailComponents.kt$@Composable internal fun MemoCard(description: String)</ID>
-    <ID>FunctionNaming:GiftDetailComponents.kt$@Composable internal fun ModernDetailContent( gift: GiftRecord, giftTypeData: GiftType, modifier: Modifier = Modifier, onPhotoClick: (android.net.Uri) -&gt; Unit )</ID>
-    <ID>FunctionNaming:GiftDetailComponents.kt$@Composable internal fun PhotoViewerDialog( photoUri: android.net.Uri, onDismiss: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:GiftDetailComponents.kt$@Composable internal fun PhotosCard( photos: List&lt;android.net.Uri&gt;, onPhotoClick: (android.net.Uri) -&gt; Unit )</ID>
-    <ID>FunctionNaming:GiftDetailScreen.kt$@Composable fun GiftDetailScreen( navController: NavController, giftId: Long, viewModel: GiftsViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:GiftsScreen.kt$@Composable fun GiftsScreen( navController: NavController, viewModel: GiftsViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:GiftsScreenComponents.kt$@Composable internal fun CassetteTapeRack( gifts: List&lt;GiftRecord&gt;, onTapeClick: (GiftRecord) -&gt; Unit )</ID>
-    <ID>FunctionNaming:GiftsScreenComponents.kt$@Composable internal fun GiftFilterDialog( contacts: List&lt;Contact&gt;, selectedContactId: Long?, onContactSelect: (Long?) -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:GiftsScreenComponents.kt$@Composable internal fun RetroControlPanel( totalCount: Int, sentCount: Int, receivedCount: Int, typeBreakdown: Map&lt;String, Int&gt; )</ID>
-    <ID>FunctionNaming:GiftsScreenComponents.kt$@Composable internal fun RetroMeter( modifier: Modifier = Modifier, label: String, count: Int, total: Int, color: Color )</ID>
-    <ID>FunctionNaming:GiftsScreenComponents.kt$@Composable internal fun RetroSpectrum(typeBreakdown: Map&lt;String, Int&gt;)</ID>
-    <ID>FunctionNaming:GiftsScreenComponents.kt$@Composable internal fun TypeFilterStrip( gifts: List&lt;GiftRecord&gt;, selectedType: GiftType?, onTypeSelect: (GiftType?) -&gt; Unit )</ID>
-    <ID>FunctionNaming:GiftsTapeComponents.kt$@Composable internal fun CassetteTapeCard( gift: GiftRecord, index: Int, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:GiftsTapeComponents.kt$@Composable private fun PlayerStyleReel( color: Color, rotation: Float, size: Dp )</ID>
-    <ID>FunctionNaming:GiftsTapeComponents.kt$@Composable private fun TapeLabelInfo( gift: GiftRecord, giftTypeData: GiftType, tapeId: String, dateFormat: (Long) -&gt; String )</ID>
-    <ID>FunctionNaming:GiftsTapeComponents.kt$@Composable private fun TapeWindowWithPlayerReel( gift: GiftRecord, giftTypeData: GiftType, reelRotation: Float )</ID>
     <ID>LongMethod:AddGiftScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AddGiftScreen( navController: NavController, giftId: Long = 0L, viewModel: GiftsViewModel = hiltViewModel() )</ID>
     <ID>LongMethod:GiftDetailComponents.kt$@Composable internal fun MainInfoCard( gift: GiftRecord, giftTypeData: GiftType, reelRotation: Float )</ID>
     <ID>LongMethod:GiftDetailComponents.kt$@Composable internal fun PhotoViewerDialog( photoUri: android.net.Uri, onDismiss: () -&gt; Unit )</ID>

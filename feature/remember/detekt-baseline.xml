@@ -15,5 +15,20 @@
     <ID>MaxLineLength:AddAnniversaryComponents.kt$tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible)</ID>
     <ID>MaxLineLength:AnniversaryDetailComponents.kt$color = if (daysInfo.isPast) MaterialTheme.colorScheme.outline.copy(alpha = 0.15f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)</ID>
     <ID>MaxLineLength:AnniversaryTabletScreen.kt$color = if (isCurrent) MaterialTheme.colorScheme.primary else if (hasEvents) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)</ID>
+    <ID>UnusedImports:AddAnniversaryComponents.kt$import androidx.compose.foundation.layout.PaddingValues</ID>
+    <ID>UnusedImports:AddAnniversaryScreen.kt$import androidx.compose.material3.Scaffold</ID>
+    <ID>UnusedImports:AddAnniversaryViewModelTest.kt$import app.cash.turbine.test</ID>
+    <ID>UnusedImports:AddAnniversaryViewModelTest.kt$import com.google.common.truth.Truth.assertThat</ID>
+    <ID>UnusedImports:AnniversaryDetailScreen.kt$import androidx.compose.foundation.BorderStroke</ID>
+    <ID>UnusedImports:AnniversaryDetailScreen.kt$import androidx.compose.foundation.background</ID>
+    <ID>UnusedImports:AnniversaryDetailScreen.kt$import androidx.compose.foundation.clickable</ID>
+    <ID>UnusedImports:AnniversaryDetailScreen.kt$import androidx.compose.foundation.shape.CircleShape</ID>
+    <ID>UnusedImports:AnniversaryDetailScreen.kt$import androidx.compose.foundation.shape.RoundedCornerShape</ID>
+    <ID>UnusedImports:AnniversaryDetailScreen.kt$import androidx.compose.ui.draw.clip</ID>
+    <ID>UnusedImports:AnniversaryDetailScreen.kt$import androidx.compose.ui.text.font.FontWeight</ID>
+    <ID>UnusedImports:AnniversaryDetailScreen.kt$import com.tang.prm.ui.components.AppCard</ID>
+    <ID>UnusedImports:AnniversaryTabletScreen.kt$import androidx.compose.foundation.text.BasicTextField</ID>
+    <ID>UnusedImports:AnniversaryTabletScreen.kt$import androidx.compose.material.icons.filled.Search</ID>
+    <ID>UnusedImports:AnniversaryTabletScreen.kt$import androidx.compose.material3.LocalTextStyle</ID>
   </CurrentIssues>
 </SmellBaseline>

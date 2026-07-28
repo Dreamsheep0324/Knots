@@ -1,7 +1,6 @@
-package com.tang.prm.feature.people.contacts.overlay
+﻿package com.tang.prm.feature.people.contacts.overlay
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.ui.animation.composites.HolographicCardOverlay

@@ -1,8 +1,7 @@
-@file:Suppress("MatchingDeclarationName")
+﻿@file:Suppress("MatchingDeclarationName")
 package com.tang.prm.feature.home.tablet
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

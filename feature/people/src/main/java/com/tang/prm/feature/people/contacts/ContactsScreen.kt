@@ -1,12 +1,10 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+﻿@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.tang.prm.feature.people.contacts
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.*
@@ -23,7 +21,6 @@ import com.tang.prm.ui.components.EmptyState
 import com.tang.prm.ui.components.SearchBar
 import com.tang.prm.ui.components.SegmentedOption
 import com.tang.prm.ui.components.SegmentedToggleButton
-import com.tang.prm.ui.common.SearchState
 import com.tang.prm.feature.people.contacts.overlay.ContactCardOverlay
 import com.tang.prm.ui.navigation.AddContactRoute
 import com.tang.prm.ui.navigation.ContactDetailRoute

@@ -1,4 +1,4 @@
-package com.tang.prm.feature.people.contacts
+﻿package com.tang.prm.feature.people.contacts
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,7 +52,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
