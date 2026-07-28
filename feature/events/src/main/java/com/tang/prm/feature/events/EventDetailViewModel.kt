@@ -1,5 +1,6 @@
 package com.tang.prm.feature.events
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,12 +11,14 @@ import com.tang.prm.domain.usecase.FavoriteToggleUseCase
 import com.tang.prm.domain.usecase.ObserveFavoritesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -36,6 +39,17 @@ data class EventDetailUiState(
     val dialog: EventDetailDialogState = EventDetailDialogState()
 )
 
+/**
+ * 删除事件结果：成功（Unit）或失败（异常）。
+ *
+ * UI 通过 [deleteResult] 订阅，成功时 popBackStack，失败时显示 Snackbar，
+ * 避免 DB 异常时 UI 已离开详情页（P0 #2 修复：删除竞态）。
+ */
+sealed interface DeleteEventResult {
+    data object Success : DeleteEventResult
+    data class Failure(val error: Throwable) : DeleteEventResult
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class EventDetailViewModel @Inject constructor(
@@ -47,6 +61,16 @@ class EventDetailViewModel @Inject constructor(
 
     private val _eventIdFlow = MutableStateFlow(savedStateHandle["eventId"] ?: 0L)
     private val _dialogState = MutableStateFlow(EventDetailDialogState())
+
+    /**
+     * 删除事件一次性事件流。
+     *
+     * 使用 Channel + receiveAsFlow 保证订阅前发射的消息不丢失，
+     * 同时避免 Snackbar 事件被 StateFlow 缓存导致旋转屏幕后重复显示。
+     * 与 :feature:chat / :feature:profile 的 Channel 模式对齐。
+     */
+    private val _deleteResult = Channel<DeleteEventResult>(Channel.BUFFERED)
+    val deleteResult = _deleteResult.receiveAsFlow()
 
     val uiState: StateFlow<EventDetailUiState> = _eventIdFlow.flatMapLatest { eventId ->
         if (eventId == 0L) {
@@ -70,11 +94,6 @@ class EventDetailViewModel @Inject constructor(
             }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), EventDetailUiState())
-
-    /** 平板双栏模式：选中项变化时调用，触发详情刷新。 */
-    fun setEventId(id: Long) {
-        _eventIdFlow.value = id
-    }
 
     fun toggleFavorite() {
         viewModelScope.launch {
@@ -102,11 +121,31 @@ class EventDetailViewModel @Inject constructor(
         _dialogState.update { it.copy(isRemarkSaved = false) }
     }
 
+    /**
+     * 删除当前事件。
+     *
+     * 修复（P0 #2）：原先调用方在 `viewModel.deleteEvent()` 之后立即 `navController.popBackStack()`，
+     * 但 `deleteEvent` 内部 `viewModelScope.launch { ... }` 立即返回，导航与 DB 操作无同步。
+     * 若 DB 删除抛异常（外键约束、磁盘 IO、SQL 错误），UI 已返回列表页但事件仍在列表中，
+     * 用户看到详情页"消失"但事件"还在"，以为应用故障。
+     *
+     * 现在用 `runCatching` 包装 DB 调用，结果通过 [_deleteResult] 通知 UI：
+     * - 成功 → UI 监听后 popBackStack
+     * - 失败 → UI 监听后显示 Snackbar，停留在详情页让用户重试
+     */
     fun deleteEvent() {
         viewModelScope.launch {
-            uiState.value.data.event?.let { event ->
-                eventRepository.deleteEvent(event.id)
-            }
+            val event = uiState.value.data.event ?: return@launch
+            runCatching { eventRepository.deleteEvent(event.id) }
+                .onSuccess { _deleteResult.send(DeleteEventResult.Success) }
+                .onFailure {
+                    Log.e(TAG, "deleteEvent: 删除失败 eventId=${event.id}", it)
+                    _deleteResult.send(DeleteEventResult.Failure(it))
+                }
         }
+    }
+
+    private companion object {
+        const val TAG = "EventDetailViewModel"
     }
 }

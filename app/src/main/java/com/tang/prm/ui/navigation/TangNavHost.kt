@@ -2,15 +2,11 @@ package com.tang.prm.ui.navigation
 
 import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -38,12 +34,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.tang.prm.domain.model.UpdateResult
+import com.tang.prm.feature.profile.UpdateCheckState
 import com.tang.prm.feature.profile.UpdateViewModel
 import com.tang.prm.feature.chat.navigation.chatGraph
 import com.tang.prm.feature.circle.navigation.circleGraph
@@ -61,7 +58,6 @@ import com.tang.prm.feature.remember.navigation.rememberGraph
 import com.tang.prm.feature.subscription.navigation.subscriptionGraph
 import com.tang.prm.ui.components.GlassBottomBar
 import com.tang.prm.ui.components.GlassSideBar
-import com.tang.prm.ui.navigation.SettingsRoute
 import com.tang.prm.ui.theme.DialogDefaults
 
 @Composable
@@ -83,7 +79,7 @@ fun TangNavHost(
 
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
-    var updateInfo by remember { mutableStateOf<UpdateResult.HasUpdate?>(null) }
+    val updateState by updateViewModel.updateState.collectAsStateWithLifecycle()
 
     val configuration = LocalConfiguration.current
     val isTabletLayout = tabletModeEnabled && configuration.screenWidthDp >= 600
@@ -94,17 +90,13 @@ fun TangNavHost(
             packageInfo.versionName ?: "1.0.0"
         }.getOrDefault("1.0.0")
 
-        updateViewModel.checkForUpdate(currentVersion) { result ->
-            if (result is UpdateResult.HasUpdate) {
-                updateInfo = result
-            }
-        }
+        updateViewModel.checkForUpdate(currentVersion)
     }
 
-    val info = updateInfo
-    if (info != null) {
+    val hasUpdate = updateState as? UpdateCheckState.HasUpdate
+    if (hasUpdate != null) {
         AlertDialog(
-            onDismissRequest = { updateInfo = null },
+            onDismissRequest = { updateViewModel.resetState() },
             containerColor = DialogDefaults.containerColor,
             icon = {
                 Icon(
@@ -123,7 +115,7 @@ fun TangNavHost(
             },
             text = {
                 Text(
-                    "结绳 v${info.latestVersion} 已发布，是否前往下载更新？",
+                    "结绳 v${hasUpdate.update.latestVersion} 已发布，是否前往下载更新？",
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -131,8 +123,8 @@ fun TangNavHost(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val url = info.releaseUrl
-                    updateInfo = null
+                    val url = hasUpdate.update.releaseUrl
+                    updateViewModel.resetState()
                     try {
                         uriHandler.openUri(url)
                     } catch (e: Exception) {
@@ -143,7 +135,7 @@ fun TangNavHost(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { updateInfo = null }) {
+                TextButton(onClick = { updateViewModel.resetState() }) {
                     Text("稍后再说")
                 }
             }

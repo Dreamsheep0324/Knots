@@ -1,6 +1,5 @@
 package com.tang.prm.feature.events
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -30,8 +28,6 @@ import com.tang.prm.domain.model.EventType
 import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.FavoriteGold
 import com.tang.prm.ui.theme.InsightPink
-import com.tang.prm.ui.theme.SignalAmber
-import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.ui.theme.getEmotionIcon
 import com.tang.prm.ui.theme.getWeatherIcon
@@ -56,12 +52,26 @@ internal fun RemarkSection(remarks: String, onEdit: () -> Unit) {
                     Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = InsightPink, modifier = Modifier.size(14.dp))
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("个人感悟", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                Text(
+                    text = "个人感悟",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold
+                )
             }
             TextButton(onClick = onEdit, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
-                Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = null,
+                    modifier = Modifier.size(12.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                )
                 Spacer(modifier = Modifier.width(2.dp))
-                Text("编辑", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
+                Text(
+                    text = "编辑",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                )
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -82,18 +92,39 @@ internal fun EventHeader(event: Event) {
         Spacer(modifier = Modifier.width(12.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = EVENT_AUTHOR_NAME, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                text = EVENT_AUTHOR_NAME,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = DateUtils.formatRelativeTime(event.time), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    text = DateUtils.formatRelativeTime(event.time),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(text = "·", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
+                Text(
+                    text = "·",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                )
                 Spacer(modifier = Modifier.width(4.dp))
-                Icon(Icons.Default.Public, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), modifier = Modifier.size(12.dp))
+                Icon(
+                    imageVector = Icons.Default.Public,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier.size(12.dp)
+                )
             }
         }
 
         if (event.type != EventType.OTHER || event.customTypeName != null) {
-            Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint), shape = RoundedCornerShape(12.dp)) {
+            Surface(
+                color = MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint),
+                shape = RoundedCornerShape(12.dp)
+            ) {
                 Box(modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
                     Text(
                         text = event.typeDisplayName,
@@ -111,7 +142,12 @@ internal fun EventHeader(event: Event) {
 internal fun EventMainContent(event: Event) {
     val description = event.description
     if (description != null && description.isNotBlank()) {
-        Text(text = description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, lineHeight = 22.sp)
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            lineHeight = 22.sp
+        )
     }
 }
 
@@ -181,11 +217,9 @@ internal fun PolaroidPhoto(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Surface(
-        modifier = modifier.rotate(rotation).clickable(onClick = onClick),
-        shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    PolaroidCard(
+        rotation = rotation,
+        modifier = modifier.clickable(onClick = onClick),
         shadowElevation = 2.dp
     ) {
         Column(modifier = Modifier.padding(photoSize.paddingValues)) {
@@ -206,7 +240,12 @@ internal fun ParticipantsSection(
 ) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.People, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+            Icon(
+                imageVector = Icons.Default.People,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(16.dp)
+            )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = participants.joinToString("、") { it.name } + " 等${participants.size}人参与",
@@ -255,9 +294,18 @@ internal fun ParticipantAvatar(
 internal fun StatsRow(event: Event, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), modifier = Modifier.size(14.dp))
+            Icon(
+                imageVector = Icons.Default.Schedule,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                modifier = Modifier.size(14.dp)
+            )
             Spacer(modifier = Modifier.width(6.dp))
-            Text(text = DateUtils.formatDateTime(event.time), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = DateUtils.formatDateTime(event.time),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -268,7 +316,12 @@ internal fun StatsRow(event: Event, modifier: Modifier = Modifier) {
         ) {
             event.location?.let { location ->
                 if (location.isNotBlank()) {
-                    InfoTag(icon = Icons.Default.LocationOn, text = location, bgColor = SignalSky.copy(alpha = AnimationTokens.Alpha.faint), textColor = SignalSky)
+                    MetaTag(
+                        icon = Icons.Default.LocationOn,
+                        text = location,
+                        bgColor = SignalSky.copy(alpha = AnimationTokens.Alpha.faint),
+                        textColor = SignalSky
+                    )
                 }
             }
 
@@ -276,7 +329,12 @@ internal fun StatsRow(event: Event, modifier: Modifier = Modifier) {
                 if (weather.isNotBlank()) {
                     val wColor = resolveWeatherColor(weather)
                     val wIcon = getWeatherIcon(weather)
-                    WeatherTag(text = weather, icon = wIcon, color = wColor)
+                    MetaTag(
+                        icon = wIcon,
+                        text = weather,
+                        bgColor = wColor.copy(alpha = AnimationTokens.Alpha.faint),
+                        textColor = wColor
+                    )
                 }
             }
 
@@ -284,42 +342,14 @@ internal fun StatsRow(event: Event, modifier: Modifier = Modifier) {
                 if (emotion.isNotBlank()) {
                     val eColor = resolveEmotionColor(emotion)
                     val eIcon = getEmotionIcon(emotion)
-                    EmotionTag(text = emotion, icon = eIcon, color = eColor)
+                    MetaTag(
+                        icon = eIcon,
+                        text = emotion,
+                        bgColor = eColor.copy(alpha = AnimationTokens.Alpha.faint),
+                        textColor = eColor
+                    )
                 }
             }
-        }
-    }
-}
-
-@Composable
-internal fun InfoTag(icon: ImageVector, text: String, bgColor: Color, textColor: Color) {
-    Surface(color = bgColor, shape = RoundedCornerShape(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-            Icon(icon, contentDescription = null, tint = textColor, modifier = Modifier.size(13.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(text = text, style = MaterialTheme.typography.labelSmall, color = textColor, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
-@Composable
-internal fun WeatherTag(text: String, icon: ImageVector?, color: Color) {
-    Surface(color = color.copy(alpha = AnimationTokens.Alpha.faint), shape = RoundedCornerShape(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-            if (icon != null) Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(13.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(text = text, style = MaterialTheme.typography.labelSmall, color = color, fontWeight = FontWeight.Medium)
-        }
-    }
-}
-
-@Composable
-internal fun EmotionTag(text: String, icon: ImageVector?, color: Color) {
-    Surface(color = color.copy(alpha = AnimationTokens.Alpha.faint), shape = RoundedCornerShape(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-            if (icon != null) Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(13.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(text = text, style = MaterialTheme.typography.labelSmall, color = color, fontWeight = FontWeight.Medium)
         }
     }
 }

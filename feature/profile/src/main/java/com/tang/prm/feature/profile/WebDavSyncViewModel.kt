@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import android.util.Log
@@ -24,7 +23,7 @@ data class WebDavDataState(
     val cloudVersions: List<CloudBackupVersion> = emptyList()
 )
 data class WebDavDialogState(
-    val connectionState: ConnectionState = ConnectionState.Idle,
+    val connectionState: ConnectionState = ConnectionState.Unconfigured,
     val syncState: SyncState = SyncState.Idle,
     val cleanResult: CleanResult? = null
 )
@@ -44,7 +43,7 @@ class WebDavSyncViewModel @Inject constructor(
 
     private val _syncState = MutableStateFlow<SyncState>(SyncState.Idle)
 
-    private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.Idle)
+    private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.Unconfigured)
 
     private val _cleanResult = MutableStateFlow<CleanResult?>(null)
 
@@ -81,6 +80,9 @@ class WebDavSyncViewModel @Inject constructor(
                     is ConnectionTestResult.Success -> ConnectionState.Success
                     is ConnectionTestResult.Error -> ConnectionState.Error(result.message)
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                _connectionState.value = ConnectionState.Disconnected
+                throw e
             } catch (e: Exception) {
                 Log.e("WebDavSyncVM", "连接测试失败", e)
                 _connectionState.value = ConnectionState.Error("连接失败：${e.message}")
@@ -95,7 +97,7 @@ class WebDavSyncViewModel @Inject constructor(
             _syncState.value = SyncState.Uploading("准备中", 0, 0, "准备上传...")
             try {
                 webDavRepository.uploadBackup().collect { result ->
-                    _syncState.value = when (result) {
+                    val newState = when (result) {
                         is SyncResult.UploadProgress -> SyncState.Uploading(result.phase, result.current, result.total, result.detail)
                         is SyncResult.UploadSuccess -> {
                             refreshCloudVersions()
@@ -106,10 +108,17 @@ class WebDavSyncViewModel @Inject constructor(
                         is SyncResult.PartialSuccess -> SyncState.Idle
                         is SyncResult.Error -> SyncState.Error(result.message)
                     }
+                    _syncState.value = newState
+                    // 终态自动归位（下沉到 ViewModel，避免 Screen 层 LaunchedEffect 在状态波动时重启计时）
+                    if (newState.isTerminal()) delayAndResetSyncState()
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                _syncState.value = SyncState.Idle
+                throw e
             } catch (e: Exception) {
                 Log.e("WebDavSyncVM", "上传失败", e)
                 _syncState.value = SyncState.Error("上传失败：${e.message}")
+                delayAndResetSyncState()
             }
         }
     }
@@ -121,7 +130,7 @@ class WebDavSyncViewModel @Inject constructor(
             _syncState.value = SyncState.Downloading("准备中", 0, 0, "准备下载...")
             try {
                 webDavRepository.downloadBackup(fileName).collect { result ->
-                    _syncState.value = when (result) {
+                    val newState = when (result) {
                         is SyncResult.UploadProgress -> SyncState.Idle
                         is SyncResult.DownloadProgress -> SyncState.Downloading(result.phase, result.current, result.total, result.detail)
                         is SyncResult.DownloadSuccess -> SyncState.DownloadSuccess(result.fileName, result.downloadedImages, result.skippedImages)
@@ -129,19 +138,32 @@ class WebDavSyncViewModel @Inject constructor(
                         is SyncResult.UploadSuccess -> SyncState.Idle
                         is SyncResult.Error -> SyncState.Error(result.message)
                     }
+                    _syncState.value = newState
+                    // 终态自动归位（下沉到 ViewModel）
+                    if (newState.isTerminal()) delayAndResetSyncState()
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                _syncState.value = SyncState.Idle
+                throw e
             } catch (e: Exception) {
                 Log.e("WebDavSyncVM", "下载失败", e)
                 _syncState.value = SyncState.Error("下载失败：${e.message}")
+                delayAndResetSyncState()
             }
         }
     }
 
     fun deleteRemoteBackup(fileName: String) {
         viewModelScope.launch {
-            val success = webDavRepository.deleteRemoteBackup(fileName)
-            if (success) {
-                _cloudVersions.value = _cloudVersions.value.filter { it.fileName != fileName }
+            try {
+                val success = webDavRepository.deleteRemoteBackup(fileName)
+                if (success) {
+                    _cloudVersions.value = _cloudVersions.value.filter { it.fileName != fileName }
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("WebDavSyncVM", "删除云端备份失败", e)
             }
         }
     }
@@ -151,6 +173,8 @@ class WebDavSyncViewModel @Inject constructor(
             try {
                 val versions = webDavRepository.listRemoteBackups()
                 _cloudVersions.value = versions
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 // B-16 修复：listRemoteBackups 现在会抛出网络异常而非伪装空数据
                 Log.e("WebDavSyncVM", "刷新云端版本失败", e)
@@ -162,15 +186,35 @@ class WebDavSyncViewModel @Inject constructor(
         _syncState.value = SyncState.Idle
     }
 
-    fun resetConnectionState() {
-        _connectionState.value = ConnectionState.Idle
+    /**
+     * 终态自动归位（与 BackupViewModel.delayAndResetXxxOp 模式一致）。
+     * 调用方在进入终态后 await 本函数；不会因 Screen 层 LaunchedEffect 监听状态变化而重启计时。
+     */
+    private suspend fun delayAndResetSyncState() {
+        kotlinx.coroutines.delay(AUTO_RESET_DELAY_MS)
+        _syncState.value = SyncState.Idle
+    }
+
+    private suspend fun delayAndResetCleanResult() {
+        kotlinx.coroutines.delay(AUTO_RESET_DELAY_MS)
+        _cleanResult.value = null
     }
 
     fun cleanOrphanedImages() {
         viewModelScope.launch {
             _cleanResult.value = CleanResult.Cleaning
-            val count = imageOrphanCleaner.cleanOrphanedImages()
-            _cleanResult.value = CleanResult.Done(count)
+            try {
+                val count = imageOrphanCleaner.cleanOrphanedImages()
+                _cleanResult.value = CleanResult.Done(count)
+                delayAndResetCleanResult()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                _cleanResult.value = null
+                throw e
+            } catch (e: Exception) {
+                Log.e("WebDavSyncVM", "清理孤立图片失败", e)
+                _cleanResult.value = CleanResult.Done(0)
+                delayAndResetCleanResult()
+            }
         }
     }
 
@@ -180,24 +224,46 @@ class WebDavSyncViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            // 只取首个配置做一次连接测试，不持续监听配置变化
-            val savedConfig = webDavRepository.getConfig().first()
-            if (savedConfig.serverUrl.isNotBlank() && savedConfig.username.isNotBlank()) {
-                _connectionState.value = ConnectionState.Testing
-                val result = webDavRepository.testConnection()
-                _connectionState.value = when (result) {
-                    is ConnectionTestResult.Success -> ConnectionState.Success
-                    is ConnectionTestResult.Error -> ConnectionState.Error(result.message)
-                }
-                if (result is ConnectionTestResult.Success) {
-                    try {
-                        _cloudVersions.value = webDavRepository.listRemoteBackups()
-                    } catch (e: Exception) {
-                        Log.e("WebDavSyncVM", "获取云端版本失败", e)
+            // 持续监听配置变化，配置被外部修改（如另一处保存）时自动重新测试连接
+            webDavRepository.getConfig().collect { savedConfig ->
+                if (savedConfig.serverUrl.isNotBlank() && savedConfig.username.isNotBlank()) {
+                    // 仅在未配置/已断开状态下触发自动测试，避免打断用户正在进行的操作
+                    if (_connectionState.value is ConnectionState.Unconfigured ||
+                        _connectionState.value is ConnectionState.Disconnected) {
+                        _connectionState.value = ConnectionState.Testing
+                        try {
+                            val result = webDavRepository.testConnection()
+                            _connectionState.value = when (result) {
+                                is ConnectionTestResult.Success -> ConnectionState.Success
+                                is ConnectionTestResult.Error -> ConnectionState.Error(result.message)
+                            }
+                            if (result is ConnectionTestResult.Success) {
+                                try {
+                                    _cloudVersions.value = webDavRepository.listRemoteBackups()
+                                } catch (e: kotlinx.coroutines.CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    Log.e("WebDavSyncVM", "获取云端版本失败", e)
+                                }
+                            }
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            _connectionState.value = ConnectionState.Disconnected
+                            throw e
+                        } catch (e: Exception) {
+                            Log.e("WebDavSyncVM", "初始连接测试失败", e)
+                            _connectionState.value = ConnectionState.Error("连接失败：${e.message}")
+                        }
                     }
+                } else {
+                    _connectionState.value = ConnectionState.Unconfigured
                 }
             }
         }
+    }
+
+    companion object {
+        // 与 BackupViewModel.AUTO_RESET_DELAY_MS 一致，避免常量分散
+        private const val AUTO_RESET_DELAY_MS = 3000L
     }
 }
 
@@ -217,7 +283,10 @@ sealed class SyncState {
 }
 
 sealed class ConnectionState {
-    data object Idle : ConnectionState()
+    /** 服务器地址或用户名为空，尚未配置 */
+    data object Unconfigured : ConnectionState()
+    /** 已配置但未连接/未测试，或已断开 */
+    data object Disconnected : ConnectionState()
     data object Testing : ConnectionState()
     data object Success : ConnectionState()
     data class Error(val message: String) : ConnectionState()
@@ -226,4 +295,15 @@ sealed class ConnectionState {
 sealed class CleanResult {
     data object Cleaning : CleanResult()
     data class Done(val count: Int) : CleanResult()
+}
+
+/**
+ * 终态判断：UploadSuccess / DownloadSuccess / PartialSuccess / Error 视为终态，
+ * 触发 [WebDavSyncViewModel.delayAndResetSyncState] 自动归位。
+ * Idle 与进行中状态（Uploading/Downloading）不触发。
+ */
+private fun SyncState.isTerminal(): Boolean = when (this) {
+    is SyncState.UploadSuccess, is SyncState.DownloadSuccess,
+    is SyncState.PartialSuccess, is SyncState.Error -> true
+    else -> false
 }

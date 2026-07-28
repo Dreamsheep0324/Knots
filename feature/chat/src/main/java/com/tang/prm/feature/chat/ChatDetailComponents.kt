@@ -13,22 +13,19 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.Event
+import com.tang.prm.feature.chat.components.DialogueBubble
+import com.tang.prm.feature.chat.components.MetaTag
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.theme.Dimens
-import com.tang.prm.ui.theme.SceneOrange
 import com.tang.prm.ui.theme.SemanticBlueBg
 import com.tang.prm.domain.util.DateUtils
 
@@ -38,71 +35,6 @@ internal data class DialogueLine(
     val isMe: Boolean,
     val imageUri: String? = null
 )
-
-internal fun extractImageTag(raw: String): Pair<String, String?> {
-    val regex = Regex("""\[img:(.+?)]""")
-    val match = regex.find(raw)
-    return if (match != null) {
-        val uri = match.groupValues[1]
-        val text = raw.replace(match.value, "").trim()
-        text to uri
-    } else {
-        raw to null
-    }
-}
-
-internal fun parseDialogue(event: Event, contactName: String?): List<DialogueLine> {
-    val source = event.description ?: return emptyList()
-    val lines = source.split("\n").filter { it.isNotBlank() }
-    if (lines.isEmpty()) return emptyList()
-
-    val hasSpeakerPrefix = lines.any { line ->
-        line.trimStart().startsWith("我：") ||
-        line.trimStart().startsWith("我:") ||
-        (contactName != null && line.trimStart().startsWith("$contactName：")) ||
-        (contactName != null && line.trimStart().startsWith("$contactName:")) ||
-        line.trimStart().startsWith("对方：") ||
-        line.trimStart().startsWith("对方:")
-    }
-
-    if (!hasSpeakerPrefix) return emptyList()
-
-    return lines.mapNotNull { line ->
-        val trimmed = line.trimStart()
-        when {
-            trimmed.startsWith("我：") || trimmed.startsWith("我:") -> {
-                val sepIdx = trimmed.indexOfFirst { it == '：' || it == ':' }
-                if (sepIdx >= 0) {
-                    val (text, uri) = extractImageTag(trimmed.substring(sepIdx + 1).trim())
-                    DialogueLine(speaker = "我", content = text, isMe = true, imageUri = uri)
-                } else null
-            }
-            contactName != null && (trimmed.startsWith("$contactName：") || trimmed.startsWith("$contactName:")) -> {
-                val sepIdx = trimmed.indexOfFirst { it == '：' || it == ':' }
-                if (sepIdx >= 0) {
-                    val (text, uri) = extractImageTag(trimmed.substring(sepIdx + 1).trim())
-                    DialogueLine(speaker = contactName, content = text, isMe = false, imageUri = uri)
-                } else null
-            }
-            trimmed.startsWith("对方：") || trimmed.startsWith("对方:") -> {
-                val sepIdx = trimmed.indexOfFirst { it == '：' || it == ':' }
-                if (sepIdx >= 0) {
-                    val (text, uri) = extractImageTag(trimmed.substring(sepIdx + 1).trim())
-                    DialogueLine(speaker = contactName ?: "对方", content = text, isMe = false, imageUri = uri)
-                } else null
-            }
-            else -> null
-        }
-    }
-}
-
-internal fun getIntimacyColor(score: Int): Color =
-    Color(com.tang.prm.domain.model.IntimacyTier.of(score).colorValue)
-
-internal val MyBubbleColor: Color
-    @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.primary
-internal val MyBubbleBg: Color
-    @Composable @ReadOnlyComposable get() = SemanticBlueBg
 
 @Composable
 internal fun ScriptHeader(event: Event, contact: Contact?, intimacyColor: Color) {
@@ -149,62 +81,33 @@ internal fun ScriptHeader(event: Event, contact: Contact?, intimacyColor: Color)
                         }
                     }
 
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(3.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.CalendarToday,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(11.dp)
-                        )
-                        Text(
-                            text = DateUtils.formatMonthDayTimeChineseFull(event.time),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // 复用共享 MetaTag 替代 3 段重复的 Row+Icon+Text 结构（N7）
+                    MetaTag(
+                        icon = Icons.Default.CalendarToday,
+                        text = DateUtils.formatMonthDayTimeChineseFull(event.time),
+                        iconSize = 11.dp,
+                        spacing = 3.dp,
+                        fontSize = 11.sp
+                    )
+
+                    event.weather?.takeIf { it.isNotBlank() }?.let { weather ->
+                        MetaTag(
+                            icon = Icons.Default.WbSunny,
+                            text = weather,
+                            iconSize = 11.dp,
+                            spacing = 3.dp,
                             fontSize = 11.sp
                         )
                     }
 
-                    event.weather?.takeIf { it.isNotBlank() }?.let { weather ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Icon(
-                                Icons.Default.WbSunny,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(11.dp)
-                            )
-                            Text(
-                                text = weather,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 11.sp
-                            )
-                        }
-                    }
-
                     event.emotion?.takeIf { it.isNotBlank() }?.let { emotion ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Icon(
-                                Icons.Default.EmojiEmotions,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(11.dp)
-                            )
-                            Text(
-                                text = emotion,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 11.sp
-                            )
-                        }
+                        MetaTag(
+                            icon = Icons.Default.EmojiEmotions,
+                            text = emotion,
+                            iconSize = 11.dp,
+                            spacing = 3.dp,
+                            fontSize = 11.sp
+                        )
                     }
                 }
             }
@@ -291,104 +194,40 @@ internal fun TheirDialogueLine(
     imageUri: String?,
     accentColor: Color
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        ContactAvatar(avatar = avatar, name = name, size = 36.dp)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = name,
-                style = MaterialTheme.typography.labelSmall,
-                color = accentColor,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 11.sp
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Surface(
-                shape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant
-            ) {
-                Column {
-                    if (imageUri != null) {
-                        AsyncImage(
-                            model = imageUri,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .fillMaxWidth(0.7f)
-                                .heightIn(max = 180.dp)
-                                .padding(start = 8.dp, top = 8.dp, end = 8.dp)
-                                .clip(RoundedCornerShape(10.dp)),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
-                    if (content.isNotBlank()) {
-                        Text(
-                            text = content,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            lineHeight = 22.sp,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-                        )
-                    } else if (imageUri != null) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-                }
-            }
-        }
-    }
+    // 手机端对话气泡 — 委托共享组件，仅注入手机端视觉参数
+    DialogueBubble(
+        speaker = name,
+        isMe = false,
+        avatar = avatar,
+        content = content,
+        imageUri = imageUri,
+        accentColor = accentColor,
+        bubbleShape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
+        speakerLabelColor = accentColor,
+        contentFontSize = MaterialTheme.typography.bodyMedium.fontSize,
+        useFixedImageHeight = false
+    )
 }
 
 @Composable
 internal fun MyDialogueLine(content: String, imageUri: String?) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-        Column(horizontalAlignment = Alignment.End, modifier = Modifier.weight(1f)) {
-            Text(
-                text = "我",
-                style = MaterialTheme.typography.labelSmall,
-                color = MyBubbleColor,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 11.sp
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Surface(
-                shape = RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
-                color = MyBubbleBg
-            ) {
-                Column {
-                    if (imageUri != null) {
-                        AsyncImage(
-                            model = imageUri,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .fillMaxWidth(0.7f)
-                                .heightIn(max = 180.dp)
-                                .padding(start = 8.dp, top = 8.dp, end = 8.dp)
-                                .clip(RoundedCornerShape(10.dp)),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
-                    if (content.isNotBlank()) {
-                        Text(
-                        text = content,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                            lineHeight = 22.sp,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-                        )
-                    } else if (imageUri != null) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-                }
-            }
-        }
-        Spacer(modifier = Modifier.width(10.dp))
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .background(MyBubbleColor.copy(alpha = 0.1f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(Icons.Default.Person, contentDescription = null, tint = MyBubbleColor, modifier = Modifier.size(18.dp))
-        }
-    }
+    // 手机端对话气泡 — 委托共享组件，使用 SemanticBlueBg 作为气泡背景色（与平板 surfaceVariant 区分）。
+    // accentColor 直接使用 MaterialTheme.colorScheme.primary（#25 简化：删除原 MyBubbleColor 别名）。
+    DialogueBubble(
+        speaker = "我",
+        isMe = true,
+        avatar = null,
+        content = content,
+        imageUri = imageUri,
+        accentColor = MaterialTheme.colorScheme.primary,
+        bubbleShape = RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
+        bubbleColor = SemanticBlueBg,
+        speakerLabelColor = MaterialTheme.colorScheme.primary,
+        contentFontSize = MaterialTheme.typography.bodyMedium.fontSize,
+        useFixedImageHeight = false,
+        avatarBg = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+        avatarTint = MaterialTheme.colorScheme.primary
+    )
 }
 
 @Composable

@@ -1,6 +1,5 @@
 package com.tang.prm.feature.profile
 
-import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.tang.prm.domain.model.CloudBackupVersion
 import com.tang.prm.domain.model.ConnectionTestResult
@@ -19,6 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.AfterEach
@@ -72,9 +72,9 @@ class WebDavSyncViewModelTest {
         }
 
         @Test
-        fun connectionState_isIdle_whenConfigEmpty() {
+        fun connectionState_isUnconfigured_whenConfigEmpty() {
             // 空配置不触发自动测试连接
-            assertThat(viewModel.uiState.value.dialog.connectionState).isInstanceOf(ConnectionState.Idle::class.java)
+            assertThat(viewModel.uiState.value.dialog.connectionState).isInstanceOf(ConnectionState.Unconfigured::class.java)
         }
 
         @Test
@@ -123,18 +123,6 @@ class WebDavSyncViewModelTest {
     }
 
     @Nested
-    @DisplayName("resetConnectionState")
-    inner class ResetConnectionTest {
-
-        @Test
-        fun resetsToIdle() = runTest {
-            backgroundScope.launch { viewModel.uiState.collect { } }
-            viewModel.resetConnectionState()
-            assertThat(viewModel.uiState.value.dialog.connectionState).isInstanceOf(ConnectionState.Idle::class.java)
-        }
-    }
-
-    @Nested
     @DisplayName("uploadBackup")
     inner class UploadBackupTest {
 
@@ -150,8 +138,8 @@ class WebDavSyncViewModelTest {
 
             viewModel.uploadBackup()
 
-            // 等待 flow collection 完成
-            advanceUntilIdle()
+            // 用 runCurrent 推进到终态，但不执行 delayAndResetSyncState 的 delay(3000)
+            runCurrent()
             val state = viewModel.uiState.value.dialog.syncState
             assertThat(state).isInstanceOf(SyncState.UploadSuccess::class.java)
             val success = state as SyncState.UploadSuccess
@@ -166,7 +154,7 @@ class WebDavSyncViewModelTest {
             coEvery { webDavRepository.uploadBackup() } returns flowOf(SyncResult.Error("上传失败"))
             viewModel.uploadBackup()
 
-            advanceUntilIdle()
+            runCurrent()
             val state = viewModel.uiState.value.dialog.syncState
             assertThat(state).isInstanceOf(SyncState.Error::class.java)
             assertThat((state as SyncState.Error).message).isEqualTo("上传失败")
@@ -188,7 +176,7 @@ class WebDavSyncViewModelTest {
 
             viewModel.downloadBackup("backup.zip")
 
-            advanceUntilIdle()
+            runCurrent()
             val state = viewModel.uiState.value.dialog.syncState
             assertThat(state).isInstanceOf(SyncState.DownloadSuccess::class.java)
             val success = state as SyncState.DownloadSuccess
@@ -206,7 +194,7 @@ class WebDavSyncViewModelTest {
 
             viewModel.downloadBackup("backup.zip")
 
-            advanceUntilIdle()
+            runCurrent()
             val state = viewModel.uiState.value.dialog.syncState
             assertThat(state).isInstanceOf(SyncState.PartialSuccess::class.java)
             val partial = state as SyncState.PartialSuccess
@@ -299,7 +287,7 @@ class WebDavSyncViewModelTest {
             coEvery { imageOrphanCleaner.cleanOrphanedImages() } returns 5
             viewModel.cleanOrphanedImages()
 
-            advanceUntilIdle()
+            runCurrent()
             val result = viewModel.uiState.value.dialog.cleanResult
             assertThat(result).isInstanceOf(CleanResult.Done::class.java)
             assertThat((result as CleanResult.Done).count).isEqualTo(5)

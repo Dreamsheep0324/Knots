@@ -4,10 +4,9 @@ package com.tang.prm.feature.chat
 
 import androidx.compose.foundation.background
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -19,7 +18,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,6 +26,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.components.SearchBar
+import com.tang.prm.ui.components.SegmentedOption
+import com.tang.prm.ui.components.SegmentedToggleButton
 import com.tang.prm.ui.navigation.AddChatRoute
 import com.tang.prm.ui.navigation.ChatDetailRoute
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,7 +47,8 @@ fun ChatScreen(
     }
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var searchQuery by remember { mutableStateOf("") }
+    val searchState by viewModel.searchState.collectAsStateWithLifecycle()
+    val searchQuery = searchState.query
     var isGrouped by remember { mutableStateOf(false) }
 
     Column(
@@ -58,42 +59,15 @@ fun ChatScreen(
         TopAppBar(
             title = { Text("对话", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall) },
             actions = {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .background(
-                                if (!isGrouped) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                                RoundedCornerShape(8.dp)
-                            )
-                            .clickable { isGrouped = false },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ViewList,
-                            contentDescription = "列表",
-                            tint = if (!isGrouped) Color.White else MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .background(
-                                if (isGrouped) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                                RoundedCornerShape(8.dp)
-                            )
-                            .clickable { isGrouped = true },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.Sort,
-                            contentDescription = "分组",
-                            tint = if (isGrouped) Color.White else MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
+                // 列表/分组视图切换 — 使用共享 SegmentedToggleButton 统一视觉与可访问性（#13）
+                SegmentedToggleButton(
+                    options = listOf(
+                        SegmentedOption(key = false, icon = Icons.AutoMirrored.Filled.ViewList, label = "列表"),
+                        SegmentedOption(key = true, icon = Icons.AutoMirrored.Filled.Sort, label = "分组")
+                    ),
+                    selectedKey = isGrouped,
+                    onSelectionChange = { isGrouped = it }
+                )
                 IconButton(onClick = { navController.navigate(AddChatRoute()) }) {
                     Box(
                         modifier = Modifier
@@ -115,7 +89,7 @@ fun ChatScreen(
 
         SearchBar(
             query = searchQuery,
-            onQueryChange = { searchQuery = it },
+            onQueryChange = viewModel::onSearchQueryChange,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
@@ -124,22 +98,15 @@ fun ChatScreen(
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        val filteredConversations = remember(uiState.data.conversations, searchQuery) {
-            if (searchQuery.isNotBlank()) {
-                uiState.data.conversations.filter {
-                    it.contactName.contains(searchQuery, ignoreCase = true) ||
-                    it.lastMessage.contains(searchQuery, ignoreCase = true)
-                }
-            } else {
-                uiState.data.conversations
-            }
-        }
+        // 过滤已下沉至 ViewModel（防抖 + combine），UI 仅消费 filteredConversations
+        val filteredConversations = uiState.data.filteredConversations
 
         if (filteredConversations.isEmpty() && !uiState.data.isLoading) {
             ChatEmptyState()
         } else if (isGrouped) {
+            // 按 contactId 分组以避免同名联系人被错误合并；contactId 为 null 时单独成组
             ChatGroupedList(
-                grouped = filteredConversations.groupBy { it.contactName },
+                grouped = filteredConversations.groupBy { it.contactId },
                 onConversationClick = { navController.navigate(ChatDetailRoute(it)) }
             )
         } else {
@@ -189,7 +156,7 @@ private fun ChatEmptyState() {
 
 @Composable
 private fun ChatGroupedList(
-    grouped: Map<String, List<ConversationItem>>,
+    grouped: Map<Long?, List<ConversationItem>>,
     onConversationClick: (Long) -> Unit
 ) {
     LazyColumn(
@@ -197,7 +164,8 @@ private fun ChatGroupedList(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        grouped.forEach { (contactName, conversations) ->
+        grouped.forEach { (_, conversations) ->
+            val groupLabel = conversations.firstOrNull()?.contactName ?: "独立对话"
             item {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -208,11 +176,11 @@ private fun ChatGroupedList(
                 ) {
                     ContactAvatar(
                         avatar = conversations.firstOrNull()?.avatar,
-                        name = contactName,
+                        name = groupLabel,
                         size = 28.dp
                     )
                     Text(
-                        text = contactName,
+                        text = groupLabel,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -232,15 +200,15 @@ private fun ChatGroupedList(
                     }
                 }
             }
-            itemsIndexed(conversations, key = { _, it -> it.eventId }) { index, conversation ->
-                ConversationItem(
+            items(conversations, key = { it.eventId }) { conversation ->
+                ConversationListItem(
                     conversation = conversation,
                     showAvatar = false,
                     onClick = { onConversationClick(conversation.eventId) }
                 )
             }
         }
-        item { Spacer(modifier = Modifier.height(100.dp).navigationBarsPadding()) }
+        item { Spacer(modifier = Modifier.height(ChatListDimens.BottomSpacing).navigationBarsPadding()) }
     }
 }
 
@@ -254,13 +222,13 @@ private fun ChatFlatList(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        itemsIndexed(conversations, key = { _, it -> it.eventId }) { index, conversation ->
-                ConversationItem(
-                    conversation = conversation,
-                    showAvatar = true,
-                    onClick = { onConversationClick(conversation.eventId) }
+        items(conversations, key = { it.eventId }) { conversation ->
+            ConversationListItem(
+                conversation = conversation,
+                showAvatar = true,
+                onClick = { onConversationClick(conversation.eventId) }
             )
         }
-        item { Spacer(modifier = Modifier.height(100.dp).navigationBarsPadding()) }
+        item { Spacer(modifier = Modifier.height(ChatListDimens.BottomSpacing).navigationBarsPadding()) }
     }
 }

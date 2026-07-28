@@ -18,7 +18,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.ui.theme.SignalCoral
-import com.tang.prm.ui.theme.SignalGreen
 
 @Composable
 internal fun RecordDetailHeader(

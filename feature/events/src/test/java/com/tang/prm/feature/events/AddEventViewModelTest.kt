@@ -83,7 +83,7 @@ class AddEventViewModelTest {
             awaitItem()
             viewModel.saveEvent()
             val state = awaitItem()
-            assertThat(state.isSaved).isTrue()
+            assertThat(state.data.isSaved).isTrue()
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -107,7 +107,7 @@ class AddEventViewModelTest {
             awaitItem()
             viewModel.loadEvent(42L)
             val loaded = awaitItem()
-            assertThat(loaded.title).isEqualTo("已有事件")
+            assertThat(loaded.data.title).isEqualTo("已有事件")
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -115,7 +115,7 @@ class AddEventViewModelTest {
             awaitItem()
             viewModel.saveEvent()
             val state = awaitItem()
-            assertThat(state.isSaved).isTrue()
+            assertThat(state.data.isSaved).isTrue()
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -141,15 +141,15 @@ class AddEventViewModelTest {
             awaitItem()
             viewModel.loadEvent(1L)
             val state = awaitItem()
-            assertThat(state.title).isEqualTo("加载测试")
-            assertThat(state.type).isEqualTo(EventType.CONVERSATION.name)
-            assertThat(state.time).isEqualTo(5000L)
-            assertThat(state.location).isEqualTo("咖啡馆")
-            assertThat(state.weather).isEqualTo("晴")
-            assertThat(state.emotion).isEqualTo("开心")
-            assertThat(state.description).isEqualTo("描述内容")
-            assertThat(state.remarks).isEqualTo("备注内容")
-            assertThat(state.photos).hasSize(2)
+            assertThat(state.data.title).isEqualTo("加载测试")
+            assertThat(state.data.type).isEqualTo(EventType.CONVERSATION.name)
+            assertThat(state.data.time).isEqualTo(5000L)
+            assertThat(state.data.location).isEqualTo("咖啡馆")
+            assertThat(state.data.weather).isEqualTo("晴")
+            assertThat(state.data.emotion).isEqualTo("开心")
+            assertThat(state.data.description).isEqualTo("描述内容")
+            assertThat(state.data.remarks).isEqualTo("备注内容")
+            assertThat(state.data.photos).hasSize(2)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -160,8 +160,8 @@ class AddEventViewModelTest {
             awaitItem()
             viewModel.updateTitle("新标题")
             val state = awaitItem()
-            assertThat(state.title).isEqualTo("新标题")
-            assertThat(state.hasUnsavedChanges).isTrue()
+            assertThat(state.data.title).isEqualTo("新标题")
+            assertThat(state.data.hasUnsavedChanges).isTrue()
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -172,12 +172,12 @@ class AddEventViewModelTest {
             awaitItem()
             viewModel.addPhoto("uri1")
             val state1 = awaitItem()
-            assertThat(state1.photos).hasSize(1)
-            assertThat(state1.photos.first()).isEqualTo("uri1")
+            assertThat(state1.data.photos).hasSize(1)
+            assertThat(state1.data.photos.first()).isEqualTo("uri1")
 
             viewModel.addPhoto("uri2")
             val state2 = awaitItem()
-            assertThat(state2.photos).hasSize(2)
+            assertThat(state2.data.photos).hasSize(2)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -194,8 +194,58 @@ class AddEventViewModelTest {
             awaitItem()
             viewModel.removePhotoAt(1)
             val state = awaitItem()
-            assertThat(state.photos).hasSize(2)
-            assertThat(state.photos).containsExactly("uri1", "uri3")
+            assertThat(state.data.photos).hasSize(2)
+            assertThat(state.data.photos).containsExactly("uri1", "uri3")
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `saveEvent with DB failure emits errorMessage and keeps isSaved false`() = runTest {
+        coEvery { eventRepository.insertEventWithParticipants(any(), any()) } throws RuntimeException("DB error")
+
+        viewModel.uiState.test {
+            awaitItem()
+            viewModel.updateTitle("测试事件")
+            awaitItem()
+            viewModel.updateType(EventType.MEETUP.name)
+            awaitItem()
+            viewModel.saveEvent()
+            // 失败后状态：isSaved 保持 false（验证 P0 #1 修复：不写入 isSaved=true）
+            expectNoEvents()
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        // 验证：失败时发射 errorMessage（验证 P0 #1 修复）
+        viewModel.errorMessage.test {
+            viewModel.saveEvent()
+            val msg = awaitItem()
+            assertThat(msg).isEqualTo("保存失败，请稍后重试")
+            assertThat(viewModel.uiState.value.data.isSaved).isFalse()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `saveEvent in edit mode with update failure emits errorMessage`() = runTest {
+        val existingEvent = Event(
+            id = 99, title = "已有事件", type = EventType.MEETUP, time = 1000L
+        )
+        every { eventRepository.getEventById(99L) } returns flowOf(existingEvent)
+        coEvery { eventRepository.updateEventWithParticipants(any(), any()) } throws RuntimeException("DB error")
+
+        viewModel = AddEventViewModel(
+            eventRepository, contactRepository, customTypeRepository,
+            updateInteractionUseCase, observeReferenceDataUseCase
+        )
+        viewModel.loadEvent(99L)
+
+        viewModel.errorMessage.test {
+            viewModel.updateTitle("新标题")
+            viewModel.saveEvent()
+            val msg = awaitItem()
+            assertThat(msg).isEqualTo("保存失败，请稍后重试")
+            assertThat(viewModel.uiState.value.data.isSaved).isFalse()
             cancelAndIgnoreRemainingEvents()
         }
     }

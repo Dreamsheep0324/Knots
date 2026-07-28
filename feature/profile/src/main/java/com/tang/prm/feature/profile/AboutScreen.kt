@@ -2,6 +2,7 @@
 
 package com.tang.prm.feature.profile
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,30 +38,24 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import android.os.Build
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.tang.prm.domain.model.UpdateResult
-import com.tang.prm.feature.profile.R
-import com.tang.prm.ui.theme.InsightPink
-import com.tang.prm.ui.theme.Success
-import kotlinx.coroutines.launch
 
 @Composable
 fun AboutScreen(
@@ -70,25 +65,19 @@ fun AboutScreen(
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    var isCheckingUpdate by remember { mutableStateOf(false) }
+    val updateState by updateViewModel.updateState.collectAsStateWithLifecycle()
+    val isCheckingUpdate = updateState is UpdateCheckState.Checking
 
-    val versionName = remember {
-        runCatching {
-            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            packageInfo.versionName ?: "1.0.0"
-        }.getOrDefault("1.0.0")
-    }
-    val versionCode = remember {
-        runCatching {
-            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            @Suppress("DEPRECATION")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                packageInfo.longVersionCode.toInt()
-            } else {
-                packageInfo.versionCode
-            }
-        }.getOrDefault(1)
+    val versionInfo = remember { getVersionInfo(context) }
+
+    // 订阅更新状态：发现新版本直接打开浏览器，其他结果通过 Snackbar 反馈
+    LaunchedEffect(updateState) {
+        handleUpdateState(
+            state = updateState,
+            uriHandler = uriHandler,
+            snackbarHostState = snackbarHostState,
+            onConsume = updateViewModel::resetState
+        )
     }
 
     Scaffold(
@@ -104,90 +93,125 @@ fun AboutScreen(
             )
         }
     ) { padding ->
-        Column(
+        AboutScreenContent(
+            versionName = versionInfo.name,
+            versionCode = versionInfo.code,
+            isCheckingUpdate = isCheckingUpdate,
+            onCheckUpdate = {
+                if (isCheckingUpdate) return@AboutScreenContent
+                updateViewModel.checkForUpdate(versionInfo.name)
+            },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Spacer(Modifier.height(24.dp))
+                .padding(16.dp)
+        )
+    }
+}
 
-            AppInfoHeader(versionName, versionCode)
+@Composable
+private fun AboutScreenContent(
+    versionName: String,
+    versionCode: Int,
+    isCheckingUpdate: Boolean,
+    onCheckUpdate: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Spacer(Modifier.height(24.dp))
+        AppInfoHeader(versionName, versionCode)
+        Spacer(Modifier.height(8.dp))
+        AboutDescriptionCard()
+        UpdateCheckCard(
+            versionName = versionName,
+            isCheckingUpdate = isCheckingUpdate,
+            onCheckUpdate = onCheckUpdate
+        )
+        Spacer(Modifier.height(32.dp))
+        Text(
+            "Made with ❤️",
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(16.dp))
+    }
+}
 
-            Spacer(Modifier.height(8.dp))
+@Composable
+private fun AboutDescriptionCard() {
+    AboutCard {
+        AboutItem(
+            icon = Icons.Default.Info,
+            iconTint = MaterialTheme.colorScheme.primary,
+            title = "应用说明",
+            content = "结绳是一款朋友关系管理软件，帮助你记录和管理与身边每一个人的故事、互动和情感，让每一段关系都被用心对待。"
+        )
+        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+        AboutItem(
+            icon = Icons.Default.Shield,
+            iconTint = Color.Green,
+            title = "隐私保护",
+            content = "所有数据均存储在本地设备，不会上传到任何服务器。你的关系数据完全由你自己掌控。"
+        )
+        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+        AboutItem(
+            icon = Icons.Default.Favorite,
+            iconTint = Color.Magenta,
+            title = "致谢",
+            content = "灵感来源于「我是鱼」，感谢原作者的设计灵感。感谢每一位用户的使用和反馈。"
+        )
+    }
+}
 
-            AboutCard {
-                AboutItem(
-                    icon = Icons.Default.Info,
-                    iconTint = MaterialTheme.colorScheme.primary,
-                    title = "应用说明",
-                    content = "结绳是一款朋友关系管理软件，帮助你记录和管理与身边每一个人的故事、互动和情感，让每一段关系都被用心对待。"
-                )
+private data class VersionInfo(val name: String, val code: Int)
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-
-                AboutItem(
-                    icon = Icons.Default.Shield,
-                    iconTint = Success,
-                    title = "隐私保护",
-                    content = "所有数据均存储在本地设备，不会上传到任何服务器。你的关系数据完全由你自己掌控。"
-                )
-
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-
-                AboutItem(
-                    icon = Icons.Default.Favorite,
-                    iconTint = InsightPink,
-                    title = "致谢",
-                    content = "灵感来源于「我是鱼」，感谢原作者的设计灵感。感谢每一位用户的使用和反馈。"
-                )
-            }
-
-            UpdateCheckCard(
-                versionName = versionName,
-                isCheckingUpdate = isCheckingUpdate,
-                onCheckUpdate = {
-                    if (isCheckingUpdate) return@UpdateCheckCard
-                    isCheckingUpdate = true
-                    updateViewModel.checkForUpdate(versionName) { result ->
-                        isCheckingUpdate = false
-                        when (result) {
-                            is UpdateResult.HasUpdate -> {
-                                try {
-                                    uriHandler.openUri(result.releaseUrl)
-                                } catch (_: Exception) {
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar("无法打开浏览器，请手动前往 GitHub 查看")
-                                    }
-                                }
-                            }
-                            is UpdateResult.NoUpdate -> {
-                                scope.launch { snackbarHostState.showSnackbar("已是最新版本") }
-                            }
-                            is UpdateResult.Error -> {
-                                scope.launch {
-                                    snackbarHostState.showSnackbar("检查更新失败：${result.message}")
-                                }
-                            }
-                        }
-                    }
-                }
-            )
-
-            Spacer(Modifier.height(32.dp))
-
-            Text(
-                "Made with ❤️",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(Modifier.height(16.dp))
+private fun getVersionInfo(context: android.content.Context): VersionInfo {
+    val name = runCatching {
+        val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+        packageInfo.versionName ?: "1.0.0"
+    }.getOrDefault("1.0.0")
+    val code = runCatching {
+        val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+        @Suppress("DEPRECATION")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            packageInfo.longVersionCode.toInt()
+        } else {
+            packageInfo.versionCode
         }
+    }.getOrDefault(1)
+    return VersionInfo(name, code)
+}
+
+private suspend fun handleUpdateState(
+    state: UpdateCheckState,
+    uriHandler: UriHandler,
+    snackbarHostState: SnackbarHostState,
+    onConsume: () -> Unit
+) {
+    when (state) {
+        is UpdateCheckState.HasUpdate -> {
+            try {
+                uriHandler.openUri(state.update.releaseUrl)
+            } catch (_: Exception) {
+                snackbarHostState.showSnackbar("无法打开浏览器，请手动前往 GitHub 查看")
+            }
+            onConsume()
+        }
+        is UpdateCheckState.NoUpdate -> {
+            snackbarHostState.showSnackbar("已是最新版本")
+            onConsume()
+        }
+        is UpdateCheckState.Error -> {
+            snackbarHostState.showSnackbar("检查更新失败：${state.message}")
+            onConsume()
+        }
+        else -> Unit
     }
 }
 
@@ -204,7 +228,7 @@ private fun AppInfoHeader(versionName: String, versionCode: Int) {
             painter = painterResource(R.drawable.ic_launcher_foreground),
             contentDescription = "结绳",
             tint = Color.Unspecified,
-            modifier = Modifier.size(80.dp)
+            modifier = Modifier.size(56.dp)
         )
     }
 
@@ -246,7 +270,10 @@ private fun UpdateCheckCard(
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), RoundedCornerShape(10.dp)),
+                    .background(
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                        RoundedCornerShape(10.dp)
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 if (isCheckingUpdate) {

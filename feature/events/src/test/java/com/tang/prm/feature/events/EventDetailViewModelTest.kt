@@ -24,6 +24,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import java.io.IOException
 
 @ExtendWith(MockKExtension::class)
 class EventDetailViewModelTest {
@@ -126,6 +127,56 @@ class EventDetailViewModelTest {
 
         viewModel.deleteEvent()
         coVerify { eventRepository.deleteEvent(1L) }
+    }
+
+    @Test
+    fun `deleteEvent success emits Success result`() = runTest {
+        viewModel.uiState.test {
+            assertThat(awaitItem().data.event).isNotNull()
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        viewModel.deleteResult.test {
+            viewModel.deleteEvent()
+            val result = awaitItem()
+            assertThat(result).isEqualTo(DeleteEventResult.Success)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `deleteEvent with DB failure emits Failure result and keeps event loaded`() = runTest {
+        coEvery { eventRepository.deleteEvent(any()) } throws IOException("DB error")
+
+        viewModel.uiState.test {
+            assertThat(awaitItem().data.event).isNotNull()
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        viewModel.deleteResult.test {
+            viewModel.deleteEvent()
+            val result = awaitItem()
+            assertThat(result).isInstanceOf(DeleteEventResult.Failure::class.java)
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        // 失败后 UI 仍能访问事件（验证 P0 #2 修复：失败时不离开详情页）
+        assertThat(viewModel.uiState.value.data.event).isEqualTo(testEvent)
+    }
+
+    @Test
+    fun `deleteEvent with null event does not call repository`() = runTest {
+        val savedStateHandle = SavedStateHandle(mapOf("eventId" to 0L))
+        val vm = EventDetailViewModel(savedStateHandle, eventRepository, favoriteToggleUseCase, observeFavoritesUseCase)
+
+        vm.deleteResult.test {
+            vm.deleteEvent()
+            // 事件为 null 时不应发射任何结果
+            expectNoEvents()
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        coVerify(exactly = 0) { eventRepository.deleteEvent(any()) }
     }
 
     @Test

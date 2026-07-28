@@ -49,7 +49,6 @@ import com.tang.prm.ui.navigation.DivinationHistoryRoute
 import com.tang.prm.ui.navigation.MeihuaMethodRoute
 import com.tang.prm.ui.navigation.LiuyaoCastRoute
 import com.tang.prm.ui.theme.Dimens
-import com.tang.prm.ui.theme.SignalGreen
 
 @Composable
 fun DivinationScreen(

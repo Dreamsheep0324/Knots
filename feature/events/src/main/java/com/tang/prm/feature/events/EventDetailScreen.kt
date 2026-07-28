@@ -11,7 +11,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -32,7 +31,19 @@ fun EventDetailScreen(
     var selectedPhotoIndex by remember { mutableStateOf<Int?>(null) }
     var showRemarkDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+
+    // 删除事件结果订阅：成功时 popBackStack，失败时显示 Snackbar（P0 #2 修复：删除竞态）
+    LaunchedEffect(Unit) {
+        viewModel.deleteResult.collect { result ->
+            showDeleteDialog = false
+            when (result) {
+                DeleteEventResult.Success -> navController.popBackStack()
+                is DeleteEventResult.Failure -> snackbarHostState.showSnackbar("删除失败，请稍后重试")
+            }
+        }
+    }
 
     LaunchedEffect(uiState.dialog.isRemarkSaved) {
         if (uiState.dialog.isRemarkSaved) {
@@ -53,7 +64,7 @@ fun EventDetailScreen(
         DeleteConfirmDialog(
             title = "删除事件",
             message = "确定要删除这个事件吗？此操作不可撤销。",
-            onConfirm = { viewModel.deleteEvent(); navController.popBackStack() },
+            onConfirm = { viewModel.deleteEvent() },
             onDismiss = { showDeleteDialog = false }
         )
     }
@@ -78,6 +89,7 @@ fun EventDetailScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.surface
     ) { padding ->
         val event = uiState.data.event

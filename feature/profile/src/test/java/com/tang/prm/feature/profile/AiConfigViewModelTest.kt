@@ -1,14 +1,9 @@
-package com.tang.prm.ui.profile
+package com.tang.prm.feature.profile
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
-import com.tang.prm.domain.model.ThemeMode
 import com.tang.prm.domain.repository.AiRepository
-import com.tang.prm.domain.repository.EncryptionStatusProvider
-import com.tang.prm.domain.model.HomeOrbitalMode
 import com.tang.prm.domain.repository.SettingsRepository
-import com.tang.prm.feature.profile.SettingsViewModel
-import com.tang.prm.feature.profile.TestConnectionState
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -35,40 +30,26 @@ private class FakeAiRepository(
     override suspend fun testConnection(): Result<String> = testConnectionResult
 }
 
-/** Fake EncryptionStatusProvider，默认非降级模式 */
-private class FakeEncryptionStatusProvider(
-    private val degraded: Boolean = false
-) : EncryptionStatusProvider {
-    override val isDegraded: kotlinx.coroutines.flow.StateFlow<Boolean> =
-        kotlinx.coroutines.flow.MutableStateFlow(degraded)
-    override fun markDegraded() = Unit
-}
-
 @ExtendWith(MockKExtension::class)
-class SettingsViewModelTest {
+class AiConfigViewModelTest {
 
     @MockK
     private lateinit var settingsRepository: SettingsRepository
 
-    private lateinit var viewModel: SettingsViewModel
+    private lateinit var viewModel: AiConfigViewModel
 
     @BeforeEach
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
 
-        every { settingsRepository.themeMode } returns flowOf(ThemeMode.SYSTEM)
-        every { settingsRepository.tabletModeEnabled } returns flowOf(false)
-        every { settingsRepository.homeOrbitalMode } returns flowOf(HomeOrbitalMode.ORBITAL)
         every { settingsRepository.aiApiKey } returns flowOf("")
         every { settingsRepository.aiBaseUrl } returns flowOf("https://api.deepseek.com")
         every { settingsRepository.aiModel } returns flowOf("deepseek-v4-flash")
-        coEvery { settingsRepository.setThemeMode(any()) } returns Unit
-        coEvery { settingsRepository.setTabletModeEnabled(any()) } returns Unit
         coEvery { settingsRepository.setAiApiKey(any()) } returns Unit
         coEvery { settingsRepository.setAiBaseUrl(any()) } returns Unit
         coEvery { settingsRepository.setAiModel(any()) } returns Unit
 
-        viewModel = SettingsViewModel(settingsRepository, FakeAiRepository(), FakeEncryptionStatusProvider())
+        viewModel = AiConfigViewModel(settingsRepository, FakeAiRepository())
     }
 
     @AfterEach
@@ -77,21 +58,47 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun themeModeReflectsRepository() = runTest {
-        viewModel.themeMode.test {
-            assertThat(awaitItem()).isEqualTo(ThemeMode.SYSTEM)
+    fun aiApiKeyReflectsRepository() = runTest {
+        viewModel.aiApiKey.test {
+            assertThat(awaitItem()).isEmpty()
         }
     }
 
     @Test
-    fun setThemeModeCallsRepository() = runTest {
-        viewModel.setThemeMode(ThemeMode.DARK)
-        coVerify { settingsRepository.setThemeMode(ThemeMode.DARK) }
+    fun aiBaseUrlReflectsRepository() = runTest {
+        viewModel.aiBaseUrl.test {
+            assertThat(awaitItem()).isEqualTo("https://api.deepseek.com")
+        }
+    }
+
+    @Test
+    fun aiModelReflectsRepository() = runTest {
+        viewModel.aiModel.test {
+            assertThat(awaitItem()).isEqualTo("deepseek-v4-flash")
+        }
+    }
+
+    @Test
+    fun setAiApiKeyCallsRepository() = runTest {
+        viewModel.setAiApiKey("sk-test")
+        coVerify { settingsRepository.setAiApiKey("sk-test") }
+    }
+
+    @Test
+    fun setAiBaseUrlCallsRepository() = runTest {
+        viewModel.setAiBaseUrl("https://api.test.com")
+        coVerify { settingsRepository.setAiBaseUrl("https://api.test.com") }
+    }
+
+    @Test
+    fun setAiModelCallsRepository() = runTest {
+        viewModel.setAiModel("deepseek-v4-pro")
+        coVerify { settingsRepository.setAiModel("deepseek-v4-pro") }
     }
 
     @Test
     fun testConnectionSuccess() = runTest {
-        val vm = SettingsViewModel(settingsRepository, FakeAiRepository(Result.success("OK")), FakeEncryptionStatusProvider())
+        val vm = AiConfigViewModel(settingsRepository, FakeAiRepository(Result.success("OK")))
         vm.testConnection()
         advanceUntilIdle()
         assertThat(vm.testState.value).isInstanceOf(TestConnectionState.Success::class.java)
@@ -99,7 +106,7 @@ class SettingsViewModelTest {
 
     @Test
     fun testConnectionError() = runTest {
-        val vm = SettingsViewModel(settingsRepository, FakeAiRepository(Result.failure(Exception("fail"))), FakeEncryptionStatusProvider())
+        val vm = AiConfigViewModel(settingsRepository, FakeAiRepository(Result.failure(Exception("fail"))))
         vm.testConnection()
         advanceUntilIdle()
         assertThat(vm.testState.value).isInstanceOf(TestConnectionState.Error::class.java)

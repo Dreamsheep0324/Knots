@@ -1,5 +1,6 @@
 package com.tang.prm.feature.events
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,9 +18,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
@@ -210,6 +213,39 @@ internal fun AvatarOrInitial(
 }
 
 // ─────────────────────────────────────────────────────────────────
+// C-7: 拍立得卡片外壳
+// ─────────────────────────────────────────────────────────────────
+
+/**
+ * 拍立得风格卡片外壳。
+ *
+ * 统一 PolaroidPhoto / EditablePolaroidPhoto / PolaroidContact / PolaroidPhotoAddButton
+ * 的 Surface 样式（圆角 8dp + 描边 + 阴影 + 旋转），调用方通过 [content] 提供卡片内部内容。
+ *
+ * @param rotation 旋转角度（手写拍立得效果）
+ * @param modifier 外部修饰符（可附加 clickable / width 等）
+ * @param shadowElevation 阴影高度，展示态默认 2dp，编辑态默认 3dp
+ * @param content 卡片内部内容
+ */
+@Composable
+internal fun PolaroidCard(
+    rotation: Float,
+    modifier: Modifier = Modifier,
+    shadowElevation: Dp = 3.dp,
+    content: @Composable () -> Unit
+) {
+    Surface(
+        modifier = modifier.rotate(rotation),
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shadowElevation = shadowElevation
+    ) {
+        content()
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────
 // C-6: 事件类型筛选 chips 行
 // ─────────────────────────────────────────────────────────────────
 
@@ -251,9 +287,7 @@ internal fun EventTypeFilterRow(
         Modifier.padding(horizontal = 24.dp, vertical = 6.dp)
     }
     val spacing: Dp = if (isCompact) 8.dp else 10.dp
-    val shape: Shape = if (isCompact) RoundedCornerShape(20.dp) else RoundedCornerShape(22.dp)
-    val chipHorizontalPadding: Dp = if (isCompact) 14.dp else 18.dp
-    val chipVerticalPadding: Dp = if (isCompact) 5.dp else 8.dp
+    val chipStyle = remember(style) { resolveFilterChipStyle(style) }
 
     LazyRow(
         modifier = modifier.then(rowPadding),
@@ -265,10 +299,7 @@ internal fun EventTypeFilterRow(
                 isSelected = selectedType == null,
                 selectedColor = allChipColor,
                 onClick = { onTypeSelect(null) },
-                shape = shape,
-                horizontalPadding = chipHorizontalPadding,
-                verticalPadding = chipVerticalPadding,
-                isCompact = isCompact
+                chipStyle = chipStyle
             )
         }
         items(eventTypes, key = { it.id }) { eventType ->
@@ -282,13 +313,31 @@ internal fun EventTypeFilterRow(
                 isSelected = selectedType == eventType.name,
                 selectedColor = typeColor,
                 onClick = { onTypeSelect(eventType.name) },
-                shape = shape,
-                horizontalPadding = chipHorizontalPadding,
-                verticalPadding = chipVerticalPadding,
-                isCompact = isCompact
+                chipStyle = chipStyle
             )
         }
     }
+}
+
+/**
+ * FilterChipItem 的样式参数集合，避免 [FilterChipItem] 长参数列表。
+ */
+private data class FilterChipStyleConfig(
+    val shape: Shape,
+    val horizontalPadding: Dp,
+    val verticalPadding: Dp,
+    val isCompact: Boolean
+)
+
+/** 根据 [FilterChipStyle] 解析对应的样式配置。 */
+private fun resolveFilterChipStyle(style: FilterChipStyle): FilterChipStyleConfig {
+    val isCompact = style == FilterChipStyle.Compact
+    return FilterChipStyleConfig(
+        shape = if (isCompact) RoundedCornerShape(20.dp) else RoundedCornerShape(22.dp),
+        horizontalPadding = if (isCompact) 14.dp else 18.dp,
+        verticalPadding = if (isCompact) 5.dp else 8.dp,
+        isCompact = isCompact
+    )
 }
 
 @Composable
@@ -297,27 +346,30 @@ private fun FilterChipItem(
     isSelected: Boolean,
     selectedColor: Color,
     onClick: () -> Unit,
-    shape: Shape,
-    horizontalPadding: Dp,
-    verticalPadding: Dp,
-    isCompact: Boolean
+    chipStyle: FilterChipStyleConfig
 ) {
     Surface(
         onClick = onClick,
-        shape = shape,
+        shape = chipStyle.shape,
         color = if (isSelected) selectedColor else MaterialTheme.colorScheme.surfaceVariant
     ) {
-        if (isCompact) {
+        if (chipStyle.isCompact) {
             Text(
                 text = text,
-                modifier = Modifier.padding(horizontal = horizontalPadding, vertical = verticalPadding),
+                modifier = Modifier.padding(
+                    horizontal = chipStyle.horizontalPadding,
+                    vertical = chipStyle.verticalPadding
+                ),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
             Row(
-                modifier = Modifier.padding(horizontal = horizontalPadding, vertical = verticalPadding),
+                modifier = Modifier.padding(
+                    horizontal = chipStyle.horizontalPadding,
+                    vertical = chipStyle.verticalPadding
+                ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
@@ -340,3 +392,16 @@ private fun FilterChipItem(
         }
     }
 }
+
+/**
+ * 透明边框的 OutlinedTextField 颜色配置：聚焦/失焦均无边框，仅保留光标颜色。
+ *
+ * 用于表单内嵌的 OutlinedTextField（标题、地点、多行文本），统一视觉样式。
+ */
+@Composable
+internal fun transparentTextFieldColors(): androidx.compose.material3.TextFieldColors =
+    androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = Color.Transparent,
+        unfocusedBorderColor = Color.Transparent,
+        cursorColor = MaterialTheme.colorScheme.primary
+    )

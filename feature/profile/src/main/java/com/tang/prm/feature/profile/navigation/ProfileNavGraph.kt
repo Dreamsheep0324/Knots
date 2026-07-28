@@ -30,7 +30,7 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController) {
         BackupScreen(navController = navController)
     }
     composable<WebDavSyncRoute> {
-        WebDavSyncScreen(onBack = { navController.popBackStack() })
+        WebDavSyncScreen(navController = navController)
     }
     composable<AboutRoute> {
         AboutScreen(navController = navController)

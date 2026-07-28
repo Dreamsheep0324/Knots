@@ -27,40 +27,85 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.tang.prm.feature.chat.DialogueLineInput
-import com.tang.prm.feature.chat.MyBubbleColor
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.DeleteRed
 
+/**
+ * [DialogueInputCard] 的回调集合 — 集中传递避免 LongParameterList（#10）。
+ */
+internal data class DialogueInputActions(
+    val onAddMyLine: () -> Unit,
+    val onAddTheirLine: () -> Unit,
+    val onUpdateLine: (Long, String) -> Unit,
+    val onRemoveLineImage: (Long, String?) -> Unit,
+    val onRequestImage: (Long) -> Unit,
+    val onToggleSpeaker: (Long) -> Unit,
+    val onRemoveLine: (Long) -> Unit,
+    val onMoveLine: (Long, Int) -> Unit
+)
+
+/**
+ * [DialogueLineEditor] 的状态集合 — 数据部分集中传递。
+ */
+internal data class DialogueLineEditorState(
+    val line: DialogueLineInput,
+    val contactName: String,
+    val contactAvatar: String?,
+    val isFirst: Boolean,
+    val isLast: Boolean
+)
+
+/**
+ * [DialogueLineEditor] 的回调集合。
+ */
+internal data class DialogueLineEditorActions(
+    val onUpdate: (String) -> Unit,
+    val onRemoveImage: () -> Unit,
+    val onRequestImage: () -> Unit,
+    val onToggleSpeaker: () -> Unit,
+    val onRemove: () -> Unit,
+    val onMoveUp: () -> Unit,
+    val onMoveDown: () -> Unit
+)
+
 @Composable
 internal fun DialogueInputCard(
     dialogueLines: List<DialogueLineInput>,
     contactName: String,
     contactAvatar: String?,
-    onAddMyLine: () -> Unit,
-    onAddTheirLine: () -> Unit,
-    onUpdateLine: (Long, String) -> Unit,
-    onRemoveLineImage: (Long, String?) -> Unit,
-    onRequestImage: (Long) -> Unit,
-    onToggleSpeaker: (Long) -> Unit,
-    onRemoveLine: (Long) -> Unit,
-    onMoveLine: (Long, Int) -> Unit
+    actions: DialogueInputActions,
+    modifier: Modifier = Modifier
 ) {
     AppCard(
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(Dimens.paddingCard)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.width(3.dp).height(16.dp).background(MyBubbleColor, RoundedCornerShape(2.dp)))
+                Box(modifier = Modifier.width(3.dp).height(16.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp)))
                 Spacer(modifier = Modifier.width(8.dp))
-                Icon(Icons.Default.TheaterComedy, contentDescription = null, tint = MyBubbleColor, modifier = Modifier.size(16.dp))
+                Icon(
+                    Icons.Default.TheaterComedy,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("对话剧本", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    "对话剧本",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 Spacer(modifier = Modifier.width(6.dp))
                 if (dialogueLines.isNotEmpty()) {
-                    Text("${dialogueLines.size}条", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        "${dialogueLines.size}条",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 
@@ -72,18 +117,22 @@ internal fun DialogueInputCard(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     dialogueLines.forEachIndexed { index, line ->
                         DialogueLineEditor(
-                            line = line,
-                            contactName = contactName,
-                            contactAvatar = contactAvatar,
-                            isFirst = index == 0,
-                            isLast = index == dialogueLines.size - 1,
-                            onUpdate = { onUpdateLine(line.id, it) },
-                            onRemoveImage = { onRemoveLineImage(line.id, null) },
-                            onRequestImage = { onRequestImage(line.id) },
-                            onToggleSpeaker = { onToggleSpeaker(line.id) },
-                            onRemove = { onRemoveLine(line.id) },
-                            onMoveUp = { onMoveLine(line.id, -1) },
-                            onMoveDown = { onMoveLine(line.id, 1) }
+                            state = DialogueLineEditorState(
+                                line = line,
+                                contactName = contactName,
+                                contactAvatar = contactAvatar,
+                                isFirst = index == 0,
+                                isLast = index == dialogueLines.size - 1
+                            ),
+                            actions = DialogueLineEditorActions(
+                                onUpdate = { actions.onUpdateLine(line.id, it) },
+                                onRemoveImage = { actions.onRemoveLineImage(line.id, null) },
+                                onRequestImage = { actions.onRequestImage(line.id) },
+                                onToggleSpeaker = { actions.onToggleSpeaker(line.id) },
+                                onRemove = { actions.onRemoveLine(line.id) },
+                                onMoveUp = { actions.onMoveLine(line.id, -1) },
+                                onMoveDown = { actions.onMoveLine(line.id, 1) }
+                            )
                         )
                     }
                 }
@@ -98,7 +147,7 @@ internal fun DialogueInputCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 OutlinedButton(
-                    onClick = onAddTheirLine,
+                    onClick = actions.onAddTheirLine,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
@@ -110,10 +159,11 @@ internal fun DialogueInputCard(
                 }
 
                 Button(
-                    onClick = onAddMyLine,
+                    onClick = actions.onAddMyLine,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MyBubbleColor)
+                    // accentColor 直接使用 primary（#25 简化：删除原 MyBubbleColor 别名）
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
@@ -132,35 +182,45 @@ internal fun EmptyDialogueHint(contactName: String) {
             .padding(vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), modifier = Modifier.size(36.dp))
+        Icon(
+            Icons.AutoMirrored.Filled.Chat,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+            modifier = Modifier.size(36.dp)
+        )
         Spacer(modifier = Modifier.height(10.dp))
-        Text("还没有对话内容", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            "还没有对话内容",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Spacer(modifier = Modifier.height(4.dp))
-        Text("点击下方按钮添加对话", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
+        Text(
+            "点击下方按钮添加对话",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+        )
     }
 }
 
 @Composable
 internal fun DialogueLineEditor(
-    line: DialogueLineInput,
-    contactName: String,
-    contactAvatar: String?,
-    isFirst: Boolean,
-    isLast: Boolean,
-    onUpdate: (String) -> Unit,
-    onRemoveImage: () -> Unit,
-    onRequestImage: () -> Unit,
-    onToggleSpeaker: () -> Unit,
-    onRemove: () -> Unit,
-    onMoveUp: () -> Unit,
-    onMoveDown: () -> Unit
+    state: DialogueLineEditorState,
+    actions: DialogueLineEditorActions
 ) {
+    // 直接访问 state 字段而非解构，避免 DestructuringDeclarationWithTooManyEntries（默认阈值 3）
+    val line = state.line
+    val contactName = state.contactName
+    val contactAvatar = state.contactAvatar
+    val isFirst = state.isFirst
+    val isLast = state.isLast
     val bubbleBg = if (line.isMe) {
         MaterialTheme.colorScheme.primaryContainer
     } else {
         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     }
-    val accentColor = if (line.isMe) MyBubbleColor else MaterialTheme.colorScheme.primary
+    // accentColor 统一为 primary（#25 简化：原 MyBubbleColor 即 primary，无需分支）
+    val accentColor = MaterialTheme.colorScheme.primary
     val speakerLabel = if (line.isMe) "我" else contactName
 
     Column {
@@ -194,7 +254,7 @@ internal fun DialogueLineEditor(
                         contentDescription = "切换说话人",
                         modifier = Modifier
                             .size(14.dp)
-                            .clickable(onClick = onToggleSpeaker),
+                            .clickable(onClick = actions.onToggleSpeaker),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)
                     )
                 }
@@ -227,23 +287,32 @@ internal fun DialogueLineEditor(
                                         .padding(4.dp)
                                         .size(22.dp)
                                         .background(Color.Black.copy(alpha = 0.4f), CircleShape)
-                                        .clickable { onRemoveImage() },
+                                        .clickable { actions.onRemoveImage() },
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Default.Close, contentDescription = "删除图片", tint = Color.White, modifier = Modifier.size(12.dp))
+                                    Icon(
+                                        Icons.Default.Close,
+                                        contentDescription = "删除图片",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(12.dp)
+                                    )
                                 }
                             }
                         }
                         OutlinedTextField(
                             value = line.content,
-                            onValueChange = onUpdate,
+                            onValueChange = actions.onUpdate,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 2.dp, vertical = 2.dp),
                             placeholder = {
                                 Text(
                                     if (line.isMe) "我说了什么..." else "${contactName}说了什么...",
-                                    color = if (line.isMe) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = AnimationTokens.Alpha.half) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half),
+                                    color = if (line.isMe) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = AnimationTokens.Alpha.half)
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)
+                                    },
                                     fontSize = 14.sp
                                 )
                             },
@@ -256,7 +325,11 @@ internal fun DialogueLineEditor(
                                 focusedContainerColor = Color.Transparent
                             ),
                             textStyle = MaterialTheme.typography.bodyMedium.copy(
-                                color = if (line.isMe) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                color = if (line.isMe) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
                                 lineHeight = 20.sp
                             ),
                             trailingIcon = {
@@ -266,7 +339,7 @@ internal fun DialogueLineEditor(
                                             .padding(end = 6.dp)
                                             .size(26.dp)
                                             .background(accentColor.copy(alpha = AnimationTokens.Alpha.faint), CircleShape)
-                                            .clickable { onRequestImage() },
+                                            .clickable { actions.onRequestImage() },
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
@@ -288,10 +361,15 @@ internal fun DialogueLineEditor(
                 Box(
                     modifier = Modifier
                         .size(28.dp)
-                        .background(MyBubbleColor.copy(alpha = 0.1f), CircleShape),
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.Person, contentDescription = null, tint = MyBubbleColor, modifier = Modifier.size(14.dp))
+                    Icon(
+                        Icons.Default.Person,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(14.dp)
+                    )
                 }
             }
         }
@@ -307,17 +385,32 @@ internal fun DialogueLineEditor(
 
             Row(offsetModifier, horizontalArrangement = Arrangement.spacedBy(0.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (!isFirst) {
-                    IconButton(onClick = onMoveUp, modifier = Modifier.size(24.dp)) {
-                        Icon(Icons.Default.KeyboardArrowUp, contentDescription = "上移", tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half), modifier = Modifier.size(16.dp))
+                    IconButton(onClick = actions.onMoveUp, modifier = Modifier.size(24.dp)) {
+                        Icon(
+                            Icons.Default.KeyboardArrowUp,
+                            contentDescription = "上移",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half),
+                            modifier = Modifier.size(16.dp)
+                        )
                     }
                 }
                 if (!isLast) {
-                    IconButton(onClick = onMoveDown, modifier = Modifier.size(24.dp)) {
-                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "下移", tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half), modifier = Modifier.size(16.dp))
+                    IconButton(onClick = actions.onMoveDown, modifier = Modifier.size(24.dp)) {
+                        Icon(
+                            Icons.Default.KeyboardArrowDown,
+                            contentDescription = "下移",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half),
+                            modifier = Modifier.size(16.dp)
+                        )
                     }
                 }
-                IconButton(onClick = onRemove, modifier = Modifier.size(24.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = "删除", tint = DeleteRed.copy(alpha = AnimationTokens.Alpha.visible), modifier = Modifier.size(14.dp))
+                IconButton(onClick = actions.onRemove, modifier = Modifier.size(24.dp)) {
+                    Icon(
+                        Icons.Default.Close,
+                        contentDescription = "删除",
+                        tint = DeleteRed.copy(alpha = AnimationTokens.Alpha.visible),
+                        modifier = Modifier.size(14.dp)
+                    )
                 }
             }
         }

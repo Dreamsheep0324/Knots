@@ -1,6 +1,7 @@
 package com.tang.prm.ui.theme
 
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * 应用统一尺寸常量。
@@ -23,6 +24,8 @@ object Dimens {
     val paddingLg = 20.dp
     val paddingXl = 24.dp
     val paddingXxl = 32.dp
+    /** 设置列表项垂直内边距（SettingsEntryItem/ThemeEntryItem 等共用） */
+    val paddingEntryVertical = 14.dp
 
     // ── 间距 ────────────────────────────────────────────────
     val spacingXs = 4.dp
@@ -32,6 +35,8 @@ object Dimens {
     val spacingLg = 16.dp
     val spacingXl = 20.dp
     val spacingXxl = 24.dp
+    /** 设置列表项图标与文字之间的间距 */
+    val spacingEntryGap = 14.dp
 
     // ── 圆角半径（与 TangShapes 对应） ─────────────────────
     val cornerXs = 4.dp
@@ -42,6 +47,8 @@ object Dimens {
     val cornerXl = 20.dp
     val cornerXxl = 24.dp
     val cornerNav = 28.dp
+    /** 设置项图标背景圆角（SettingsEntryItem 等共用） */
+    val cornerEntryBg = 10.dp
 
     // ── 图标尺寸 ───────────────────────────────────────────
     val iconXs = 12.dp
@@ -54,6 +61,14 @@ object Dimens {
     val iconBadgeBg = 28.dp
     /** 徽章内图标尺寸（配 iconBadgeBg 使用） */
     val iconBadge = 14.dp
+    /** 设置项图标背景尺寸（SettingsEntryItem/ThemeEntryItem 等共用） */
+    val iconEntryBg = 40.dp
+    /** 设置项内图标尺寸（配 iconEntryBg 使用） */
+    val iconEntry = 22.dp
+
+    // ── 字体大小 ───────────────────────────────────────────
+    /** 设置项副标题字号（SettingsEntryItem 等共用） */
+    val fontSizeSubtitle = 12.sp
 
     // ── 分隔线 ──────────────────────────────────────────────
     /** 发丝级分隔线粗细（TerminalSectionHeader 等渐变线） */

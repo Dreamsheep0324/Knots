@@ -7,9 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,6 +19,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -43,7 +43,6 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,7 +58,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.tang.prm.ui.theme.Success
 import com.tang.prm.ui.components.AppConfirmDialog
+import com.tang.prm.ui.components.ErrorTip
 import com.tang.prm.ui.components.SimpleSectionLabel
+import com.tang.prm.ui.components.SuccessTip
 
 @Composable
 fun BackupScreen(
@@ -67,7 +68,10 @@ fun BackupScreen(
     viewModel: BackupViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val state = uiState.dialog.operationState
+    val backupOp = uiState.dialog.backupOp
+    val restoreOp = uiState.dialog.restoreOp
+    val clearOp = uiState.dialog.clearOp
+    val deleteOp = uiState.dialog.deleteOp
     val backupFiles = uiState.data.backupFiles
     val autoBackupEnabled = uiState.data.autoBackupEnabled
     val hasBackupDir = uiState.data.hasBackupDir
@@ -78,63 +82,44 @@ fun BackupScreen(
     var showRestoreLocalConfirm by remember { mutableStateOf<String?>(null) }
     var showDeleteConfirm by remember { mutableStateOf<String?>(null) }
 
-    // 选择备份目录
     val dirLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree()
     ) { uri: Uri? ->
-        uri?.let { viewModel.setBackupDir(it) }
+        uri?.let { viewModel.setBackupDir(it.toString()) }
     }
 
-    // 从外部文件恢复
     val restoreLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
-        uri?.let { viewModel.restoreFromUri(it) }
+        uri?.let { viewModel.restoreFromUri(it.toString()) }
     }
 
-    LaunchedEffect(state) {
-        if (state is BackupState.BackupSuccess || state is BackupState.RestoreSuccess ||
-            state is BackupState.BackupError || state is BackupState.RestoreError ||
-            state is BackupState.ClearSuccess || state is BackupState.ClearError
-        ) {
-            kotlinx.coroutines.delay(3000)
-            viewModel.resetState()
+    BackupConfirmDialogs(
+        showRestoreConfirm = showRestoreConfirm,
+        showRestoreLocalConfirm = showRestoreLocalConfirm,
+        showClearConfirm = showClearConfirm,
+        showDeleteConfirm = showDeleteConfirm,
+        onDismissRestoreConfirm = { showRestoreConfirm = false },
+        onConfirmRestore = {
+            showRestoreConfirm = false
+            restoreLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
+        },
+        onDismissRestoreLocalConfirm = { showRestoreLocalConfirm = null },
+        onConfirmRestoreLocal = { fileName ->
+            showRestoreLocalConfirm = null
+            viewModel.restoreFromLocal(fileName)
+        },
+        onDismissClearConfirm = { showClearConfirm = false },
+        onConfirmClear = {
+            showClearConfirm = false
+            viewModel.clearAllData()
+        },
+        onDismissDeleteConfirm = { showDeleteConfirm = null },
+        onConfirmDelete = { fileName ->
+            showDeleteConfirm = null
+            viewModel.deleteBackupFile(fileName)
         }
-    }
-
-    // 确认弹窗
-    if (showRestoreConfirm) {
-        AppConfirmDialog(
-            title = "确认恢复", text = "恢复数据将覆盖当前所有数据，此操作不可撤销。建议先备份当前数据再恢复。\n\n恢复后应用将自动重启。",
-            confirmLabel = "确认恢复", isDestructive = true,
-            onConfirm = { showRestoreConfirm = false; restoreLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
-            onDismiss = { showRestoreConfirm = false }
-        )
-    }
-    showRestoreLocalConfirm?.let { fileName ->
-        AppConfirmDialog(
-            title = "确认恢复", text = "将从备份「$fileName」恢复数据，当前所有数据将被覆盖，此操作不可撤销。\n\n恢复后应用将自动重启。",
-            confirmLabel = "确认恢复", isDestructive = true,
-            onConfirm = { showRestoreLocalConfirm = null; viewModel.restoreFromLocal(fileName) },
-            onDismiss = { showRestoreLocalConfirm = null }
-        )
-    }
-    if (showClearConfirm) {
-        AppConfirmDialog(
-            title = "确认清空", text = "清空数据将删除所有联系人、事件、纪念日、礼物、想法等全部数据，此操作不可撤销。\n\n强烈建议先备份当前数据再清空。清空后应用将自动重启。",
-            confirmLabel = "确认清空", isDestructive = true,
-            onConfirm = { showClearConfirm = false; viewModel.clearAllData() },
-            onDismiss = { showClearConfirm = false }
-        )
-    }
-    showDeleteConfirm?.let { fileName ->
-        AppConfirmDialog(
-            title = "删除备份", text = "确定要删除备份「$fileName」吗？此操作不可撤销。",
-            confirmLabel = "确认删除", isDestructive = true,
-            onConfirm = { showDeleteConfirm = null; viewModel.deleteBackupFile(fileName) },
-            onDismiss = { showDeleteConfirm = null }
-        )
-    }
+    )
 
     Scaffold(
         topBar = {
@@ -153,168 +138,63 @@ fun BackupScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // === 备份目录 ===
             item { SimpleSectionLabel("备份目录") }
-
             item {
-                OutlinedButton(
-                    onClick = { dirLauncher.launch(null) },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = MaterialTheme.shapes.medium,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary)
-                ) {
-                    Icon(Icons.Default.FolderOpen, null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(if (hasBackupDir) backupDirName else "选择备份文件夹")
-                }
+                BackupDirSelector(
+                    hasBackupDir = hasBackupDir,
+                    backupDirName = backupDirName,
+                    onClick = { dirLauncher.launch(null) }
+                )
             }
 
-            // === 备份区域 ===
             item { SimpleSectionLabel("备份") }
-
-            // 自动备份开关
             item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("自动备份", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text("数据变更时自动备份", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Switch(
-                        checked = autoBackupEnabled,
-                        onCheckedChange = { viewModel.setAutoBackupEnabled(it) },
-                        colors = SwitchDefaults.colors(
-                            checkedTrackColor = MaterialTheme.colorScheme.primary,
-                            checkedThumbColor = Color.White,
-                            uncheckedTrackColor = MaterialTheme.colorScheme.outline,
-                            uncheckedThumbColor = MaterialTheme.colorScheme.surfaceVariant,
-                            uncheckedBorderColor = MaterialTheme.colorScheme.outline
-                        )
-                    )
-                }
+                AutoBackupToggle(
+                    autoBackupEnabled = autoBackupEnabled,
+                    onCheckedChange = { viewModel.setAutoBackupEnabled(it) }
+                )
             }
-
             item {
-                Button(
-                    onClick = { viewModel.createBackup() },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = MaterialTheme.shapes.medium,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                    enabled = hasBackupDir && state !is BackupState.BackingUp
-                ) {
-                    if (state is BackupState.BackingUp) {
-                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
-                        Spacer(Modifier.width(8.dp))
-                        Text("正在备份...")
-                    } else if (state is BackupState.BackupSuccess) {
-                        Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("备份成功")
-                    } else {
-                        Icon(Icons.Default.CloudUpload, null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("备份数据")
-                    }
-                }
+                BackupButton(
+                    backupOp = backupOp,
+                    hasBackupDir = hasBackupDir,
+                    onClick = { viewModel.createBackup() }
+                )
             }
-
             if (!hasBackupDir) {
-                item {
-                    Text("请先选择备份文件夹", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
-                }
+                item { BackupHintText("请先选择备份文件夹") }
             }
-            if (state is BackupState.BackupError) {
-                item { ErrorTip((state as BackupState.BackupError).message) }
-            }
+            backupErrorFeedback(backupOp)
 
-            // === 恢复区域 ===
             item { SimpleSectionLabel("恢复") }
-
             item {
-                OutlinedButton(
-                    onClick = { showRestoreConfirm = true },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = MaterialTheme.shapes.medium,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Success),
-                    enabled = state !is BackupState.Restoring
-                ) {
-                    if (state is BackupState.Restoring) {
-                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Success)
-                        Spacer(Modifier.width(8.dp))
-                        Text("正在恢复...")
-                    } else if (state is BackupState.RestoreSuccess) {
-                        Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("恢复成功")
-                    } else {
-                        Icon(Icons.Default.CloudDownload, null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("从文件恢复")
-                    }
-                }
+                RestoreButton(
+                    restoreOp = restoreOp,
+                    onClick = { showRestoreConfirm = true }
+                )
             }
+            restoreStateFeedback(restoreOp)
 
-            if (state is BackupState.RestoreSuccess) { item { SuccessTip("恢复成功，应用将自动重启") } }
-            if (state is BackupState.RestoreError) { item { ErrorTip((state as BackupState.RestoreError).message) } }
-
-            // === 危险操作 ===
             item { SimpleSectionLabel("危险操作") }
-
             item {
-                OutlinedButton(
-                    onClick = { showClearConfirm = true },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = MaterialTheme.shapes.medium,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    enabled = state !is BackupState.Clearing
-                ) {
-                    if (state is BackupState.Clearing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text("正在清空...")
-                    } else if (state is BackupState.ClearSuccess) {
-                        Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("已清空")
-                    } else {
-                        Icon(Icons.Default.DeleteForever, null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("清空所有数据")
-                    }
-                }
+                ClearButton(
+                    clearOp = clearOp,
+                    onClick = { showClearConfirm = true }
+                )
             }
+            clearStateFeedback(clearOp)
 
-            if (state is BackupState.ClearSuccess) { item { SuccessTip("数据已清空，应用将自动重启") } }
-            if (state is BackupState.ClearError) { item { ErrorTip((state as BackupState.ClearError).message) } }
-
-            // === 备份列表 ===
             item { SimpleSectionLabel("备份列表") }
-
             if (backupFiles.isEmpty()) {
                 item {
-                    Text(
-                        if (hasBackupDir) "备份文件夹中暂无备份" else "请先选择备份文件夹",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
+                    BackupHintText(
+                        if (hasBackupDir) "备份文件夹中暂无备份" else "请先选择备份文件夹"
                     )
                 }
             } else {
-                items(count = backupFiles.size, key = { backupFiles[it].fileName }) { index ->
-                    val fileInfo = backupFiles[index]
-                    val isDeleting = state is BackupState.DeletingBackup && (state as BackupState.DeletingBackup).fileName == fileInfo.fileName
+                items(backupFiles, key = { it.fileName }) { fileInfo ->
+                    val isDeleting = deleteOp is DeleteOpState.Deleting &&
+                        deleteOp.fileName == fileInfo.fileName
                     BackupFileItem(
                         fileInfo = fileInfo,
                         isDeleting = isDeleting,
@@ -322,7 +202,251 @@ fun BackupScreen(
                         onDelete = { showDeleteConfirm = fileInfo.fileName }
                     )
                 }
+                deleteErrorFeedback(deleteOp)
             }
         }
+    }
+}
+
+@Composable
+private fun BackupConfirmDialogs(
+    showRestoreConfirm: Boolean,
+    showRestoreLocalConfirm: String?,
+    showClearConfirm: Boolean,
+    showDeleteConfirm: String?,
+    onDismissRestoreConfirm: () -> Unit,
+    onConfirmRestore: () -> Unit,
+    onDismissRestoreLocalConfirm: () -> Unit,
+    onConfirmRestoreLocal: (String) -> Unit,
+    onDismissClearConfirm: () -> Unit,
+    onConfirmClear: () -> Unit,
+    onDismissDeleteConfirm: () -> Unit,
+    onConfirmDelete: (String) -> Unit
+) {
+    if (showRestoreConfirm) {
+        AppConfirmDialog(
+            title = "确认恢复",
+            text = "恢复数据将覆盖当前所有数据，此操作不可撤销。建议先备份当前数据再恢复。\n\n恢复后应用将自动重启。",
+            confirmLabel = "确认恢复", isDestructive = true,
+            onConfirm = onConfirmRestore,
+            onDismiss = onDismissRestoreConfirm
+        )
+    }
+    showRestoreLocalConfirm?.let { fileName ->
+        AppConfirmDialog(
+            title = "确认恢复",
+            text = "将从备份「$fileName」恢复数据，当前所有数据将被覆盖，此操作不可撤销。\n\n恢复后应用将自动重启。",
+            confirmLabel = "确认恢复", isDestructive = true,
+            onConfirm = { onConfirmRestoreLocal(fileName) },
+            onDismiss = onDismissRestoreLocalConfirm
+        )
+    }
+    if (showClearConfirm) {
+        AppConfirmDialog(
+            title = "确认清空",
+            text = "清空数据将删除所有联系人、事件、纪念日、礼物、想法等全部数据，此操作不可撤销。\n\n强烈建议先备份当前数据再清空。清空后应用将自动重启。",
+            confirmLabel = "确认清空", isDestructive = true,
+            onConfirm = onConfirmClear,
+            onDismiss = onDismissClearConfirm
+        )
+    }
+    showDeleteConfirm?.let { fileName ->
+        AppConfirmDialog(
+            title = "删除备份",
+            text = "确定要删除备份「$fileName」吗？此操作不可撤销。",
+            confirmLabel = "确认删除", isDestructive = true,
+            onConfirm = { onConfirmDelete(fileName) },
+            onDismiss = onDismissDeleteConfirm
+        )
+    }
+}
+
+@Composable
+private fun BackupDirSelector(
+    hasBackupDir: Boolean,
+    backupDirName: String,
+    onClick: () -> Unit
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+        shape = MaterialTheme.shapes.medium,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary)
+    ) {
+        Icon(Icons.Default.FolderOpen, null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(if (hasBackupDir) backupDirName else "选择备份文件夹")
+    }
+}
+
+@Composable
+private fun AutoBackupToggle(
+    autoBackupEnabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text("自动备份", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text("数据变更时自动备份", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(
+            checked = autoBackupEnabled,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                checkedThumbColor = Color.White,
+                uncheckedTrackColor = MaterialTheme.colorScheme.outline,
+                uncheckedThumbColor = MaterialTheme.colorScheme.surfaceVariant,
+                uncheckedBorderColor = MaterialTheme.colorScheme.outline
+            )
+        )
+    }
+}
+
+@Composable
+private fun BackupButton(
+    backupOp: BackupOpState,
+    hasBackupDir: Boolean,
+    onClick: () -> Unit
+) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+        shape = MaterialTheme.shapes.medium,
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+        enabled = hasBackupDir && backupOp !is BackupOpState.BackingUp
+    ) {
+        when (backupOp) {
+            is BackupOpState.BackingUp -> {
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
+                Spacer(Modifier.width(8.dp))
+                Text("正在备份...")
+            }
+            is BackupOpState.BackupSuccess -> {
+                Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("备份成功")
+            }
+            else -> {
+                Icon(Icons.Default.CloudUpload, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("备份数据")
+            }
+        }
+    }
+}
+
+@Composable
+private fun RestoreButton(
+    restoreOp: RestoreOpState,
+    onClick: () -> Unit
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+        shape = MaterialTheme.shapes.medium,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Success),
+        enabled = restoreOp !is RestoreOpState.Restoring
+    ) {
+        when (restoreOp) {
+            is RestoreOpState.Restoring -> {
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Success)
+                Spacer(Modifier.width(8.dp))
+                Text("正在恢复...")
+            }
+            is RestoreOpState.RestoreSuccess -> {
+                Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("恢复成功")
+            }
+            else -> {
+                Icon(Icons.Default.CloudDownload, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("从文件恢复")
+            }
+        }
+    }
+}
+
+@Composable
+private fun ClearButton(
+    clearOp: ClearOpState,
+    onClick: () -> Unit
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+        shape = MaterialTheme.shapes.medium,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        enabled = clearOp !is ClearOpState.Clearing
+    ) {
+        when (clearOp) {
+            is ClearOpState.Clearing -> {
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.error)
+                Spacer(Modifier.width(8.dp))
+                Text("正在清空...")
+            }
+            is ClearOpState.ClearSuccess -> {
+                Icon(Icons.Default.Check, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("已清空")
+            }
+            else -> {
+                Icon(Icons.Default.DeleteForever, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("清空所有数据")
+            }
+        }
+    }
+}
+
+@Composable
+private fun BackupHintText(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
+    )
+}
+
+/**
+ * 备份操作反馈区 — 集中处理备份终态提示（DRY：与 #31 提取共享反馈组件方案对齐）。
+ * 在 LazyColumn 作用域内调用，仅在终态时追加 item。
+ */
+private fun LazyListScope.backupErrorFeedback(backupOp: BackupOpState) {
+    if (backupOp is BackupOpState.BackupError) {
+        item { ErrorTip(backupOp.message) }
+    }
+}
+
+private fun LazyListScope.restoreStateFeedback(restoreOp: RestoreOpState) {
+    when (restoreOp) {
+        is RestoreOpState.RestoreSuccess -> item { SuccessTip("恢复成功，应用将自动重启") }
+        is RestoreOpState.RestoreError -> item { ErrorTip(restoreOp.message) }
+        else -> Unit
+    }
+}
+
+private fun LazyListScope.clearStateFeedback(clearOp: ClearOpState) {
+    when (clearOp) {
+        is ClearOpState.ClearSuccess -> item { SuccessTip("数据已清空，应用将自动重启") }
+        is ClearOpState.ClearError -> item { ErrorTip(clearOp.message) }
+        else -> Unit
+    }
+}
+
+private fun LazyListScope.deleteErrorFeedback(deleteOp: DeleteOpState) {
+    if (deleteOp is DeleteOpState.DeleteError) {
+        item { ErrorTip(deleteOp.message) }
     }
 }

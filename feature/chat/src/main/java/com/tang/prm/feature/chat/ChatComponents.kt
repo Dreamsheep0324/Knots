@@ -28,7 +28,7 @@ import com.tang.prm.domain.usecase.ConversationItem
 import com.tang.prm.ui.components.ContactAvatar
 
 @Composable
-internal fun ConversationItem(
+internal fun ConversationListItem(
     conversation: ConversationItem,
     showAvatar: Boolean,
     onClick: () -> Unit,

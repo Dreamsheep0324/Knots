@@ -47,10 +47,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.json)
-    // A-2 修复：kxml2 用于 DavXmlParser 纯 JVM 单测。
-    // compileOnly：编译时需要 KXmlParser 类型（Android 运行时内置但不暴露给编译器）；
-    // testImplementation：单元测试需要实际实现（运行时无 Android 框架）。
-    compileOnly("net.sf.kxml:kxml2:2.3.0")
-    testImplementation("net.sf.kxml:kxml2:2.3.0")
+    // kxml2 用于 DavXmlParser 的 PROPFIND XML 解析。
+    // implementation：打包进 APK，不依赖 Android 系统内置的 KXmlParser
+    // （Android 14+ 部分设备如 MEIZU 21 已不暴露 org.kxml2.io.KXmlParser，
+    // 导致 NoClassDefFoundError 闪退）。同时供单元测试使用。
+    implementation("net.sf.kxml:kxml2:2.3.0")
     androidTestImplementation(libs.room.testing)
 }

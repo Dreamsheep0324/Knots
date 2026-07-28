@@ -1,5 +1,7 @@
 package com.tang.prm.feature.chat
 
+import android.util.Log
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -15,7 +17,8 @@ data class DialogueLineDto(
 
 data class DialogueLineInput(
     val id: Long = generateLineId(),
-    val isMe: Boolean = true,
+    // 默认 false 强制调用方显式指定说话人，避免误归为"我"（#23）
+    val isMe: Boolean = false,
     val content: String = "",
     val imageUri: String? = null
 )
@@ -32,10 +35,8 @@ class DialogueLineManager @Inject constructor() {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun createLine(speaker: String, text: String): DialogueLineInput {
-        val isMe = speaker == "我"
-        val (content, uri) = extractImageTag(text)
-        return DialogueLineInput(isMe = isMe, content = content, imageUri = uri)
+    private companion object {
+        const val TAG = "DialogueLineManager"
     }
 
     fun addLine(lines: List<DialogueLineInput>, speaker: String): List<DialogueLineInput> {
@@ -91,12 +92,19 @@ class DialogueLineManager @Inject constructor() {
                     )
                 }
             }
-        } catch (_: Exception) {
-            // 非 JSON，走旧格式解析
+            // dtos 为空（合法 "[]"），直接返回空列表
+            return emptyList()
+        } catch (e: SerializationException) {
+            // 非 JSON 或 JSON 损坏，回退到旧格式解析
+            Log.w(TAG, "description 非 JSON 格式或已损坏，回退旧格式解析: ${description.take(50)}", e)
         }
 
         // 旧格式：按行解析（兼容历史数据）
-        return parseLegacyDescription(description, contactName)
+        val legacy = parseLegacyDescription(description, contactName)
+        if (legacy.isEmpty() && description.isNotBlank()) {
+            Log.w(TAG, "旧格式解析也为空，可能数据已损坏: ${description.take(50)}")
+        }
+        return legacy
     }
 
     private fun parseLegacyDescription(description: String, contactName: String?): List<DialogueLineInput> {
@@ -134,7 +142,8 @@ class DialogueLineManager @Inject constructor() {
         }
     }
 
-    fun extractImageTag(raw: String): Pair<String, String?> {
+    // 仅本类与测试通过 parseDescriptionToLines 间接验证（#21）
+    private fun extractImageTag(raw: String): Pair<String, String?> {
         val regex = Regex("""\[img:(.+?)]""")
         val match = regex.find(raw)
         return if (match != null) {
@@ -154,6 +163,8 @@ class DialogueLineManager @Inject constructor() {
                 imageUri = line.imageUri
             )
         }
+        // 空对话返回空字符串而非 "[]"，避免数据库存储无意义字面量（#22）
+        if (dtos.isEmpty()) return ""
         return json.encodeToString(dtos)
     }
 }

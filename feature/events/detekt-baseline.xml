@@ -2,88 +2,10 @@
 <SmellBaseline>
   <ManuallySuppressedIssues></ManuallySuppressedIssues>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:EventShareUtils.kt$internal fun shareEvent(context: Context, event: Event)</ID>
-    <ID>CyclomaticComplexMethod:EventsComponents.kt$@Composable internal fun EventCard(event: Event, eventTypes: List&lt;CustomType&gt;, onClick: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
-    <ID>ExplicitItLambdaParameter:EventsScreen.kt${ _, it -&gt; it.id }</ID>
-    <ID>LongMethod:AddEventScreen.kt$@Composable private fun EventFormSections( uiState: AddEventUiState, viewModel: AddEventViewModel, photoPicker: com.tang.prm.ui.components.photo.ManagedPhotoPickerLauncher, onShowDatePicker: (Boolean) -&gt; Unit )</ID>
     <ID>LongMethod:AddEventScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AddEventScreen( contactId: Long? = null, eventId: Long? = null, navController: NavController, viewModel: AddEventViewModel = hiltViewModel() )</ID>
     <ID>LongMethod:EventDetailScreen.kt$@Composable fun EventDetailScreen( eventId: Long, navController: NavController, viewModel: EventDetailViewModel = hiltViewModel() )</ID>
-    <ID>LongMethod:EventsComponents.kt$@Composable internal fun EventCard(event: Event, eventTypes: List&lt;CustomType&gt;, onClick: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
-    <ID>LongParameterList:EventViewUtils.kt$( text: String, isSelected: Boolean, selectedColor: Color, onClick: () -&gt; Unit, shape: Shape, horizontalPadding: Dp, verticalPadding: Dp, isCompact: Boolean )</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$AsyncImage(model = photoUri, contentDescription = null, modifier = Modifier.size(80.dp).clip(RoundedCornerShape(3.dp)), contentScale = ContentScale.Crop)</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$Box</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$Box(modifier = Modifier.size(50.dp), contentAlignment = Alignment.Center) { Icon(Icons.Default.PersonAdd, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) }</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$Box(modifier = Modifier.size(80.dp), contentAlignment = Alignment.Center) { Icon(Icons.Default.AddPhotoAlternate, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp)) }</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$Column</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$IconButton</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$Surface</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$Text("今天天气", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$Text("此刻心情", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$Text(contact.name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(), fontSize = 10.sp)</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$border = if (isSelected) BorderStroke(2.dp, itemColor.copy(alpha = 0.4f)) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$border = if (isSelected) BorderStroke(animatedBorderWidth, itemColor.copy(alpha = AnimationTokens.Alpha.half)) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$color = if (isSelected) itemColor.copy(alpha = AnimationTokens.Alpha.subtle) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color.Transparent, unfocusedBorderColor = Color.Transparent, cursorColor = MaterialTheme.colorScheme.primary)</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$placeholder = { Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), fontStyle = FontStyle.Italic) }</ID>
-    <ID>MaxLineLength:AddEventComponents.kt$shape = RoundedCornerShape(8.dp)</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$EmotionSelector(items = uiState.emotions, selectedItem = uiState.emotion, onSelect = { viewModel.updateEmotion(it) })</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, thickness = 1.dp, modifier = Modifier.padding(vertical = 6.dp))</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$Icon(Icons.Default.AddPhotoAlternate, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$Icon(Icons.Default.CalendarToday, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(13.dp))</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$Icon(Icons.Default.PersonAdd, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$LinedPaperField(value = uiState.conversationSummary, onValueChange = viewModel::updateConversationSummary, placeholder = "记录本次对话的重要内容...", minLines = 3)</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$LinedPaperField(value = uiState.description, onValueChange = viewModel::updateDescription, placeholder = "描述这次事件...", minLines = 4)</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$OutlinedTextField</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$Row</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$WeatherSelector(items = uiState.weathers, selectedItem = uiState.weather, onSelect = { viewModel.updateWeather(it) })</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = com.tang.prm.ui.animation.core.AnimationTokens.Alpha.half))</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color.Transparent, unfocusedBorderColor = Color.Transparent, cursorColor = MaterialTheme.colorScheme.primary)</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$items(uiState.participants, key = { it.id }) { contact -&gt; PolaroidContact(contact = contact, onRemove = { viewModel.removeParticipant(contact) }) }</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$placeholder = { Text("记录今天的故事...", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), fontSize = 16.sp, fontWeight = FontWeight.Bold) }</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$style = MaterialTheme.typography.bodyMedium</ID>
-    <ID>MaxLineLength:AddEventScreen.kt$textStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)</ID>
-    <ID>MaxLineLength:AddEventViewModel.kt$AddEventViewModel$fun removePhotoAt(index: Int)</ID>
-    <ID>MaxLineLength:EventDetailComponents.kt$Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))</ID>
-    <ID>MaxLineLength:EventDetailComponents.kt$Icon(Icons.Default.People, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))</ID>
-    <ID>MaxLineLength:EventDetailComponents.kt$Icon(Icons.Default.Public, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), modifier = Modifier.size(12.dp))</ID>
-    <ID>MaxLineLength:EventDetailComponents.kt$Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), modifier = Modifier.size(14.dp))</ID>
-    <ID>MaxLineLength:EventDetailComponents.kt$InfoTag(icon = Icons.Default.LocationOn, text = location, bgColor = SignalSky.copy(alpha = AnimationTokens.Alpha.faint), textColor = SignalSky)</ID>
-    <ID>MaxLineLength:EventDetailComponents.kt$Surface</ID>
-    <ID>MaxLineLength:EventDetailComponents.kt$Text("个人感悟", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)</ID>
-    <ID>MaxLineLength:EventDetailComponents.kt$Text("编辑", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))</ID>
-    <ID>MaxLineLength:EventDetailComponents.kt$Text(text = "·", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))</ID>
-    <ID>MaxLineLength:EventDetailComponents.kt$Text(text = DateUtils.formatDateTime(event.time), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
-    <ID>MaxLineLength:EventDetailComponents.kt$Text(text = DateUtils.formatRelativeTime(event.time), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
-    <ID>MaxLineLength:EventDetailComponents.kt$Text(text = EVENT_AUTHOR_NAME, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)</ID>
-    <ID>MaxLineLength:EventDetailComponents.kt$Text(text = description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, lineHeight = 22.sp)</ID>
-    <ID>MaxLineLength:EventDetailComponents.kt$Text(text = text, style = MaterialTheme.typography.labelSmall, color = textColor, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:EventDetailTabletScreen.kt$Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))</ID>
-    <ID>MaxLineLength:EventDetailTabletScreen.kt$Icon(Icons.Default.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(12.dp))</ID>
-    <ID>MaxLineLength:EventsCalendarComponents.kt$cells.add(CalendarCell(day, isCurrentMonth = false, isToday = false, isSelected = false, hasEvents = false, timestamp = dayCal.timeInMillis))</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Box</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Icon(Icons.Default.PhotoCamera, contentDescription = null, tint = SignalPurple, modifier = Modifier.size(12.dp))</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Icon(Icons.Default.Place, contentDescription = null, tint = SignalSky, modifier = Modifier.size(12.dp))</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(12.dp))</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible), modifier = Modifier.size(13.dp))</ID>
-    <ID>MaxLineLength:EventsComponents.kt$MetaTag(icon = eIcon, text = emotion, bgColor = eColor.copy(alpha = AnimationTokens.Alpha.faint), textColor = eColor)</ID>
-    <ID>MaxLineLength:EventsComponents.kt$MetaTag(icon = wIcon, text = weather, bgColor = wColor.copy(alpha = AnimationTokens.Alpha.faint), textColor = wColor)</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Row</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Text(text = "${dateEvents.size}件事", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible))</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Text(text = "${event.photos.size}张", style = MaterialTheme.typography.labelSmall, color = SignalPurple, fontSize = 11.sp)</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Text(text = DateUtils.formatMonthDayWeekday(cal.timeInMillis), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Text(text = DateUtils.formatRelativeTime(event.time), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Text(text = DateUtils.formatRelativeTime(event.time), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f), fontSize = 11.sp)</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Text(text = desc, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 20.sp)</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Text(text = event.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Text(text = event.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Text(text = it, style = MaterialTheme.typography.bodySmall, color = SignalSky, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Text(text = it, style = MaterialTheme.typography.labelSmall, color = SignalSky, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(80.dp), fontSize = 11.sp)</ID>
-    <ID>MaxLineLength:EventsComponents.kt$Text(text = text, style = MaterialTheme.typography.labelSmall, color = textColor, fontWeight = FontWeight.Medium, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>NestedBlockDepth:EventShareUtils.kt$internal fun shareEvent(context: Context, event: Event)</ID>
+    <ID>LongMethod:EventDetailTabletScreen.kt$@Composable fun EventDetailTabletScreen( eventId: Long, navController: NavController, viewModel: EventDetailViewModel = hiltViewModel() )</ID>
+    <ID>TooGenericExceptionCaught:AddEventViewModel.kt$AddEventViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:EventShareUtils.kt$e: Exception</ID>
   </CurrentIssues>
 </SmellBaseline>

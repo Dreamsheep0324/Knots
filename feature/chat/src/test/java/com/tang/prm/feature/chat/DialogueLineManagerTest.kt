@@ -34,6 +34,21 @@ class DialogueLineManagerTest {
         assertThat(dtos[1].imageUri).isEqualTo("/img/a.jpg")
     }
 
+    @Test
+    fun buildDescription_emptyLines_returnsEmptyString() {
+        // 全部为空 content + null imageUri 的行应被过滤，返回空字符串而非 "[]"（#22）
+        val lines = listOf(
+            DialogueLineInput(isMe = true, content = ""),
+            DialogueLineInput(isMe = false, content = "  ", imageUri = null)
+        )
+        assertThat(manager.buildDescription(lines, contactName = "小明")).isEmpty()
+    }
+
+    @Test
+    fun buildDescription_noLines_returnsEmptyString() {
+        assertThat(manager.buildDescription(emptyList(), contactName = "小明")).isEmpty()
+    }
+
     // --- 2. parseDescriptionToLines reads JSON format ---
 
     @Test
@@ -108,20 +123,25 @@ class DialogueLineManagerTest {
         assertThat(restored[1].imageUri).isEqualTo("/img/x.png")
     }
 
-    // --- 7. extractImageTag works ---
+    // --- 7. extractImageTag 通过 parseDescriptionToLines 间接验证（#21 改 private） ---
 
     @Test
-    fun extractImageTag_works() {
-        val (text, uri) = manager.extractImageTag("[img:/path/img.jpg] some text")
-        assertThat(text).isEqualTo("some text")
-        assertThat(uri).isEqualTo("/path/img.jpg")
+    fun parseDescriptionToLines_extractsImageTagFromLegacyFormat() {
+        val legacy = "我：[img:/path/img.jpg] 你好"
+        val lines = manager.parseDescriptionToLines(legacy, contactName = null)
+        assertThat(lines).hasSize(1)
+        assertThat(lines[0].isMe).isTrue()
+        assertThat(lines[0].content).isEqualTo("你好")
+        assertThat(lines[0].imageUri).isEqualTo("/path/img.jpg")
     }
 
     @Test
-    fun extractImageTag_noTag_returnsOriginalText() {
-        val (text, uri) = manager.extractImageTag("plain text")
-        assertThat(text).isEqualTo("plain text")
-        assertThat(uri).isNull()
+    fun parseDescriptionToLines_noImageTag_returnsNullUri() {
+        val legacy = "对方：plain text"
+        val lines = manager.parseDescriptionToLines(legacy, contactName = null)
+        assertThat(lines).hasSize(1)
+        assertThat(lines[0].content).isEqualTo("plain text")
+        assertThat(lines[0].imageUri).isNull()
     }
 
     // --- 8. Empty/null description returns empty list ---

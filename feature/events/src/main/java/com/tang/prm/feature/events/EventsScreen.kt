@@ -3,7 +3,7 @@ package com.tang.prm.feature.events
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +23,12 @@ import androidx.navigation.NavController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.Event
+import com.tang.prm.feature.events.calendar.CalendarGrid
+import com.tang.prm.feature.events.calendar.CalendarHeader
+import com.tang.prm.feature.events.calendar.CalendarStatsRow
+import com.tang.prm.feature.events.calendar.CalendarWeekdays
+import com.tang.prm.feature.events.eventlist.DateGroupedEventList
+import com.tang.prm.feature.events.eventlist.SelectedDateEventsSection
 import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.primitives.staggeredAppear
 import com.tang.prm.ui.components.SearchBar
@@ -173,17 +179,17 @@ private fun EventsPhoneContent(
         style = FilterChipStyle.Compact
     )
 
-    if (uiState.data.displayEvents.isEmpty() && !uiState.data.isLoading) {
+    if (uiState.data.events.isEmpty() && !uiState.data.isLoading) {
         EventsPhoneEmptyState(onCreateEvent = onCreateEvent)
     } else {
         when (uiState.data.viewMode) {
             "list" -> EventsListContent(
-                events = uiState.data.displayEvents,
+                events = uiState.data.events,
                 eventTypes = uiState.data.eventTypes,
                 onEventClick = onEventClick
             )
             "timeline" -> EventsTimelineView(
-                events = uiState.data.displayEvents,
+                events = uiState.data.events,
                 onEventClick = onEventClick
             )
         }
@@ -245,7 +251,7 @@ private fun EventsListContent(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        itemsIndexed(events, key = { _, it -> it.id }) { _, event ->
+        items(events, key = { it.id }) { event ->
             EventCard(
                 event = event,
                 eventTypes = eventTypes,
@@ -365,17 +371,17 @@ private fun TabletCalendarRightPanel(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = "${uiState.data.displayEvents.size} 件",
+                text = "${uiState.data.events.size} 件",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        if (uiState.data.displayEvents.isEmpty() && !uiState.data.isLoading) {
+        if (uiState.data.events.isEmpty() && !uiState.data.isLoading) {
             TabletRightPanelEmptyState(onCreateEvent = callbacks.onCreateEvent)
         } else {
             DateGroupedEventList(
-                events = uiState.data.displayEvents,
+                events = uiState.data.events,
                 eventTypes = uiState.data.eventTypes,
                 onEventClick = callbacks.onEventClick
             )

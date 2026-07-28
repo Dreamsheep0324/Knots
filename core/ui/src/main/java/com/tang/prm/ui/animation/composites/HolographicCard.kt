@@ -2,7 +2,6 @@ package com.tang.prm.ui.animation.composites
 
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -33,8 +32,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.core.rememberPausableInfiniteFloatLoop
-import com.tang.prm.ui.animation.primitives.rememberScanLineOffset
-import com.tang.prm.ui.animation.primitives.rememberShimmerPhase
 
 private const val ANIM_BG_ALPHA_VISIBLE = 0.55f
 private const val ANIM_CARD_SCALE_HIDDEN = 0.75f

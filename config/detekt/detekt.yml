@@ -39,6 +39,10 @@ style:
     active: false
   UseDataClass:
     active: false
+  # 启用未使用 import 检查，防止重构后忘记清理 import（profile 模块 #39 修复配套）
+  UnusedImports:
+    active: true
+    excludes: []
 
 exceptions:
   active: true

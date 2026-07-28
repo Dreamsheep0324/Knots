@@ -23,6 +23,7 @@ import java.net.UnknownHostException
 import java.net.URLEncoder
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
+import com.tang.prm.domain.repository.DegradationReason
 import com.tang.prm.domain.repository.EncryptionStatusProvider
 import com.tang.prm.domain.util.DateUtils
 import javax.inject.Inject
@@ -63,7 +64,7 @@ class WebDavClient @Inject constructor(
     private fun clientFor(config: WebDavConfig): OkHttpClient {
         if (!config.trustAllCertificates) return okHttpClient
         Log.w(TAG, "trustAllCertificates 已启用 — 存在 MITM 风险，请仅在可信网络环境下使用")
-        encryptionStatusProvider.markDegraded()
+        encryptionStatusProvider.markDegraded(DegradationReason.CERTIFICATE_VALIDATION_DISABLED)
         return okHttpClient.newBuilder()
             .sslSocketFactory(TRUST_ALL_SSL_CONTEXT.socketFactory, TRUST_ALL_MANAGER)
             .hostnameVerifier { _, _ -> true }

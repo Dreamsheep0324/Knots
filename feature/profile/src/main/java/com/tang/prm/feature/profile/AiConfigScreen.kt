@@ -14,12 +14,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,19 +33,16 @@ import com.tang.prm.ui.theme.Dimens
 @Composable
 fun AiConfigScreen(
     navController: NavController,
-    viewModel: SettingsViewModel = hiltViewModel()
+    viewModel: AiConfigViewModel = hiltViewModel()
 ) {
     val apiKey by viewModel.aiApiKey.collectAsStateWithLifecycle()
     val baseUrl by viewModel.aiBaseUrl.collectAsStateWithLifecycle()
     val aiModel by viewModel.aiModel.collectAsStateWithLifecycle()
     val testState by viewModel.testState.collectAsStateWithLifecycle()
 
-    var apiKeyInput by remember { mutableStateOf(apiKey) }
-    var baseUrlInput by remember { mutableStateOf(baseUrl) }
+    var apiKeyInput by remember(apiKey) { mutableStateOf(apiKey) }
+    var baseUrlInput by remember(baseUrl) { mutableStateOf(baseUrl) }
     var showApiKey by remember { mutableStateOf(false) }
-
-    LaunchedEffect(apiKey) { apiKeyInput = apiKey }
-    LaunchedEffect(baseUrl) { baseUrlInput = baseUrl }
 
     Scaffold(
         topBar = {

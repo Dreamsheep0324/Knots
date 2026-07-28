@@ -4,7 +4,6 @@ import com.google.common.truth.Truth.assertThat
 import com.tang.prm.data.local.dao.TodoDao
 import com.tang.prm.data.local.entity.TodoItemEntity
 import com.tang.prm.data.mapper.toDomain
-import com.tang.prm.data.mapper.toEntity
 import com.tang.prm.domain.model.TodoItem
 import io.mockk.coEvery
 import io.mockk.coVerify

@@ -1,5 +1,6 @@
 package com.tang.prm.data.repository
 
+import com.tang.prm.domain.repository.DegradationReason
 import com.tang.prm.domain.repository.EncryptionStatusProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,10 +17,14 @@ import javax.inject.Singleton
 @Singleton
 class EncryptionStatusProviderImpl @Inject constructor() : EncryptionStatusProvider {
 
-    private val _isDegraded = MutableStateFlow(false)
-    override val isDegraded: StateFlow<Boolean> = _isDegraded.asStateFlow()
+    private val _degradationReason = MutableStateFlow<DegradationReason?>(null)
+    override val degradationReason: StateFlow<DegradationReason?> = _degradationReason.asStateFlow()
 
-    override fun markDegraded() {
-        _isDegraded.value = true
+    override fun markDegraded(reason: DegradationReason) {
+        // ENCRYPTED_STORAGE_UNAVAILABLE 比 CERTIFICATE_VALIDATION_DISABLED 更严重，
+        // 一旦标记为加密存储不可用，不应被证书校验降级覆盖
+        if (_degradationReason.value != DegradationReason.ENCRYPTED_STORAGE_UNAVAILABLE) {
+            _degradationReason.value = reason
+        }
     }
 }

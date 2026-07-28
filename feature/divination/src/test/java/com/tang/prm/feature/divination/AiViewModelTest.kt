@@ -2,7 +2,6 @@ package com.tang.prm.feature.divination
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
-import com.tang.prm.engine.divination.model.MeihuaData
 import com.tang.prm.domain.repository.AiRepository
 import com.tang.prm.domain.repository.SettingsRepository
 import com.tang.prm.engine.divination.prompt.MeihuaPromptBuilder

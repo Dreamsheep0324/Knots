@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.tang.prm.domain.model.IntimacyTier
 
 // ══════════════════════════════════════════════════════════════════
 // 颜色定义规范（三种风格，按用途选择）：
@@ -158,6 +159,24 @@ val DarkIntimacyColors = IntimacyColors(
 )
 
 val LocalIntimacyColors = staticCompositionLocalOf { LightIntimacyColors }
+
+/**
+ * 亲密度 Compose Color 扩展 — 派生自 [com.tang.prm.domain.model.IntimacyTier.colorValue]（浅色）
+ * 与 [com.tang.prm.domain.model.IntimacyTier.darkColorValue]（深色），通过 [LocalIntimacyColors]
+ * 自动适配明暗模式。
+ *
+ * 与 [com.tang.prm.ui.theme.IntimacyTier.icon] 同位 — 均为 UI 层对 domain 类的扩展。
+ * 取代 :feature:chat 原顶层 `getIntimacyColor(score)`，避免深色模式下错用浅色色值。
+ */
+val IntimacyTier.uiColor: Color
+    @Composable @ReadOnlyComposable get() = LocalIntimacyColors.current.forTier(this)
+
+/**
+ * 根据亲密度分数便捷获取 Compose Color — 内部委托 [IntimacyTier.uiColor]。
+ * 取代 :feature:chat 原顶层 `getIntimacyColor(score: Int)`。
+ */
+@Composable
+fun intimacyColorFor(score: Int): Color = LocalIntimacyColors.current.forScore(score)
 
 // ── 磁带/卡带 UI 专用色（深色模式自适应） ────────────────────────
 val TapeWindow: Color

@@ -16,12 +16,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.BubbleChart
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.SettingsBrightness
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -34,9 +37,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.tang.prm.domain.model.HomeOrbitalMode
 import com.tang.prm.domain.model.ThemeMode
+import com.tang.prm.domain.repository.DegradationReason
+import com.tang.prm.ui.components.SegmentedOption
+import com.tang.prm.ui.components.SegmentedToggleButton
 import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.Warning
 
 @Composable
 internal fun SettingsCard(content: @Composable () -> Unit) {
@@ -63,24 +70,24 @@ internal fun SettingsEntryItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Dimens.paddingPage, vertical = Dimens.paddingEntryVertical),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .background(iconTint.copy(alpha = 0.1f), RoundedCornerShape(10.dp)),
+                .size(Dimens.iconEntryBg)
+                .background(iconTint.copy(alpha = 0.1f), RoundedCornerShape(Dimens.cornerEntryBg)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 icon,
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(Dimens.iconEntry)
             )
         }
 
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(Dimens.spacingEntryGap))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -93,7 +100,7 @@ internal fun SettingsEntryItem(
                 subtitle,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 12.sp
+                fontSize = Dimens.fontSizeSubtitle
             )
         }
 
@@ -121,24 +128,24 @@ internal fun ThemeEntryItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Dimens.paddingPage, vertical = Dimens.paddingEntryVertical),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), RoundedCornerShape(10.dp)),
+                .size(Dimens.iconEntryBg)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), RoundedCornerShape(Dimens.cornerEntryBg)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 Icons.Default.Palette,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(Dimens.iconEntry)
             )
         }
 
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(Dimens.spacingEntryGap))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -161,7 +168,7 @@ internal fun ThemeEntryItem(
                     label,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp
+                    fontSize = Dimens.fontSizeSubtitle
                 )
             }
         }
@@ -190,15 +197,15 @@ internal fun ThemeModeOption(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onModeSelected(mode) }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Dimens.paddingPage, vertical = Dimens.paddingEntryVertical),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
+                .size(Dimens.iconEntryBg)
                 .background(
                     if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f) else MaterialTheme.colorScheme.surfaceVariant,
-                    RoundedCornerShape(10.dp)
+                    RoundedCornerShape(Dimens.cornerEntryBg)
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -206,11 +213,11 @@ internal fun ThemeModeOption(
                 icon,
                 contentDescription = null,
                 tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(Dimens.iconEntry)
             )
         }
 
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(Dimens.spacingEntryGap))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -223,7 +230,7 @@ internal fun ThemeModeOption(
                 description,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 12.sp
+                fontSize = Dimens.fontSizeSubtitle
             )
         }
 
@@ -269,24 +276,24 @@ internal fun SettingsToggleItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Dimens.paddingPage, vertical = Dimens.paddingEntryVertical),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .background(iconTint.copy(alpha = 0.1f), RoundedCornerShape(10.dp)),
+                .size(Dimens.iconEntryBg)
+                .background(iconTint.copy(alpha = 0.1f), RoundedCornerShape(Dimens.cornerEntryBg)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 icon,
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(Dimens.iconEntry)
             )
         }
 
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(Dimens.spacingEntryGap))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -299,7 +306,7 @@ internal fun SettingsToggleItem(
                 subtitle,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 12.sp
+                fontSize = Dimens.fontSizeSubtitle
             )
         }
 
@@ -307,5 +314,135 @@ internal fun SettingsToggleItem(
             checked = checked,
             onCheckedChange = onCheckedChange
         )
+    }
+}
+
+/**
+ * 首页轨道模式选择项 — 用 [SegmentedToggleButton] 替代 [Switch]，避免二态假设。
+ *
+ * 当枚举扩展（如新增 GRAPH_VIEW）时，只需在 [orbitalModeOptions] 中追加选项，
+ * 不需要修改调用方的二态转换逻辑。
+ */
+@Composable
+internal fun SettingsOrbitalModeItem(
+    icon: ImageVector,
+    iconTint: Color,
+    title: String,
+    subtitle: String,
+    currentMode: HomeOrbitalMode,
+    onModeChange: (HomeOrbitalMode) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.paddingPage, vertical = Dimens.paddingEntryVertical),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(Dimens.iconEntryBg)
+                .background(iconTint.copy(alpha = 0.1f), RoundedCornerShape(Dimens.cornerEntryBg)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier.size(Dimens.iconEntry)
+            )
+        }
+
+        Spacer(Modifier.width(Dimens.spacingEntryGap))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = Dimens.fontSizeSubtitle
+            )
+        }
+
+        SegmentedToggleButton(
+            options = orbitalModeOptions,
+            selectedKey = currentMode,
+            onSelectionChange = onModeChange
+        )
+    }
+}
+
+/** 首页轨道模式切换选项 — 与星系视图图标约定一致（AutoAwesome/BubbleChart） */
+private val orbitalModeOptions = listOf(
+    SegmentedOption(
+        key = HomeOrbitalMode.ORBITAL,
+        icon = Icons.Default.AccountTree,
+        label = "轨道"
+    ),
+    SegmentedOption(
+        key = HomeOrbitalMode.FORCE_GRAPH,
+        icon = Icons.Default.BubbleChart,
+        label = "力导向"
+    )
+)
+
+/**
+ * 加密存储降级警告卡片。
+ *
+ * 当 EncryptedSharedPreferences 初始化失败（如系统不支持或密钥被破坏）时，
+ * 敏感数据会以明文形式存储，此卡片提示用户该风险。
+ */
+@Composable
+internal fun EncryptionDegradedWarning(reason: DegradationReason) {
+    val (title, subtitle) = when (reason) {
+        DegradationReason.ENCRYPTED_STORAGE_UNAVAILABLE -> "加密存储不可用" to
+            "系统加密模块初始化失败，API 密钥等敏感数据暂以明文存储，请注意风险"
+        DegradationReason.CERTIFICATE_VALIDATION_DISABLED -> "证书校验已禁用" to
+            "WebDAV 启用了信任所有证书，存在中间人攻击风险，请仅在可信网络环境下使用"
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Warning.copy(alpha = 0.12f))
+            .border(1.dp, Warning.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+            .padding(horizontal = Dimens.paddingPage, vertical = Dimens.paddingEntryVertical),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(Dimens.iconEntryBg)
+                .background(Warning.copy(alpha = 0.2f), RoundedCornerShape(Dimens.cornerEntryBg)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Default.Warning,
+                contentDescription = null,
+                tint = Warning,
+                modifier = Modifier.size(Dimens.iconEntry)
+            )
+        }
+
+        Spacer(Modifier.width(Dimens.spacingEntryGap))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = Dimens.fontSizeSubtitle
+            )
+        }
     }
 }

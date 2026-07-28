@@ -18,14 +18,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,34 +30,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.domain.model.deepseekModels
+import com.tang.prm.ui.components.LabeledTextFieldSection
 import com.tang.prm.ui.theme.SceneOrange
 import com.tang.prm.ui.theme.Success
 
-internal data class ModelOption(
-    val id: String,
-    val name: String,
-    val description: String,
-    val tag: String? = null
-)
-
-internal val deepseekModels = listOf(
-    ModelOption(
-        id = "deepseek-v4-flash",
-        name = "DeepSeek V4 Flash",
-        description = "快速响应，适合日常解读",
-        tag = "推荐"
-    ),
-    ModelOption(
-        id = "deepseek-v4-pro",
-        name = "DeepSeek V4 Pro",
-        description = "深度推理，适合复杂断卦"
-    )
-)
-
+/**
+ * API 密钥输入区 — 复用共享 [LabeledTextFieldSection]，附加密码可见性切换。
+ */
 @Composable
 internal fun ApiKeySection(
     apiKeyInput: String,
@@ -71,64 +49,23 @@ internal fun ApiKeySection(
     onSave: () -> Unit,
     hasChanges: Boolean
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                "API密钥",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Medium
-            )
-
-            OutlinedTextField(
-                value = apiKeyInput,
-                onValueChange = onApiKeyInputChange,
-                label = { Text("输入API Key") },
-                placeholder = { Text("sk-...", fontSize = 12.sp) },
-                visualTransformation = if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
-                    IconButton(onClick = onToggleShowApiKey) {
-                        Icon(
-                            if (showApiKey) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                            contentDescription = if (showApiKey) "隐藏" else "显示",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            if (hasChanges) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    Text(
-                        "保存",
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        modifier = Modifier
-                            .clickable { onSave() }
-                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                    )
-                }
-            }
-        }
-    }
+    LabeledTextFieldSection(
+        title = "API密钥",
+        value = apiKeyInput,
+        onValueChange = onApiKeyInputChange,
+        placeholder = "sk-...",
+        label = "输入API Key",
+        isPassword = true,
+        passwordVisible = showApiKey,
+        onPasswordToggle = onToggleShowApiKey,
+        hasChanges = hasChanges,
+        onSave = onSave
+    )
 }
 
+/**
+ * API 地址输入区 — 复用共享 [LabeledTextFieldSection]。
+ */
 @Composable
 internal fun BaseUrlSection(
     baseUrlInput: String,
@@ -136,51 +73,15 @@ internal fun BaseUrlSection(
     onSave: () -> Unit,
     hasChanges: Boolean
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                "API地址",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Medium
-            )
-
-            OutlinedTextField(
-                value = baseUrlInput,
-                onValueChange = onBaseUrlInputChange,
-                label = { Text("Base URL") },
-                placeholder = { Text("https://api.deepseek.com", fontSize = 12.sp) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            if (hasChanges) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    Text(
-                        "保存",
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        modifier = Modifier
-                            .clickable { onSave() }
-                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                    )
-                }
-            }
-        }
-    }
+    LabeledTextFieldSection(
+        title = "API地址",
+        value = baseUrlInput,
+        onValueChange = onBaseUrlInputChange,
+        placeholder = "https://api.deepseek.com",
+        label = "Base URL",
+        hasChanges = hasChanges,
+        onSave = onSave
+    )
 }
 
 @Composable
@@ -206,8 +107,8 @@ internal fun ModelSelectionSection(
                 fontWeight = FontWeight.Medium
             )
 
-            deepseekModels.forEach { model ->
-                val selected = aiModel == model.id
+            deepseekModels.forEach { option ->
+                val selected = aiModel == option.id
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -215,7 +116,7 @@ internal fun ModelSelectionSection(
                         .background(
                             if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.06f) else Color.Transparent
                         )
-                        .clickable { onModelSelected(model.id) }
+                        .clickable { onModelSelected(option.id) }
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -243,25 +144,26 @@ internal fun ModelSelectionSection(
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                model.name,
+                                option.name,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
-                            if (model.tag != null) {
+                            val tag = option.tag
+                            if (tag != null) {
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    model.tag,
+                                    tag,
                                     fontSize = 9.sp,
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.Bold,
-                                    color = when (model.tag) {
+                                    color = when (tag) {
                                         "推荐" -> Success
                                         else -> SceneOrange
                                     },
                                     modifier = Modifier
                                         .background(
-                                            when (model.tag) {
+                                            when (tag) {
                                                 "推荐" -> Success.copy(alpha = 0.1f)
                                                 else -> SceneOrange.copy(alpha = 0.1f)
                                             },
@@ -272,7 +174,7 @@ internal fun ModelSelectionSection(
                             }
                         }
                         Text(
-                            model.description,
+                            option.description,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 11.sp

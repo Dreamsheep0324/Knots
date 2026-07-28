@@ -14,13 +14,15 @@ import com.tang.prm.domain.repository.EventRepository
 import com.tang.prm.domain.usecase.ObserveEventReferenceDataUseCase
 import com.tang.prm.domain.usecase.UpdateInteractionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -36,19 +38,26 @@ class AddEventViewModel @Inject constructor(
     private val updateInteractionUseCase: UpdateInteractionUseCase,
     private val observeReferenceDataUseCase: ObserveEventReferenceDataUseCase
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(AddEventUiState())
-    val uiState: StateFlow<AddEventUiState> = _uiState.asStateFlow()
 
-    private val _errorMessage = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val errorMessage: SharedFlow<String> = _errorMessage.asSharedFlow()
+    private val _dataState = MutableStateFlow(AddEventDataState())
+    private val _dialogState = MutableStateFlow(AddEventDialogState())
+
+    /**
+     * 一次性 UI 消息（Snackbar）。使用 Channel + receiveAsFlow 保证订阅前发射的消息不丢失，
+     * 同时避免 Snackbar 事件被 StateFlow 缓存导致旋转屏幕后重复显示。
+     * 与 :feature:chat / :feature:profile 的 Channel 模式对齐。
+     */
+    private val _errorMessage = Channel<String>(Channel.BUFFERED)
+    val errorMessage: Flow<String> = _errorMessage.receiveAsFlow()
 
     private var editingEventId: Long? = null
 
-    private fun launchWithErrorHandling(block: suspend () -> Unit) {
-        viewModelScope.launch {
-            runCatching { block() }.onFailure { Log.e(TAG, "操作失败", it) }
-        }
-    }
+    val uiState: StateFlow<AddEventUiState> = combine(
+        _dataState,
+        _dialogState
+    ) { data, dialog ->
+        AddEventUiState(data = data, dialog = dialog)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AddEventUiState())
 
     init { loadReferenceData() }
 
@@ -68,7 +77,7 @@ class AddEventViewModel @Inject constructor(
                     if (data.weathers.isEmpty()) seedDefaultWeathers()
                     defaultsSeeded = true
                 }
-                _uiState.update {
+                _dataState.update {
                     it.copy(
                         availableContacts = data.contacts,
                         eventTypes = data.eventTypes,
@@ -98,7 +107,7 @@ class AddEventViewModel @Inject constructor(
         editingEventId = eventId
         viewModelScope.launch {
             eventRepository.getEventById(eventId).first()?.let { event ->
-                _uiState.update {
+                _dataState.update {
                     it.copy(title = event.title, type = event.customTypeName ?: event.type.name, description = event.description ?: "",
                         time = event.time, endTime = event.endTime, location = event.location ?: "",
                         emotion = event.emotion ?: "", weather = event.weather ?: "",
@@ -109,35 +118,45 @@ class AddEventViewModel @Inject constructor(
         }
     }
 
-    fun updateTitle(value: String) = _uiState.update { it.copy(title = value, hasUnsavedChanges = true) }
-    fun updateType(type: String) = _uiState.update { it.copy(type = type, hasUnsavedChanges = true) }
-    fun updateDescription(value: String) = _uiState.update { it.copy(description = value, hasUnsavedChanges = true) }
-    fun updateTime(value: Long) = _uiState.update { it.copy(time = value, hasUnsavedChanges = true) }
-    fun updateEndTime(value: Long?) = _uiState.update { it.copy(endTime = value, hasUnsavedChanges = true) }
-    fun updateLocation(value: String) = _uiState.update { it.copy(location = value, hasUnsavedChanges = true) }
-    fun updateEmotion(value: String) = _uiState.update { it.copy(emotion = value, hasUnsavedChanges = true) }
-    fun updateWeather(value: String) = _uiState.update { it.copy(weather = value, hasUnsavedChanges = true) }
-    fun updateConversationSummary(value: String) = _uiState.update { it.copy(conversationSummary = value, hasUnsavedChanges = true) }
-    fun updateRemarks(value: String) = _uiState.update { it.copy(remarks = value, hasUnsavedChanges = true) }
-    fun updatePhotos(value: List<String>) = _uiState.update { it.copy(photos = value, hasUnsavedChanges = true) }
-    fun addPhoto(uri: String) = _uiState.update { it.copy(photos = it.photos + uri, hasUnsavedChanges = true) }
-    fun removePhotoAt(index: Int) = _uiState.update { it.copy(photos = it.photos.toMutableList().apply { removeAt(index) }, hasUnsavedChanges = true) }
-    fun showContactPicker() = _uiState.update { it.copy(showContactPicker = true) }
-    fun hideContactPicker() = _uiState.update { it.copy(showContactPicker = false) }
+    fun updateTitle(value: String) = _dataState.update { it.copy(title = value, hasUnsavedChanges = true) }
+    fun updateType(type: String) = _dataState.update { it.copy(type = type, hasUnsavedChanges = true) }
+    fun updateDescription(value: String) = _dataState.update { it.copy(description = value, hasUnsavedChanges = true) }
+    fun updateTime(value: Long) = _dataState.update { it.copy(time = value, hasUnsavedChanges = true) }
+    fun updateLocation(value: String) = _dataState.update { it.copy(location = value, hasUnsavedChanges = true) }
+    fun updateEmotion(value: String) = _dataState.update { it.copy(emotion = value, hasUnsavedChanges = true) }
+    fun updateWeather(value: String) = _dataState.update { it.copy(weather = value, hasUnsavedChanges = true) }
+    fun updateConversationSummary(value: String) = _dataState.update { it.copy(conversationSummary = value, hasUnsavedChanges = true) }
+    fun updateRemarks(value: String) = _dataState.update { it.copy(remarks = value, hasUnsavedChanges = true) }
+    fun addPhoto(uri: String) = _dataState.update { it.copy(photos = it.photos + uri, hasUnsavedChanges = true) }
+    fun removePhotoAt(index: Int) {
+        _dataState.update {
+            it.copy(
+                photos = it.photos.toMutableList().apply { removeAt(index) },
+                hasUnsavedChanges = true
+            )
+        }
+    }
+    fun showContactPicker() = _dialogState.update { it.copy(showContactPicker = true) }
+    fun hideContactPicker() = _dialogState.update { it.copy(showContactPicker = false) }
 
     fun addParticipantById(contactId: Long) {
         viewModelScope.launch { contactRepository.getContactById(contactId).first()?.let { addParticipant(it) } }
     }
 
     fun addParticipant(contact: Contact) {
-        _uiState.update { state ->
+        _dataState.update { state ->
             if (state.participants.any { it.id == contact.id }) state
             else state.copy(participants = state.participants + contact, hasUnsavedChanges = true)
         }
     }
 
     fun removeParticipant(contact: Contact) {
-        _uiState.update { state -> state.copy(participants = state.participants.filter { it.id != contact.id }, hasUnsavedChanges = true) }
+        _dataState.update { state ->
+            state.copy(
+                participants = state.participants.filter { it.id != contact.id },
+                hasUnsavedChanges = true
+            )
+        }
     }
 
     fun addEventType(name: String, color: String? = null, icon: String? = null) {
@@ -148,44 +167,28 @@ class AddEventViewModel @Inject constructor(
                     name = name,
                     color = color,
                     icon = icon,
-                    sortOrder = _uiState.value.eventTypes.size
+                    sortOrder = _dataState.value.eventTypes.size
                 )
             )
         }
     }
     fun deleteEventType(type: CustomType) { launchWithErrorHandling { customTypeRepository.deleteTypeById(type.id) } }
-    fun addEmotion(name: String, color: String? = null) {
-        launchWithErrorHandling {
-            customTypeRepository.insertType(
-                CustomType(
-                    category = CustomCategory.EMOTION,
-                    name = name,
-                    color = color,
-                    sortOrder = _uiState.value.emotions.size
-                )
-            )
-        }
-    }
-    fun deleteEmotion(type: CustomType) { launchWithErrorHandling { customTypeRepository.deleteTypeById(type.id) } }
-    fun addWeather(name: String, color: String? = null) {
-        launchWithErrorHandling {
-            customTypeRepository.insertType(
-                CustomType(
-                    category = CustomCategory.WEATHER,
-                    name = name,
-                    color = color,
-                    sortOrder = _uiState.value.weathers.size
-                )
-            )
-        }
-    }
-    fun deleteWeather(type: CustomType) { launchWithErrorHandling { customTypeRepository.deleteTypeById(type.id) } }
 
+    /**
+     * 保存事件：新建或更新。
+     *
+     * 修复（P0 #1）：原先写库逻辑无 try-catch，DB 异常（SQL 约束冲突、磁盘满、IO 错误）会
+     * 抛出未捕获异常，协程被取消，`isSaved = true` 永不执行，UI 停留在表单页且无任何错误提示，
+     * 用户辛苦填写的事件信息从用户视角"无声丢失"。
+     *
+     * 现在用 try-catch 包装写库逻辑，失败时 Log.e + 发射 errorMessage 提示用户重试。
+     * 同时提取公共尾部逻辑（updateInteractionUseCase + isSaved），消除编辑/新建两分支重复。
+     */
     fun saveEvent() {
         viewModelScope.launch {
-            val state = _uiState.value
+            val state = _dataState.value
             if (state.title.isBlank() || state.type.isBlank()) {
-                _errorMessage.emit("请填写标题和事件类型")
+                _errorMessage.send("请填写标题和事件类型")
                 return@launch
             }
             val eventType = EventType.entries.find { it.name == state.type }
@@ -196,18 +199,26 @@ class AddEventViewModel @Inject constructor(
                 location = state.location.ifBlank { null }, emotion = state.emotion.ifBlank { null },
                 weather = state.weather.ifBlank { null }, conversationSummary = state.conversationSummary.ifBlank { null },
                 remarks = state.remarks.ifBlank { null }, photos = state.photos, participants = state.participants)
-            if (editingEventId != null) {
-                eventRepository.updateEventWithParticipants(event, state.participants.map { it.id })
+            try {
+                if (editingEventId != null) {
+                    eventRepository.updateEventWithParticipants(event, state.participants.map { it.id })
+                } else {
+                    eventRepository.insertEventWithParticipants(event, state.participants.map { it.id })
+                }
                 state.participants.forEach { p ->
                     updateInteractionUseCase(p.id, p.intimacyScore, state.time)
                 }
-            } else {
-                eventRepository.insertEventWithParticipants(event, state.participants.map { it.id })
-                state.participants.forEach { p ->
-                    updateInteractionUseCase(p.id, p.intimacyScore, state.time)
-                }
+                _dataState.update { it.copy(isSaved = true) }
+            } catch (e: Exception) {
+                Log.e(TAG, "saveEvent: 保存失败 editingEventId=$editingEventId", e)
+                _errorMessage.send("保存失败，请稍后重试")
             }
-            _uiState.update { it.copy(isSaved = true) }
+        }
+    }
+
+    private fun launchWithErrorHandling(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            runCatching { block() }.onFailure { Log.e(TAG, "操作失败", it) }
         }
     }
 

@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.tang.prm.domain.model.Contact
-import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.model.EventType
 import com.tang.prm.domain.repository.ContactRepository
 import com.tang.prm.domain.repository.EventRepository
@@ -16,6 +15,7 @@ import io.mockk.impl.annotations.MockK
 import io.mockk.junit5.MockKExtension
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -75,11 +75,11 @@ class AddChatViewModelTest {
 
         viewModel.uiState.test {
             val state = awaitItem()
-            assertThat(state.title).isEmpty()
-            assertThat(state.dialogueLines).isEmpty()
-            assertThat(state.remarks).isNull()
-            assertThat(state.isSaved).isFalse()
-            assertThat(state.showContactPicker).isFalse()
+            assertThat(state.data.title).isEmpty()
+            assertThat(state.data.dialogueLines).isEmpty()
+            assertThat(state.data.remarks).isNull()
+            assertThat(state.data.isSaved).isFalse()
+            assertThat(state.dialog.showContactPicker).isFalse()
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -87,78 +87,106 @@ class AddChatViewModelTest {
     @Test
     fun `loads contacts list on init`() = runTest {
         val viewModel = createViewModel()
+        val job = launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
 
-        assertThat(viewModel.uiState.value.contacts).hasSize(1)
-        assertThat(viewModel.uiState.value.contacts[0].name).isEqualTo("王五")
+        assertThat(viewModel.uiState.value.data.contacts).hasSize(1)
+        assertThat(viewModel.uiState.value.data.contacts[0].name).isEqualTo("王五")
+        job.cancel()
     }
 
     @Test
     fun `selectContact updates selectedContact and closes picker`() = runTest {
         val viewModel = createViewModel()
+        val job = launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
 
         viewModel.showContactPicker()
-        assertThat(viewModel.uiState.value.showContactPicker).isTrue()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.dialog.showContactPicker).isTrue()
 
         viewModel.selectContact(testContact)
+        advanceUntilIdle()
 
-        assertThat(viewModel.uiState.value.selectedContact).isEqualTo(testContact)
-        assertThat(viewModel.uiState.value.showContactPicker).isFalse()
-        assertThat(viewModel.uiState.value.hasUnsavedChanges).isTrue()
+        assertThat(viewModel.uiState.value.data.selectedContact).isEqualTo(testContact)
+        assertThat(viewModel.uiState.value.dialog.showContactPicker).isFalse()
+        assertThat(viewModel.uiState.value.data.hasUnsavedChanges).isTrue()
+        job.cancel()
     }
 
     @Test
     fun `updateTitle sets hasUnsavedChanges`() = runTest {
         val viewModel = createViewModel()
+        val job = launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
 
         viewModel.updateTitle("新对话标题")
+        advanceUntilIdle()
 
-        assertThat(viewModel.uiState.value.title).isEqualTo("新对话标题")
-        assertThat(viewModel.uiState.value.hasUnsavedChanges).isTrue()
+        assertThat(viewModel.uiState.value.data.title).isEqualTo("新对话标题")
+        assertThat(viewModel.uiState.value.data.hasUnsavedChanges).isTrue()
+        job.cancel()
     }
 
     @Test
     fun `updateRemarks with blank sets null`() = runTest {
         val viewModel = createViewModel()
+        val job = launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
 
         viewModel.updateRemarks("   ")
+        advanceUntilIdle()
 
-        assertThat(viewModel.uiState.value.remarks).isNull()
+        assertThat(viewModel.uiState.value.data.remarks).isNull()
+        job.cancel()
     }
 
     @Test
     fun `updateRemarks with content sets value`() = runTest {
         val viewModel = createViewModel()
+        val job = launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
 
         viewModel.updateRemarks("备注内容")
+        advanceUntilIdle()
 
-        assertThat(viewModel.uiState.value.remarks).isEqualTo("备注内容")
+        assertThat(viewModel.uiState.value.data.remarks).isEqualTo("备注内容")
+        job.cancel()
     }
 
     @Test
     fun `addDialogueLine adds line with correct speaker`() = runTest {
         val viewModel = createViewModel()
+        val job = launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
 
         viewModel.addDialogueLine(isMe = true)
         viewModel.addDialogueLine(isMe = false)
+        advanceUntilIdle()
 
-        val lines = viewModel.uiState.value.dialogueLines
+        val lines = viewModel.uiState.value.data.dialogueLines
         assertThat(lines).hasSize(2)
         assertThat(lines[0].isMe).isTrue()
         assertThat(lines[1].isMe).isFalse()
+        job.cancel()
     }
 
     @Test
     fun `removeDialogueLine removes by id`() = runTest {
         val viewModel = createViewModel()
+        val job = launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
 
         viewModel.addDialogueLine(isMe = true)
         viewModel.addDialogueLine(isMe = false)
-        val firstLineId = viewModel.uiState.value.dialogueLines[0].id
+        advanceUntilIdle()
+        val firstLineId = viewModel.uiState.value.data.dialogueLines[0].id
 
         viewModel.removeDialogueLine(firstLineId)
+        advanceUntilIdle()
 
-        assertThat(viewModel.uiState.value.dialogueLines).hasSize(1)
+        assertThat(viewModel.uiState.value.data.dialogueLines).hasSize(1)
+        job.cancel()
     }
 
     @Test
@@ -167,13 +195,15 @@ class AddChatViewModelTest {
         coEvery { updateInteractionUseCase(any(), any(), any()) } returns Unit
 
         val viewModel = createViewModel()
+        val job = launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
 
         viewModel.selectContact(testContact)
         viewModel.updateTitle("标题")
         viewModel.addDialogueLine(isMe = true)
+        advanceUntilIdle()
         viewModel.updateDialogueLine(
-            viewModel.uiState.value.dialogueLines[0].id,
+            viewModel.uiState.value.data.dialogueLines[0].id,
             "内容"
         )
         viewModel.saveChat()
@@ -186,7 +216,8 @@ class AddChatViewModelTest {
             )
         }
         coVerify { updateInteractionUseCase(1L, 50, any()) }
-        assertThat(viewModel.uiState.value.isSaved).isTrue()
+        assertThat(viewModel.uiState.value.data.isSaved).isTrue()
+        job.cancel()
     }
 
     @Test
@@ -194,6 +225,7 @@ class AddChatViewModelTest {
         coEvery { eventRepository.insertEventWithParticipants(any(), any()) } returns 1L
 
         val viewModel = createViewModel()
+        val job = launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
 
         viewModel.saveChat()
@@ -202,6 +234,7 @@ class AddChatViewModelTest {
         coVerify(exactly = 0) {
             eventRepository.insertEventWithParticipants(any(), any())
         }
-        assertThat(viewModel.uiState.value.isSaved).isFalse()
+        assertThat(viewModel.uiState.value.data.isSaved).isFalse()
+        job.cancel()
     }
 }

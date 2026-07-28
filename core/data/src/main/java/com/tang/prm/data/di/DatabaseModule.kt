@@ -11,6 +11,7 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.tang.prm.data.local.dao.*
 import com.tang.prm.data.local.database.TangDatabase
+import com.tang.prm.domain.repository.DegradationReason
 import com.tang.prm.domain.repository.EncryptionStatusProvider
 import com.tang.prm.data.local.database.migrations.MIGRATION_1_32
 import com.tang.prm.data.local.database.migrations.MIGRATION_24_31
@@ -157,7 +158,7 @@ object DatabaseModule {
             )
         } catch (e: Exception) {
             Log.e("DatabaseModule", "EncryptedSharedPreferences($fileName) 不可用，敏感数据将不会被保存", e)
-            encryptionStatusProvider.markDegraded()
+            encryptionStatusProvider.markDegraded(DegradationReason.ENCRYPTED_STORAGE_UNAVAILABLE)
             throw e
         }
     }

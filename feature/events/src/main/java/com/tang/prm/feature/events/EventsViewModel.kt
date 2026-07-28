@@ -2,7 +2,6 @@ package com.tang.prm.feature.events
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.util.DateUtils
@@ -27,12 +26,18 @@ data class CalendarStats(
     val participantCount: Int = 0
 )
 
+/**
+ * 事件列表数据状态。
+ *
+ * 修复（P1 #6）：
+ * - 移除 `events` 与 `displayEvents` 的重复字段（原先两者同源同值，造成 2x StateFlow 重组成本），
+ *   合并为单一 `events` 字段，UI 直接读取。
+ * - 移除死字段 `availableContacts`（UI 0 处读取）。
+ */
 data class EventsDataState(
     val events: List<Event> = emptyList(),
-    val displayEvents: List<Event> = emptyList(),
     val eventTypes: List<CustomType> = emptyList(),
     val selectedType: String? = null,
-    val availableContacts: List<Contact> = emptyList(),
     val isLoading: Boolean = true,
     val viewMode: String = "list",
     val calendarMonthOffset: Int = 0,
@@ -88,7 +93,8 @@ class EventsViewModel @Inject constructor(
         observeEventsAggregateUseCase.invoke(),
         filterState
     ) { aggregate, (type, query) ->
-        Triple(aggregate.contacts, aggregate.eventTypes, aggregate.events.filterBy(null, type, query))
+        // 修复（P1 #6）：aggregate.contacts 不再透传到 UI（无消费者），仅保留 eventTypes 与过滤后的 events
+        aggregate.eventTypes to aggregate.events.filterBy(null, type, query)
     }
 
     private val uiSelections = combine(
@@ -104,7 +110,7 @@ class EventsViewModel @Inject constructor(
     }
 
     val uiState: StateFlow<EventsUiState> = combine(dataFlow, uiSelections, calendarSelection) { data, ui, cal ->
-        val (contacts, eventTypes, filteredEvents) = data
+        val (eventTypes, filteredEvents) = data
 
         val monthRange = getMonthRange(cal.monthOffset)
         val calendarEvents = filteredEvents.filter { event ->
@@ -125,10 +131,8 @@ class EventsViewModel @Inject constructor(
         EventsUiState(
             data = EventsDataState(
                 events = filteredEvents,
-                displayEvents = filteredEvents,
                 eventTypes = eventTypes,
                 selectedType = ui.selectedType,
-                availableContacts = contacts,
                 isLoading = false,
                 viewMode = ui.viewMode,
                 calendarMonthOffset = cal.monthOffset,

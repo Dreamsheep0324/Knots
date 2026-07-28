@@ -2,19 +2,15 @@ package com.tang.prm.feature.profile
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,12 +19,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.BackupFileInfo
 import com.tang.prm.domain.util.DateUtils
+import com.tang.prm.domain.util.FileSizeUtils
 
 @Composable
 internal fun BackupFileItem(
@@ -61,7 +56,7 @@ internal fun BackupFileItem(
             )
             Spacer(Modifier.size(2.dp))
             Text(
-                formatBackupFileSize(fileInfo.fileSize),
+                FileSizeUtils.formatFileSize(fileInfo.fileSize),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -83,61 +78,3 @@ internal fun BackupFileItem(
     }
 }
 
-@Composable
-internal fun SuccessTip(message: String) {
-    val successColor = MaterialTheme.colorScheme.primary
-    val successContainerColor = MaterialTheme.colorScheme.primaryContainer
-    androidx.compose.material3.Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = successContainerColor
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                Icons.Default.Check,
-                contentDescription = null,
-                tint = successColor,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(message, color = successColor, fontSize = 12.sp)
-        }
-    }
-}
-
-@Composable
-internal fun ErrorTip(message: String?) {
-    if (message == null) return
-    val errorColor = MaterialTheme.colorScheme.error
-    val errorContainerColor = MaterialTheme.colorScheme.errorContainer
-    androidx.compose.material3.Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = errorContainerColor
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                Icons.Default.Warning,
-                contentDescription = null,
-                tint = errorColor,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(message, color = errorColor, fontSize = 12.sp)
-        }
-    }
-}
-
-internal fun formatBackupFileSize(size: Long): String {
-    if (size <= 0) return "0 B"
-    if (size < 1024) return "$size B"
-    if (size < 1024 * 1024) return "%.1f KB".format(size / 1024.0)
-    if (size < 1024L * 1024 * 1024) return "%.1f MB".format(size / (1024.0 * 1024))
-    return "%.1f GB".format(size / (1024.0 * 1024 * 1024))
-}

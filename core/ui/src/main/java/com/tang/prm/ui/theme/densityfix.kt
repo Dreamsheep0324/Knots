@@ -1,7 +1,6 @@
 package com.tang.prm.ui.theme
 
 import android.content.Context
-import android.util.DisplayMetrics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember

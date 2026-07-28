@@ -28,6 +28,8 @@ fun NavGraphBuilder.chatGraph(
     }
     composable<EditChatRoute> { backStackEntry ->
         val route = backStackEntry.toRoute<EditChatRoute>()
+        // route.eventId 通过 @Serializable 路由自动注入 SavedStateHandle，
+        // AddChatViewModel 通过 savedStateHandle.get<Long>("eventId") 读取（#29 数据流显式化）
         AddChatScreen(navController = navController)
     }
 }

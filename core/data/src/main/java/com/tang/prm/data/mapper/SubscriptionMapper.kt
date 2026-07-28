@@ -1,7 +1,6 @@
 package com.tang.prm.data.mapper
 
 import com.tang.prm.data.local.entity.SubscriptionEntity
-import com.tang.prm.data.mapper.toEnumOrDefault
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.model.SubscriptionCycle
 import com.tang.prm.domain.model.SubscriptionStatus

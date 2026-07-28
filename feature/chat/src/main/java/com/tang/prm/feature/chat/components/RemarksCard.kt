@@ -9,7 +9,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tang.prm.ui.components.AppCard
@@ -26,11 +25,26 @@ internal fun RemarksCard(
     ) {
         Column(modifier = Modifier.padding(Dimens.paddingCard)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.width(3.dp).height(16.dp).background(SceneOrange, RoundedCornerShape(2.dp)))
+                Box(
+                    modifier = Modifier
+                        .width(3.dp)
+                        .height(16.dp)
+                        .background(SceneOrange, RoundedCornerShape(2.dp))
+                )
                 Spacer(modifier = Modifier.width(8.dp))
-                Icon(Icons.Default.EditNote, contentDescription = null, tint = SceneOrange, modifier = Modifier.size(16.dp))
+                Icon(
+                    Icons.Default.EditNote,
+                    contentDescription = null,
+                    tint = SceneOrange,
+                    modifier = Modifier.size(16.dp)
+                )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("备注", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    "备注",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
 
             Spacer(modifier = Modifier.height(14.dp))

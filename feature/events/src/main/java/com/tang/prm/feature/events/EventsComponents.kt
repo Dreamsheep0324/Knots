@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -33,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -47,7 +45,6 @@ import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SemanticIndigoBg
-import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.ui.theme.getEmotionIcon
@@ -58,114 +55,244 @@ import com.tang.prm.ui.theme.toComposeColor
 import com.tang.prm.domain.util.DateUtils
 import java.util.Calendar
 
-@Composable
-internal fun EventCard(event: Event, eventTypes: List<CustomType>, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val customType = resolveEventCustomType(event, eventTypes)
-    val accentColor: Color
-    val lightColor: Color
+/**
+ * 事件卡片视觉数据：颜色、浅色背景、图标。供 [EventCard] 与子组件共享。
+ */
+private data class EventCardVisual(
+    val accentColor: Color,
+    val lightColor: Color,
     val icon: ImageVector
+)
 
-    if (customType != null) {
-        val baseColor = customType.color?.let {
-            it.toComposeColor(SignalPurple)
-        } ?: SignalPurple
-        accentColor = baseColor
-        lightColor = baseColor.copy(alpha = AnimationTokens.Alpha.subtle)
-        icon = customType.icon?.let { getGenericIcon(it) } ?: Icons.Default.Event
+/**
+ * 根据事件的自定义类型或默认样式解析视觉数据。
+ */
+@Composable
+private fun resolveEventCardVisual(event: Event, eventTypes: List<CustomType>): EventCardVisual {
+    val customType = resolveEventCustomType(event, eventTypes)
+    return if (customType != null) {
+        val baseColor = customType.color?.let { it.toComposeColor(SignalPurple) } ?: SignalPurple
+        val icon = customType.icon?.let { getGenericIcon(it) } ?: Icons.Default.Event
+        EventCardVisual(
+            accentColor = baseColor,
+            lightColor = baseColor.copy(alpha = AnimationTokens.Alpha.subtle),
+            icon = icon
+        )
     } else {
         val style = getEventTypeStyle(event.type)
-        accentColor = style.accentColor
-        lightColor = style.lightColor
-        icon = style.icon
+        EventCardVisual(
+            accentColor = style.accentColor,
+            lightColor = style.lightColor,
+            icon = style.icon
+        )
     }
+}
+
+@Composable
+internal fun EventCard(
+    event: Event,
+    eventTypes: List<CustomType>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val visual = resolveEventCardVisual(event, eventTypes)
 
     AppCard(
         modifier = modifier.fillMaxWidth().clickable(onClick = onClick)
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(Dimens.paddingCard)) {
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(modifier = Modifier.size(50.dp).background(lightColor, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                    Icon(imageVector = icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(24.dp))
-                }
+            EventCardHeader(event = event, visual = visual)
+            EventCardDescription(description = event.description)
+            EventCardMetadataRow(event = event)
+        }
+    }
+}
 
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(text = event.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        if (event.type != EventType.OTHER || event.customTypeName != null) {
-                            Surface(shape = RoundedCornerShape(20.dp), color = lightColor) {
-                                Text(
-                                    text = event.typeDisplayName,
-                                    modifier = Modifier.padding(10.dp, 4.dp),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = accentColor,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 11.sp
-                                )
-                            }
-                        }
-                    }
+@Composable
+private fun EventCardHeader(event: Event, visual: EventCardVisual) {
+    Row(
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(50.dp)
+                .background(visual.lightColor, RoundedCornerShape(14.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = visual.icon,
+                contentDescription = null,
+                tint = visual.accentColor,
+                modifier = Modifier.size(24.dp)
+            )
+        }
 
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible), modifier = Modifier.size(13.dp))
-                        Text(text = DateUtils.formatRelativeTime(event.time), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            EventCardTitleRow(event = event, visual = visual)
+            EventCardTimeLocationRow(event = event)
+        }
+    }
+}
 
-                        event.location?.let {
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Icon(Icons.Default.Place, contentDescription = null, tint = SignalSky, modifier = Modifier.size(13.dp))
-                            Text(text = it, style = MaterialTheme.typography.bodySmall, color = SignalSky, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                        }
-                    }
-                }
-            }
-
-            event.description?.let { desc ->
-                if (desc.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(text = desc, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 20.sp)
-                }
-            }
-
-            val hasMetadata = event.photos.isNotEmpty() || event.weather != null || event.emotion != null
-            if (hasMetadata) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (event.photos.isNotEmpty()) {
-                        MetaTag(
-                            icon = Icons.Default.PhotoCamera,
-                            text = "${event.photos.size}",
-                            bgColor = SemanticIndigoBg,
-                            textColor = SignalPurple
-                        )
-                    }
-
-                    event.weather?.let { weather ->
-                        if (weather.isNotBlank()) {
-                            val wColor = resolveWeatherColor(weather)
-                            val wIcon = getWeatherIcon(weather) ?: Icons.Default.WbSunny
-                            MetaTag(icon = wIcon, text = weather, bgColor = wColor.copy(alpha = AnimationTokens.Alpha.faint), textColor = wColor)
-                        }
-                    }
-
-                    event.emotion?.let { emotion ->
-                        if (emotion.isNotBlank()) {
-                            val eColor = resolveEmotionColor(emotion)
-                            val eIcon = getEmotionIcon(emotion) ?: Icons.Default.Favorite
-                            MetaTag(icon = eIcon, text = emotion, bgColor = eColor.copy(alpha = AnimationTokens.Alpha.faint), textColor = eColor)
-                        }
-                    }
-                }
+@Composable
+private fun EventCardTitleRow(event: Event, visual: EventCardVisual) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = event.title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        if (event.type != EventType.OTHER || event.customTypeName != null) {
+            Surface(shape = RoundedCornerShape(20.dp), color = visual.lightColor) {
+                Text(
+                    text = event.typeDisplayName,
+                    modifier = Modifier.padding(10.dp, 4.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = visual.accentColor,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 11.sp
+                )
             }
         }
     }
 }
 
 @Composable
-internal fun MetaTag(icon: ImageVector, text: String, bgColor: Color, textColor: Color) {
+private fun EventCardTimeLocationRow(event: Event) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Default.Schedule,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible),
+            modifier = Modifier.size(13.dp)
+        )
+        Text(
+            text = DateUtils.formatRelativeTime(event.time),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 12.sp
+        )
+
+        event.location?.let { location ->
+            Spacer(modifier = Modifier.width(6.dp))
+            Icon(
+                imageVector = Icons.Default.Place,
+                contentDescription = null,
+                tint = SignalSky,
+                modifier = Modifier.size(13.dp)
+            )
+            Text(
+                text = location,
+                style = MaterialTheme.typography.bodySmall,
+                color = SignalSky,
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+        }
+    }
+}
+
+@Composable
+private fun EventCardDescription(description: String?) {
+    description?.let { desc ->
+        if (desc.isNotBlank()) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = desc,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                lineHeight = 20.sp
+            )
+        }
+    }
+}
+
+@Composable
+private fun EventCardMetadataRow(event: Event) {
+    val hasMetadata = event.photos.isNotEmpty() ||
+        event.weather != null ||
+        event.emotion != null
+    if (!hasMetadata) return
+
+    Spacer(modifier = Modifier.height(12.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (event.photos.isNotEmpty()) {
+            MetaTag(
+                icon = Icons.Default.PhotoCamera,
+                text = "${event.photos.size}",
+                bgColor = SemanticIndigoBg,
+                textColor = SignalPurple
+            )
+        }
+
+        event.weather?.let { weather ->
+            if (weather.isNotBlank()) {
+                val wColor = resolveWeatherColor(weather)
+                val wIcon = getWeatherIcon(weather) ?: Icons.Default.WbSunny
+                MetaTag(
+                    icon = wIcon,
+                    text = weather,
+                    bgColor = wColor.copy(alpha = AnimationTokens.Alpha.faint),
+                    textColor = wColor
+                )
+            }
+        }
+
+        event.emotion?.let { emotion ->
+            if (emotion.isNotBlank()) {
+                val eColor = resolveEmotionColor(emotion)
+                val eIcon = getEmotionIcon(emotion) ?: Icons.Default.Favorite
+                MetaTag(
+                    icon = eIcon,
+                    text = emotion,
+                    bgColor = eColor.copy(alpha = AnimationTokens.Alpha.faint),
+                    textColor = eColor
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun MetaTag(icon: ImageVector?, text: String, bgColor: Color, textColor: Color) {
     Surface(shape = RoundedCornerShape(10.dp), color = bgColor) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-            Icon(icon, contentDescription = null, tint = textColor, modifier = Modifier.size(13.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(text = text, style = MaterialTheme.typography.labelSmall, color = textColor, fontWeight = FontWeight.Medium, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = textColor,
+                    modifier = Modifier.size(13.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelSmall,
+                color = textColor,
+                fontWeight = FontWeight.Medium,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -186,10 +313,24 @@ internal fun EventsTimelineView(
             item {
                 val cal = Calendar.getInstance().apply { set(date.first, date.second, date.third) }
 
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 10.dp)) {
-                    Text(text = DateUtils.formatMonthDayWeekday(cal.timeInMillis), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(vertical = 10.dp)
+                ) {
+                    Text(
+                        text = DateUtils.formatMonthDayWeekday(cal.timeInMillis),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                     Spacer(modifier = Modifier.weight(1f))
-                    Text(text = "${dateEvents.size}件事", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible))
+                    Text(
+                        text = "${dateEvents.size}件事",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                            alpha = AnimationTokens.Alpha.visible
+                        )
+                    )
                 }
             }
 
@@ -197,50 +338,154 @@ internal fun EventsTimelineView(
                 val event = dateEvents[index]
                 val isLast = index == dateEvents.size - 1
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(24.dp)) {
-                        Box(modifier = Modifier.size(10.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
-                        if (!isLast) {
-                            Box(modifier = Modifier.width(2.dp).height(72.dp).background(MaterialTheme.colorScheme.outline))
-                        }
-                    }
-
-                    AppCard(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(bottom = if (isLast) 0.dp else 8.dp)
-                            .clickable { onEventClick(event) }
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Text(text = event.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(12.dp))
-                                    Text(text = DateUtils.formatRelativeTime(event.time), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f), fontSize = 11.sp)
-                                }
-
-                                event.location?.let {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        Icon(Icons.Default.Place, contentDescription = null, tint = SignalSky, modifier = Modifier.size(12.dp))
-                                        Text(text = it, style = MaterialTheme.typography.labelSmall, color = SignalSky, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(80.dp), fontSize = 11.sp)
-                                    }
-                                }
-
-                                if (event.photos.isNotEmpty()) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        Icon(Icons.Default.PhotoCamera, contentDescription = null, tint = SignalPurple, modifier = Modifier.size(12.dp))
-                                        Text(text = "${event.photos.size}张", style = MaterialTheme.typography.labelSmall, color = SignalPurple, fontSize = 11.sp)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                TimelineRow(
+                    event = event,
+                    isLast = isLast,
+                    onEventClick = onEventClick
+                )
             }
         }
         item { Spacer(modifier = Modifier.height(100.dp)) }
+    }
+}
+
+@Composable
+private fun TimelineRow(
+    event: Event,
+    isLast: Boolean,
+    onEventClick: (Event) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        TimelineIndicator(isLast = isLast)
+        TimelineEventCard(
+            event = event,
+            isLast = isLast,
+            onEventClick = onEventClick,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun TimelineIndicator(isLast: Boolean) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.width(24.dp)
+    ) {
+        Box(modifier = Modifier.size(10.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
+        if (!isLast) {
+            Box(
+                modifier = Modifier
+                    .width(2.dp)
+                    .height(72.dp)
+                    .background(MaterialTheme.colorScheme.outline)
+            )
+        }
+    }
+}
+
+@Composable
+private fun TimelineEventCard(
+    event: Event,
+    isLast: Boolean,
+    onEventClick: (Event) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    AppCard(
+        modifier = modifier
+            .padding(bottom = if (isLast) 0.dp else 8.dp)
+            .clickable { onEventClick(event) }
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Text(
+                text = event.title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TimelineMetaTime(event = event)
+                TimelineMetaLocation(event = event)
+                TimelineMetaPhotos(event = event)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimelineMetaTime(event: Event) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Default.Schedule,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            modifier = Modifier.size(12.dp)
+        )
+        Text(
+            text = DateUtils.formatRelativeTime(event.time),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            fontSize = 11.sp
+        )
+    }
+}
+
+@Composable
+private fun TimelineMetaLocation(event: Event) {
+    event.location?.let { location ->
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Place,
+                contentDescription = null,
+                tint = SignalSky,
+                modifier = Modifier.size(12.dp)
+            )
+            Text(
+                text = location,
+                style = MaterialTheme.typography.labelSmall,
+                color = SignalSky,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.width(80.dp),
+                fontSize = 11.sp
+            )
+        }
+    }
+}
+
+@Composable
+private fun TimelineMetaPhotos(event: Event) {
+    if (event.photos.isNotEmpty()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.PhotoCamera,
+                contentDescription = null,
+                tint = SignalPurple,
+                modifier = Modifier.size(12.dp)
+            )
+            Text(
+                text = "${event.photos.size}张",
+                style = MaterialTheme.typography.labelSmall,
+                color = SignalPurple,
+                fontSize = 11.sp
+            )
+        }
     }
 }

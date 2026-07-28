@@ -154,6 +154,27 @@ object DateUtils {
     /** 格式化为备份文件名时间戳：yyyyMMdd_HHmmss */
     fun formatBackupTimestamp(timestamp: Long): String = formatWith(timestamp, DateFormat.BACKUP_TIMESTAMP)
 
+    /**
+     * 格式化时长（起止时间差）为中文表达：
+     * - 同时长 > 0 且分钟 > 0："X小时Y分钟"
+     * - 仅小时 > 0："X小时"
+     * - 仅分钟 > 0："Y分钟"
+     * - 否则："片刻"
+     *
+     * 用于事件详情页展示持续时间。
+     */
+    fun formatDuration(start: Long, end: Long): String {
+        val diff = end - start
+        val hours = diff / (60 * 60 * 1000)
+        val minutes = (diff % (60 * 60 * 1000)) / (60 * 1000)
+        return when {
+            hours > 0 && minutes > 0 -> "${hours}小时${minutes}分钟"
+            hours > 0 -> "${hours}小时"
+            minutes > 0 -> "${minutes}分钟"
+            else -> "片刻"
+        }
+    }
+
     fun parseDateToMillis(dateStr: String): Long? {
         return try {
             LocalDate.parse(dateStr, DateFormat.DATE.formatter)

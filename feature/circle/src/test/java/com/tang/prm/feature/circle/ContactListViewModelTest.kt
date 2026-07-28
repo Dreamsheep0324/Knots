@@ -9,7 +9,6 @@ import com.tang.prm.domain.usecase.CircleSortMode
 import com.tang.prm.domain.usecase.CircleWithMembers
 import com.tang.prm.domain.usecase.ContactListAggregationUseCase
 import com.tang.prm.domain.usecase.ContactListAggregate
-import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.junit5.MockKExtension

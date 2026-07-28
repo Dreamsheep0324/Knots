@@ -44,7 +44,6 @@ import com.tang.prm.feature.divination.DivinationViewModel
 import com.tang.prm.ui.navigation.LiuyaoResultRoute
 import com.tang.prm.ui.navigation.DivinationRoute
 import com.tang.prm.ui.theme.Dimens
-import com.tang.prm.ui.theme.SignalGreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 

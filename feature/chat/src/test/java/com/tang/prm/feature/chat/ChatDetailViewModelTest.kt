@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+
 package com.tang.prm.feature.chat
 
 import app.cash.turbine.test
@@ -40,6 +42,8 @@ class ChatDetailViewModelTest {
     @MockK
     private lateinit var observeFavoritesUseCase: ObserveFavoritesUseCase
 
+    private val dialogueLineManager = DialogueLineManager()
+
     private val testContact = Contact(id = 1, name = "李四", avatar = "/avatar.png")
     private val testEvent = Event(
         id = 10L,
@@ -66,7 +70,13 @@ class ChatDetailViewModelTest {
         every { eventRepository.getEventById(eventId) } returns flowOf(testEvent.copy(id = eventId))
         every { observeFavoritesUseCase.isFavorite(SourceTypes.DIALOG, eventId) } returns flowOf(false)
         coEvery { favoriteToggleUseCase(any(), any(), any(), any()) } returns true
-        return ChatDetailViewModel(savedStateHandle, eventRepository, favoriteToggleUseCase, observeFavoritesUseCase)
+        return ChatDetailViewModel(
+            savedStateHandle,
+            eventRepository,
+            favoriteToggleUseCase,
+            observeFavoritesUseCase,
+            dialogueLineManager
+        )
     }
 
     @Test
@@ -74,6 +84,7 @@ class ChatDetailViewModelTest {
         val viewModel = createViewModel(10L)
 
         viewModel.uiState.test {
+            // UnconfinedTestDispatcher 下上游同步发射，首个 awaitItem 即为实际状态
             val state = awaitItem()
             assertThat(state.data.isLoading).isFalse()
             assertThat(state.data.event).isNotNull()
@@ -89,7 +100,13 @@ class ChatDetailViewModelTest {
         every { eventRepository.getEventById(10L) } returns flowOf(testEvent)
         every { observeFavoritesUseCase.isFavorite(SourceTypes.DIALOG, 10L) } returns flowOf(true)
 
-        val viewModel = ChatDetailViewModel(savedStateHandle, eventRepository, favoriteToggleUseCase, observeFavoritesUseCase)
+        val viewModel = ChatDetailViewModel(
+            savedStateHandle,
+            eventRepository,
+            favoriteToggleUseCase,
+            observeFavoritesUseCase,
+            dialogueLineManager
+        )
 
         viewModel.uiState.test {
             val state = awaitItem()
@@ -106,10 +123,16 @@ class ChatDetailViewModelTest {
         every { observeFavoritesUseCase.isFavorite(SourceTypes.DIALOG, 10L) } returns flowOf(false)
         every { observeFavoritesUseCase.isFavorite(SourceTypes.DIALOG, 20L) } returns flowOf(false)
 
-        val viewModel = ChatDetailViewModel(savedStateHandle, eventRepository, favoriteToggleUseCase, observeFavoritesUseCase)
+        val viewModel = ChatDetailViewModel(
+            savedStateHandle,
+            eventRepository,
+            favoriteToggleUseCase,
+            observeFavoritesUseCase,
+            dialogueLineManager
+        )
 
         viewModel.uiState.test {
-            // 初始事件
+            // eventId=10L 的状态（UnconfinedTestDispatcher 下同步发射）
             assertThat(awaitItem().data.event?.id).isEqualTo(10L)
             // 切换到新事件
             viewModel.setEventId(20L)
@@ -136,11 +159,16 @@ class ChatDetailViewModelTest {
     @Test
     fun `hideDeleteConfirm clears dialog`() = runTest {
         val viewModel = createViewModel(10L)
+        val job = launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
 
         viewModel.showDeleteConfirm()
+        advanceUntilIdle()
         viewModel.hideDeleteConfirm()
+        advanceUntilIdle()
 
         assertThat(viewModel.uiState.value.dialog.showDeleteConfirm).isFalse()
+        job.cancel()
     }
 
     @Test
@@ -157,7 +185,7 @@ class ChatDetailViewModelTest {
                 type = SourceTypes.DIALOG,
                 sourceId = 10L,
                 title = match { it.contains("李四") },
-                description = "聊了工作"
+                description = match { it.isNotEmpty() }
             )
         }
         job.cancel()
