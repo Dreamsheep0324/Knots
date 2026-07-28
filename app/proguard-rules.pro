@@ -52,7 +52,15 @@
 -dontwarn okio.**
 
 # ---- kXML2 (DavXmlParser 使用, Android 平台内部库) ----
+# kxml2 以 implementation 打包进 APK（Android 14+ 部分设备如 MEIZU 21
+# 不再暴露 org.kxml2.io.KXmlParser，必须打包进 APK），其 org.xmlpull.v1
+# 包与 Android SDK 的同名接口冲突：R8 把 kxml2 的接口当作 program class，
+# 而 android.content.res.XmlResourceParser（library class）实现了该接口，
+# 触发 "Library class implements program class" 错误。
+# 解决：将 org.xmlpull.v1 与 org.kxml2 一并保留，不参与混淆。
+-dontwarn org.xmlpull.v1.**
 -dontwarn org.kxml2.**
+-keep class org.xmlpull.v1.** { *; }
 -keep class org.kxml2.** { *; }
 
 # ---- Gson ----
