@@ -77,7 +77,7 @@ internal fun ContactCardBack(
                     .padding(horizontal = Dimens.paddingPage)
             ) {
                 Spacer(Modifier.height(14.dp))
-                CardBackHeader(contact = contact, rarity = rarity, rarityColor = rarityColor)
+                CardBackHeader(contact = contact, rarityColor = rarityColor)
                 Spacer(Modifier.height(6.dp))
                 CardBackIdentity(contact = contact, rarity = rarity, rarityColor = rarityColor)
                 Spacer(Modifier.height(12.dp))
@@ -102,7 +102,6 @@ internal fun ContactCardBack(
 @Composable
 private fun CardBackHeader(
     contact: Contact,
-    rarity: IntimacyTier,
     rarityColor: Color
 ) {
     Row(

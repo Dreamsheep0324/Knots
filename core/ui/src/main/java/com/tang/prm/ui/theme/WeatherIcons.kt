@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package com.tang.prm.ui.theme
 
 import androidx.compose.material.icons.Icons

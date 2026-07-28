@@ -26,9 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Subscription
-import com.tang.prm.domain.model.SubscriptionCycle
 import com.tang.prm.domain.model.SubscriptionStatus
 import com.tang.prm.domain.model.computedStatus
 import com.tang.prm.domain.model.monthlyEquivalent
@@ -36,7 +34,6 @@ import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.theme.SemanticAmberBg
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SemanticCoralBg
-import com.tang.prm.ui.theme.SemanticCoralText
 import com.tang.prm.ui.theme.SemanticGreenBg
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalCoral

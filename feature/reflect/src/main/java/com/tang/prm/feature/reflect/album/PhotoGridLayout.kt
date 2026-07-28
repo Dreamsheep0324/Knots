@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package com.tang.prm.feature.reflect.album
 
 import androidx.compose.foundation.background

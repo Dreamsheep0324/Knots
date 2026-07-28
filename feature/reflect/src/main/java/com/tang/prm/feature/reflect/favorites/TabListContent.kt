@@ -1,4 +1,4 @@
-﻿package com.tang.prm.feature.reflect.favorites
+package com.tang.prm.feature.reflect.favorites
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,8 +19,6 @@ import com.tang.prm.domain.model.Favorite
 @Composable
 internal fun ColumnScope.TabListContent(
     favorites: List<Favorite>,
-    viewModel: FavoritesViewModel,
-    uiState: FavoritesUiState,
     dateFormat: (Long) -> String,
     selectedFavorite: Favorite?,
     onFavoriteClick: (Favorite) -> Unit,

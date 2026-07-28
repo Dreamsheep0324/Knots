@@ -115,7 +115,7 @@ private fun computeEdgeVisual(
 
     val alpha = computeEdgeAlpha(isDimmed, isRelated, edge.isEventRelation)
     val strokeWidth = computeEdgeStrokeWidth(isRelated, isSelfEdge, edge, tierWidth)
-    val (colorA, colorB) = computeEdgeColors(isSelfEdge, edge, a, b, selfGold, tierColorA, tierColorB, relationColor)
+    val (colorA, colorB) = computeEdgeColors(isSelfEdge, edge, a, selfGold, tierColorA, tierColorB, relationColor)
     val (isHighTier, haloExtra) = computeEdgeHighTier(a, b, edge.isEventRelation)
 
     return EdgeVisual(
@@ -166,7 +166,6 @@ private fun computeEdgeColors(
     isSelfEdge: Boolean,
     edge: GraphEdge,
     a: GraphNode,
-    b: GraphNode,
     selfGold: Color,
     tierColorA: Color,
     tierColorB: Color,

@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package com.tang.prm.ui.theme
 
 import androidx.compose.ui.unit.dp
@@ -85,6 +87,6 @@ object Dimens {
     // ── 平板布局 ───────────────────────────────────────────
     val railWidth = 205.dp
 
-    val listPaneWeight = 0.4f
-    val homeLeftWeight = 0.38f
+    const val listPaneWeight = 0.4f
+    const val homeLeftWeight = 0.38f
 }

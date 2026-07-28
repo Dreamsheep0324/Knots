@@ -112,7 +112,7 @@ internal fun DialogueInputCard(
             Spacer(modifier = Modifier.height(14.dp))
 
             if (dialogueLines.isEmpty()) {
-                EmptyDialogueHint(contactName = contactName)
+                EmptyDialogueHint()
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     dialogueLines.forEachIndexed { index, line ->
@@ -175,7 +175,7 @@ internal fun DialogueInputCard(
 }
 
 @Composable
-internal fun EmptyDialogueHint(contactName: String) {
+internal fun EmptyDialogueHint() {
     Column(
         modifier = Modifier
             .fillMaxWidth()

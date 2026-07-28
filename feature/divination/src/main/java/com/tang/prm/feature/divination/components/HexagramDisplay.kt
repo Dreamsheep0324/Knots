@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package com.tang.prm.feature.divination.components
 
 import androidx.compose.foundation.Canvas

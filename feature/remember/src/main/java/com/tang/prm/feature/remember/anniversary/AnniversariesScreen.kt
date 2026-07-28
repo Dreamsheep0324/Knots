@@ -179,7 +179,7 @@ fun AnniversariesScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                itemsIndexed(sortedList, key = { _, it -> it.id }) { index, anniversary ->
+                itemsIndexed(sortedList, key = { _, anniversary -> anniversary.id }) { index, anniversary ->
                     AnniversaryCard(
                         anniversary = anniversary,
                         onClick = {

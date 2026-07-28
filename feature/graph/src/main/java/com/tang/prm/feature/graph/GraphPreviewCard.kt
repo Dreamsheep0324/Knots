@@ -127,7 +127,6 @@ public fun GraphPreviewCard(
 @Composable
 private fun rememberGraphPreviewState(viewModel: GraphViewModel): GraphPreviewState {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val redrawTrigger by viewModel.redrawTrigger.collectAsStateWithLifecycle()
 
     val data = uiState.data
 
@@ -186,7 +185,6 @@ private fun rememberGraphPreviewState(viewModel: GraphViewModel): GraphPreviewSt
         personEdges = personEdges,
         canvasSize = canvasSize,
         onCanvasSizeChanged = { canvasSize = it },
-        redrawTrigger = redrawTrigger,
         eventTypes = data.eventTypes,
         viewport = viewModel.viewport,
         simulator = viewModel.simulator,
@@ -219,7 +217,6 @@ private class GraphPreviewState(
     val personEdges: List<GraphEdge>,
     val canvasSize: IntSize,
     val onCanvasSizeChanged: (IntSize) -> Unit,
-    val redrawTrigger: Long,
     val eventTypes: List<com.tang.prm.domain.model.CustomType>,
     val viewport: GraphViewport,
     val simulator: ForceSimulator,
@@ -304,11 +301,9 @@ private fun GraphPreviewCanvas(
             viewport = state.viewport,
             simulator = state.simulator,
             canvasSize = state.canvasSize,
-            isEditMode = false,
             selectedNodeId = null,
             selectedEdgeId = null,
             dimmedNodeIds = emptySet(),
-            externalRedrawTrigger = state.redrawTrigger,
             eventTypes = state.eventTypes,
             onCanvasReady = { },
             showAmbientBackground = false,

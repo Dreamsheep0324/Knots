@@ -1,4 +1,4 @@
-﻿@file:Suppress("MatchingDeclarationName")
+@file:Suppress("MatchingDeclarationName")
 package com.tang.prm.feature.home.tablet
 
 import androidx.compose.foundation.background

@@ -7,7 +7,6 @@
     <ID>LongMethod:SubscriptionStatsScreen.kt$@Composable private fun BillingCalendarCard(state: SubscriptionStatsUiState)</ID>
     <ID>LongMethod:SubscriptionStatsScreen.kt$@Composable private fun CategoryBreakdownCard(state: SubscriptionStatsUiState)</ID>
     <ID>LongMethod:SubscriptionsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun SubscriptionsScreen( navController: NavHostController, viewModel: SubscriptionsViewModel = hiltViewModel() )</ID>
-    <ID>MatchingDeclarationName:SubscriptionStatsScreen.kt$SubscriptionStatsUiState</ID>
     <ID>MaxLineLength:AddSubscriptionScreen.kt$Text("自动计算", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))</ID>
     <ID>MaxLineLength:AddSubscriptionScreen.kt$Text(formatTimestamp(uiState.nextBillingDate), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)</ID>
     <ID>MaxLineLength:AddSubscriptionScreen.kt$Text(formatTimestamp(uiState.startDate), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)</ID>
@@ -59,19 +58,5 @@
     <ID>MaxLineLength:SubscriptionsScreen.kt$Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))</ID>
     <ID>MaxLineLength:SubscriptionsScreen.kt$Icon(Icons.Default.Add, contentDescription = "添加", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))</ID>
     <ID>NestedBlockDepth:SubscriptionStatsScreen.kt$@Composable private fun BillingCalendarCard(state: SubscriptionStatsUiState)</ID>
-    <ID>UnusedImports:AddSubscriptionScreen.kt$import androidx.compose.foundation.layout.Box</ID>
-    <ID>UnusedImports:AddSubscriptionScreen.kt$import androidx.compose.foundation.layout.size</ID>
-    <ID>UnusedImports:AddSubscriptionScreen.kt$import androidx.compose.foundation.layout.width</ID>
-    <ID>UnusedImports:AddSubscriptionScreen.kt$import androidx.compose.foundation.shape.CircleShape</ID>
-    <ID>UnusedImports:AddSubscriptionScreen.kt$import androidx.compose.material.icons.filled.Add</ID>
-    <ID>UnusedImports:AddSubscriptionScreen.kt$import androidx.compose.material3.Icon</ID>
-    <ID>UnusedImports:AddSubscriptionScreen.kt$import androidx.compose.material3.IconButton</ID>
-    <ID>UnusedImports:SubscriptionDetailScreen.kt$import androidx.compose.runtime.LaunchedEffect</ID>
-    <ID>UnusedImports:SubscriptionStatsScreen.kt$import androidx.compose.ui.unit.sp</ID>
-    <ID>UnusedImports:SubscriptionStatsScreen.kt$import com.tang.prm.ui.theme.SignalPurple</ID>
-    <ID>UnusedImports:SubscriptionStatsScreen.kt$import kotlin.math.min</ID>
-    <ID>UnusedImports:SubscriptionsComponents.kt$import androidx.compose.ui.unit.sp</ID>
-    <ID>UnusedImports:SubscriptionsComponents.kt$import com.tang.prm.domain.model.SubscriptionCycle</ID>
-    <ID>UnusedImports:SubscriptionsComponents.kt$import com.tang.prm.ui.theme.SemanticCoralText</ID>
   </CurrentIssues>
 </SmellBaseline>

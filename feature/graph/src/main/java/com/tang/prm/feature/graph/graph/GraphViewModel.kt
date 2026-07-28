@@ -139,7 +139,7 @@ class GraphViewModel @Inject constructor(
         _dialogState
     ) { data, recentEvents, view, dialog ->
         val personNodes = data.toGraphNodesIncremental()
-        val eventNodes = recentEvents.toEventNodesIncremental(personNodes)
+        val eventNodes = recentEvents.toEventNodesIncremental()
         val allNodes = personNodes + eventNodes
         val edges = data.toGraphEdges(recentEvents)
         val stats = GraphStats(
@@ -761,7 +761,7 @@ class GraphViewModel @Inject constructor(
      *
      * 事件节点不参与 [nodeIndex]（那是人物节点的索引），用独立的 [eventNodeIndex]。
      */
-    private fun List<Event>.toEventNodesIncremental(personNodes: List<GraphNode>): List<GraphNode> {
+    private fun List<Event>.toEventNodesIncremental(): List<GraphNode> {
         if (isEmpty()) {
             // 清理缓存
             val cached = cachedEventNodes

@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package com.tang.prm.feature.reflect.favorites
 
 import androidx.compose.runtime.Composable

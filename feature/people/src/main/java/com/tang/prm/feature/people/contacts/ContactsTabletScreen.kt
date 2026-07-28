@@ -1,4 +1,4 @@
-﻿@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.tang.prm.feature.people.contacts
 
@@ -308,7 +308,7 @@ private fun TierSection(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             userScrollEnabled = false
         ) {
-            itemsIndexed(contacts, key = { _, it -> it.id }) { index, contact ->
+            itemsIndexed(contacts, key = { _, contact -> contact.id }) { index, contact ->
                 ContactTabletCard(
                     contact = contact,
                     tierColor = tierColor,

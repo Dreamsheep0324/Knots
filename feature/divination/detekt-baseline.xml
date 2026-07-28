@@ -25,8 +25,6 @@
     <ID>LongParameterList:MeihuaDetailContent.kt$( tiGuaName: String, tiGuaElement: String, tiGuaNature: String, tiSeasonState: String, yongGuaName: String, yongGuaElement: String, yongGuaNature: String, yongSeasonState: String, tiYongRelation: String, interName: String, inter1Relation: String, inter2Relation: String, changedName: String, changedRelation: String )</ID>
     <ID>LongParameterList:MeihuaDetailContent.kt$( tiYongRelation: String, yongGuaName: String, lowerName: String, upperName: String, inter1Relation: String, inter2Relation: String, changedName: String, changedRelation: String )</ID>
     <ID>LongParameterList:RecordDetailHeader.kt$( originalName: String, description: String, isMeihua: Boolean, methodLabel: String, methodColor: Color, calculationMethod: String, palaceName: String, palaceWuxing: String, changedName: String, interName: String, voidBranches: List&lt;String&gt;, ganzhiStr: String, season: String, tiSeasonState: String, yongSeasonState: String, movingYaoName: String, movingYaoDesc: String, changingYaos: List&lt;Triple&lt;Int, Boolean, String&gt;&gt;, dateStr: String )</ID>
-    <ID>MatchingDeclarationName:HexagramDisplay.kt$YaoDisplayData</ID>
-    <ID>MatchingDeclarationName:SharedComponents.kt$LiuyaoYaoRecord</ID>
     <ID>MaxLineLength:AiDeepSection.kt$border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (question.isNotBlank()) 0.6f else 0.2f))</ID>
     <ID>MaxLineLength:AiDeepSection.kt$color = if (gender == option) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface</ID>
     <ID>MaxLineLength:AiDeepSection.kt$containerColor = if (question.isNotBlank()) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant</ID>

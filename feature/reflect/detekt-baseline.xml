@@ -3,7 +3,6 @@
   <ManuallySuppressedIssues></ManuallySuppressedIssues>
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:PhotoAlbumScreen.kt$@Composable fun PhotoAlbumScreen( navController: NavController, viewModel: PhotoAlbumViewModel = hiltViewModel(), initialPhotoId: Long? = null, isTabletLayout: Boolean = false )</ID>
-    <ID>FunctionNaming:FavoritesScreen.kt$@OptIn(ExperimentalFoundationApi::class) @Composable fun FavoritesScreen( navController: NavController, isTabletLayout: Boolean = false, viewModel: FavoritesViewModel = hiltViewModel() )</ID>
     <ID>FunctionNaming:FavoritesTermComponents.kt$@Composable internal fun TermCommentLine(text: String)</ID>
     <ID>FunctionNaming:FavoritesTermComponents.kt$@Composable internal fun TermFilterRow( filters: List&lt;String&gt;, selectedIndex: Int, onFilterClick: (Int) -&gt; Unit )</ID>
     <ID>FunctionNaming:FavoritesTermComponents.kt$@Composable internal fun TermKvRow(key: String, value: String)</ID>
@@ -22,7 +21,6 @@
     <ID>FunctionNaming:FootprintsScreen.kt$@Composable fun FootprintsScreen( navController: NavController, isTabletLayout: Boolean = false, viewModel: FootprintsViewModel = hiltViewModel() )</ID>
     <ID>FunctionNaming:PhotoGrid.kt$@Composable internal fun PhotoGridView( photos: List&lt;AlbumPhoto&gt;, onPhotoClick: (Int) -&gt; Unit, isTabletLayout: Boolean = false )</ID>
     <ID>FunctionNaming:PhotoGrid.kt$@Composable private fun PhotoGridItem( photo: AlbumPhoto, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:TabListContent.kt$@Composable internal fun ColumnScope.TabListContent( favorites: List&lt;Favorite&gt;, viewModel: FavoritesViewModel, uiState: FavoritesUiState, dateFormat: (Long) -&gt; String, selectedFavorite: Favorite?, onFavoriteClick: (Favorite) -&gt; Unit, onFavoriteNavigate: (Favorite) -&gt; Unit )</ID>
     <ID>FunctionNaming:TabTreeContent.kt$@Composable internal fun TabTreeContent(favorites: List&lt;Favorite&gt;)</ID>
     <ID>FunctionNaming:ThoughtDialog.kt$@Composable internal fun ThoughtDialog( thought: Thought?, dialogType: ThoughtType, contacts: List&lt;Contact&gt;, onDismiss: () -&gt; Unit, onConfirm: (content: String, type: ThoughtType, contactId: Long?, isPrivate: Boolean, isTodo: Boolean, dueDate: Long?) -&gt; Unit )</ID>
     <ID>FunctionNaming:ThoughtDialog.kt$@Composable private fun TogglePill( selected: Boolean, onToggle: () -&gt; Unit, icon: ImageVector, selectedLabel: String, unselectedLabel: String, selectedColor: Color, modifier: Modifier = Modifier )</ID>
@@ -49,9 +47,6 @@
     <ID>LongMethod:ThoughtsScreen.kt$@Composable fun ThoughtsScreen( onBack: () -&gt; Unit, isTabletLayout: Boolean = false, viewModel: ThoughtsViewModel = hiltViewModel() )</ID>
     <ID>LongParameterList:ThoughtDetailDialog.kt$( thought: Thought, contactName: String?, contactAvatar: String?, isFavorite: Boolean, onDismiss: () -&gt; Unit, onToggleFavorite: () -&gt; Unit, onToggleTodo: () -&gt; Unit, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit )</ID>
     <ID>LongParameterList:ThoughtFeedCard.kt$( thought: Thought, contactName: String?, contactAvatar: String?, isFavorite: Boolean, exp: Int, onToggleTodo: () -&gt; Unit, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit, onToggleFavorite: () -&gt; Unit, onCardClick: () -&gt; Unit = {} )</ID>
-    <ID>MatchingDeclarationName:FavoritesConstants.kt$FavoriteType</ID>
-    <ID>MatchingDeclarationName:PhotoGridLayout.kt$PhotoGridHeights</ID>
-    <ID>MatchingDeclarationName:TermPalette.kt$TermColors</ID>
     <ID>MaxLineLength:FavoritesTermComponents.kt$Text("名称", modifier = Modifier.weight(1f), fontFamily = FontFamily.Monospace, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = TermMuted)</ID>
     <ID>MaxLineLength:FavoritesTermComponents.kt$Text("日期", modifier = Modifier.width(44.dp), fontFamily = FontFamily.Monospace, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = TermMuted)</ID>
     <ID>MaxLineLength:FootprintsComponents.kt$color = if (selected) Color.White.copy(alpha = AnimationTokens.Alpha.strong) else TextGray.copy(alpha = AnimationTokens.Alpha.visible)</ID>
@@ -69,7 +64,5 @@
     <ID>MaxLineLength:ThoughtDialog.kt$if (selected) selectedColor.copy(alpha = AnimationTokens.Alpha.subtle) else MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half)</ID>
     <ID>MaxLineLength:ThoughtLevelBanner.kt$"EXP ${gamification.currentExp}/${gamification.expForNextLevel} · 距离 Lv.${gamification.nextLevel} 还需 ${gamification.expToNextLevel} EXP"</ID>
     <ID>TooGenericExceptionCaught:PhotoAlbumViewModel.kt$PhotoAlbumViewModel$e: Exception</ID>
-    <ID>UnusedParameter:TabListContent.kt$uiState: FavoritesUiState</ID>
-    <ID>UnusedParameter:TabListContent.kt$viewModel: FavoritesViewModel</ID>
   </CurrentIssues>
 </SmellBaseline>

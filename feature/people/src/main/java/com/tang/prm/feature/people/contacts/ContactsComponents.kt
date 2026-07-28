@@ -1,4 +1,4 @@
-﻿package com.tang.prm.feature.people.contacts
+package com.tang.prm.feature.people.contacts
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -191,7 +191,7 @@ internal fun ContactsGrid(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        itemsIndexed(contacts, key = { _, it -> it.id }) { index, contact ->
+        itemsIndexed(contacts, key = { _, contact -> contact.id }) { index, contact ->
             ContactGridCard(
                 contact = contact,
                 onClick = { onContactClick(contact) },
@@ -283,7 +283,7 @@ internal fun ContactsList(
                 }
             }
 
-            itemsIndexed(contacts, key = { _, it -> it.id }) { index, contact ->
+            itemsIndexed(contacts, key = { _, contact -> contact.id }) { index, contact ->
                 val isDragging = index == dragIndex
                 val elevation by animateDpAsState(
                     targetValue = if (isDragging) 12.dp else 3.dp,

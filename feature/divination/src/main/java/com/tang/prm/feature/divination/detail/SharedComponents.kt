@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package com.tang.prm.feature.divination.detail
 
 import androidx.compose.foundation.layout.Row

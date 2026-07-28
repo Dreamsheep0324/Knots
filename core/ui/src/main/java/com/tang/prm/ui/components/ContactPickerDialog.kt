@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package com.tang.prm.ui.components
 
 import androidx.compose.foundation.background

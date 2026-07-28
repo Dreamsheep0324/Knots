@@ -16,9 +16,7 @@
     <ID>LongMethod:ScriptStagePane.kt$@Composable internal fun ScriptStagePane( uiState: ChatDetailUiState, onEdit: () -&gt; Unit, onToggleFavorite: () -&gt; Unit, onDelete: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongParameterList:ConversationListPane.kt$( conversations: List&lt;ConversationItem&gt;, totalCount: Int, contactCount: Int, searchQuery: String, onQueryChange: (String) -&gt; Unit, selectedId: Long?, onConversationClick: (Long) -&gt; Unit, onAddClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongParameterList:DialogueBubble.kt$( speaker: String, isMe: Boolean, avatar: String?, content: String, imageUri: String?, accentColor: Color, modifier: Modifier = Modifier, bubbleShape: RoundedCornerShape = defaultBubbleShape(isMe), bubbleColor: Color = MaterialTheme.colorScheme.surfaceVariant, // 默认值是简单的恒等映射：调用方按需在 isMe=true 时显式传入 onSurfaceVariant（N5 简化） speakerLabelColor: Color = accentColor, speakerLabelStyle: TextStyle = MaterialTheme.typography.labelSmall, speakerLabelSize: TextUnit = 11.sp, contentFontSize: TextUnit = MaterialTheme.typography.bodyMedium.fontSize, imageMaxHeight: Dp = 180.dp, useFixedImageHeight: Boolean = false, avatarSize: Dp = 36.dp, avatarBg: Color = MaterialTheme.colorScheme.surfaceVariant, avatarTint: Color = MaterialTheme.colorScheme.onSurfaceVariant, spacing: Dp = 10.dp )</ID>
-    <ID>MatchingDeclarationName:ChatDetailComponents.kt$DialogueLine</ID>
     <ID>TooGenericExceptionCaught:AddChatViewModel.kt$AddChatViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:ChatDetailViewModel.kt$ChatDetailViewModel$e: Exception</ID>
-    <ID>UnusedParameter:DialogueInputCard.kt$contactName: String</ID>
   </CurrentIssues>
 </SmellBaseline>

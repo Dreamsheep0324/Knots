@@ -4,8 +4,6 @@
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:ContactDetailProfile.kt$@Composable internal fun ProfileContent( contact: Contact, uiState: ContactDetailUiState, onNavigateToContactDetail: (Long) -&gt; Unit = {} )</ID>
     <ID>CyclomaticComplexMethod:GalleryBody.kt$@Composable internal fun GalleryBody( contact: Contact, tierColor: Color, events: List&lt;Event&gt;, conversations: List&lt;Event&gt;, anniversaries: List&lt;com.tang.prm.domain.model.Anniversary&gt;, gifts: List&lt;com.tang.prm.domain.model.Gift&gt;, thoughts: List&lt;com.tang.prm.domain.model.Thought&gt;, eventTypes: List&lt;CustomType&gt;, personRelations: List&lt;PersonRelation&gt;, personRelationTypes: List&lt;CustomType&gt;, clicks: GalleryClicks )</ID>
-    <ID>ExplicitItLambdaParameter:ContactsComponents.kt${ _, it -&gt; it.id }</ID>
-    <ID>ExplicitItLambdaParameter:ContactsTabletScreen.kt${ _, it -&gt; it.id }</ID>
     <ID>FunctionNaming:AddContactComponents.kt$@Composable internal fun AddContactProfileHeader(avatar: String?, onAvatarClick: () -&gt; Unit)</ID>
     <ID>FunctionNaming:AddContactComponents.kt$@Composable internal fun DatePickerField(label: String, value: Long?, onClick: () -&gt; Unit)</ID>
     <ID>FunctionNaming:AddContactComponents.kt$@Composable internal fun FormField(label: String, value: String, onValueChange: (String) -&gt; Unit, placeholder: String = "", maxLines: Int = 1, required: Boolean = false, focusRequester: FocusRequester? = null)</ID>
@@ -37,20 +35,7 @@
     <ID>FunctionNaming:ContactDetailProfile.kt$@Composable private fun FeatureTagSectionWithColors(label: String, tagsWithColors: List&lt;Pair&lt;String, String?&gt;&gt;, defaultColor: Color)</ID>
     <ID>FunctionNaming:ContactsCardView.kt$@Composable internal fun ContactsCardView( contacts: List&lt;Contact&gt;, onCardSelect: (Long) -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>FunctionNaming:ContactsCardView.kt$@Composable private fun ContactMiniCard( contact: Contact, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun ContactGridCard( contact: Contact, onClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun ContactListCard( contact: Contact, onClick: () -&gt; Unit, isReorderMode: Boolean = false, elevation: Dp = 3.dp, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun ContactsContent( contacts: List&lt;Contact&gt;, viewMode: Int, isReorderMode: Boolean, onContactClick: (Contact) -&gt; Unit, onCardSelect: (Long) -&gt; Unit = {}, onToggleReorder: () -&gt; Unit = {}, onMoveContact: (Int, Int) -&gt; Unit = { _, _ -&gt; }, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun ContactsGrid( contacts: List&lt;Contact&gt;, onContactClick: (Contact) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun ContactsList( contacts: List&lt;Contact&gt;, onContactClick: (Contact) -&gt; Unit, isReorderMode: Boolean, onToggleReorder: () -&gt; Unit, onMoveContact: (Int, Int) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun FilterChipItem( label: String, isSelected: Boolean, onClick: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun IntimacyProgressBar( score: Int, fillBrush: Brush, modifier: Modifier = Modifier, height: Dp = 4.dp, cornerRadius: Dp = 2.dp, background: Color = MaterialTheme.colorScheme.surfaceVariant, border: BorderStroke? = null )</ID>
-    <ID>FunctionNaming:ContactsComponents.kt$@Composable internal fun RelationshipFilterChips( relationships: List&lt;com.tang.prm.domain.model.CustomType&gt;, selectedRelationship: String?, onRelationshipSelected: (String?) -&gt; Unit )</ID>
     <ID>FunctionNaming:ContactsScreen.kt$@Composable fun ContactsScreen( navController: NavController, onOverlayVisibleChange: (Boolean) -&gt; Unit = {}, isTabletLayout: Boolean = false, viewModel: ContactsViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:ContactsTabletScreen.kt$@Composable fun ContactsTabletScreen( onAddContact: () -&gt; Unit, onContactClick: (Long) -&gt; Unit, viewModel: ContactsViewModel = hiltViewModel() )</ID>
-    <ID>FunctionNaming:ContactsTabletScreen.kt$@Composable private fun ContactTabletCard( contact: Contact, tierColor: Color, tier: IntimacyTier, onClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:ContactsTabletScreen.kt$@Composable private fun ContactsListPane( contacts: List&lt;Contact&gt;, relationships: List&lt;CustomType&gt;, searchQuery: String, onSearchQueryChange: (String) -&gt; Unit, onAddContact: () -&gt; Unit, onContactClick: (Contact) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>FunctionNaming:ContactsTabletScreen.kt$@Composable private fun ContactsTabletTopBar( contacts: List&lt;Contact&gt;, relationships: List&lt;CustomType&gt;, searchQuery: String, onSearchQueryChange: (String) -&gt; Unit, onAddContact: () -&gt; Unit )</ID>
-    <ID>FunctionNaming:ContactsTabletScreen.kt$@Composable private fun TierSection( tier: IntimacyTier, contacts: List&lt;Contact&gt;, onContactClick: (Contact) -&gt; Unit )</ID>
     <ID>FunctionNaming:RelationTypeSelector.kt$@Composable internal fun SegmentedToggle( isExternal: Boolean, onChange: (Boolean) -&gt; Unit )</ID>
     <ID>FunctionNaming:RelationTypeSelector.kt$@Composable private fun AddTypeChip(onClick: () -&gt; Unit)</ID>
     <ID>FunctionNaming:RelationTypeSelector.kt$@Composable private fun RelationTypeChip( type: CustomType, isSelected: Boolean, onClick: () -&gt; Unit )</ID>
@@ -122,6 +107,5 @@
     <ID>MaxLineLength:ContactDetailProfile.kt$internal fun hasFamilyInfo(contact: Contact): Boolean</ID>
     <ID>MaxLineLength:ContactDetailProfile.kt$return contact.hobby?.isNotBlank() == true || contact.habit?.isNotBlank() == true || contact.diet?.isNotBlank() == true || contact.skill?.isNotBlank() == true || contact.mbti?.isNotBlank() == true</ID>
     <ID>TooGenericExceptionCaught:AddContactViewModel.kt$AddContactViewModel$e: Exception</ID>
-    <ID>UnusedParameter:ContactCardBack.kt$rarity: IntimacyTier</ID>
   </CurrentIssues>
 </SmellBaseline>

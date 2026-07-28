@@ -1,4 +1,4 @@
-﻿@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.tang.prm.feature.reflect.favorites
 
@@ -194,8 +194,6 @@ fun FavoritesScreen(
                         ) {
                             TabListContent(
                                 favorites = favorites,
-                                viewModel = viewModel,
-                                uiState = uiState,
                                 dateFormat = dateFormat,
                                 selectedFavorite = selectedFavorite,
                                 onFavoriteClick = { selectedFavorite = it },

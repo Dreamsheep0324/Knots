@@ -1,4 +1,5 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
+@file:Suppress("MatchingDeclarationName")
 
 package com.tang.prm.feature.chat
 

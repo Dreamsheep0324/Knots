@@ -81,7 +81,6 @@ fun GraphScreen(
     viewModel: GraphViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val redrawTrigger by viewModel.redrawTrigger.collectAsStateWithLifecycle()
 
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
 
@@ -122,7 +121,6 @@ fun GraphScreen(
                 data.errorMessage != null -> ErrorState(message = data.errorMessage)
                 else -> GraphContent(
                     uiState = uiState,
-                    redrawTrigger = redrawTrigger,
                     canvasSize = canvasSize,
                     viewModel = viewModel,
                     onContactClick = onContactClick,
@@ -147,7 +145,6 @@ fun GraphScreen(
 @Composable
 private fun GraphContent(
     uiState: GraphUiState,
-    redrawTrigger: Long,
     canvasSize: IntSize,
     viewModel: GraphViewModel,
     onContactClick: (Long) -> Unit,
@@ -197,11 +194,9 @@ private fun GraphContent(
                 viewport = viewModel.viewport,
                 simulator = viewModel.simulator,
                 canvasSize = canvasSize,
-                isEditMode = view.isEditMode,
                 selectedNodeId = view.selectedNodeId,
                 selectedEdgeId = view.selectedEdgeId,
                 dimmedNodeIds = dimmedNodeIds,
-                externalRedrawTrigger = redrawTrigger,
                 eventTypes = data.eventTypes,
                 onCanvasReady = { /* 视口已由 Canvas 内部自动 centerOn */ },
                 callbacks = GraphCanvasCallbacks(

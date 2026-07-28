@@ -9,13 +9,6 @@
     <ID>LongParameterList:SearchBar.kt$( query: String, onQueryChange: (String) -&gt; Unit, modifier: Modifier, placeholder: String, shape: Shape, containerColor: Color, shadowElevation: Dp, textFieldModifier: Modifier, focusRequester: FocusRequester?, iconTint: Color, textStyle: TextStyle, placeholderTextStyle: TextStyle, placeholderColor: Color, clearButton: (@Composable () -&gt; Unit)? )</ID>
     <ID>LongParameterList:TagSelector.kt$( isAddVisible: Boolean, addDialogTitle: String, showIconPicker: Boolean, onAddDismiss: () -&gt; Unit, onAddConfirm: (String, String?, String?) -&gt; Unit, deleteTarget: CustomType?, onDeleteDismiss: () -&gt; Unit, onDeleteConfirm: () -&gt; Unit )</ID>
     <ID>LongParameterList:TagSelector.kt$( items: List&lt;CustomType&gt;, selectedItems: List&lt;String&gt;, mode: TagSelectorMode, emptyText: String, showAddButton: Boolean, iconResolver: ((String) -&gt; ImageVector?)?, onSelectionChange: (List&lt;String&gt;) -&gt; Unit, onAddClick: () -&gt; Unit, onDeleteRequest: (CustomType) -&gt; Unit )</ID>
-    <ID>MatchingDeclarationName:AnniversaryIcons.kt$AnniversaryIconDef</ID>
-    <ID>MatchingDeclarationName:ContactPickerDialog.kt$ContactPickerConfig</ID>
-    <ID>MatchingDeclarationName:ContactRelationshipBadge.kt$BadgeTextStyle</ID>
-    <ID>MatchingDeclarationName:Dimensions.kt$Dimens</ID>
-    <ID>MatchingDeclarationName:EmotionIcons.kt$EmotionIconDef</ID>
-    <ID>MatchingDeclarationName:WeatherIcons.kt$WeatherIconDef</ID>
-    <ID>MatchingDeclarationName:densityfix.kt$DensityFix</ID>
     <ID>MaxLineLength:AvatarCropDialog.kt$drawRect(maskColor, topLeft = Offset(0f, circleCenter.y + circleRadius), size = Size(canvasSize.width, canvasSize.height - circleCenter.y - circleRadius))</ID>
     <ID>MaxLineLength:AvatarCropDialog.kt$drawRect(maskColor, topLeft = Offset(0f, circleCenter.y - circleRadius), size = Size(circleCenter.x - circleRadius, circleRadius * 2f))</ID>
     <ID>MaxLineLength:AvatarCropDialog.kt$drawRect(maskColor, topLeft = Offset(circleCenter.x + circleRadius, circleCenter.y - circleRadius), size = Size(canvasSize.width - circleCenter.x - circleRadius, circleRadius * 2f))</ID>
@@ -56,8 +49,6 @@
     <ID>MaxLineLength:TagSelector.kt$colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))</ID>
     <ID>MaxLineLength:TagSelector.kt$focusedBorderColor = MaterialTheme.colorScheme.primary</ID>
     <ID>MaxLineLength:TagSelector.kt$onAddConfirm = { name, color, icon -&gt; callbacks.onAddItem(name, color, icon); internalShowAddDialog = false; callbacks.onAddDialogDismiss() }</ID>
-    <ID>MayBeConst:Dimensions.kt$Dimens$val homeLeftWeight = 0.38f</ID>
-    <ID>MayBeConst:Dimensions.kt$Dimens$val listPaneWeight = 0.4f</ID>
     <ID>TooGenericExceptionCaught:AvatarCropDialog.kt$e: Exception</ID>
   </CurrentIssues>
 </SmellBaseline>

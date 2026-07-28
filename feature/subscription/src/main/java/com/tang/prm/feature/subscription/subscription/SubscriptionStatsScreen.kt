@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package com.tang.prm.feature.subscription.subscription
 
 import androidx.compose.foundation.Canvas
@@ -46,7 +48,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tang.prm.domain.model.Subscription
@@ -56,11 +57,9 @@ import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.FormSectionLabel
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalGreen
-import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.ui.theme.SubscriptionChartPalette
 import java.util.Calendar
-import kotlin.math.min
 
 data class SubscriptionStatsUiState(
     val monthlyTotal: Double = 0.0,
