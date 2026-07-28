@@ -5,7 +5,6 @@ import com.tang.prm.ui.animation.primitives.rememberContinuousRotation
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -17,7 +16,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,7 +27,6 @@ import com.tang.prm.domain.usecase.GiftRecord
 import com.tang.prm.ui.theme.*
 import com.tang.prm.domain.util.DateUtils
 
-import com.tang.prm.ui.theme.GiftTypeStyle
 import com.tang.prm.ui.theme.toStyle
 import java.util.Locale
 

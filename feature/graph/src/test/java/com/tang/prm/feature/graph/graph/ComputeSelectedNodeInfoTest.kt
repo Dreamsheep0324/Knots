@@ -3,7 +3,6 @@ package com.tang.prm.feature.graph.graph
 import com.google.common.truth.Truth.assertThat
 import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.feature.graph.graph.GraphSelectionTestFixtures.buildState
-import com.tang.prm.feature.graph.graph.GraphSelectionTestFixtures.eventNodeIdOffset
 import com.tang.prm.feature.graph.graph.GraphSelectionTestFixtures.makeEdge
 import com.tang.prm.feature.graph.graph.GraphSelectionTestFixtures.makeEventNode
 import com.tang.prm.feature.graph.graph.GraphSelectionTestFixtures.makePersonNode
