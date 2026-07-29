@@ -55,17 +55,27 @@ class ContactListAggregationUseCase @Inject constructor(
         return allContacts.filter { it.id !in circle.memberIds }
     }
 
-    fun getSortedCircles(circles: List<CircleWithMembers>, sortMode: CircleSortMode): List<CircleWithMembers> {
+    fun getSortedCircles(circles: List<CircleWithMembers>, sortMode: CircleSortMode): List<CircleWithMembers> =
+        getSortedBy(circles, sortMode) { it.members }
+
+    /**
+     * 泛型排序：按 [membersOf] 提取的成员列表对任意类型 [items] 排序。
+     * 消除 ViewModel 中 HologramCircle ↔ CircleWithMembers 的双重转换。
+     */
+    fun <T> getSortedBy(
+        items: List<T>,
+        sortMode: CircleSortMode,
+        membersOf: (T) -> List<Contact>
+    ): List<T> {
         return when (sortMode) {
-            CircleSortMode.DEFAULT -> circles
-            CircleSortMode.MEMBER_COUNT_ASC -> circles.sortedBy { it.members.size }
-            CircleSortMode.MEMBER_COUNT_DESC -> circles.sortedByDescending { it.members.size }
-            CircleSortMode.INTIMACY_ASC -> circles.sortedBy { it.members.map { m -> m.intimacyScore }.averageOrZero() }
-            CircleSortMode.INTIMACY_DESC -> circles.sortedByDescending { it.members.map { m -> m.intimacyScore }.averageOrZero() }
+            CircleSortMode.DEFAULT -> items
+            CircleSortMode.MEMBER_COUNT_ASC -> items.sortedBy { membersOf(it).size }
+            CircleSortMode.MEMBER_COUNT_DESC -> items.sortedByDescending { membersOf(it).size }
+            CircleSortMode.INTIMACY_ASC -> items.sortedBy { membersOf(it).avgIntimacy() }
+            CircleSortMode.INTIMACY_DESC -> items.sortedByDescending { membersOf(it).avgIntimacy() }
         }
     }
 
-    private fun List<Int>.averageOrZero(): Double {
-        return if (isEmpty()) 0.0 else average()
-    }
+    private fun List<Contact>.avgIntimacy(): Double =
+        if (isEmpty()) 0.0 else map { it.intimacyScore }.average()
 }

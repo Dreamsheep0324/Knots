@@ -28,6 +28,7 @@ import com.tang.prm.feature.circle.card.FullscreenCardOverlay
 import com.tang.prm.feature.circle.card.TerminalDossier
 import com.tang.prm.ui.navigation.ContactDetailRoute
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.theme.*
 
 @Composable
@@ -40,142 +41,182 @@ fun ContactListScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(SignalPurple)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            "圈子系统",
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { viewModel.toggleSearch() }) {
-                        Icon(
-                            if (searchState.isActive) Icons.Default.Close else Icons.Default.Search,
-                            contentDescription = "搜索",
-                            tint = TerminalTextDim
-                        )
-                    }
-                    IconButton(onClick = { viewModel.showCreateDialog() }) {
-                        Icon(Icons.Default.Add, contentDescription = "新建圈子", tint = SignalPurple)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
+            ContactListTopBar(
+                isSearchActive = searchState.isActive,
+                onBack = { navController.popBackStack() },
+                onToggleSearch = viewModel::toggleSearch,
+                onCreate = viewModel::showCreateDialog
             )
         },
         containerColor = MaterialTheme.colorScheme.surface
     ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .background(MaterialTheme.colorScheme.surface)
-        ) {
-            TerminalGridBackground()
+        ContactListContent(
+            padding = padding,
+            uiState = uiState,
+            isSearchActive = searchState.isActive,
+            searchQuery = searchState.query,
+            callbacks = ContactListCallbacks(
+                onSearchQueryChange = viewModel::onSearchQueryChange,
+                onExpandCircle = viewModel::toggleCircleExpand,
+                onSelectMember = viewModel::selectMember,
+                onAddMember = viewModel::showAddMemberDialog,
+                onEditCircle = viewModel::showEditDialog,
+                onDeleteCircle = viewModel::showDeleteConfirm,
+                onCreate = viewModel::showCreateDialog
+            )
+        )
+    }
 
-            Column(modifier = Modifier.fillMaxSize()) {
-                AnimatedVisibility(visible = searchState.isActive) {
-                    TerminalSearchBar(
-                        query = searchState.query,
-                        onQueryChange = viewModel::onSearchQueryChange
-                    )
+    ContactListDialogs(uiState.dialog, viewModel)
+
+    ContactListFullscreenCard(uiState, viewModel, navController)
+}
+
+internal data class ContactListCallbacks(
+    val onSearchQueryChange: (String) -> Unit,
+    val onExpandCircle: (Long) -> Unit,
+    val onSelectMember: (Long, Long?) -> Unit,
+    val onAddMember: (Long) -> Unit,
+    val onEditCircle: (com.tang.prm.domain.model.Circle) -> Unit,
+    val onDeleteCircle: (Long) -> Unit,
+    val onCreate: () -> Unit
+)
+
+@Composable
+private fun ContactListTopBar(
+    isSearchActive: Boolean,
+    onBack: () -> Unit,
+    onToggleSearch: () -> Unit,
+    onCreate: () -> Unit
+) {
+    TopAppBar(
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(SignalPurple)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    AppStrings.Circle.Screen.TITLE,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        },
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = AppStrings.Circle.Screen.BACK,
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        },
+        actions = {
+            IconButton(onClick = onToggleSearch) {
+                Icon(
+                    if (isSearchActive) Icons.Default.Close else Icons.Default.Search,
+                    contentDescription = AppStrings.Circle.Screen.SEARCH,
+                    tint = TerminalTextDim
+                )
+            }
+            IconButton(onClick = onCreate) {
+                Icon(Icons.Default.Add, contentDescription = AppStrings.Circle.Screen.CREATE, tint = SignalPurple)
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
+    )
+}
+
+@Composable
+private fun ContactListContent(
+    padding: PaddingValues,
+    uiState: ContactListUiState,
+    isSearchActive: Boolean,
+    searchQuery: String,
+    callbacks: ContactListCallbacks
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .background(MaterialTheme.colorScheme.surface)
+    ) {
+        TerminalGridBackground()
+
+        Column(modifier = Modifier.fillMaxSize()) {
+            AnimatedVisibility(visible = isSearchActive) {
+                TerminalSearchBar(
+                    query = searchQuery,
+                    onQueryChange = callbacks.onSearchQueryChange
+                )
+            }
+
+            if (uiState.data.isLoading) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    TerminalLoading()
                 }
-
-                if (uiState.data.isLoading) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        TerminalLoading()
-                    }
-                } else if (uiState.data.circles.isEmpty()) {
-                    EmptyState(
-                        icon = Icons.Default.Group,
-                        title = "还没有联系人",
-                        actionLabel = "添加",
-                        onAction = { viewModel.showCreateDialog() }
-                    )
-                } else {
-                    val sortedCircles = remember(uiState.data.sortedCircles, searchState.query) {
-                        val query = searchState.query
-                        if (query.isBlank()) uiState.data.sortedCircles
-                        else uiState.data.sortedCircles.filter { hologramCircle ->
-                            hologramCircle.circle.name.contains(query, ignoreCase = true) ||
-                            hologramCircle.members.any { it.name.contains(query, ignoreCase = true) }
-                        }
+            } else if (uiState.data.circles.isEmpty()) {
+                EmptyState(
+                    icon = Icons.Default.Group,
+                    title = AppStrings.Circle.Screen.EMPTY_TITLE,
+                    actionLabel = AppStrings.Circle.Screen.EMPTY_ACTION,
+                    onAction = callbacks.onCreate
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item {
+                        TerminalStatsPanel(
+                            circles = uiState.data.circles,
+                            contacts = uiState.data.contacts
+                        )
                     }
 
-                    LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            item {
-                                TerminalStatsPanel(
-                                    circles = uiState.data.circles,
-                                    contacts = uiState.data.contacts
-                                )
-                            }
-
-                            items(
-                                items = sortedCircles,
-                                key = { it.circle.id }
-                            ) { hologramCircle ->
-                                TerminalDossier(
-                                    hologramCircle = hologramCircle,
-                                    isExpanded = uiState.expandedCircleId == hologramCircle.circle.id,
-                                    selectedMemberId = hologramCircle.selectedMemberId,
-                                    flippedCardId = uiState.flippedCardId,
-                                    onExpand = { viewModel.toggleCircleExpand(hologramCircle.circle.id) },
-                                    onSelectMember = { contactId ->
-                                        viewModel.selectMember(hologramCircle.circle.id, contactId)
-                                    },
-                                    onFlipCard = { contactId ->
-                                        viewModel.toggleCardFlip(contactId)
-                                    },
-                                    onAddMember = { viewModel.showAddMemberDialog(hologramCircle.circle.id) },
-                                    onEditCircle = { viewModel.showEditDialog(hologramCircle.circle) },
-                                    onDeleteCircle = { viewModel.showDeleteConfirm(hologramCircle.circle.id) },
-                                    onRemoveMember = { contactId ->
-                                        viewModel.removeMemberFromCircle(hologramCircle.circle.id, contactId)
-                                    },
-                                    onContactClick = { contactId ->
-                                        navController.navigate(ContactDetailRoute(contactId))
-                                    }
-                                )
-                            }
-                            item { Spacer(Modifier.height(96.dp)) }
-                        }
+                    items(
+                        items = uiState.data.sortedCircles,
+                        key = { it.circle.id }
+                    ) { hologramCircle ->
+                        TerminalDossier(
+                            hologramCircle = hologramCircle,
+                            isExpanded = uiState.expandedCircleId == hologramCircle.circle.id,
+                            onExpand = { callbacks.onExpandCircle(hologramCircle.circle.id) },
+                            onSelectMember = { contactId ->
+                                callbacks.onSelectMember(hologramCircle.circle.id, contactId)
+                            },
+                            onAddMember = { callbacks.onAddMember(hologramCircle.circle.id) },
+                            onEditCircle = { callbacks.onEditCircle(hologramCircle.circle) },
+                            onDeleteCircle = { callbacks.onDeleteCircle(hologramCircle.circle.id) }
+                        )
+                    }
+                    item { Spacer(Modifier.height(96.dp)) }
                 }
             }
         }
     }
+}
 
-    if (uiState.dialog.showCreate) {
+@Composable
+private fun ContactListDialogs(
+    dialogState: ContactListDialogState,
+    viewModel: ContactListViewModel
+) {
+    if (dialogState.showCreate) {
         TerminalCreateDialog(
             onDismiss = { viewModel.hideCreateDialog() },
             onCreate = { name, desc, color, waveform -> viewModel.createCircle(name, desc, color, waveform) }
         )
     }
 
-    uiState.dialog.showEdit?.let { circle ->
+    dialogState.showEdit?.let { circle ->
         TerminalEditDialog(
             circle = circle,
             onDismiss = { viewModel.hideEditDialog() },
@@ -183,41 +224,47 @@ fun ContactListScreen(
         )
     }
 
-    uiState.dialog.showAddMember?.let { circleId ->
+    dialogState.showAddMember?.let { state ->
         TerminalAddMemberDialog(
-            availableContacts = uiState.data.availableContacts[circleId] ?: emptyList(),
+            availableContacts = state.availableContacts,
             onDismiss = { viewModel.hideAddMemberDialog() },
-            onAdd = { contactId -> viewModel.addMemberToCircle(circleId, contactId) }
+            onAdd = { contactId -> viewModel.addMemberToCircle(state.circleId, contactId) }
         )
     }
 
-    uiState.dialog.showDeleteConfirm?.let { circleId ->
+    dialogState.showDeleteConfirm?.let { circleId ->
         TerminalDeleteDialog(
             onDismiss = { viewModel.hideDeleteConfirm() },
             onConfirm = { viewModel.deleteCircle(circleId) }
         )
     }
+}
 
-    val selectedHologram = uiState.data.circles.find { it.selectedMemberId != null }
-    val selectedMember = selectedHologram?.members?.find { it.id == selectedHologram.selectedMemberId }
+@Composable
+private fun ContactListFullscreenCard(
+    uiState: ContactListUiState,
+    viewModel: ContactListViewModel,
+    navController: NavController
+) {
+    val selectedCircleId = uiState.selectedCircleId
+    val selectedContactId = uiState.selectedContactId
+    val selectedHologram = selectedCircleId?.let { id ->
+        uiState.data.circles.find { it.circle.id == id }
+    }
+    val selectedMember = selectedHologram?.members?.find { it.id == selectedContactId }
     val selectedWaveform = selectedHologram?.circle?.waveform ?: "sine"
 
-    if (selectedMember != null) {
+    if (selectedHologram != null && selectedMember != null) {
+        val circleId = selectedHologram.circle.id
         FullscreenCardOverlay(
             contact = selectedMember,
             waveformType = selectedWaveform,
             isFlipped = uiState.flippedCardId == selectedMember.id,
             onFlip = { viewModel.toggleCardFlip(selectedMember.id) },
-            onClose = {
-                val circleId = uiState.data.circles.find { it.selectedMemberId == selectedMember.id }?.circle?.id
-                circleId?.let { viewModel.selectMember(it, null) }
-            },
+            onClose = { viewModel.selectMember(circleId, null) },
             onRemove = {
-                val circleId = uiState.data.circles.find { it.selectedMemberId == selectedMember.id }?.circle?.id
-                circleId?.let {
-                    viewModel.removeMemberFromCircle(it, selectedMember.id)
-                    viewModel.selectMember(it, null)
-                }
+                viewModel.removeMemberFromCircle(circleId, selectedMember.id)
+                viewModel.selectMember(circleId, null)
             },
             onContactClick = {
                 navController.navigate(ContactDetailRoute(selectedMember.id))

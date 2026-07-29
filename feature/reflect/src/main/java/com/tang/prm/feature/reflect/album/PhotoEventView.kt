@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -34,10 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.AlbumPhoto
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.animation.core.AnimationTokens
-import com.tang.prm.ui.theme.SignalAmber
-import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
-import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.ui.theme.TextGray
 import com.tang.prm.domain.util.DateUtils
 
@@ -79,167 +77,203 @@ private fun EventPhotoCard(
     isTabletLayout: Boolean = false
 ) {
     val dateFormat: (Long) -> String = { DateUtils.formatMonthDayChineseFull(it) }
-    val sourceColor = when (group.subtitle) {
-        "事件" -> SignalGreen
-        "对话" -> SignalSky
-        "礼物" -> SignalAmber
-        else -> SignalPurple
-    }
+    val sourceColor = group.sourceKind.color
 
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (showTimeline) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.width(24.dp)
+            EventPhotoTimelineColumn(sourceColor = sourceColor, isLast = isLast)
+        }
+
+        Column(modifier = Modifier.weight(1f)) {
+            EventPhotoCardHeader(
+                group = group,
+                photos = photos,
+                dateFormat = dateFormat,
+                sourceColor = sourceColor
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            EventPhotoGridSection(
+                photos = photos,
+                onPhotoClick = onPhotoClick,
+                isTabletLayout = isTabletLayout
+            )
+
+            if (group.contacts.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(10.dp))
+                EventPhotoContactsRow(contacts = group.contacts)
+            }
+        }
+    }
+}
+
+// 时间线左侧竖向列：圆点 + 连接线
+@Composable
+private fun EventPhotoTimelineColumn(sourceColor: Color, isLast: Boolean) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.width(24.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(12.dp)
+                .background(sourceColor, CircleShape)
+        )
+        if (!isLast) {
+            Box(
+                modifier = Modifier
+                    .width(2.dp)
+                    .height(60.dp)
+                    .background(sourceColor.copy(alpha = 0.3f))
+            )
+        }
+    }
+}
+
+// 事件标题、日期、位置与照片数量徽标
+@Composable
+private fun EventPhotoCardHeader(
+    group: PhotoGroup,
+    photos: List<AlbumPhoto>,
+    dateFormat: (Long) -> String,
+    sourceColor: Color
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(12.dp)
-                        .background(sourceColor, CircleShape)
+                Text(
+                    text = group.groupTitle,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
-                if (!isLast) {
-                    Box(
-                        modifier = Modifier
-                            .width(2.dp)
-                            .height(60.dp)
-                            .background(sourceColor.copy(alpha = 0.3f))
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    Icons.Default.Schedule,
+                    contentDescription = null,
+                    tint = TextGray,
+                    modifier = Modifier.size(12.dp)
+                )
+                Text(
+                    text = dateFormat(group.date),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextGray,
+                    fontSize = 12.sp
+                )
+                group.location?.let {
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        Icons.Default.Place,
+                        contentDescription = null,
+                        tint = TextGray.copy(alpha = 0.6f),
+                        modifier = Modifier.size(12.dp)
+                    )
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextGray,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
         }
 
-        Column(modifier = Modifier.weight(1f)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = group.groupTitle,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 15.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Schedule,
-                            contentDescription = null,
-                            tint = TextGray,
-                            modifier = Modifier.size(12.dp)
-                        )
-                        Text(
-                            text = dateFormat(group.date),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextGray,
-                            fontSize = 12.sp
-                        )
-                        group.location?.let {
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                Icons.Default.Place,
-                                contentDescription = null,
-                                tint = TextGray.copy(alpha = 0.6f),
-                                modifier = Modifier.size(12.dp)
-                            )
-                            Text(
-                                text = it,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextGray,
-                                fontSize = 12.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = sourceColor.copy(alpha = 0.15f)
-                ) {
-                    Text(
-                        text = "${photos.size}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = sourceColor,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // C-1 修复：EventPhotoGrid 替换为统一的 PhotoGridLayout
-            // 死代码清理：原 EventPhotoGrid 的 "+N" 遮罩因 take(4) 永不触发，统一组件在 photos.size <= 4 时自然无遮罩
-            PhotoGridLayout(
-                photos = photos.take(4),
-                onPhotoClick = onPhotoClick,
-                isTabletLayout = isTabletLayout,
-                heights = PhotoGridHeights.event(isTabletLayout),
-                overflowTextSize = 14.sp
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = sourceColor.copy(alpha = 0.15f)
+        ) {
+            Text(
+                text = "${photos.size}",
+                style = MaterialTheme.typography.labelMedium,
+                color = sourceColor,
+                fontWeight = FontWeight.Bold,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
             )
+        }
+    }
+}
 
-            if (photos.size > 4) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(SignalPurple.copy(alpha = AnimationTokens.Alpha.faint))
-                        .clickable { onPhotoClick(4) }
-                        .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "查看全部 ${photos.size} 张",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = SignalPurple,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 13.sp
-                    )
-                }
-            }
+// 照片网格与"查看全部"入口
+@Composable
+private fun EventPhotoGridSection(
+    photos: List<AlbumPhoto>,
+    onPhotoClick: (Int) -> Unit,
+    isTabletLayout: Boolean
+) {
+    // 使用统一的 PhotoGridLayout（take(4) 后 photos.size <= 4，自然无 "+N" 遮罩）
+    PhotoGridLayout(
+        photos = photos.take(4),
+        onPhotoClick = onPhotoClick,
+        isTabletLayout = isTabletLayout,
+        heights = PhotoGridHeights.event(isTabletLayout),
+        overflowTextSize = 14.sp
+    )
 
-            if (group.contacts.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    group.contacts.forEach { (avatar, name) ->
-                        if (name != null) {
-                            ContactAvatar(
-                                avatar = avatar,
-                                name = name,
-                                size = 18.dp
-                            )
-                            Text(
-                                text = name,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextGray,
-                                fontSize = 12.sp
-                            )
-                        }
-                    }
-                }
+    if (photos.size > 4) {
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp))
+                .background(SignalPurple.copy(alpha = AnimationTokens.Alpha.faint))
+                .clickable { onPhotoClick(4) }
+                .padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "查看全部 ${photos.size} 张",
+                style = MaterialTheme.typography.bodySmall,
+                color = SignalPurple,
+                fontWeight = FontWeight.Medium,
+                fontSize = 13.sp
+            )
+        }
+    }
+}
+
+// 关联联系人头像与名称
+@Composable
+private fun EventPhotoContactsRow(contacts: List<Pair<String?, String?>>) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        contacts.forEach { (avatar, name) ->
+            if (name != null) {
+                ContactAvatar(
+                    avatar = avatar,
+                    name = name,
+                    size = 18.dp
+                )
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextGray,
+                    fontSize = 12.sp
+                )
             }
         }
     }

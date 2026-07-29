@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.IntimacyTier
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.theme.*
 import java.util.Locale
 
@@ -34,11 +35,15 @@ internal fun TerminalStatsPanel(
     val totalContacts = contacts.size
     val totalCircles = circles.size
     val avgIntimacy = if (contacts.isEmpty()) 0 else contacts.map { it.intimacyScore }.average().toInt()
-    val urCount = contacts.count { IntimacyTier.of(it.intimacyScore) == IntimacyTier.FAMILY }
-    val ssrCount = contacts.count { IntimacyTier.of(it.intimacyScore) == IntimacyTier.CLOSE }
-    val srCount = contacts.count { IntimacyTier.of(it.intimacyScore) == IntimacyTier.FRIEND }
-    val rCount = contacts.count { IntimacyTier.of(it.intimacyScore) == IntimacyTier.ACQUAINTANCE }
-    val nCount = contacts.count { IntimacyTier.of(it.intimacyScore) == IntimacyTier.NEW }
+    val tierCounts = remember(contacts) {
+        TierCounts(
+            ur = contacts.count { IntimacyTier.of(it.intimacyScore) == IntimacyTier.FAMILY },
+            ssr = contacts.count { IntimacyTier.of(it.intimacyScore) == IntimacyTier.CLOSE },
+            sr = contacts.count { IntimacyTier.of(it.intimacyScore) == IntimacyTier.FRIEND },
+            r = contacts.count { IntimacyTier.of(it.intimacyScore) == IntimacyTier.ACQUAINTANCE },
+            n = contacts.count { IntimacyTier.of(it.intimacyScore) == IntimacyTier.NEW }
+        )
+    }
     val highIntimacy = contacts.count { it.intimacyScore >= 70 }
 
     val panelColor = SignalPurple
@@ -60,170 +65,203 @@ internal fun TerminalStatsPanel(
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(12.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            "[SYS_STAT]",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 9.sp,
-                            color = panelColor.copy(alpha = 0.6f),
-                            fontWeight = FontWeight.Bold
-                        )
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(2.dp)
-                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f))
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(panelColor.copy(alpha = statusAlpha))
-                        )
-                        Spacer(Modifier.width(2.dp))
-                        Text(
-                            "RUN",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 9.sp,
-                            color = panelColor
-                        )
-                    }
+                    TerminalStatsHeaderRow(panelColor, statusAlpha)
 
                     Spacer(Modifier.height(10.dp))
 
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(120.dp)
-                            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(2.dp))
-                            .border(1.dp, panelColor.copy(alpha = 0.3f), RoundedCornerShape(2.dp))
-                            .padding(horizontal = 10.dp, vertical = 8.dp)
-                    ) {
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            val width = size.width
-                            val height = size.height
-                            val labelAreaHeight = 18f
-                            val chartHeight = height - labelAreaHeight
-
-                            val gridColor = panelColor.copy(alpha = 0.06f)
-                            for (i in 0..4) {
-                                val y = (chartHeight / 4) * i
-                                drawLine(gridColor, Offset(0f, y), Offset(width, y), 0.5f)
-                            }
-                            for (i in 0..10) {
-                                val x = (width / 10) * i
-                                drawLine(gridColor, Offset(x, 0f), Offset(x, chartHeight), 0.5f)
-                            }
-
-                            val dataPoints = listOf(
-                                nCount.toFloat(),
-                                rCount.toFloat(),
-                                srCount.toFloat(),
-                                ssrCount.toFloat(),
-                                urCount.toFloat()
-                            )
-                            val maxValue = dataPoints.maxOrNull()?.coerceAtLeast(1f) ?: 1f
-                            val stepX = width / (dataPoints.size - 1).coerceAtLeast(1)
-
-                            val points = dataPoints.mapIndexed { index, value ->
-                                Offset(
-                                    x = index * stepX.toFloat(),
-                                    y = chartHeight - (value / maxValue) * chartHeight * 0.85f - 4f
-                                )
-                            }
-
-                            if (points.size >= 2) {
-                                val linePath = androidx.compose.ui.graphics.Path().apply {
-                                    moveTo(points.first().x, points.first().y)
-                                    for (i in 1 until points.size) {
-                                        val prev = points[i - 1]
-                                        val curr = points[i]
-                                        val cx1 = prev.x + (curr.x - prev.x) * 0.5f
-                                        val cx2 = prev.x + (curr.x - prev.x) * 0.5f
-                                        cubicTo(cx1, prev.y, cx2, curr.y, curr.x, curr.y)
-                                    }
-                                }
-                                drawPath(
-                                    path = linePath,
-                                    color = panelColor,
-                                    style = Stroke(width = 1.5f)
-                                )
-                            }
-
-                            points.forEach { point ->
-                                drawCircle(panelColor, radius = 3f, center = point)
-                            }
-
-                            val labels = listOf("N", "R", "SR", "SSR", "UR")
-                            labels.forEachIndexed { index, label ->
-                                val x = index * stepX.toFloat()
-                                drawContext.canvas.nativeCanvas.drawText(
-                                    label,
-                                    x,
-                                    height - 2f,
-                                    android.graphics.Paint().apply {
-                                        color = android.graphics.Color.parseColor("#64748B")
-                                        textSize = 20f
-                                        textAlign = android.graphics.Paint.Align.CENTER
-                                        typeface = android.graphics.Typeface.MONOSPACE
-                                    }
-                                )
-                            }
-                        }
-                    }
-
-                    StatsPanelCornerBrackets(panelColor.copy(alpha = 0.4f))
+                    TerminalStatsChart(tierCounts, panelColor)
                 }
+
+                StatsPanelCornerBrackets(panelColor.copy(alpha = 0.4f))
             }
         }
 
         Spacer(Modifier.height(10.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            TerminalStatCard(
-                index = "01",
-                label = "总联系人",
-                value = String.format(Locale.US, "%03d", totalContacts),
-                accentColor = SignalPurple,
-                modifier = Modifier.weight(1f)
-            )
-            TerminalStatCard(
-                index = "02",
-                label = "平均亲密度",
-                value = String.format(Locale.US, "%02d%%", avgIntimacy),
-                accentColor = SignalGreen,
-                modifier = Modifier.weight(1f)
-            )
-        }
+        TerminalStatsCards(
+            totalContacts = totalContacts,
+            avgIntimacy = avgIntimacy,
+            totalCircles = totalCircles,
+            highIntimacy = highIntimacy
+        )
+    }
+}
 
-        Spacer(Modifier.height(8.dp))
+private data class TierCounts(
+    val n: Int,
+    val r: Int,
+    val sr: Int,
+    val ssr: Int,
+    val ur: Int
+)
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            TerminalStatCard(
-                index = "03",
-                label = "圈子数量",
-                value = String.format(Locale.US, "%02d", totalCircles),
-                accentColor = SignalGold,
-                modifier = Modifier.weight(1f)
-            )
-            TerminalStatCard(
-                index = "04",
-                label = "高亲密度",
-                value = String.format(Locale.US, "%02d", highIntimacy),
-                accentColor = LocalIntimacyColors.current.family,
-                modifier = Modifier.weight(1f)
-            )
+@Composable
+private fun TerminalStatsHeaderRow(panelColor: Color, statusAlpha: Float) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            "[SYS_STAT]",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 9.sp,
+            color = panelColor.copy(alpha = 0.6f),
+            fontWeight = FontWeight.Bold
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(2.dp)
+                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f))
+        )
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(panelColor.copy(alpha = statusAlpha))
+        )
+        Spacer(Modifier.width(2.dp))
+        Text(
+            "RUN",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 9.sp,
+            color = panelColor
+        )
+    }
+}
+
+@Composable
+private fun TerminalStatsChart(tierCounts: TierCounts, panelColor: Color) {
+    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
+    val labelPaint = remember(labelColor) {
+        android.graphics.Paint().apply {
+            color = labelColor
+            textSize = 20f
+            textAlign = android.graphics.Paint.Align.CENTER
+            typeface = android.graphics.Typeface.MONOSPACE
         }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(120.dp)
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(2.dp))
+            .border(1.dp, panelColor.copy(alpha = 0.3f), RoundedCornerShape(2.dp))
+            .padding(horizontal = 10.dp, vertical = 8.dp)
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val width = size.width
+            val height = size.height
+            val labelAreaHeight = 18f
+            val chartHeight = height - labelAreaHeight
+
+            val gridColor = panelColor.copy(alpha = 0.06f)
+            for (i in 0..4) {
+                val y = (chartHeight / 4) * i
+                drawLine(gridColor, Offset(0f, y), Offset(width, y), 0.5f)
+            }
+            for (i in 0..10) {
+                val x = (width / 10) * i
+                drawLine(gridColor, Offset(x, 0f), Offset(x, chartHeight), 0.5f)
+            }
+
+            val dataPoints = listOf(
+                tierCounts.n.toFloat(),
+                tierCounts.r.toFloat(),
+                tierCounts.sr.toFloat(),
+                tierCounts.ssr.toFloat(),
+                tierCounts.ur.toFloat()
+            )
+            val maxValue = dataPoints.maxOrNull()?.coerceAtLeast(1f) ?: 1f
+            val stepX = width / (dataPoints.size - 1).coerceAtLeast(1)
+
+            val points = dataPoints.mapIndexed { index, value ->
+                Offset(
+                    x = index * stepX.toFloat(),
+                    y = chartHeight - (value / maxValue) * chartHeight * 0.85f - 4f
+                )
+            }
+
+            if (points.size >= 2) {
+                val linePath = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(points.first().x, points.first().y)
+                    for (i in 1 until points.size) {
+                        val prev = points[i - 1]
+                        val curr = points[i]
+                        val cx1 = prev.x + (curr.x - prev.x) * 0.5f
+                        val cx2 = prev.x + (curr.x - prev.x) * 0.5f
+                        cubicTo(cx1, prev.y, cx2, curr.y, curr.x, curr.y)
+                    }
+                }
+                drawPath(
+                    path = linePath,
+                    color = panelColor,
+                    style = Stroke(width = 1.5f)
+                )
+            }
+
+            points.forEach { point ->
+                drawCircle(panelColor, radius = 3f, center = point)
+            }
+
+            val labels = listOf("N", "R", "SR", "SSR", "UR")
+            labels.forEachIndexed { index, label ->
+                val x = index * stepX.toFloat()
+                drawContext.canvas.nativeCanvas.drawText(label, x, height - 2f, labelPaint)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TerminalStatsCards(
+    totalContacts: Int,
+    avgIntimacy: Int,
+    totalCircles: Int,
+    highIntimacy: Int
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        TerminalStatCard(
+            index = "01",
+            label = AppStrings.Circle.Stats.TOTAL_CONTACTS,
+            value = String.format(Locale.US, "%03d", totalContacts),
+            accentColor = SignalPurple,
+            modifier = Modifier.weight(1f)
+        )
+        TerminalStatCard(
+            index = "02",
+            label = AppStrings.Circle.Stats.AVG_INTIMACY,
+            value = String.format(Locale.US, "%02d%%", avgIntimacy),
+            accentColor = SignalGreen,
+            modifier = Modifier.weight(1f)
+        )
+    }
+
+    Spacer(Modifier.height(8.dp))
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        TerminalStatCard(
+            index = "03",
+            label = AppStrings.Circle.Stats.CIRCLE_COUNT,
+            value = String.format(Locale.US, "%02d", totalCircles),
+            accentColor = SignalGold,
+            modifier = Modifier.weight(1f)
+        )
+        TerminalStatCard(
+            index = "04",
+            label = AppStrings.Circle.Stats.HIGH_INTIMACY,
+            value = String.format(Locale.US, "%02d", highIntimacy),
+            accentColor = LocalIntimacyColors.current.family,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
@@ -252,56 +290,56 @@ private fun TerminalStatCard(
                     .fillMaxWidth()
                     .padding(10.dp)
             ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "[STAT_$index]",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 8.sp,
+                        color = TerminalTextMuted,
+                        fontWeight = FontWeight.Bold
+                    )
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
+                        Box(
+                            modifier = Modifier
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .background(accentColor.copy(alpha = statusAlpha))
+                        )
                         Text(
-                            "[STAT_$index]",
+                            "OK",
                             fontFamily = FontFamily.Monospace,
                             fontSize = 8.sp,
-                            color = TerminalTextMuted,
-                            fontWeight = FontWeight.Bold
+                            color = accentColor
                         )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(5.dp)
-                                    .clip(CircleShape)
-                                    .background(accentColor.copy(alpha = statusAlpha))
-                            )
-                            Text(
-                                "OK",
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 8.sp,
-                                color = accentColor
-                            )
-                        }
                     }
-
-                    Spacer(Modifier.height(6.dp))
-
-                    Text(
-                        label,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 9.sp,
-                        color = TerminalTextDim
-                    )
-
-                    Spacer(Modifier.height(2.dp))
-
-                    Text(
-                        value,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = accentColor
-                    )
                 }
+
+                Spacer(Modifier.height(6.dp))
+
+                Text(
+                    label,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 9.sp,
+                    color = TerminalTextDim
+                )
+
+                Spacer(Modifier.height(2.dp))
+
+                Text(
+                    value,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = accentColor
+                )
+            }
 
             MiniCardCornerBrackets(accentColor.copy(alpha = 0.4f))
         }

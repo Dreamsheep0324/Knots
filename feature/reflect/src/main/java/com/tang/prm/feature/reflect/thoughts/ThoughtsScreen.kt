@@ -1,4 +1,4 @@
-﻿@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.tang.prm.feature.reflect.thoughts
 
@@ -27,14 +27,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,9 +48,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.ThoughtType
 import com.tang.prm.ui.components.EmptyState
 import com.tang.prm.ui.components.IconGradientSectionHeader
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalAmber
 
 @Composable
@@ -56,12 +62,15 @@ fun ThoughtsScreen(
     viewModel: ThoughtsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var detailThoughtId by remember { mutableStateOf<Long?>(null) }
-    val detailThought = detailThoughtId?.let { id -> uiState.data.filteredThoughts.find { it.id == id } }
-    // U-2 修复：删除前确认，避免误删不可恢复
-    var pendingDeleteId by remember { mutableStateOf<Long?>(null) }
+    var detailThoughtId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val detailThought = detailThoughtId?.let { id -> uiState.data.allThoughtsMap[id] }
+    // 删除前确认，避免误删不可恢复
+    var pendingDeleteId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    CollectThoughtsEvents(viewModel = viewModel, snackbarHostState = snackbarHostState)
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -100,9 +109,9 @@ fun ThoughtsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .then(if (isTabletLayout) Modifier.padding(horizontal = 48.dp) else Modifier)
+                .then(if (isTabletLayout) Modifier.padding(horizontal = Dimens.tabletContentHorizontalPadding) else Modifier)
         ) {
-            ThoughtLevelBanner(uiState = uiState)
+            ThoughtLevelBanner(gamification = uiState.gamification)
 
             if (uiState.data.contactThoughts.isNotEmpty()) {
                 IconGradientSectionHeader(
@@ -155,10 +164,11 @@ fun ThoughtsScreen(
                     )
                 ) {
                     items(uiState.data.filteredThoughts, key = { it.id }) { thought ->
+                        val contact = uiState.data.contactMap[thought.contactId]
                         ThoughtFeedCard(
                             thought = thought,
-                            contactName = viewModel.getContactName(thought.contactId),
-                            contactAvatar = viewModel.getContactAvatar(thought.contactId),
+                            contactName = contact?.name,
+                            contactAvatar = contact?.avatar,
                             isFavorite = thought.id in uiState.data.favoriteIds,
                             exp = viewModel.thoughtExp(thought),
                             onToggleTodo = { viewModel.toggleTodoDone(thought) },
@@ -174,10 +184,11 @@ fun ThoughtsScreen(
     }
 
     detailThought?.let { thought ->
+        val contact = uiState.data.contactMap[thought.contactId]
         ThoughtDetailDialog(
             thought = thought,
-            contactName = viewModel.getContactName(thought.contactId),
-            contactAvatar = viewModel.getContactAvatar(thought.contactId),
+            contactName = contact?.name,
+            contactAvatar = contact?.avatar,
             isFavorite = thought.id in uiState.data.favoriteIds,
             onDismiss = { detailThoughtId = null },
             onToggleFavorite = { viewModel.toggleFavorite(thought.id, thought.content) },
@@ -213,26 +224,47 @@ fun ThoughtsScreen(
         )
     }
 
-    // U-2 修复：删除确认对话框
+    // 删除确认对话框
     pendingDeleteId?.let { deleteId ->
         AlertDialog(
             onDismissRequest = { pendingDeleteId = null },
-            title = { Text("删除想法") },
-            text = { Text("确定要删除这个想法吗？此操作不可恢复。") },
+            title = { Text(AppStrings.Reflect.Thoughts.DELETE_TITLE) },
+            text = { Text(AppStrings.Reflect.Thoughts.DELETE_CONFIRM) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteThought(deleteId)
                     pendingDeleteId = null
                 }) {
-                    Text("删除", color = MaterialTheme.colorScheme.error)
+                    Text(AppStrings.Reflect.Common.DELETE, color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingDeleteId = null }) {
-                    Text("取消")
+                    Text(AppStrings.Reflect.Common.CANCEL)
                 }
             }
         )
+    }
+}
+
+/** 将 [ThoughtsEvent] 映射为 Snackbar 文案，成功事件返回 null（无需提示）。 */
+private fun ThoughtsEvent.toSnackbarMessage(): String? = when (this) {
+    ThoughtsEvent.SaveFailed -> AppStrings.Reflect.Thoughts.SAVE_FAILED
+    ThoughtsEvent.DeleteFailed -> AppStrings.Reflect.Thoughts.DELETE_FAILED
+    ThoughtsEvent.FavoriteToggleFailed -> AppStrings.Reflect.Thoughts.FAVORITE_TOGGLE_FAILED
+    ThoughtsEvent.Saved, ThoughtsEvent.Deleted -> null
+}
+
+/** 订阅 [ThoughtsViewModel.events] 并在失败事件时显示 Snackbar。 */
+@Composable
+private fun CollectThoughtsEvents(
+    viewModel: ThoughtsViewModel,
+    snackbarHostState: SnackbarHostState
+) {
+    LaunchedEffect(Unit) {
+        viewModel.events.collect { event ->
+            event.toSnackbarMessage()?.let { snackbarHostState.showSnackbar(it) }
+        }
     }
 }
 

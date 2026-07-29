@@ -19,6 +19,15 @@ dependencies {
     implementation(project(":core:ui"))
 
     implementation(libs.coil.compose)
+
+    // androidTest（D-2：HomeScreenTest 从 :app 迁移至 :feature:home）
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.test.ext.junit)
+    androidTestImplementation(libs.test.runner)
+    androidTestImplementation(libs.truth)
+    androidTestImplementation(libs.mockk.android)
+    androidTestImplementation(libs.navigation.compose)
 }
 
 tasks.withType<Test> {

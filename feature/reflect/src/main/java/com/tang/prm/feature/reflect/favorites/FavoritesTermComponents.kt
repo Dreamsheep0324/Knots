@@ -1,4 +1,4 @@
-﻿package com.tang.prm.feature.reflect.favorites
+package com.tang.prm.feature.reflect.favorites
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.Favorite
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.animation.primitives.rememberBreathingPulse
@@ -222,10 +223,30 @@ internal fun TermTableHeader() {
             .padding(horizontal = 12.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("类型", fontFamily = FontFamily.Monospace, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = TermMuted)
+        Text(
+            AppStrings.Reflect.Favorites.HEADER_TYPE,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+            color = TermMuted
+        )
         Spacer(modifier = Modifier.width(8.dp))
-        Text("名称", modifier = Modifier.weight(1f), fontFamily = FontFamily.Monospace, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = TermMuted)
-        Text("日期", modifier = Modifier.width(44.dp), fontFamily = FontFamily.Monospace, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = TermMuted)
+        Text(
+            AppStrings.Reflect.Favorites.HEADER_NAME,
+            modifier = Modifier.weight(1f),
+            fontFamily = FontFamily.Monospace,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+            color = TermMuted
+        )
+        Text(
+            AppStrings.Reflect.Favorites.HEADER_DATE,
+            modifier = Modifier.width(44.dp),
+            fontFamily = FontFamily.Monospace,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+            color = TermMuted
+        )
     }
     Box(
         modifier = Modifier

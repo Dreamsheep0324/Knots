@@ -1,4 +1,4 @@
-﻿package com.tang.prm.feature.reflect.favorites
+package com.tang.prm.feature.reflect.favorites
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,14 +22,14 @@ import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Favorite
 import com.tang.prm.domain.util.DateUtils
 
+/** 终端进度条总字符数 */
+private const val PROGRESS_BAR_CHARS = 20
+
 @Composable
 internal fun TabTreeContent(favorites: List<Favorite>) {
     TermPathBar(segments = listOf("~", "favorites", "stats"))
-
     TermCommentLine("# 磁盘使用 & 目录结构")
-
     TermPromptLine("du -h favorites/")
-
     TermThickSeparator()
 
     val typeGroups = remember(favorites) {
@@ -38,11 +38,23 @@ internal fun TabTreeContent(favorites: List<Favorite>) {
         }
     }
     val typeCounts = remember(typeGroups) { typeGroups.mapValues { it.value.size } }
-    val maxCount = typeCounts.values.maxOrNull() ?: 1
 
+    TreeBarChart(typeCounts = typeCounts)
+    TreeStatsRow(favorites = favorites, typeCounts = typeCounts)
+
+    TermThickSeparator()
+    TermPromptLine("tree favorites/")
+    TermSeparator()
+
+    TreeStructure(typeGroups = typeGroups, typeCounts = typeCounts)
+}
+
+@Composable
+private fun TreeBarChart(typeCounts: Map<FavoriteType, Int>) {
+    val maxCount = typeCounts.values.maxOrNull() ?: 1
     typeCounts.forEach { (type, count) ->
-        val filled = if (maxCount > 0) (count.toFloat() / maxCount * 20).toInt() else 0
-        val bar = "█".repeat(filled) + "░".repeat(20 - filled)
+        val filled = if (maxCount > 0) (count.toFloat() / maxCount * PROGRESS_BAR_CHARS).toInt() else 0
+        val bar = "█".repeat(filled) + "░".repeat(PROGRESS_BAR_CHARS - filled)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -80,7 +92,10 @@ internal fun TabTreeContent(favorites: List<Favorite>) {
             .height(1.dp)
             .background(TermDim)
     )
+}
 
+@Composable
+private fun TreeStatsRow(favorites: List<Favorite>, typeCounts: Map<FavoriteType, Int>) {
     val newestDate = remember(favorites) {
         favorites.maxByOrNull { it.createdAt }?.let {
             DateUtils.formatShortDate(it.createdAt)
@@ -101,13 +116,13 @@ internal fun TabTreeContent(favorites: List<Favorite>) {
         TermStatItem("newest=", newestDate)
         TermStatItem("active=", activeType)
     }
+}
 
-    TermThickSeparator()
-
-    TermPromptLine("tree favorites/")
-
-    TermSeparator()
-
+@Composable
+private fun TreeStructure(
+    typeGroups: Map<FavoriteType, List<Favorite>>,
+    typeCounts: Map<FavoriteType, Int>
+) {
     Column(modifier = Modifier.padding(horizontal = 12.dp)) {
         Text("favorites/", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermText)
 
@@ -133,7 +148,14 @@ internal fun TabTreeContent(favorites: List<Favorite>) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("$prefix$itemConnector", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermComment)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(fav.title, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermHighlight, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        fav.title,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp,
+                        color = TermHighlight,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
             if (count > 2) {

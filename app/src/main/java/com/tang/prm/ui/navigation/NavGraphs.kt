@@ -11,13 +11,23 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 
+/**
+ * 构建导航转场配置。
+ *
+ * Q-1 优化：原 4 个 lambda 中 enter==popEnter、exit==popExit 完全相同，
+ * 合并为 2 个（enter/exit），popEnter/popExit 在 NavHost 处直接复用 enter/exit。
+ */
 internal fun navTransitions(bottomRoutes: Set<String>): NavTransitions {
+    fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch() =
+        targetState.destination.route in bottomRoutes && initialState.destination.route in bottomRoutes
+
     return NavTransitions(
         enterTransition = {
-            if (targetState.destination.route in bottomRoutes && initialState.destination.route in bottomRoutes) {
+            if (isTabSwitch()) {
                 // Tab 间切换：纯 fade 过渡（无 scale，更轻盈），避免界面跳变
                 fadeIn(tween(300, easing = FastOutSlowInEasing))
             } else {
+                // 详情页跳转：fade + scale(0.96f)
                 fadeIn(tween(450, delayMillis = 50, easing = FastOutSlowInEasing)) +
                     scaleIn(
                         animationSpec = tween(450, delayMillis = 50, easing = FastOutSlowInEasing),
@@ -26,30 +36,7 @@ internal fun navTransitions(bottomRoutes: Set<String>): NavTransitions {
             }
         },
         exitTransition = {
-            if (targetState.destination.route in bottomRoutes && initialState.destination.route in bottomRoutes) {
-                // Tab 间切换：纯 fade 过渡
-                fadeOut(tween(200, easing = FastOutSlowInEasing))
-            } else {
-                fadeOut(tween(200)) +
-                    scaleOut(
-                        animationSpec = tween(200),
-                        targetScale = 0.96f
-                    )
-            }
-        },
-        popEnterTransition = {
-            if (targetState.destination.route in bottomRoutes && initialState.destination.route in bottomRoutes) {
-                fadeIn(tween(300, easing = FastOutSlowInEasing))
-            } else {
-                fadeIn(tween(450, delayMillis = 50, easing = FastOutSlowInEasing)) +
-                    scaleIn(
-                        animationSpec = tween(450, delayMillis = 50, easing = FastOutSlowInEasing),
-                        initialScale = 0.96f
-                    )
-            }
-        },
-        popExitTransition = {
-            if (targetState.destination.route in bottomRoutes && initialState.destination.route in bottomRoutes) {
+            if (isTabSwitch()) {
                 fadeOut(tween(200, easing = FastOutSlowInEasing))
             } else {
                 fadeOut(tween(200)) +
@@ -65,6 +52,4 @@ internal fun navTransitions(bottomRoutes: Set<String>): NavTransitions {
 internal data class NavTransitions(
     val enterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition,
     val exitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition,
-    val popEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition,
-    val popExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition
 )

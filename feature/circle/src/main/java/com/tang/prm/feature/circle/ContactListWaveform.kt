@@ -1,6 +1,7 @@
 package com.tang.prm.feature.circle
 
 import com.tang.prm.domain.constant.CircleConstants
+import com.tang.prm.domain.model.AppStrings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -28,18 +30,90 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.ui.animation.core.AnimationTokens
 
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.sin
 
+/** 2π，统一替代硬编码 3.14159f，跨文件复用 */
+internal const val TAU = 2f * PI.toFloat()
+
+/** 波形计算函数类型 */
+private typealias WaveformFunction = (t: Float, phase: Float) -> Float
+
+/** 波形策略表，替代 13 分支 when */
+private val WAVEFORMS: Map<String, WaveformFunction> = mapOf(
+    "sine" to { _, p -> sin(p) },
+    "cosine" to { _, p -> cos(p) },
+    "square" to { _, p -> if (sin(p) >= 0f) 0.9f else -0.9f },
+    "sawtooth" to { t, p ->
+        val x = ((t + p / TAU) % 1f + 1f) % 1f
+        2f * x - 1f
+    },
+    "triangle" to { t, p ->
+        val x = ((t + p / TAU) % 1f + 1f) % 1f
+        4f * abs(x - 0.5f) - 1f
+    },
+    "pulse" to { t, p ->
+        val x = ((t * 3f + p / TAU) % 1f + 1f) % 1f
+        if (x < 0.08f) 1f else 0f
+    },
+    "noise" to { _, p -> sin(p * 7.3f) * 0.4f + sin(p * 13.7f) * 0.35f + sin(p * 23.1f) * 0.25f },
+    "heartbeat" to { t, p ->
+        val x = ((t * 1.5f + p / TAU) % 1f + 1f) % 1f
+        when {
+            x < 0.06f -> sin(x / 0.06f * PI.toFloat()) * 0.25f
+            x < 0.12f -> -sin((x - 0.06f) / 0.06f * PI.toFloat()) * 0.15f
+            x < 0.28f -> sin((x - 0.12f) / 0.16f * PI.toFloat()) * 1f
+            x < 0.38f -> -sin((x - 0.28f) / 0.1f * PI.toFloat()) * 0.6f
+            x < 0.48f -> sin((x - 0.38f) / 0.1f * PI.toFloat()) * 0.3f
+            else -> 0f
+        }
+    },
+    "exponential" to { t, p ->
+        val x = ((t * 2f + p / TAU) % 1f + 1f) % 1f
+        2f * exp(-x * 4f) - 1f
+    },
+    "damped" to { t, p ->
+        sin(p * 2f) * exp(-((t * 2f + p / TAU) % 1f + 1f) % 1f * 3.5f)
+    },
+    "step" to { t, p ->
+        val x = ((t * 3f + p / TAU) % 1f + 1f) % 1f
+        when {
+            x < 0.25f -> -0.75f
+            x < 0.5f -> 0f
+            x < 0.75f -> 0.5f
+            else -> 1f
+        }
+    },
+    "compound" to { _, p -> sin(p) * 0.4f + sin(p * 2.5f) * 0.3f + cos(p * 0.5f) * 0.3f }
+)
+
+/** 次要波形映射表，替代 13 分支 when */
+private val SECONDARY_WAVEFORMS: Map<String, String> = mapOf(
+    "sine" to "cosine",
+    "cosine" to "sine",
+    "square" to "triangle",
+    "sawtooth" to "triangle",
+    "triangle" to "sawtooth",
+    "pulse" to "step",
+    "noise" to "damped",
+    "heartbeat" to "pulse",
+    "exponential" to "damped",
+    "damped" to "exponential",
+    "step" to "square",
+    "compound" to "noise"
+)
+
 @Composable
 internal fun TerminalWaveformMonitor(
     color: Color,
-    wavePhase: Float,
+    wavePhase: State<Float>,
     waveformType: String = "sine"
 ) {
-    val waveformLabel = CircleConstants.WaveformTypes.find { it.first == waveformType }?.second ?: "正弦波"
+    val waveformLabel = CircleConstants.WaveformTypes.find { it.first == waveformType }?.second
+        ?: AppStrings.Circle.Waveform.DEFAULT_LABEL
 
     Box(
         modifier = Modifier
@@ -84,7 +158,7 @@ internal fun TerminalWaveformMonitor(
             val path1 = Path()
             for (x in 0..width.toInt()) {
                 val t = x / width
-                val y = centerY + computeWaveform(waveformType, t * 3f, wavePhase) * (height * 0.32f)
+                val y = centerY + computeWaveform(waveformType, t * 3f, wavePhase.value) * (height * 0.32f)
                 if (x == 0) path1.moveTo(x.toFloat(), y)
                 else path1.lineTo(x.toFloat(), y)
             }
@@ -99,25 +173,11 @@ internal fun TerminalWaveformMonitor(
                 style = Stroke(width = 2f)
             )
 
-            val secondaryType = when (waveformType) {
-                "sine" -> "cosine"
-                "cosine" -> "sine"
-                "square" -> "triangle"
-                "sawtooth" -> "triangle"
-                "triangle" -> "sawtooth"
-                "pulse" -> "step"
-                "noise" -> "damped"
-                "heartbeat" -> "pulse"
-                "exponential" -> "damped"
-                "damped" -> "exponential"
-                "step" -> "square"
-                "compound" -> "noise"
-                else -> "cosine"
-            }
+            val secondaryType = SECONDARY_WAVEFORMS[waveformType] ?: "cosine"
             val path2 = Path()
             for (x in 0..width.toInt()) {
                 val t = x / width
-                val y = centerY + computeWaveform(secondaryType, t * 5f, wavePhase * 1.5f) * (height * 0.14f)
+                val y = centerY + computeWaveform(secondaryType, t * 5f, wavePhase.value * 1.5f) * (height * 0.14f)
                 if (x == 0) path2.moveTo(x.toFloat(), y)
                 else path2.lineTo(x.toFloat(), y)
             }
@@ -130,7 +190,7 @@ internal fun TerminalWaveformMonitor(
             val path3 = Path()
             for (x in 0..width.toInt()) {
                 val t = x / width
-                val y = centerY + computeWaveform("noise", t * 12f, wavePhase * 2f) * (height * 0.04f)
+                val y = centerY + computeWaveform("noise", t * 12f, wavePhase.value * 2f) * (height * 0.04f)
                 if (x == 0) path3.moveTo(x.toFloat(), y)
                 else path3.lineTo(x.toFloat(), y)
             }
@@ -140,7 +200,7 @@ internal fun TerminalWaveformMonitor(
                 style = Stroke(width = 0.8f)
             )
 
-            val scanX = ((wavePhase / (2 * 3.14159f)) % 1f) * width
+            val scanX = ((wavePhase.value / TAU) % 1f) * width
             drawLine(
                 color = color.copy(alpha = 0.25f),
                 start = Offset(scanX, 0f),
@@ -149,7 +209,7 @@ internal fun TerminalWaveformMonitor(
             )
 
             val peakX = width * 0.25f
-            val peakY = centerY + computeWaveform(waveformType, 0.25f * 3f, wavePhase) * (height * 0.32f)
+            val peakY = centerY + computeWaveform(waveformType, 0.25f * 3f, wavePhase.value) * (height * 0.32f)
             drawCircle(
                 color = color.copy(alpha = 0.15f),
                 radius = 6f,
@@ -204,59 +264,6 @@ internal fun TerminalSystemParam(
 }
 
 internal fun computeWaveform(type: String, t: Float, phase: Float): Float {
-    val p = t * 2f * 3.14159f + phase
-    return when (type) {
-        "sine" -> sin(p)
-        "cosine" -> cos(p)
-        "square" -> {
-            val x = sin(p)
-            if (x >= 0f) 0.9f else -0.9f
-        }
-        "sawtooth" -> {
-            val x = ((t + phase / (2f * 3.14159f)) % 1f + 1f) % 1f
-            2f * x - 1f
-        }
-        "triangle" -> {
-            val x = ((t + phase / (2f * 3.14159f)) % 1f + 1f) % 1f
-            4f * abs(x - 0.5f) - 1f
-        }
-        "pulse" -> {
-            val x = ((t * 3f + phase / (2f * 3.14159f)) % 1f + 1f) % 1f
-            if (x < 0.08f) 1f else 0f
-        }
-        "noise" -> {
-            sin(p * 7.3f) * 0.4f + sin(p * 13.7f) * 0.35f + sin(p * 23.1f) * 0.25f
-        }
-        "heartbeat" -> {
-            val x = ((t * 1.5f + phase / (2f * 3.14159f)) % 1f + 1f) % 1f
-            when {
-                x < 0.06f -> sin(x / 0.06f * 3.14159f) * 0.25f
-                x < 0.12f -> -sin((x - 0.06f) / 0.06f * 3.14159f) * 0.15f
-                x < 0.28f -> sin((x - 0.12f) / 0.16f * 3.14159f) * 1f
-                x < 0.38f -> -sin((x - 0.28f) / 0.1f * 3.14159f) * 0.6f
-                x < 0.48f -> sin((x - 0.38f) / 0.1f * 3.14159f) * 0.3f
-                else -> 0f
-            }
-        }
-        "exponential" -> {
-            val x = ((t * 2f + phase / (2f * 3.14159f)) % 1f + 1f) % 1f
-            2f * exp(-x * 4f) - 1f
-        }
-        "damped" -> {
-            sin(p * 2f) * exp(-((t * 2f + phase / (2f * 3.14159f)) % 1f + 1f) % 1f * 3.5f)
-        }
-        "step" -> {
-            val x = ((t * 3f + phase / (2f * 3.14159f)) % 1f + 1f) % 1f
-            when {
-                x < 0.25f -> -0.75f
-                x < 0.5f -> 0f
-                x < 0.75f -> 0.5f
-                else -> 1f
-            }
-        }
-        "compound" -> {
-            sin(p) * 0.4f + sin(p * 2.5f) * 0.3f + cos(p * 0.5f) * 0.3f
-        }
-        else -> sin(p)
-    }
+    val p = t * TAU + phase
+    return WAVEFORMS[type]?.invoke(t, p) ?: sin(p)
 }

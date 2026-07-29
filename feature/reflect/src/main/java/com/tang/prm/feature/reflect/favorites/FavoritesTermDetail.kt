@@ -42,30 +42,7 @@ internal fun TermDetailPanel(
     onClick: () -> Unit
 ) {
     if (favorite == null) {
-        Box(
-            modifier = modifier
-                .fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(vertical = 24.dp)
-            ) {
-                Text(
-                    "▸",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 20.sp,
-                    color = TermComment.copy(alpha = 0.4f)
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    "选择一项收藏查看详情",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    color = TermComment
-                )
-            }
-        }
+        TermDetailEmptyState(modifier)
         return
     }
 
@@ -95,93 +72,15 @@ internal fun TermDetailPanel(
             )
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                "▸ ",
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = TermText
-            )
-            Text(
-                favorite.title,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = TermText,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                "#${favorite.sourceId}",
-                fontFamily = FontFamily.Monospace,
-                fontSize = 8.sp,
-                color = TermDim
-            )
-        }
+        TermDetailHeader(favorite = favorite)
 
         Spacer(modifier = Modifier.height(5.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Box(
-                    modifier = Modifier
-                        .background(TermTagBg, RoundedCornerShape(2.dp))
-                        .padding(horizontal = 5.dp, vertical = 1.dp)
-                ) {
-                    Text(
-                        type.label,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 8.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                }
-                Text(type.source, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
-            }
-            Text(relativeTime, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
-        }
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text("date:", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermComment)
-            Text(fullDate, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermText)
-        }
+        TermDetailMeta(type = type, relativeTime = relativeTime, fullDate = fullDate)
 
         favorite.description?.let { desc ->
             Spacer(modifier = Modifier.height(4.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(0.5.dp)
-                    .background(TermTableBorder.copy(alpha = 0.3f))
-            )
-            Spacer(modifier = Modifier.height(3.dp))
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Text("↳ ", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermComment)
-                Text(
-                    desc,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 9.sp,
-                    color = TermHighlight,
-                    lineHeight = 13.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            TermDetailDescription(description = desc)
         }
 
         Spacer(modifier = Modifier.height(4.dp))
@@ -192,23 +91,158 @@ internal fun TermDetailPanel(
                 .background(TermTableBorder.copy(alpha = 0.3f))
         )
         Spacer(modifier = Modifier.height(3.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        TermDetailFooter(type = type)
+    }
+}
+
+// 空态：未选中收藏
+@Composable
+private fun TermDetailEmptyState(modifier: Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(vertical = 24.dp)
         ) {
             Text(
-                "→ 查看原始${type.label}",
+                "▸",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
-                color = TermMuted
+                fontSize = 20.sp,
+                color = TermComment.copy(alpha = 0.4f)
             )
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
-                type.code,
+                "选择一项收藏查看详情",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 8.sp,
+                fontSize = 10.sp,
                 color = TermComment
             )
         }
+    }
+}
+
+// 顶部类型标题与源 ID
+@Composable
+private fun TermDetailHeader(favorite: Favorite) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            "▸ ",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = TermText
+        )
+        Text(
+            favorite.title,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = TermText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            "#${favorite.sourceId}",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 8.sp,
+            color = TermDim
+        )
+    }
+}
+
+// 元数据：类型标签、来源、相对时间与完整日期
+@Composable
+private fun TermDetailMeta(
+    type: FavoriteType,
+    relativeTime: String,
+    fullDate: String
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Box(
+                modifier = Modifier
+                    .background(TermTagBg, RoundedCornerShape(2.dp))
+                    .padding(horizontal = 5.dp, vertical = 1.dp)
+            ) {
+                Text(
+                    type.label,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
+            Text(type.source, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
+        }
+        Text(relativeTime, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
+    }
+
+    Spacer(modifier = Modifier.height(4.dp))
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text("date:", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermComment)
+        Text(fullDate, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermText)
+    }
+}
+
+// 描述区域：分隔线 + 描述文本
+@Composable
+private fun TermDetailDescription(description: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(0.5.dp)
+            .background(TermTableBorder.copy(alpha = 0.3f))
+    )
+    Spacer(modifier = Modifier.height(3.dp))
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Text("↳ ", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermComment)
+        Text(
+            description,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 9.sp,
+            color = TermHighlight,
+            lineHeight = 13.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+// 底部跳转按钮：查看原始项
+@Composable
+private fun TermDetailFooter(type: FavoriteType) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            "→ 查看原始${type.label}",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 9.sp,
+            color = TermMuted
+        )
+        Text(
+            type.code,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 8.sp,
+            color = TermComment
+        )
     }
 }

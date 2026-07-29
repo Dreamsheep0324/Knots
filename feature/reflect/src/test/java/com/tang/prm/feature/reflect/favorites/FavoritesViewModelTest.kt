@@ -57,8 +57,8 @@ class FavoritesViewModelTest {
     fun init_loadsFavorites() = runTest {
         viewModel.uiState.test {
             val state = awaitItem()
-            assertThat(state.favorites).hasSize(3)
-            assertThat(state.isLoading).isFalse()
+            assertThat(state.data.favorites).hasSize(3)
+            assertThat(state.data.isLoading).isFalse()
         }
     }
 
@@ -68,8 +68,8 @@ class FavoritesViewModelTest {
 
         viewModel.uiState.test {
             val state = awaitItem()
-            assertThat(state.favorites).hasSize(1)
-            assertThat(state.favorites[0].sourceType).isEqualTo("EVENT")
+            assertThat(state.data.favorites).hasSize(1)
+            assertThat(state.data.favorites[0].sourceType).isEqualTo("EVENT")
         }
     }
 
@@ -79,7 +79,7 @@ class FavoritesViewModelTest {
 
         viewModel.uiState.test {
             val state = awaitItem()
-            assertThat(state.favorites).hasSize(3)
+            assertThat(state.data.favorites).hasSize(3)
         }
     }
 
@@ -91,7 +91,7 @@ class FavoritesViewModelTest {
 
         freshViewModel.uiState.test {
             val state = awaitItem()
-            assertThat(state.favorites).isEmpty()
+            assertThat(state.data.favorites).isEmpty()
         }
     }
 }

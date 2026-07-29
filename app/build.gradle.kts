@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     id("tang.android.application")
-    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.baselineprofile)
@@ -19,8 +18,8 @@ android {
 
     defaultConfig {
         applicationId = "com.tang.prm"
-        versionCode = 10605
-        versionName = "1.6.5"
+        versionCode = 10606
+        versionName = "1.6.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -120,7 +119,8 @@ dependencies {
     ksp(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)
 
-    // Kotlin Serialization（app 模块直接使用）
+    // Kotlin Serialization（Navigation Compose 类型安全 API 运行时依赖，:app 无 @Serializable 类，
+    // 序列化器由 :core:ui 的 serialization 插件生成，此处仅保留运行时依赖）
     implementation(libs.kotlinx.serialization.json)
 
     // Debug

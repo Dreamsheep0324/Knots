@@ -1,4 +1,4 @@
-﻿package com.tang.prm.feature.reflect.footprints
+package com.tang.prm.feature.reflect.footprints
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -101,7 +101,11 @@ internal fun YearTabChip(
                 text = "($count)",
                 fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
-                color = if (selected) Color.White.copy(alpha = AnimationTokens.Alpha.strong) else TextGray.copy(alpha = AnimationTokens.Alpha.visible)
+                color = if (selected) {
+                    Color.White.copy(alpha = AnimationTokens.Alpha.strong)
+                } else {
+                    TextGray.copy(alpha = AnimationTokens.Alpha.visible)
+                }
             )
         }
     }

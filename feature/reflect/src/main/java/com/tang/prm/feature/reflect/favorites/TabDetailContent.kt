@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,133 +37,172 @@ import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Favorite
 import com.tang.prm.domain.util.DateUtils
 
-@Composable
-internal fun TabDetailContent(
+/*
+ * 详情 Tab 内容（终端风格 cat favorites 视图）。
+ *
+ * 改为 [LazyListScope] 扩展，由调用方用 `LazyColumn { tabDetailItems(...) }` 承载，
+ * 避免大量收藏时一次性组合渲染。
+ */
+internal fun LazyListScope.tabDetailItems(
     favorites: List<Favorite>,
     viewModel: FavoritesViewModel,
     uiState: FavoritesUiState,
     onFavoriteClick: (Favorite) -> Unit
 ) {
-    TermPathBar(segments = listOf("~", "favorites", "all"))
-
-    TermFilterRow(
-        filters = viewModel.filterLabels,
-        selectedIndex = uiState.selectedFilter,
-        onFilterClick = { viewModel.setFilter(it) }
-    )
-
-    TermCommentLine("# 总计 ${favorites.size} 项收藏 · 逐项展开")
-
-    TermPromptLine("cat favorites/*")
-
-    TermThickSeparator()
-
-    favorites.forEachIndexed { index, favorite ->
-        val type = FavoriteType.fromCode(favorite.sourceType)
-        val relativeTime = getRelativeTime(favorite.createdAt)
-        val shortDate = DateUtils.formatMonthDayDotTime(favorite.createdAt)
-
-        val cardInteractionSource = remember { MutableInteractionSource() }
-        val cardPressed by cardInteractionSource.collectIsPressedAsState()
-        val cardScale by animateFloatAsState(
-            targetValue = if (cardPressed) 0.97f else 1f,
-            animationSpec = tween(100),
-            label = "cardScale"
+    item(key = "pathBar") { TermPathBar(segments = listOf("~", "favorites", "all")) }
+    item(key = "filterRow") {
+        TermFilterRow(
+            filters = viewModel.filterLabels,
+            selectedIndex = uiState.filter.selectedFilter,
+            onFilterClick = { viewModel.setFilter(it) }
         )
+    }
+    item(key = "comment") { TermCommentLine("# 总计 ${favorites.size} 项收藏 · 逐项展开") }
+    item(key = "prompt") { TermPromptLine("cat favorites/*") }
+    item(key = "thickSeparator") { TermThickSeparator() }
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 4.dp)
-                .scale(cardScale)
-                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
-                .border(BorderStroke(0.5.dp, TermDetailBorder), RoundedCornerShape(12.dp))
-                .clickable(
-                    interactionSource = cardInteractionSource,
-                    indication = null,
-                    onClick = { onFavoriteClick(favorite) }
-                )
-                .padding(horizontal = 14.dp, vertical = 12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(3.dp)
-                        .height(28.dp)
-                        .background(type.borderColor, RoundedCornerShape(1.dp))
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    favorite.title,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TermText,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Box(
-                    modifier = Modifier
-                        .background(TermTagBg, RoundedCornerShape(2.dp))
-                        .padding(horizontal = 5.dp, vertical = 1.dp)
-                ) {
-                    Text(
-                        type.label,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 7.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 11.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(shortDate, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
-                Text(type.source, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
-                Text(relativeTime, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
-            }
-
-            favorite.description?.let { desc ->
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 11.dp)
-                ) {
-                    Text(
-                        "↳ ",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 9.sp,
-                        color = TermComment
-                    )
-                    Text(
-                        desc,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 9.sp,
-                        color = TermComment,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-
+    itemsIndexed(favorites, key = { _, favorite -> favorite.id }) { index, favorite ->
+        FavoriteDetailCard(favorite = favorite, onClick = { onFavoriteClick(favorite) })
         if (index < favorites.size - 1) {
             TermSeparator()
         }
+    }
+}
+
+@Composable
+private fun FavoriteDetailCard(
+    favorite: Favorite,
+    onClick: () -> Unit
+) {
+    val type = FavoriteType.fromCode(favorite.sourceType)
+    val relativeTime = getRelativeTime(favorite.createdAt)
+    val shortDate = DateUtils.formatMonthDayDotTime(favorite.createdAt)
+
+    val cardInteractionSource = remember { MutableInteractionSource() }
+    val cardPressed by cardInteractionSource.collectIsPressedAsState()
+    val cardScale by animateFloatAsState(
+        targetValue = if (cardPressed) 0.97f else 1f,
+        animationSpec = tween(100),
+        label = "cardScale"
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .scale(cardScale)
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+            .border(BorderStroke(0.5.dp, TermDetailBorder), RoundedCornerShape(12.dp))
+            .clickable(
+                interactionSource = cardInteractionSource,
+                indication = null,
+                onClick = onClick
+            )
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        FavoriteCardTitleRow(favorite = favorite, type = type)
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        FavoriteCardMetaRow(
+            shortDate = shortDate,
+            source = type.source,
+            relativeTime = relativeTime
+        )
+
+        favorite.description?.let { desc ->
+            Spacer(modifier = Modifier.height(4.dp))
+            FavoriteCardDescription(description = desc)
+        }
+    }
+}
+
+// 标题行：类型色条 + 标题 + 类型标签
+@Composable
+private fun FavoriteCardTitleRow(
+    favorite: Favorite,
+    type: FavoriteType
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .height(28.dp)
+                .background(type.borderColor, RoundedCornerShape(1.dp))
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            favorite.title,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = TermText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Box(
+            modifier = Modifier
+                .background(TermTagBg, RoundedCornerShape(2.dp))
+                .padding(horizontal = 5.dp, vertical = 1.dp)
+        ) {
+            Text(
+                type.label,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 7.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+        }
+    }
+}
+
+// 元信息行：日期 + 来源 + 相对时间
+@Composable
+private fun FavoriteCardMetaRow(
+    shortDate: String,
+    source: String,
+    relativeTime: String
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(shortDate, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
+        Text(source, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
+        Text(relativeTime, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
+    }
+}
+
+// 描述行：箭头 + 描述文本（单行省略）
+@Composable
+private fun FavoriteCardDescription(description: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 11.dp)
+    ) {
+        Text(
+            "↳ ",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 9.sp,
+            color = TermComment
+        )
+        Text(
+            description,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 9.sp,
+            color = TermComment,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
     }
 }

@@ -63,19 +63,6 @@
 -keep class org.xmlpull.v1.** { *; }
 -keep class org.kxml2.** { *; }
 
-# ---- Gson ----
--keepattributes Signature
--keepattributes *Annotation*
--keep class com.google.gson.** { *; }
--keep class * implements com.google.gson.TypeAdapterFactory
--keep class * implements com.google.gson.JsonSerializer
--keep class * implements com.google.gson.JsonDeserializer
-# 保留使用 @SerializedName 的 DTO 类（Gson 反射字段名）
--keep class com.tang.prm.data.remote.** { *; }
--keepclassmembers class * {
-    @com.google.gson.annotations.SerializedName <fields>;
-}
-
 # ---- Coil ----
 -dontwarn coil.**
 -keep class coil.** { *; }

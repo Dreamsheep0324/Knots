@@ -1,5 +1,6 @@
 package com.tang.prm.feature.reflect.thoughts
 
+import android.database.sqlite.SQLiteException
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.tang.prm.domain.model.Contact
@@ -22,6 +23,7 @@ import io.mockk.junit5.MockKExtension
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -29,6 +31,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import java.io.IOException
 
 @ExtendWith(MockKExtension::class)
 class ThoughtsViewModelTest {
@@ -162,6 +165,132 @@ class ThoughtsViewModelTest {
         viewModel.uiState.test {
             val state = awaitItem()
             assertThat(state.data.selectedContactId).isNull()
+        }
+    }
+
+    // ====== PR2 #6 SearchStateManager 搜索测试 ======
+
+    @Test
+    fun onSearchQueryChange_filtersByContent() = runTest {
+        viewModel.uiState.test {
+            awaitItem() // initial state
+            viewModel.onSearchQueryChange("hello")
+            advanceTimeBy(300)
+            val state = awaitItem()
+            assertThat(state.data.filteredThoughts).hasSize(1)
+            assertThat(state.data.filteredThoughts[0].content).isEqualTo("Hello")
+        }
+    }
+
+    @Test
+    fun onSearchQueryChange_filtersByContactName() = runTest {
+        viewModel.uiState.test {
+            awaitItem() // initial state
+            viewModel.onSearchQueryChange("alice")
+            advanceTimeBy(300)
+            val state = awaitItem()
+            assertThat(state.data.filteredThoughts).hasSize(1)
+            assertThat(state.data.filteredThoughts[0].contactId).isEqualTo(1L)
+        }
+    }
+
+    @Test
+    fun onSearchQueryChange_emptyQuery_showsAllThoughts() = runTest {
+        viewModel.uiState.test {
+            awaitItem() // initial state
+            viewModel.onSearchQueryChange("hello")
+            advanceTimeBy(300)
+            awaitItem() // filtered state
+            viewModel.onSearchQueryChange("")
+            val state = awaitItem()
+            assertThat(state.data.filteredThoughts).hasSize(2)
+        }
+    }
+
+    // ====== P0 #1 错误路径测试 ======
+
+    @Test
+    fun insertThought_failure_emitsSaveFailed() = runTest {
+        coEvery { thoughtRepository.insertThought(any()) } throws IOException("disk full")
+
+        viewModel.events.test {
+            viewModel.insertThought("New thought", ThoughtType.PLAN)
+            val event = awaitItem()
+            assertThat(event).isEqualTo(ThoughtsEvent.SaveFailed)
+        }
+    }
+
+    @Test
+    fun insertThought_failure_keepsDialogOpen() = runTest {
+        coEvery { thoughtRepository.insertThought(any()) } throws SQLiteException("constraint")
+
+        viewModel.showAddDialog(ThoughtType.MURMUR)
+        viewModel.insertThought("content", ThoughtType.MURMUR)
+
+        viewModel.uiState.test {
+            val state = awaitItem()
+            assertThat(state.dialog.showDialog).isTrue()
+        }
+    }
+
+    @Test
+    fun deleteThought_failure_emitsDeleteFailed() = runTest {
+        coEvery { thoughtRepository.deleteThought(any()) } throws IOException("io error")
+
+        viewModel.events.test {
+            viewModel.deleteThought(1L)
+            val event = awaitItem()
+            assertThat(event).isEqualTo(ThoughtsEvent.DeleteFailed)
+        }
+    }
+
+    @Test
+    fun toggleFavorite_success_optimisticUpdate() = runTest {
+        coEvery { favoriteRepository.toggleFavorite(any(), any(), any(), any()) } returns true
+
+        viewModel.uiState.test {
+            awaitItem()
+            viewModel.toggleFavorite(1L, "Hello")
+            val state = awaitItem()
+            assertThat(state.data.favoriteIds).contains(1L)
+        }
+    }
+
+    @Test
+    fun toggleFavorite_failure_rollsBackAndEmitsEvent() = runTest {
+        coEvery { favoriteRepository.toggleFavorite(any(), any(), any(), any()) } throws IOException("io")
+
+        viewModel.events.test {
+            viewModel.toggleFavorite(1L, "Hello")
+            val event = awaitItem()
+            assertThat(event).isEqualTo(ThoughtsEvent.FavoriteToggleFailed)
+        }
+
+        viewModel.uiState.test {
+            val state = awaitItem()
+            assertThat(state.data.favoriteIds).doesNotContain(1L)
+        }
+    }
+
+    @Test
+    fun toggleTodoDone_failure_emitsSaveFailed() = runTest {
+        coEvery { thoughtRepository.updateThought(any()) } throws IOException("io")
+
+        viewModel.events.test {
+            viewModel.toggleTodoDone(testThought)
+            val event = awaitItem()
+            assertThat(event).isEqualTo(ThoughtsEvent.SaveFailed)
+        }
+    }
+
+    @Test
+    fun updateThought_failure_emitsSaveFailed() = runTest {
+        coEvery { thoughtRepository.updateThought(any()) } throws IOException("io")
+
+        viewModel.events.test {
+            viewModel.updateThought(testThought)
+            val event = awaitItem()
+            assertThat(event).isEqualTo(ThoughtsEvent.SaveFailed)
         }
     }
 

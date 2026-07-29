@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.ui.animation.core.AnimationTokens
@@ -79,55 +80,11 @@ internal fun TerminalCardBackV2(
             ) {
                 Spacer(Modifier.height(14.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "PERSONNEL FILE",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        color = rarityColor.copy(alpha = 0.7f),
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 3.sp
-                    )
-                    Box(
-                        modifier = Modifier
-                            .background(rarityColor.copy(alpha = 0.05f), RoundedCornerShape(2.dp))
-                            .border(1.dp, rarityColor.copy(alpha = 0.1f), RoundedCornerShape(2.dp))
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            "ID:${String.format(Locale.US, "%04d", contact.id)}",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 9.sp,
-                            color = TerminalTextMuted
-                        )
-                    }
-                }
+                TerminalCardBackHeader(contact, rarityColor)
 
                 Spacer(Modifier.height(6.dp))
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        contact.name,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        letterSpacing = 2.sp
-                    )
-                    Text(
-                        rarity.label,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = rarityColor
-                    )
-                }
+                TerminalCardBackNameRow(contact, rarity, rarityColor)
 
                 Spacer(Modifier.height(10.dp))
                 Box(
@@ -138,164 +95,259 @@ internal fun TerminalCardBackV2(
                 )
                 Spacer(Modifier.height(12.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    HoloDataCell(
-                        label = "RELATION",
-                        value = contact.relationship ?: "未知",
-                        valueColor = rarityColor,
-                        tintColor = rarityColor,
-                        labelColor = TerminalTextMuted,
-                        modifier = Modifier.weight(1f)
-                    )
-                    HoloDataCell(
-                        label = "PHONE",
-                        value = contact.phone ?: "—",
-                        valueColor = rarityColor,
-                        tintColor = rarityColor,
-                        labelColor = TerminalTextMuted,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Spacer(Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    HoloDataCell(
-                        label = "RARITY",
-                        value = "${rarity.label} ${"★".repeat(rarity.stars)}",
-                        valueColor = rarityColor,
-                        tintColor = rarityColor,
-                        labelColor = TerminalTextMuted,
-                        modifier = Modifier.weight(1f)
-                    )
-                    HoloDataCell(
-                        label = "STATUS",
-                        value = "● ONLINE",
-                        valueColor = SignalGreen,
-                        tintColor = rarityColor,
-                        labelColor = TerminalTextMuted,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                TerminalCardBackInfoCells(contact, rarity, rarityColor)
 
                 Spacer(Modifier.height(12.dp))
 
-                Text(
-                    "INTIMACY LEVEL",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 8.sp,
-                    color = TerminalTextMuted,
-                    letterSpacing = 2.sp
-                )
-                Spacer(Modifier.height(6.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(1.dp))
-                        .border(1.dp, rarityColor.copy(alpha = 0.06f), RoundedCornerShape(1.dp))
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .fillMaxWidth((contact.intimacyScore.toFloat() / 100f).coerceIn(0f, 1f))
-                            .background(
-                                Brush.horizontalGradient(listOf(rarityColor, rarityColor.copy(alpha = 0.4f))),
-                                RoundedCornerShape(1.dp)
-                            )
-                    )
-                }
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "${contact.intimacyScore}%",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
-                    color = rarityColor,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                TerminalCardBackIntimacyBar(contact, rarityColor)
 
                 Spacer(Modifier.height(12.dp))
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(rarityColor.copy(alpha = 0.02f), RoundedCornerShape(3.dp))
-                        .border(1.dp, rarityColor.copy(alpha = 0.06f), RoundedCornerShape(3.dp))
-                        .padding(10.dp)
-                ) {
-                    Column {
-                        Text(
-                            "PROFILE",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 8.sp,
-                            color = TerminalTextMuted,
-                            letterSpacing = 2.sp
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            contact.notes ?: "暂无备注信息",
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            lineHeight = 17.sp,
-                            maxLines = 4,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
+                TerminalCardBackProfile(contact, rarityColor)
 
                 Spacer(Modifier.weight(1f))
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(
-                        onClick = onContactClick,
-                        shape = RoundedCornerShape(3.dp),
-                        color = rarityColor.copy(alpha = AnimationTokens.Alpha.faint),
-                        border = BorderStroke(1.dp, rarityColor.copy(alpha = 0.25f))
-                    ) {
-                        Text(
-                            "查看档案",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = rarityColor,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                            letterSpacing = 1.sp
-                        )
-                    }
-                    Surface(
-                        onClick = onRemove,
-                        shape = RoundedCornerShape(3.dp),
-                        color = Color.Transparent,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                    ) {
-                        Text(
-                            "移除",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TerminalTextMuted,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                            letterSpacing = 1.sp
-                        )
-                    }
-                }
+                TerminalCardBackActions(rarityColor, onContactClick, onRemove)
             }
 
             HoloScanLine(scanLineOffset, rarityColor)
             HoloCornerMarks(rarityColor)
+        }
+    }
+}
+
+@Composable
+private fun TerminalCardBackHeader(
+    contact: Contact,
+    rarityColor: Color
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            "PERSONNEL FILE",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 10.sp,
+            color = rarityColor.copy(alpha = 0.7f),
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 3.sp
+        )
+        Box(
+            modifier = Modifier
+                .background(rarityColor.copy(alpha = 0.05f), RoundedCornerShape(2.dp))
+                .border(1.dp, rarityColor.copy(alpha = 0.1f), RoundedCornerShape(2.dp))
+                .padding(horizontal = 8.dp, vertical = 2.dp)
+        ) {
+            Text(
+                "ID:${String.format(Locale.US, "%04d", contact.id)}",
+                fontFamily = FontFamily.Monospace,
+                fontSize = 9.sp,
+                color = TerminalTextMuted
+            )
+        }
+    }
+}
+
+@Composable
+private fun TerminalCardBackNameRow(
+    contact: Contact,
+    rarity: IntimacyTier,
+    rarityColor: Color
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            contact.name,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            letterSpacing = 2.sp
+        )
+        Text(
+            rarity.label,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = rarityColor
+        )
+    }
+}
+
+@Composable
+private fun TerminalCardBackInfoCells(
+    contact: Contact,
+    rarity: IntimacyTier,
+    rarityColor: Color
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        HoloDataCell(
+            label = "RELATION",
+            value = contact.relationship ?: AppStrings.Circle.Card.UNKNOWN,
+            valueColor = rarityColor,
+            tintColor = rarityColor,
+            labelColor = TerminalTextMuted,
+            modifier = Modifier.weight(1f)
+        )
+        HoloDataCell(
+            label = "PHONE",
+            value = contact.phone ?: "—",
+            valueColor = rarityColor,
+            tintColor = rarityColor,
+            labelColor = TerminalTextMuted,
+            modifier = Modifier.weight(1f)
+        )
+    }
+
+    Spacer(Modifier.height(8.dp))
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        HoloDataCell(
+            label = "RARITY",
+            value = "${rarity.label} ${"★".repeat(rarity.stars)}",
+            valueColor = rarityColor,
+            tintColor = rarityColor,
+            labelColor = TerminalTextMuted,
+            modifier = Modifier.weight(1f)
+        )
+        HoloDataCell(
+            label = "STATUS",
+            value = "● ONLINE",
+            valueColor = SignalGreen,
+            tintColor = rarityColor,
+            labelColor = TerminalTextMuted,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun TerminalCardBackIntimacyBar(
+    contact: Contact,
+    rarityColor: Color
+) {
+    Text(
+        "INTIMACY LEVEL",
+        fontFamily = FontFamily.Monospace,
+        fontSize = 8.sp,
+        color = TerminalTextMuted,
+        letterSpacing = 2.sp
+    )
+    Spacer(Modifier.height(6.dp))
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(6.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(1.dp))
+            .border(1.dp, rarityColor.copy(alpha = 0.06f), RoundedCornerShape(1.dp))
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth((contact.intimacyScore.toFloat() / 100f).coerceIn(0f, 1f))
+                .background(
+                    Brush.horizontalGradient(listOf(rarityColor, rarityColor.copy(alpha = 0.4f))),
+                    RoundedCornerShape(1.dp)
+                )
+        )
+    }
+    Spacer(Modifier.height(4.dp))
+    Text(
+        "${contact.intimacyScore}%",
+        fontFamily = FontFamily.Monospace,
+        fontSize = 11.sp,
+        color = rarityColor,
+        textAlign = TextAlign.End,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+@Composable
+private fun TerminalCardBackProfile(
+    contact: Contact,
+    rarityColor: Color
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(rarityColor.copy(alpha = 0.02f), RoundedCornerShape(3.dp))
+            .border(1.dp, rarityColor.copy(alpha = 0.06f), RoundedCornerShape(3.dp))
+            .padding(10.dp)
+    ) {
+        Column {
+            Text(
+                "PROFILE",
+                fontFamily = FontFamily.Monospace,
+                fontSize = 8.sp,
+                color = TerminalTextMuted,
+                letterSpacing = 2.sp
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                contact.notes ?: AppStrings.Circle.Card.NO_NOTES,
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = 17.sp,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun TerminalCardBackActions(
+    rarityColor: Color,
+    onContactClick: () -> Unit,
+    onRemove: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 14.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(
+            onClick = onContactClick,
+            shape = RoundedCornerShape(3.dp),
+            color = rarityColor.copy(alpha = AnimationTokens.Alpha.faint),
+            border = BorderStroke(1.dp, rarityColor.copy(alpha = 0.25f))
+        ) {
+            Text(
+                AppStrings.Circle.Card.VIEW_PROFILE,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = rarityColor,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                letterSpacing = 1.sp
+            )
+        }
+        Surface(
+            onClick = onRemove,
+            shape = RoundedCornerShape(3.dp),
+            color = Color.Transparent,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        ) {
+            Text(
+                AppStrings.Circle.Card.REMOVE,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = TerminalTextMuted,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                letterSpacing = 1.sp
+            )
         }
     }
 }

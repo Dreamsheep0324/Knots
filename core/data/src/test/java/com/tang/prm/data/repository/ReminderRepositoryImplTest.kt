@@ -12,8 +12,6 @@ import io.mockk.impl.annotations.MockK
 import io.mockk.junit5.MockKExtension
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -49,33 +47,22 @@ class ReminderRepositoryImplTest {
     }
 
     @Test
-    fun observeActiveReminders_returnsMappedList() = runTest {
-        every { reminderDao.getActiveReminders() } returns flowOf(listOf(entity))
-        every { entity.toDomain() } returns domain
-
-        val result = repository.observeActiveReminders().first()
-
-        assertThat(result).hasSize(1)
-        assertThat(result[0].title).isEqualTo("Remind")
-    }
-
-    @Test
-    fun getRemindersByContact_returnsMappedList() = runTest {
-        every { reminderDao.getRemindersByContact(10L) } returns flowOf(listOf(entity))
-        every { entity.toDomain() } returns domain
-
-        val result = repository.getRemindersByContact(10L).first()
-
-        assertThat(result).hasSize(1)
-        assertThat(result[0].contactId).isNull()
-    }
-
-    @Test
     fun markReminderCompleted_callsDao() = runTest {
         coEvery { reminderDao.markReminderCompleted(1L) } returns Unit
 
         repository.markReminderCompleted(1L)
 
         coVerify { reminderDao.markReminderCompleted(1L) }
+    }
+
+    @Test
+    fun getActiveReminders_returnsMappedList() = runTest {
+        coEvery { reminderDao.getActiveRemindersSync(1000L) } returns listOf(entity)
+        every { entity.toDomain() } returns domain
+
+        val result = repository.getActiveReminders(currentTime = 1000L)
+
+        assertThat(result).hasSize(1)
+        assertThat(result[0].title).isEqualTo("Remind")
     }
 }

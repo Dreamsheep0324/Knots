@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -59,6 +60,7 @@ import com.tang.prm.feature.subscription.navigation.subscriptionGraph
 import com.tang.prm.ui.components.GlassBottomBar
 import com.tang.prm.ui.components.GlassSideBar
 import com.tang.prm.ui.theme.DialogDefaults
+import com.tang.prm.domain.model.AppStrings
 
 @Composable
 fun TangNavHost(
@@ -78,69 +80,10 @@ fun TangNavHost(
     val transitions = remember(bottomRoutes) { navTransitions(bottomRoutes) }
 
     val context = LocalContext.current
-    val uriHandler = LocalUriHandler.current
-    val updateState by updateViewModel.updateState.collectAsStateWithLifecycle()
-
     val configuration = LocalConfiguration.current
     val isTabletLayout = tabletModeEnabled && configuration.screenWidthDp >= 600
 
-    LaunchedEffect(Unit) {
-        val currentVersion = runCatching {
-            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            packageInfo.versionName ?: "1.0.0"
-        }.getOrDefault("1.0.0")
-
-        updateViewModel.checkForUpdate(currentVersion)
-    }
-
-    val hasUpdate = updateState as? UpdateCheckState.HasUpdate
-    if (hasUpdate != null) {
-        AlertDialog(
-            onDismissRequest = { updateViewModel.resetState() },
-            containerColor = DialogDefaults.containerColor,
-            icon = {
-                Icon(
-                    Icons.Outlined.SystemUpdateAlt,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp)
-                )
-            },
-            title = {
-                Text(
-                    "发现新版本",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
-                )
-            },
-            text = {
-                Text(
-                    "结绳 v${hasUpdate.update.latestVersion} 已发布，是否前往下载更新？",
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val url = hasUpdate.update.releaseUrl
-                    updateViewModel.resetState()
-                    try {
-                        uriHandler.openUri(url)
-                    } catch (e: Exception) {
-                        Log.w("TangNavHost", "打开更新链接失败: $url", e)
-                    }
-                }) {
-                    Text("立即更新", fontWeight = FontWeight.SemiBold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { updateViewModel.resetState() }) {
-                    Text("稍后再说")
-                }
-            }
-        )
-    }
+    UpdateCheckHost(context = context, updateViewModel = updateViewModel)
 
     val navigateTo: (Any) -> Unit = { routeObject ->
         navController.navigate(routeObject) {
@@ -173,70 +116,22 @@ fun TangNavHost(
             }
 
             Box(modifier = Modifier.weight(1f).fillMaxSize()) {
-                NavHost(
+                TangNavHostContent(
                     navController = navController,
-                    startDestination = HomeRoute,
-                    modifier = Modifier.fillMaxSize(),
-                    enterTransition = transitions.enterTransition,
-                    exitTransition = transitions.exitTransition,
-                    popEnterTransition = transitions.popEnterTransition,
-                    popExitTransition = transitions.popExitTransition
-                ) {
-                    homeGraph(
-                        navController = navController,
-                        isTabletLayout = isTabletLayout,
-                        // #1 修复：通过 Composable lambda 注入 GraphPreviewCard，
-                        // 解除 :feature:home 对 :feature:graph 的直接依赖
-                        forceGraphPreview = { onContactClick ->
-                            GraphPreviewCard(onContactClick = onContactClick)
-                        }
-                    )
-                    giftsGraph(navController)
-                    reflectGraph(navController, isTabletLayout)
-                    circleGraph(navController)
-                    divinationGraph(navController)
-                    subscriptionGraph(navController)
-                    peopleGraph(navController, { overlayVisible = it }, isTabletLayout)
-                    rememberGraph(navController, isTabletLayout)
-                    profileGraph(navController)
-                    eventsGraph(navController, isTabletLayout)
-                    chatGraph(navController, isTabletLayout)
-                    recipesGraph(navController)
-                    graphGraph(navController)
-                }
+                    transitions = transitions,
+                    isTabletLayout = isTabletLayout,
+                    onOverlayVisibleChange = { overlayVisible = it }
+                )
             }
         }
     } else {
         Box(modifier = Modifier.fillMaxSize()) {
-            NavHost(
+            TangNavHostContent(
                 navController = navController,
-                startDestination = HomeRoute,
-                modifier = Modifier.fillMaxSize(),
-                enterTransition = transitions.enterTransition,
-                exitTransition = transitions.exitTransition,
-                popEnterTransition = transitions.popEnterTransition,
-                popExitTransition = transitions.popExitTransition
-            ) {
-                homeGraph(
-                    navController = navController,
-                    isTabletLayout = isTabletLayout,
-                    forceGraphPreview = { onContactClick ->
-                        GraphPreviewCard(onContactClick = onContactClick)
-                    }
-                )
-                giftsGraph(navController)
-                reflectGraph(navController)
-                circleGraph(navController)
-                divinationGraph(navController)
-                subscriptionGraph(navController)
-                peopleGraph(navController, { overlayVisible = it })
-                rememberGraph(navController)
-                profileGraph(navController)
-                eventsGraph(navController)
-                chatGraph(navController)
-                recipesGraph(navController)
-                graphGraph(navController)
-            }
+                transitions = transitions,
+                isTabletLayout = isTabletLayout,
+                onOverlayVisibleChange = { overlayVisible = it }
+            )
 
             if (showBottomBar && !overlayVisible) {
                 GlassBottomBar(
@@ -248,4 +143,135 @@ fun TangNavHost(
             }
         }
     }
+}
+
+/**
+ * 更新检查宿主：启动时检查更新 + 弹出更新对话框。
+ *
+ * A-1 拆分：从 TangNavHost God Composable 中提取，职责单一化。
+ */
+@Composable
+private fun UpdateCheckHost(
+    context: android.content.Context,
+    updateViewModel: UpdateViewModel
+) {
+    val uriHandler = LocalUriHandler.current
+    val updateState by updateViewModel.updateState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        val currentVersion = runCatching {
+            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            packageInfo.versionName ?: "1.0.0"
+        }.getOrDefault("1.0.0")
+
+        updateViewModel.checkForUpdate(currentVersion)
+    }
+
+    val hasUpdate = updateState as? UpdateCheckState.HasUpdate ?: return
+
+    AlertDialog(
+        onDismissRequest = { updateViewModel.resetState() },
+        containerColor = DialogDefaults.containerColor,
+        icon = {
+            Icon(
+                Icons.Outlined.SystemUpdateAlt,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp)
+            )
+        },
+        title = {
+            Text(
+                AppStrings.App.UpdateDialog.TITLE,
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp
+            )
+        },
+        text = {
+            Text(
+                AppStrings.App.UpdateDialog.MESSAGE_TEMPLATE.format(hasUpdate.update.latestVersion),
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val url = hasUpdate.update.releaseUrl
+                updateViewModel.resetState()
+                try {
+                    uriHandler.openUri(url)
+                } catch (e: Exception) {
+                    Log.w("TangNavHost", "打开更新链接失败: $url", e)
+                }
+            }) {
+                Text(AppStrings.App.UpdateDialog.CONFIRM, fontWeight = FontWeight.SemiBold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { updateViewModel.resetState() }) {
+                Text(AppStrings.App.UpdateDialog.DISMISS)
+            }
+        }
+    )
+}
+
+/**
+ * NavHost 内容容器：统一 NavHost 配置 + 图谱注册。
+ *
+ * A-1 拆分 + Q-2 消除重复：平板/手机共用的 NavHost 配置和 13 个图谱注册
+ * 统一在此处，消除原 TangNavHost 中 ~30 行重复代码。
+ */
+@Composable
+private fun TangNavHostContent(
+    navController: NavHostController,
+    transitions: NavTransitions,
+    isTabletLayout: Boolean,
+    onOverlayVisibleChange: (Boolean) -> Unit
+) {
+    NavHost(
+        navController = navController,
+        startDestination = HomeRoute,
+        modifier = Modifier.fillMaxSize(),
+        enterTransition = transitions.enterTransition,
+        exitTransition = transitions.exitTransition,
+        popEnterTransition = transitions.enterTransition,
+        popExitTransition = transitions.exitTransition
+    ) {
+        tangGraphs(navController, isTabletLayout, onOverlayVisibleChange)
+    }
+}
+
+/**
+ * 统一注册所有 feature 图谱。
+ *
+ * Q-2 消除重复：原平板/手机各注册 13 个图谱（~30 行重复），
+ * 现统一在此处注册，isTabletLayout 参数决定平板/手机差异。
+ */
+private fun NavGraphBuilder.tangGraphs(
+    navController: NavHostController,
+    isTabletLayout: Boolean,
+    onOverlayVisibleChange: (Boolean) -> Unit
+) {
+    homeGraph(
+        navController = navController,
+        isTabletLayout = isTabletLayout,
+        // #1 修复：通过 Composable lambda 注入 GraphPreviewCard，
+        // 解除 :feature:home 对 :feature:graph 的直接依赖
+        forceGraphPreview = { onContactClick ->
+            GraphPreviewCard(onContactClick = onContactClick)
+        }
+    )
+    giftsGraph(navController)
+    reflectGraph(navController, isTabletLayout)
+    circleGraph(navController)
+    divinationGraph(navController)
+    subscriptionGraph(navController)
+    peopleGraph(navController, onOverlayVisibleChange, isTabletLayout)
+    rememberGraph(navController, isTabletLayout)
+    profileGraph(navController)
+    eventsGraph(navController, isTabletLayout)
+    chatGraph(navController, isTabletLayout)
+    recipesGraph(navController)
+    graphGraph(navController)
 }

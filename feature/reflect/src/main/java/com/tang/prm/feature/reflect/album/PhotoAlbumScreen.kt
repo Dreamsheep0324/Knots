@@ -10,6 +10,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,6 +23,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tang.prm.domain.model.AlbumPhoto
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.components.EmptyState
 import com.tang.prm.ui.theme.*
 
@@ -33,150 +35,59 @@ fun PhotoAlbumScreen(
     isTabletLayout: Boolean = false
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var viewMode by remember { mutableStateOf("daily") }
-    var selectedPhotoIndex by remember { mutableIntStateOf(-1) }
+    var viewMode by rememberSaveable { mutableStateOf("daily") }
+    var selectedPhotoIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var allPhotos by remember { mutableStateOf<List<AlbumPhoto>>(emptyList()) }
-    var showFilterDialog by remember { mutableStateOf(false) }
-    var initialPhotoHandled by remember { mutableStateOf(false) }
-
-    val groupedPhotos = remember(uiState.photos, viewMode) {
-        when (viewMode) {
-            "daily" -> groupPhotosByDate(uiState.photos)
-            "event" -> groupPhotosBySource(uiState.photos)
-            "grid" -> emptyList()
-            else -> groupPhotosByDate(uiState.photos)
-        }
-    }
+    var showFilterDialog by rememberSaveable { mutableStateOf(false) }
+    var initialPhotoHandled by rememberSaveable { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
 
     val isWaitingForPhoto = initialPhotoId != null && !initialPhotoHandled
+    val hasActiveFilter = uiState.filter.selectedContactId != null || uiState.filter.filterSourceType != null
+
+    CollectPhotoAlbumEvents(viewModel, snackbarHostState)
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(SignalSky)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            "往来相册",
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
-                    }
-                },
-                actions = {
-                    if (!isWaitingForPhoto) {
-                        IconButton(onClick = { showFilterDialog = true }) {
-                            Icon(Icons.Default.FilterList, contentDescription = "筛选")
-                        }
-                        if (uiState.selectedContactId != null || uiState.filterSourceType != null) {
-                            TextButton(onClick = { viewModel.clearFilters() }) {
-                                Text("清除")
-                            }
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+            PhotoAlbumTopBar(
+                isWaitingForPhoto = isWaitingForPhoto,
+                hasActiveFilter = hasActiveFilter,
+                onBack = { navController.popBackStack() },
+                onShowFilter = { showFilterDialog = true },
+                onClearFilters = { viewModel.clearFilters() }
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.surface
     ) { padding ->
-        if (isWaitingForPhoto && uiState.photos.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = SignalPurple)
-            }
-        } else if (uiState.isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = SignalPurple)
-            }
-        } else if (uiState.totalPhotoCount == 0) {
-            EmptyState(
+        when {
+            isWaitingForPhoto && uiState.data.photos.isEmpty() -> PhotoAlbumLoadingBox(padding)
+            uiState.data.isLoading -> PhotoAlbumLoadingBox(padding)
+            uiState.data.totalPhotoCount == 0 -> EmptyState(
                 icon = Icons.Default.PhotoLibrary,
-                title = "还没有照片",
-                description = "在事件、对话或礼物中添加照片后会自动显示在这里",
+                title = AppStrings.Reflect.Album.EMPTY_TITLE,
+                description = AppStrings.Reflect.Album.EMPTY_DESC,
                 modifier = Modifier.padding(padding)
             )
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .then(if (isTabletLayout) Modifier.padding(horizontal = 48.dp) else Modifier)
-            ) {
-                PhotoStatsSection(
-                    photoCount = uiState.totalPhotoCount,
-                    contactCount = uiState.totalContactCount,
-                    locationCount = uiState.totalLocationCount,
-                    isTabletLayout = isTabletLayout
-                )
-
-                FilterTabsSection(
-                    viewMode = viewMode,
-                    onViewModeChange = { viewMode = it }
-                )
-
-                if (uiState.photos.isEmpty()) {
-                    EmptyState(
-                        icon = Icons.Default.PhotoLibrary,
-                        title = "没有符合条件的照片"
-                    )
-                } else if (viewMode == "grid") {
-                    PhotoGridView(
-                        photos = uiState.photos,
-                        onPhotoClick = { index ->
-                            allPhotos = uiState.photos
-                            selectedPhotoIndex = index
-                        },
-                        isTabletLayout = isTabletLayout
-                    )
-                } else {
-                    when (viewMode) {
-                        "daily" -> DailyPhotoView(
-                            groups = groupedPhotos,
-                            onPhotoClick = { photos, index ->
-                                allPhotos = photos
-                                selectedPhotoIndex = index
-                            },
-                            isTabletLayout = isTabletLayout
-                        )
-                        "event" -> EventPhotoView(
-                            groups = groupedPhotos,
-                            onPhotoClick = { photos, index ->
-                                allPhotos = photos
-                                selectedPhotoIndex = index
-                            },
-                            isTabletLayout = isTabletLayout
-                        )
-                    }
+            else -> PhotoAlbumContent(
+                uiState = uiState,
+                viewMode = viewMode,
+                isTabletLayout = isTabletLayout,
+                padding = padding,
+                onViewModeChange = { viewMode = it },
+                onPhotoClick = { photos, index ->
+                    allPhotos = photos
+                    selectedPhotoIndex = index
                 }
-            }
+            )
         }
     }
 
-    LaunchedEffect(uiState.photos.isNotEmpty(), initialPhotoId) {
-        if (initialPhotoId != null && !initialPhotoHandled && uiState.photos.isNotEmpty()) {
-            val index = uiState.photos.indexOfFirst { it.stableId == initialPhotoId }
+    LaunchedEffect(uiState.data.photos.isNotEmpty(), initialPhotoId) {
+        if (initialPhotoId != null && !initialPhotoHandled && uiState.data.photos.isNotEmpty()) {
+            val index = uiState.data.photos.indexOfFirst { it.stableId == initialPhotoId }
             if (index >= 0) {
-                allPhotos = uiState.photos
+                allPhotos = uiState.data.photos
                 selectedPhotoIndex = index
             }
             initialPhotoHandled = true
@@ -185,35 +96,164 @@ fun PhotoAlbumScreen(
 
     if (showFilterDialog) {
         PhotoFilterDialog(
-            contacts = uiState.allContacts,
-            selectedContactId = uiState.selectedContactId,
-            filterSourceType = uiState.filterSourceType,
+            contacts = uiState.data.allContacts,
+            selectedContactId = uiState.filter.selectedContactId,
+            filterSourceType = uiState.filter.filterSourceType,
             onContactSelect = { viewModel.filterByContact(it) },
             onSourceTypeSelect = { viewModel.filterBySourceType(it) },
             onDismiss = { showFilterDialog = false }
         )
     }
 
-    if (selectedPhotoIndex >= 0) {
+    selectedPhotoIndex?.let { index ->
         SwipeablePhotoViewerDialog(
             photos = allPhotos,
-            initialIndex = selectedPhotoIndex,
-            onDismiss = { selectedPhotoIndex = -1 },
+            initialIndex = index,
+            onDismiss = { selectedPhotoIndex = null },
             onToggleFavorite = { photo -> viewModel.toggleFavorite(photo) },
-            favoritePhotoIds = uiState.favoritePhotoIds
+            favoritePhotoIds = uiState.data.favoritePhotoIds
         )
     }
 }
 
-data class PhotoGroup(
-    val groupType: String,
-    val groupKey: String,
-    val groupTitle: String,
-    val subtitle: String?,
-    val contactName: String?,
-    val contactAvatar: String?,
-    val contacts: List<Pair<String?, String?>>,
-    val date: Long,
-    val location: String?,
-    val photos: List<AlbumPhoto>
-)
+// 顶部栏：标题、返回、筛选与清除
+@Composable
+private fun PhotoAlbumTopBar(
+    isWaitingForPhoto: Boolean,
+    hasActiveFilter: Boolean,
+    onBack: () -> Unit,
+    onShowFilter: () -> Unit,
+    onClearFilters: () -> Unit
+) {
+    TopAppBar(
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(SignalSky)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    AppStrings.Reflect.Album.TITLE,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        },
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+            }
+        },
+        actions = {
+            if (!isWaitingForPhoto) {
+                IconButton(onClick = onShowFilter) {
+                    Icon(Icons.Default.FilterList, contentDescription = "筛选")
+                }
+                if (hasActiveFilter) {
+                    TextButton(onClick = onClearFilters) {
+                        Text(AppStrings.Reflect.Common.CLEAR)
+                    }
+                }
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+    )
+}
+
+// 加载态圆形指示器
+@Composable
+private fun PhotoAlbumLoadingBox(padding: PaddingValues) {
+    Box(
+        modifier = Modifier.fillMaxSize().padding(padding),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(color = SignalPurple)
+    }
+}
+
+// 主内容区：统计、过滤标签与照片视图
+@Composable
+private fun PhotoAlbumContent(
+    uiState: PhotoAlbumUiState,
+    viewMode: String,
+    isTabletLayout: Boolean,
+    padding: PaddingValues,
+    onViewModeChange: (String) -> Unit,
+    onPhotoClick: (List<AlbumPhoto>, Int) -> Unit
+) {
+    val groupedPhotos = remember(uiState.data.photos, viewMode) {
+        when (viewMode) {
+            "daily" -> groupPhotosByDate(uiState.data.photos)
+            "event" -> groupPhotosBySource(uiState.data.photos)
+            "grid" -> emptyList()
+            else -> groupPhotosByDate(uiState.data.photos)
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .background(MaterialTheme.colorScheme.surface)
+            .then(if (isTabletLayout) Modifier.padding(horizontal = Dimens.tabletContentHorizontalPadding) else Modifier)
+    ) {
+        PhotoStatsSection(
+            photoCount = uiState.data.totalPhotoCount,
+            contactCount = uiState.data.totalContactCount,
+            locationCount = uiState.data.totalLocationCount,
+            isTabletLayout = isTabletLayout
+        )
+
+        FilterTabsSection(
+            viewMode = viewMode,
+            onViewModeChange = onViewModeChange
+        )
+
+        if (uiState.data.photos.isEmpty()) {
+            EmptyState(
+                icon = Icons.Default.PhotoLibrary,
+                title = AppStrings.Reflect.Album.EMPTY_FILTERED
+            )
+        } else if (viewMode == "grid") {
+            PhotoGridView(
+                photos = uiState.data.photos,
+                onPhotoClick = { index -> onPhotoClick(uiState.data.photos, index) },
+                isTabletLayout = isTabletLayout
+            )
+        } else {
+            when (viewMode) {
+                "daily" -> DailyPhotoView(
+                    groups = groupedPhotos,
+                    onPhotoClick = onPhotoClick,
+                    isTabletLayout = isTabletLayout
+                )
+                "event" -> EventPhotoView(
+                    groups = groupedPhotos,
+                    onPhotoClick = onPhotoClick,
+                    isTabletLayout = isTabletLayout
+                )
+            }
+        }
+    }
+}
+
+/** 订阅 [PhotoAlbumViewModel.events] 并在失败事件时显示 Snackbar。 */
+@Composable
+private fun CollectPhotoAlbumEvents(
+    viewModel: PhotoAlbumViewModel,
+    snackbarHostState: SnackbarHostState
+) {
+    LaunchedEffect(Unit) {
+        viewModel.events.collect { event ->
+            when (event) {
+                PhotoAlbumEvent.FavoriteToggleFailed ->
+                    snackbarHostState.showSnackbar(AppStrings.Reflect.Album.FAVORITE_TOGGLE_FAILED)
+            }
+        }
+    }
+}

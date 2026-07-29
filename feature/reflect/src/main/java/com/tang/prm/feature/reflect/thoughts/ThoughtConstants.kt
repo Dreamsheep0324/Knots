@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -17,34 +18,46 @@ import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
 
-internal val ThoughtTypeColor = mapOf(
-    ThoughtType.FRIEND to SignalAmber,
-    ThoughtType.PLAN to SignalSky,
-    ThoughtType.MURMUR to SignalPurple
-)
-
-internal val ThoughtTypeBg = mapOf(
-    ThoughtType.FRIEND to SignalAmber.copy(alpha = AnimationTokens.Alpha.faint),
-    ThoughtType.PLAN to SignalSky.copy(alpha = AnimationTokens.Alpha.faint),
-    ThoughtType.MURMUR to SignalPurple.copy(alpha = AnimationTokens.Alpha.faint)
-)
-
-internal val ThoughtTypeIcon = mapOf(
-    ThoughtType.FRIEND to Icons.Default.Group,
-    ThoughtType.PLAN to Icons.Default.TaskAlt,
-    ThoughtType.MURMUR to Icons.Default.Lightbulb
-)
-
-internal val ThoughtTypeLabel = mapOf(
-    ThoughtType.FRIEND to "伙伴",
-    ThoughtType.PLAN to "计划",
-    ThoughtType.MURMUR to "碎碎念"
-)
+/**
+ * 想法类型对应的颜色。使用 when 表达式获得枚举穷尽性检查。
+ */
+@Composable
+@ReadOnlyComposable
+internal fun ThoughtType.color(): Color = when (this) {
+    ThoughtType.FRIEND -> SignalAmber
+    ThoughtType.PLAN -> SignalSky
+    ThoughtType.MURMUR -> SignalPurple
+}
 
 /**
- * C-2 修复：Thought 的颜色/背景/图标/标签一次性聚合返回，替代各调用方重复的 4 行 fallback。
+ * 想法类型对应的背景色（主色调淡版）。
+ */
+@Composable
+@ReadOnlyComposable
+internal fun ThoughtType.bgColor(): Color = color().copy(alpha = AnimationTokens.Alpha.faint)
+
+/**
+ * 想法类型对应的图标。
+ */
+internal fun ThoughtType.icon(): ImageVector = when (this) {
+    ThoughtType.FRIEND -> Icons.Default.Group
+    ThoughtType.PLAN -> Icons.Default.TaskAlt
+    ThoughtType.MURMUR -> Icons.Default.Lightbulb
+}
+
+/**
+ * 想法类型对应的中文标签。
+ */
+internal fun ThoughtType.label(): String = when (this) {
+    ThoughtType.FRIEND -> "伙伴"
+    ThoughtType.PLAN -> "计划"
+    ThoughtType.MURMUR -> "碎碎念"
+}
+
+/**
+ * 想法类型的一次性聚合样式，替代各调用方重复的 4 行 fallback。
  *
- * 封装为 data class 比扩展为 4 个独立属性更优——避免 4 次独立 Map 查找，
+ * 封装为 data class 比扩展为 4 个独立属性更优——避免 4 次独立查找，
  * 且 fallback 值（SignalAmber / Lightbulb / "想法"）在单一位置维护。
  */
 internal data class ThoughtStyle(
@@ -54,22 +67,27 @@ internal data class ThoughtStyle(
     val label: String
 )
 
-internal val Thought.style: ThoughtStyle
-    @Composable @ReadOnlyComposable get() = ThoughtStyle(
-        color = ThoughtTypeColor[type] ?: SignalAmber,
-        bg = ThoughtTypeBg[type] ?: SignalAmber.copy(alpha = AnimationTokens.Alpha.faint),
-        icon = ThoughtTypeIcon[type] ?: Icons.Default.Lightbulb,
-        label = ThoughtTypeLabel[type] ?: "想法"
-    )
+/**
+ * [ThoughtType] 的聚合样式。集中维护颜色/背景/图标/标签。
+ */
+@Composable
+@ReadOnlyComposable
+internal fun ThoughtType.style(): ThoughtStyle = ThoughtStyle(
+    color = color(),
+    bg = bgColor(),
+    icon = icon(),
+    label = label()
+)
 
-internal val ThoughtType.style: ThoughtStyle
-    @Composable @ReadOnlyComposable get() = ThoughtStyle(
-        color = ThoughtTypeColor[this] ?: SignalAmber,
-        bg = ThoughtTypeBg[this] ?: SignalAmber.copy(alpha = AnimationTokens.Alpha.faint),
-        icon = ThoughtTypeIcon[this] ?: Icons.Default.Lightbulb,
-        label = ThoughtTypeLabel[this] ?: "想法"
-    )
+/**
+ * [Thought] 的聚合样式，委托到 [ThoughtType.style]。
+ * 消除原先与 [ThoughtType.style] 完全重复的逻辑。
+ */
+@Composable
+@ReadOnlyComposable
+internal fun Thought.style(): ThoughtStyle = type.style()
 
+@Immutable
 internal data class FilterOption(val key: String, val label: String, val icon: ImageVector)
 
 internal val filterOptions = listOf(

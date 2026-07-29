@@ -19,7 +19,7 @@ import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.ContactAvatar
 
 /**
- * C-3 修复：ThoughtFeedCard 与 ThoughtDetailDialog 中重复的"圆角胶囊 + ContactAvatar + 名称"结构。
+ * ThoughtFeedCard 与 ThoughtDetailDialog 中重复的"圆角胶囊 + ContactAvatar + 名称"结构。
  *
  * 差异维度仅 avatarSize（ThoughtFeedCard=18，ThoughtDetailDialog=20），其余样式统一。
  * padding 统一为 (start=6, end=10, top=4, bottom=4)，spacer width 统一为 6.dp，

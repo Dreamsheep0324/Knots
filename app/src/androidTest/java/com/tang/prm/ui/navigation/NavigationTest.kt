@@ -5,7 +5,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.tang.prm.ui.navigation.TangNavHost
 import org.junit.Rule
@@ -22,26 +21,22 @@ class NavigationTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    private var navController: NavHostController? = null
-
     @Test
     fun navigation_displaysHomeScreen() {
         composeTestRule.setContent {
-            navController = rememberNavController()
             MaterialTheme {
-                TangNavHost(navController = navController!!)
+                TangNavHost(navController = rememberNavController())
             }
         }
-        // 首页应默认显示
+        // 首页应默认显示频道入口
         composeTestRule.onNodeWithText("礼物").assertIsDisplayed()
     }
 
     @Test
     fun navigation_clickEventsTab_navigatesToEvents() {
         composeTestRule.setContent {
-            navController = rememberNavController()
             MaterialTheme {
-                TangNavHost(navController = navController!!)
+                TangNavHost(navController = rememberNavController())
             }
         }
         // 点击事件标签
@@ -53,40 +48,42 @@ class NavigationTest {
     @Test
     fun navigation_clickContactsTab_navigatesToContacts() {
         composeTestRule.setContent {
-            navController = rememberNavController()
             MaterialTheme {
-                TangNavHost(navController = navController!!)
+                TangNavHost(navController = rememberNavController())
             }
         }
         // 点击人物标签
         composeTestRule.onNodeWithText("人物").performClick()
         // 验证联系人页面显示
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("人物").assertIsDisplayed()
     }
 
     @Test
     fun navigation_clickAnniversariesTab_navigatesToAnniversaries() {
         composeTestRule.setContent {
-            navController = rememberNavController()
             MaterialTheme {
-                TangNavHost(navController = navController!!)
+                TangNavHost(navController = rememberNavController())
             }
         }
         // 点击纪念标签
         composeTestRule.onNodeWithText("纪念").performClick()
+        // 验证纪念页面显示
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("纪念").assertIsDisplayed()
     }
 
     @Test
     fun navigation_clickChatTab_navigatesToChat() {
         composeTestRule.setContent {
-            navController = rememberNavController()
             MaterialTheme {
-                TangNavHost(navController = navController!!)
+                TangNavHost(navController = rememberNavController())
             }
         }
         // 点击对话标签
         composeTestRule.onNodeWithText("对话").performClick()
+        // 验证对话页面显示
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("对话").assertIsDisplayed()
     }
 }

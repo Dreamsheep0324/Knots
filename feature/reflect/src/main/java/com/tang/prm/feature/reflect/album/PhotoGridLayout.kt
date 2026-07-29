@@ -1,5 +1,3 @@
-@file:Suppress("MatchingDeclarationName")
-
 package com.tang.prm.feature.reflect.album
 
 import androidx.compose.foundation.background
@@ -15,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,36 +28,13 @@ import coil.compose.AsyncImage
 import com.tang.prm.domain.model.AlbumPhoto
 
 /**
- * C-1 修复：统一照片网格布局，消除 DailyPhotoGrid / EventPhotoGrid 85% 重复代码。
+ * 统一照片网格布局，消除 DailyPhotoGrid / EventPhotoGrid 85% 重复代码。
  *
  * 差异维度仅 heights（单图/2-3图/4+图高度）与 overflowTextSize（"+N" 遮罩文字大小），
  * 由调用方通过 [PhotoGridHeights] 与 [overflowTextSize] 参数注入。
  *
- * 死代码清理：EventPhotoGrid 原被 `photos.take(4)` 调用，导致 "+N" 遮罩永远不触发。
- * 统一组件仅在 `photos.size > 4` 时显示遮罩，调用方传入 take(4) 后自然无遮罩。
+ * 组件仅在 `photos.size > 4` 时显示遮罩，调用方传入 take(4) 后自然无遮罩。
  */
-internal data class PhotoGridHeights(
-    val singleHeight: Dp,
-    val multiHeight: Dp,
-    val gridHeight: Dp
-) {
-    companion object {
-        /** 每日视图高度配置（单图更大，强调当日主打照片） */
-        fun daily(isTabletLayout: Boolean): PhotoGridHeights = if (isTabletLayout) {
-            PhotoGridHeights(singleHeight = 200.dp, multiHeight = 140.dp, gridHeight = 110.dp)
-        } else {
-            PhotoGridHeights(singleHeight = 140.dp, multiHeight = 100.dp, gridHeight = 80.dp)
-        }
-
-        /** 事件视图高度配置（整体更紧凑，配合事件信息卡片） */
-        fun event(isTabletLayout: Boolean): PhotoGridHeights = if (isTabletLayout) {
-            PhotoGridHeights(singleHeight = 180.dp, multiHeight = 130.dp, gridHeight = 100.dp)
-        } else {
-            PhotoGridHeights(singleHeight = 120.dp, multiHeight = 90.dp, gridHeight = 70.dp)
-        }
-    }
-}
-
 @Composable
 internal fun PhotoGridLayout(
     photos: List<AlbumPhoto>,
@@ -134,6 +110,32 @@ internal fun PhotoGridLayout(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * 照片网格高度配置。由 [PhotoGridLayout] 的调用方通过 [PhotoGridHeights.daily] / [PhotoGridHeights.event] 构造。
+ */
+@Immutable
+internal data class PhotoGridHeights(
+    val singleHeight: Dp,
+    val multiHeight: Dp,
+    val gridHeight: Dp
+) {
+    companion object {
+        /** 每日视图高度配置（单图更大，强调当日主打照片） */
+        fun daily(isTabletLayout: Boolean): PhotoGridHeights = if (isTabletLayout) {
+            PhotoGridHeights(singleHeight = 200.dp, multiHeight = 140.dp, gridHeight = 110.dp)
+        } else {
+            PhotoGridHeights(singleHeight = 140.dp, multiHeight = 100.dp, gridHeight = 80.dp)
+        }
+
+        /** 事件视图高度配置（整体更紧凑，配合事件信息卡片） */
+        fun event(isTabletLayout: Boolean): PhotoGridHeights = if (isTabletLayout) {
+            PhotoGridHeights(singleHeight = 180.dp, multiHeight = 130.dp, gridHeight = 100.dp)
+        } else {
+            PhotoGridHeights(singleHeight = 120.dp, multiHeight = 90.dp, gridHeight = 70.dp)
         }
     }
 }

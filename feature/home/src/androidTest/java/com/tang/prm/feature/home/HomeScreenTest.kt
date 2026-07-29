@@ -1,4 +1,4 @@
-package com.tang.prm.ui.home
+package com.tang.prm.feature.home
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed

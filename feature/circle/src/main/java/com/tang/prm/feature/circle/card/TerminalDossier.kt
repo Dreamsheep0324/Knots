@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.IntimacyTier
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.primitives.rememberBreathingPulse
 import com.tang.prm.ui.theme.Dimens
@@ -54,16 +55,11 @@ import java.util.Locale
 internal fun TerminalDossier(
     hologramCircle: HologramCircle,
     isExpanded: Boolean,
-    selectedMemberId: Long?,
-    flippedCardId: Long?,
     onExpand: () -> Unit,
     onSelectMember: (Long?) -> Unit,
-    onFlipCard: (Long) -> Unit,
     onAddMember: () -> Unit,
     onEditCircle: () -> Unit,
-    onDeleteCircle: () -> Unit,
-    onRemoveMember: (Long) -> Unit,
-    onContactClick: (Long) -> Unit
+    onDeleteCircle: () -> Unit
 ) {
     val circle = hologramCircle.circle
     val members = hologramCircle.members
@@ -184,34 +180,23 @@ internal fun TerminalDossier(
             TerminalExpandedContent(
                 members = members,
                 circleColor = circleColor,
-                selectedMemberId = selectedMemberId,
-                flippedCardId = flippedCardId,
                 onSelectMember = onSelectMember,
-                onFlipCard = onFlipCard,
                 onAddMember = onAddMember,
                 onEditCircle = onEditCircle,
-                onDeleteCircle = onDeleteCircle,
-                onRemoveMember = onRemoveMember,
-                onContactClick = onContactClick
+                onDeleteCircle = onDeleteCircle
             )
         }
     }
 }
 
-@Suppress("UNUSED_PARAMETER")
 @Composable
 private fun TerminalExpandedContent(
     members: List<Contact>,
     circleColor: Color,
-    selectedMemberId: Long?,
-    flippedCardId: Long?,
     onSelectMember: (Long?) -> Unit,
-    onFlipCard: (Long) -> Unit,
     onAddMember: () -> Unit,
     onEditCircle: () -> Unit,
-    onDeleteCircle: () -> Unit,
-    onRemoveMember: (Long) -> Unit,
-    onContactClick: (Long) -> Unit
+    onDeleteCircle: () -> Unit
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -239,7 +224,7 @@ private fun TerminalExpandedContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        "[空目录]",
+                        AppStrings.Circle.Dialog.EMPTY_DIR,
                         fontSize = 13.sp,
                         color = TerminalTextMuted,
                         fontFamily = FontFamily.Monospace
@@ -268,17 +253,17 @@ private fun TerminalActionBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         TerminalActionButton(
-            label = "添加",
+            label = AppStrings.Circle.Card.ADD,
             accentColor = circleColor,
             onClick = onAddMember
         )
         TerminalActionButton(
-            label = "编辑",
+            label = AppStrings.Circle.Card.EDIT,
             accentColor = circleColor,
             onClick = onEditCircle
         )
         TerminalActionButton(
-            label = "删除",
+            label = AppStrings.Circle.Card.DELETE,
             accentColor = MaterialTheme.colorScheme.error,
             onClick = onDeleteCircle
         )

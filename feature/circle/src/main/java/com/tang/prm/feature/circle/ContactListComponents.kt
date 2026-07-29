@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -26,16 +24,14 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.animation.core.rememberPausableInfiniteValue
-import com.tang.prm.ui.animation.primitives.rememberBreathingPulse
 import com.tang.prm.ui.theme.SignalPurple
 
 internal val TerminalTextDim: Color
@@ -44,20 +40,6 @@ internal val TerminalTextMuted: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.onSurfaceVariant
 private val TerminalGrid: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.outline
-
-@Composable
-internal fun TerminalPrompt() {
-    val dotAlpha by rememberBreathingPulse(
-        minAlpha = 0.4f, maxAlpha = 1f,
-        cycleDuration = AnimationTokens.Duration.dramatic
-    )
-    Box(
-        modifier = Modifier
-            .size(6.dp)
-            .clip(CircleShape)
-            .background(SignalPurple.copy(alpha = dotAlpha))
-    )
-}
 
 @Composable
 internal fun TerminalGridBackground() {
@@ -106,7 +88,7 @@ internal fun TerminalSearchBar(query: String, onQueryChange: (String) -> Unit) {
             value = query,
             onValueChange = onQueryChange,
             placeholder = {
-                Text("搜索圈子或成员...", fontFamily = FontFamily.Monospace, color = TerminalTextMuted, fontSize = 13.sp)
+                Text(AppStrings.Circle.Search.PLACEHOLDER, fontFamily = FontFamily.Monospace, color = TerminalTextMuted, fontSize = 13.sp)
             },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -148,7 +130,7 @@ internal fun TerminalLoading() {
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            "> 加载中${".".repeat(dotCount)}",
+            "> ${AppStrings.Circle.Common.LOADING}${".".repeat(dotCount)}",
             fontFamily = FontFamily.Monospace,
             fontSize = 14.sp,
             color = TerminalTextDim

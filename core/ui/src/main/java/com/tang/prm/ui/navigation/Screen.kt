@@ -41,7 +41,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class GiftDetailRoute(val giftId: Long)
 
 // Home sub-routes
-@Serializable data class PhotoAlbumRoute(val photoId: Long = 0L) {
+@Serializable data class PhotoAlbumRoute(val photoId: Long? = null) {
     companion object {
         fun default() = PhotoAlbumRoute()
         fun targeting(photoId: Long) = PhotoAlbumRoute(photoId = photoId)

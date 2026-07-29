@@ -1,4 +1,4 @@
-﻿package com.tang.prm.feature.reflect.album
+package com.tang.prm.feature.reflect.album
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,11 +13,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.filled.CardGiftcard
-import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -29,11 +24,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.tang.prm.domain.model.AlbumPhoto
-import com.tang.prm.domain.model.SourceTypes
-import com.tang.prm.ui.theme.SignalAmber
-import com.tang.prm.ui.theme.SignalGreen
-import com.tang.prm.ui.theme.SignalPurple
-import com.tang.prm.ui.theme.SignalSky
 
 @Composable
 internal fun PhotoGridView(
@@ -83,20 +73,10 @@ private fun PhotoGridItem(
                 .align(Alignment.TopEnd)
                 .padding(4.dp),
             shape = RoundedCornerShape(6.dp),
-            color = when (photo.sourceType) {
-                SourceTypes.ALBUM_EVENT -> SignalGreen.copy(alpha = 0.85f)
-                SourceTypes.ALBUM_CHAT -> SignalSky.copy(alpha = 0.85f)
-                SourceTypes.ALBUM_GIFT -> SignalAmber.copy(alpha = 0.85f)
-                else -> SignalPurple.copy(alpha = 0.85f)
-            }
+            color = AlbumSourceKind.from(photo.sourceType).color.copy(alpha = 0.85f)
         ) {
             Icon(
-                imageVector = when (photo.sourceType) {
-                    SourceTypes.ALBUM_EVENT -> Icons.Default.Event
-                    SourceTypes.ALBUM_CHAT -> Icons.AutoMirrored.Filled.Chat
-                    SourceTypes.ALBUM_GIFT -> Icons.Default.CardGiftcard
-                    else -> Icons.Default.Image
-                },
+                imageVector = AlbumSourceKind.from(photo.sourceType).icon,
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier

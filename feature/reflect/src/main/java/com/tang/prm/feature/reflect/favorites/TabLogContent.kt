@@ -33,16 +33,38 @@ import com.tang.prm.domain.util.DateUtils
 
 @Composable
 internal fun TabLogContent(favorites: List<Favorite>) {
+    LogHeader(favorites = favorites)
+
+    val groupedByDate = remember(favorites) {
+        favorites
+            .sortedByDescending { it.createdAt }
+            .groupBy { DateUtils.formatDate(it.createdAt) }
+            .mapValues { entry ->
+                // 简化 Triple→Pair，移除始终为 "ADD" 的死字段
+                entry.value.map { fav ->
+                    Pair(DateUtils.formatTime(fav.createdAt), fav)
+                }
+            }
+    }
+
+    groupedByDate.forEach { (date, entries) ->
+        LogDateHeader(date = date)
+        entries.forEach { (time, fav) ->
+            LogEntry(time = time, fav = fav)
+        }
+    }
+
+    LogFooter(totalCount = favorites.size, dateCount = groupedByDate.size)
+}
+
+@Composable
+private fun LogHeader(favorites: List<Favorite>) {
     TermPathBar(segments = listOf("~", "var", "log", "favorites.log"))
-
     TermCommentLine("# 实时收藏操作日志")
-
     TermPromptLine("tail -f /var/log/favorites.log")
-
     TermThickSeparator()
 
     val pulseAlpha by rememberBreathingPulse(minAlpha = 0.3f, maxAlpha = 1f, cycleDuration = 3000)
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -56,115 +78,118 @@ internal fun TabLogContent(favorites: List<Favorite>) {
                 .clip(CircleShape)
                 .background(SignalGreen.copy(alpha = pulseAlpha))
         )
-        // Q-3 修复：移除硬编码的假 "DEL: 0"，只显示真实的 ADD 计数
+        // 只显示真实的 ADD 计数
         Text("ADD: ", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = TermText)
         Text("${favorites.size}", fontFamily = FontFamily.Monospace, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TermText)
     }
 
     TermSeparator()
+}
 
-    val groupedByDate = remember(favorites) {
-        favorites
-            .sortedByDescending { it.createdAt }
-            .groupBy { DateUtils.formatDate(it.createdAt) }
-            .mapValues { entry ->
-                // Q-3 修复：简化 Triple→Pair，移除始终为 "ADD" 的死字段
-                entry.value.map { fav ->
-                    Pair(DateUtils.formatTime(fav.createdAt), fav)
-                }
-            }
+@Composable
+private fun LogDateHeader(date: String) {
+    Text(
+        "── $date ──",
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+        fontFamily = FontFamily.Monospace,
+        fontSize = 10.sp,
+        color = TermComment,
+        letterSpacing = 1.sp
+    )
+}
+
+@Composable
+private fun LogEntry(time: String, fav: Favorite) {
+    val type = FavoriteType.fromCode(fav.sourceType)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 2.dp)
+    ) {
+        LogEntryMainRow(time = time, fav = fav, type = type)
+        LogEntrySubRow(type = type, description = fav.description)
     }
+}
 
-    groupedByDate.forEach { (date, entries) ->
+@Composable
+private fun LogEntryMainRow(time: String, fav: Favorite, type: FavoriteType) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            "── $date ──",
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            time,
             fontFamily = FontFamily.Monospace,
             fontSize = 10.sp,
             color = TermComment,
-            letterSpacing = 1.sp
+            modifier = Modifier.width(32.dp)
         )
+        // op 始终为 "ADD"，直接写死
+        Text(
+            "ADD",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            color = SignalGreen
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Box(
+            modifier = Modifier
+                .border(BorderStroke(1.dp, TermMuted), RoundedCornerShape(1.dp))
+                .padding(horizontal = 3.dp, vertical = 0.dp)
+        ) {
+            Text(
+                type.shortCode,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 8.sp,
+                color = TermMuted,
+                letterSpacing = 0.5.sp
+            )
+        }
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            fav.title,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 10.sp,
+            color = TermHighlight,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            "#${fav.sourceId}",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 8.sp,
+            color = TermDim
+        )
+    }
+}
 
-        entries.forEach { (time, fav) ->
-            val type = FavoriteType.fromCode(fav.sourceType)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 2.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        time,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        color = TermComment,
-                        modifier = Modifier.width(32.dp)
-                    )
-                    // Q-3 修复：op 始终为 "ADD"，直接写死，移除死分支
-                    Text(
-                        "ADD",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = SignalGreen
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Box(
-                        modifier = Modifier
-                            .border(BorderStroke(1.dp, TermMuted), RoundedCornerShape(1.dp))
-                            .padding(horizontal = 3.dp, vertical = 0.dp)
-                    ) {
-                        Text(
-                            type.shortCode,
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 8.sp,
-                            color = TermMuted,
-                            letterSpacing = 0.5.sp
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        fav.title,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        color = TermHighlight,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        "#${fav.sourceId}",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 8.sp,
-                        color = TermDim
-                    )
-                }
-                Row(modifier = Modifier.padding(start = 32.dp)) {
-                    Text(
-                        "↳ 来自「${type.source}」",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 9.sp,
-                        color = TermComment
-                    )
-                    fav.description?.let { desc ->
-                        Text(
-                            " · $desc",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 9.sp,
-                            color = TermComment,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
+@Composable
+private fun LogEntrySubRow(type: FavoriteType, description: String?) {
+    Row(modifier = Modifier.padding(start = 32.dp)) {
+        Text(
+            "↳ 来自「${type.source}」",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 9.sp,
+            color = TermComment
+        )
+        description?.let { desc ->
+            Text(
+                " · $desc",
+                fontFamily = FontFamily.Monospace,
+                fontSize = 9.sp,
+                color = TermComment,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
+}
 
+@Composable
+private fun LogFooter(totalCount: Int, dateCount: Int) {
     Text(
-        "-- 共 ${favorites.size} 条记录 · ${groupedByDate.size} 个日期 --",
+        "-- 共 $totalCount 条记录 · $dateCount 个日期 --",
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
         fontFamily = FontFamily.Monospace,
         fontSize = 10.sp,

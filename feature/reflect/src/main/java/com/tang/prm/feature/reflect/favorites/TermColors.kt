@@ -1,11 +1,9 @@
-@file:Suppress("MatchingDeclarationName")
-
 package com.tang.prm.feature.reflect.favorites
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
@@ -17,6 +15,7 @@ import androidx.compose.ui.graphics.Color
  *
  * 不下沉到 core:ui：终端风格只服务 favorites 单一子模块，上沉会违反"core 层应通用"原则。
  */
+@Immutable
 internal data class TermColors(
     val border: Color,
     val text: Color,
@@ -85,12 +84,8 @@ internal val DarkTermColors = TermColors(
 )
 
 @Composable
-internal fun rememberTermColors(): TermColors {
-    val dark = isSystemInDarkTheme()
-    return remember(dark) {
-        if (dark) DarkTermColors else LightTermColors
-    }
-}
+internal fun rememberTermColors(): TermColors =
+    if (isSystemInDarkTheme()) DarkTermColors else LightTermColors
 
 // 顶层属性：委托到 LocalTermColors，调用方无感知地通过 CompositionLocal 读取主题色
 // 保持原 FavoritesConstants 顶层 val 名称不变，最小化对调用方的破坏

@@ -1,6 +1,11 @@
 package com.tang.prm.feature.circle.card
 
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,12 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.domain.model.Contact
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.core.rememberPausableInfiniteFloatLoop
 import com.tang.prm.ui.animation.primitives.rememberScanLineOffset
@@ -51,7 +52,9 @@ import com.tang.prm.feature.circle.TerminalScanLineOverlay
 import com.tang.prm.feature.circle.TerminalSystemParam
 import com.tang.prm.feature.circle.TerminalTextDim
 import com.tang.prm.feature.circle.TerminalTextMuted
+import com.tang.prm.feature.circle.TAU
 import com.tang.prm.feature.circle.TerminalWaveformMonitor
+import java.util.concurrent.TimeUnit
 
 @Composable
 internal fun TerminalCardFrontV2(
@@ -78,19 +81,12 @@ internal fun TerminalCardFrontV2(
         cycleDuration = AnimationTokens.Cycle.slow
     )
 
-    var wavePhase by remember { mutableStateOf(0f) }
-    var lastFrameTime by remember { mutableStateOf(0L) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            withFrameNanos { nanoTime ->
-                if (lastFrameTime > 0L) {
-                    val deltaSeconds = (nanoTime - lastFrameTime) / 1_000_000_000f
-                    wavePhase += deltaSeconds * (2f * 3.14159f / 3f)
-                }
-                lastFrameTime = nanoTime
-            }
-        }
-    }
+    val wavePhaseState = rememberInfiniteTransition(label = "wave").animateFloat(
+        initialValue = 0f,
+        targetValue = TAU,
+        animationSpec = infiniteRepeatable(tween(3000, easing = LinearEasing)),
+        label = "phase"
+    )
 
     Box(
         modifier = Modifier
@@ -119,92 +115,15 @@ internal fun TerminalCardFrontV2(
 
                     Spacer(Modifier.height(12.dp))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(64.dp)
-                                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(2.dp))
-                                .border(1.5.dp, rarityColor.copy(alpha = 0.4f), RoundedCornerShape(2.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            ContactAvatar(contact.avatar, contact.name, 52.dp)
-                        }
-
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                contact.name,
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                ContactRelationshipBadge(
-                                    relationship = contact.relationship,
-                                    bracketed = true,
-                                    color = TerminalTextDim
-                                )
-                                val starCount = rarity.stars
-                                repeat(5) { index ->
-                                    Text(
-                                        if (index < starCount) "★" else "☆",
-                                        fontSize = 10.sp,
-                                        color = if (index < starCount) rarityColor else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                                    )
-                                }
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Text(
-                                    "亲密度",
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 9.sp,
-                                    color = TerminalTextMuted
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .width(100.dp)
-                                        .height(8.dp)
-                                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(1.dp))
-                                        .border(0.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(1.dp))
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxHeight()
-                                            .fillMaxWidth((contact.intimacyScore.toFloat() / 100f).coerceIn(0f, 1f))
-                                            .background(rarityColor.copy(alpha = 0.8f), RoundedCornerShape(1.dp))
-                                    )
-                                }
-                                Text(
-                                    "${contact.intimacyScore}%",
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 10.sp,
-                                    color = rarityColor,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
+                    TerminalCardAvatarSection(contact, rarity, rarityColor)
 
                     Spacer(Modifier.height(12.dp))
 
-                    TerminalWaveformMonitor(rarityColor, wavePhase, waveformType)
+                    TerminalWaveformMonitor(rarityColor, wavePhaseState, waveformType)
 
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "[实时波形监控]",
+                        AppStrings.Circle.Card.WAVEFORM_MONITOR_LABEL,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 8.sp,
                         color = TerminalTextMuted,
@@ -214,39 +133,166 @@ internal fun TerminalCardFrontV2(
 
                     Spacer(Modifier.height(12.dp))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        TerminalSystemParam("频率", "2.4GHz", rarityColor, modifier = Modifier.weight(1f))
-                        TerminalSystemParam("响应", "15ms", rarityColor, modifier = Modifier.weight(1f))
-                        TerminalSystemParam("稳定", "99.9%", rarityColor, modifier = Modifier.weight(1f))
-                    }
+                    TerminalCardSystemParams(contact, rarityColor)
 
                     Spacer(Modifier.height(12.dp))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            "关系: ${contact.relationship ?: "未知"}",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 9.sp,
-                            color = TerminalTextDim
-                        )
-                        Text(
-                            "最近: 2天前",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 9.sp,
-                            color = TerminalTextDim
-                        )
-                    }
+                    TerminalCardFooter(contact)
                 }
 
                 TerminalScanLineOverlay(scanLineOffset)
                 TerminalCornerBrackets(rarityColor)
             }
         }
+    }
+}
+
+@Composable
+private fun TerminalCardAvatarSection(
+    contact: Contact,
+    rarity: IntimacyTier,
+    rarityColor: androidx.compose.ui.graphics.Color
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(2.dp))
+                .border(1.5.dp, rarityColor.copy(alpha = 0.4f), RoundedCornerShape(2.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            ContactAvatar(contact.avatar, contact.name, 52.dp)
+        }
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                contact.name,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                ContactRelationshipBadge(
+                    relationship = contact.relationship,
+                    bracketed = true,
+                    color = TerminalTextDim
+                )
+                val starCount = rarity.stars
+                repeat(5) { index ->
+                    Text(
+                        if (index < starCount) "★" else "☆",
+                        fontSize = 10.sp,
+                        color = if (index < starCount) rarityColor else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                    )
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    AppStrings.Circle.Card.INTIMACY,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 9.sp,
+                    color = TerminalTextMuted
+                )
+                Box(
+                    modifier = Modifier
+                        .width(100.dp)
+                        .height(8.dp)
+                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(1.dp))
+                        .border(0.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(1.dp))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth((contact.intimacyScore.toFloat() / 100f).coerceIn(0f, 1f))
+                            .background(rarityColor.copy(alpha = 0.8f), RoundedCornerShape(1.dp))
+                    )
+                }
+                Text(
+                    "${contact.intimacyScore}%",
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 10.sp,
+                    color = rarityColor,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TerminalCardSystemParams(
+    contact: Contact,
+    rarityColor: androidx.compose.ui.graphics.Color
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        TerminalSystemParam(
+            AppStrings.Circle.Card.INTIMACY,
+            "${contact.intimacyScore}%",
+            rarityColor,
+            modifier = Modifier.weight(1f)
+        )
+        TerminalSystemParam(
+            AppStrings.Circle.Card.RELATION,
+            (contact.relationship ?: AppStrings.Circle.Card.UNKNOWN).take(6),
+            rarityColor,
+            modifier = Modifier.weight(1f)
+        )
+        TerminalSystemParam(
+            AppStrings.Circle.Card.NOTES,
+            "${(contact.notes?.length ?: 0)}${AppStrings.Circle.Card.CHARACTERS_UNIT}",
+            rarityColor,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun TerminalCardFooter(
+    contact: Contact
+) {
+    val recentText = contact.lastInteractionTime?.let { time ->
+        val days = TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis() - time)
+        when {
+            days <= 0L -> AppStrings.Circle.Card.TODAY
+            days == 1L -> AppStrings.Circle.Card.YESTERDAY
+            days < 30 -> "$days${AppStrings.Circle.Card.DAYS_AGO}"
+            days < 365 -> "${days / 30}${AppStrings.Circle.Card.MONTHS_AGO}"
+            else -> "${days / 365}${AppStrings.Circle.Card.YEARS_AGO}"
+        }
+    } ?: AppStrings.Circle.Card.NO_RECORD
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            "${AppStrings.Circle.Card.RELATION_LABEL}: ${contact.relationship ?: AppStrings.Circle.Card.UNKNOWN}",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 9.sp,
+            color = TerminalTextDim
+        )
+        Text(
+            "${AppStrings.Circle.Card.RECENT_LABEL}: $recentText",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 9.sp,
+            color = TerminalTextDim
+        )
     }
 }

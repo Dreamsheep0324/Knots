@@ -1,6 +1,5 @@
 plugins {
     id("tang.android.feature")
-    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -15,7 +14,6 @@ dependencies {
     implementation(project(":core:ui"))
 
     implementation(libs.coil.compose)
-    implementation(libs.kotlinx.serialization.json)
 
     // Android Test
     androidTestImplementation(libs.bundles.android.test)

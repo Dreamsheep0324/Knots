@@ -86,6 +86,8 @@ object Dimens {
 
     // ── 平板布局 ───────────────────────────────────────────
     val railWidth = 205.dp
+    /** 平板模式下反思模块三界面（足迹/想法/收藏）以及相册界面的左右内边距 */
+    val tabletContentHorizontalPadding = 48.dp
 
     const val listPaneWeight = 0.4f
     const val homeLeftWeight = 0.38f

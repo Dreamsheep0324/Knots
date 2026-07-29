@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -53,9 +54,6 @@ internal fun HeroCard(
 ) {
     val dateFormat: (Long) -> String = { DateUtils.formatMonthDayChineseFull(it) }
     val style = resolveEventTypeStyle(footprint.eventType, eventTypes)
-    val accentColor = style.accentColor
-    val lightColor = style.lightColor
-    val icon = style.icon
 
     AppCard(
         modifier = Modifier
@@ -72,92 +70,105 @@ internal fun HeroCard(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .background(lightColor, RoundedCornerShape(12.dp)),
+                    .background(style.lightColor, RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    icon,
+                    style.icon,
                     contentDescription = null,
-                    tint = accentColor,
+                    tint = style.accentColor,
                     modifier = Modifier.size(22.dp)
                 )
             }
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(SignalGreen)
-                    )
-                    Text(
-                        text = label,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = SignalGreen
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = footprint.eventTitle,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Icon(
-                        Icons.Default.Place,
-                        contentDescription = null,
-                        tint = SignalSky,
-                        modifier = Modifier.size(11.dp)
-                    )
-                    Text(
-                        text = footprint.location,
-                        fontSize = 12.sp,
-                        color = SignalSky,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
+            HeroCardMainContent(footprint = footprint, label = label)
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            Column(horizontalAlignment = Alignment.End) {
+            HeroCardDateColumn(footprint = footprint, dateFormat = dateFormat)
+        }
+    }
+}
+
+@Composable
+private fun RowScope.HeroCardMainContent(footprint: FootprintItem, label: String) {
+    Column(modifier = Modifier.weight(1f)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(SignalGreen)
+            )
+            Text(
+                text = label,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold,
+                color = SignalGreen
+            )
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = footprint.eventTitle,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Icon(
+                Icons.Default.Place,
+                contentDescription = null,
+                tint = SignalSky,
+                modifier = Modifier.size(11.dp)
+            )
+            Text(
+                text = footprint.location,
+                fontSize = 12.sp,
+                color = SignalSky,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun HeroCardDateColumn(
+    footprint: FootprintItem,
+    dateFormat: (Long) -> String
+) {
+    Column(horizontalAlignment = Alignment.End) {
+        Text(
+            text = dateFormat(footprint.date),
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp,
+            color = TextGray.copy(alpha = AnimationTokens.Alpha.visible)
+        )
+        footprint.weather?.takeIf { it.isNotBlank() }?.let { weather ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    weatherIconForFootprint(weather),
+                    contentDescription = null,
+                    modifier = Modifier.size(12.dp),
+                    tint = weatherColorForFootprint(weather)
+                )
+                Spacer(modifier = Modifier.width(2.dp))
                 Text(
-                    text = dateFormat(footprint.date),
-                    fontFamily = FontFamily.Monospace,
+                    text = weather,
                     fontSize = 11.sp,
                     color = TextGray.copy(alpha = AnimationTokens.Alpha.visible)
                 )
-                footprint.weather?.takeIf { it.isNotBlank() }?.let { weather ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            getWeatherIconForFootprint(weather),
-                            contentDescription = null,
-                            modifier = Modifier.size(12.dp),
-                            tint = getWeatherColorForFootprint(weather)
-                        )
-                        Spacer(modifier = Modifier.width(2.dp))
-                        Text(
-                            text = weather,
-                            fontSize = 11.sp,
-                            color = TextGray.copy(alpha = AnimationTokens.Alpha.visible)
-                        )
-                    }
-                }
             }
         }
     }

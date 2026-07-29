@@ -1,4 +1,4 @@
-﻿@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package com.tang.prm.feature.reflect.thoughts
 
@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +51,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.Thought
 import com.tang.prm.domain.model.ThoughtType
@@ -72,17 +74,15 @@ internal fun ThoughtDialog(
     onDismiss: () -> Unit,
     onConfirm: (content: String, type: ThoughtType, contactId: Long?, isPrivate: Boolean, isTodo: Boolean, dueDate: Long?) -> Unit
 ) {
-    var content by remember { mutableStateOf(thought?.content ?: "") }
-    var selectedType by remember { mutableStateOf(thought?.type ?: dialogType) }
-    var selectedContactId by remember { mutableStateOf(thought?.contactId) }
-    var isPrivate by remember { mutableStateOf(thought?.isPrivate ?: false) }
-    var isTodo by remember { mutableStateOf(thought?.isTodo ?: false) }
-    var dueDate by remember { mutableStateOf(thought?.dueDate) }
+    var content by rememberSaveable(thought?.id) { mutableStateOf(thought?.content ?: "") }
+    var selectedType by rememberSaveable(thought?.id) { mutableStateOf(thought?.type ?: dialogType) }
+    var selectedContactId by rememberSaveable(thought?.id) { mutableStateOf(thought?.contactId) }
+    var isPrivate by rememberSaveable(thought?.id) { mutableStateOf(thought?.isPrivate ?: false) }
+    var isTodo by rememberSaveable(thought?.id) { mutableStateOf(thought?.isTodo ?: false) }
+    var dueDate by rememberSaveable(thought?.id) { mutableStateOf(thought?.dueDate) }
     var showContactPicker by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
-
     val selectedContact = contacts.find { it.id == selectedContactId }
-
     if (showContactPicker) {
         ContactPickerDialog(
             contacts = contacts,
@@ -91,7 +91,6 @@ internal fun ThoughtDialog(
             onContactSelected = { selectedContactId = it.id; showContactPicker = false }
         )
     }
-
     if (showDatePicker) {
         AppDatePicker(
             show = showDatePicker,
@@ -100,216 +99,284 @@ internal fun ThoughtDialog(
             initialDate = dueDate
         )
     }
-
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = DialogDefaults.containerColor,
-        title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val selectedStyle = selectedType.style
-                Surface(
-                    shape = CircleShape,
-                    color = selectedStyle.bg,
-                    modifier = Modifier.size(28.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            selectedStyle.icon,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                            tint = selectedStyle.color
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(if (thought == null) "新想法" else "编辑想法", fontWeight = FontWeight.Bold)
-            }
-        },
+        title = { ThoughtDialogTitle(thought, selectedType) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                OutlinedTextField(
-                    value = content,
-                    onValueChange = { content = it },
-                    placeholder = { Text("写下你的想法...") },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 3,
-                    maxLines = 6,
-                    shape = RoundedCornerShape(12.dp)
+                ThoughtDialogContentField(content, onContentChange = { content = it })
+                ThoughtTypeSelector(selectedType, onTypeSelect = { selectedType = it })
+                ThoughtContactSelector(
+                    selectedContact = selectedContact,
+                    onPickContact = { showContactPicker = true },
+                    onClearContact = { selectedContactId = null }
                 )
-
-                val typeSectionStyle = selectedType.style
-                FormSectionLabel(
-                    icon = typeSectionStyle.icon,
-                    label = "类型",
-                    color = typeSectionStyle.color
+                ThoughtToggleRow(
+                    isPrivate = isPrivate,
+                    onTogglePrivate = { isPrivate = !isPrivate },
+                    isTodo = isTodo,
+                    onToggleTodo = {
+                        isTodo = !isTodo
+                        // 关闭 isTodo 时清空 dueDate，避免脏数据入库
+                        if (!isTodo) dueDate = null
+                    }
                 )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    ThoughtType.entries.forEach { type ->
-                        val typeStyle = type.style
-                        FilterChip(
-                            selected = selectedType == type,
-                            onClick = { selectedType = type },
-                            label = { Text(typeStyle.label, fontSize = 12.sp) },
-                            leadingIcon = {
-                                Icon(
-                                    typeStyle.icon,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = typeStyle.color.copy(alpha = AnimationTokens.Alpha.subtle),
-                                selectedLabelColor = typeStyle.color,
-                                selectedLeadingIconColor = typeStyle.color
-                            )
-                        )
-                    }
-                }
-
-                FormSectionLabel(
-                    icon = Icons.Default.Person,
-                    label = "关联人物",
-                    color = SignalAmber
+                // 由 AnimatedVisibility 自身控制可见性和动画
+                ThoughtTodoDueDateSection(
+                    isTodo = isTodo,
+                    dueDate = dueDate,
+                    onPickDate = { showDatePicker = true },
+                    onClearDate = { dueDate = null }
                 )
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { showContactPicker = true },
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (selectedContact != null) {
-                            ContactAvatar(avatar = selectedContact.avatar, name = selectedContact.name, size = 36.dp)
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    "关联",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    selectedContact.name,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                            IconButton(onClick = { selectedContactId = null }, modifier = Modifier.size(28.dp)) {
-                                Icon(Icons.Default.Close, contentDescription = "移除", modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        } else {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .background(SignalAmber.copy(alpha = AnimationTokens.Alpha.faint), CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Default.Person, contentDescription = null, tint = SignalAmber, modifier = Modifier.size(18.dp))
-                            }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                "选择人物",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = SignalAmber,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    TogglePill(
-                        selected = isPrivate,
-                        onToggle = { isPrivate = !isPrivate },
-                        icon = Icons.Default.Lock,
-                        selectedLabel = "私密",
-                        unselectedLabel = "公开",
-                        selectedColor = SignalAmber,
-                        modifier = Modifier.weight(1f)
-                    )
-                    TogglePill(
-                        selected = isTodo,
-                        onToggle = {
-                            isTodo = !isTodo
-                            // B-4 修复：关闭 isTodo 时清空 dueDate，避免脏数据入库
-                            if (!isTodo) dueDate = null
-                        },
-                        icon = if (isTodo) Icons.Default.CheckBox else Icons.Default.CheckBoxOutlineBlank,
-                        selectedLabel = "待办",
-                        unselectedLabel = "非待办",
-                        selectedColor = SignalGreen,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                // B-5 修复：移除外层 if，由 AnimatedVisibility 自身控制可见性和动画
-                AnimatedVisibility(visible = isTodo) {
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { showDatePicker = true },
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                Icons.Default.Edit,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = SignalGreen
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                dueDate?.let { "截止 ${DateUtils.formatMonthDayChinese(it)}" } ?: "设置截止日期",
-                                fontSize = 12.sp,
-                                color = if (dueDate != null) SignalGreen else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            if (dueDate != null) {
-                                Spacer(modifier = Modifier.weight(1f))
-                                IconButton(onClick = { dueDate = null }, modifier = Modifier.size(24.dp)) {
-                                    Icon(Icons.Default.Close, contentDescription = "清除", modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                            }
-                        }
-                    }
-                }
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = {
+            ThoughtDialogConfirmButton(
+                isAdd = thought == null,
+                canConfirm = content.isNotBlank(),
+                onConfirm = {
                     if (content.isNotBlank()) {
                         onConfirm(content.trim(), selectedType, selectedContactId, isPrivate, isTodo, dueDate)
                     }
-                },
-                enabled = content.isNotBlank()
-            ) {
-                Text(if (thought == null) "添加" else "保存")
-            }
+                }
+            )
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("取消")
+        dismissButton = { TextButton(onClick = onDismiss) { Text(AppStrings.Reflect.Common.CANCEL) } }
+    )
+}
+
+@Composable
+private fun ThoughtDialogTitle(thought: Thought?, selectedType: ThoughtType) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        val selectedStyle = selectedType.style()
+        Surface(
+            shape = CircleShape,
+            color = selectedStyle.bg,
+            modifier = Modifier.size(28.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    selectedStyle.icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                    tint = selectedStyle.color
+                )
             }
         }
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            if (thought == null) AppStrings.Reflect.Thoughts.ADD_TITLE else AppStrings.Reflect.Thoughts.EDIT_TITLE,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+private fun ThoughtDialogContentField(content: String, onContentChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = content,
+        onValueChange = onContentChange,
+        placeholder = { Text(AppStrings.Reflect.Thoughts.PLACEHOLDER) },
+        modifier = Modifier.fillMaxWidth(),
+        minLines = 3,
+        maxLines = 6,
+        shape = RoundedCornerShape(12.dp)
     )
+}
+
+@Composable
+private fun ThoughtTypeSelector(selectedType: ThoughtType, onTypeSelect: (ThoughtType) -> Unit) {
+    val typeSectionStyle = selectedType.style()
+    FormSectionLabel(
+        icon = typeSectionStyle.icon,
+        label = AppStrings.Reflect.Thoughts.TYPE_LABEL,
+        color = typeSectionStyle.color
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        ThoughtType.entries.forEach { type ->
+            val typeStyle = type.style()
+            FilterChip(
+                selected = selectedType == type,
+                onClick = { onTypeSelect(type) },
+                label = { Text(typeStyle.label, fontSize = 12.sp) },
+                leadingIcon = {
+                    Icon(
+                        typeStyle.icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp)
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = typeStyle.color.copy(alpha = AnimationTokens.Alpha.subtle),
+                    selectedLabelColor = typeStyle.color,
+                    selectedLeadingIconColor = typeStyle.color
+                )
+            )
+        }
+    }
+}
+
+@Composable
+private fun ThoughtContactSelector(
+    selectedContact: Contact?,
+    onPickContact: () -> Unit,
+    onClearContact: () -> Unit
+) {
+    FormSectionLabel(
+        icon = Icons.Default.Person,
+        label = AppStrings.Reflect.Thoughts.CONTACT_LABEL,
+        color = SignalAmber
+    )
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable { onPickContact() },
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+    ) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (selectedContact != null) {
+                ContactAvatar(avatar = selectedContact.avatar, name = selectedContact.name, size = 36.dp)
+                Spacer(modifier = Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        AppStrings.Reflect.Thoughts.CONTACT_LINKED,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        selectedContact.name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                IconButton(onClick = onClearContact, modifier = Modifier.size(28.dp)) {
+                    Icon(
+                        Icons.Default.Close,
+                        contentDescription = AppStrings.Reflect.Common.REMOVE,
+                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .background(SignalAmber.copy(alpha = AnimationTokens.Alpha.faint), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.Person, contentDescription = null, tint = SignalAmber, modifier = Modifier.size(18.dp))
+                }
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    AppStrings.Reflect.Thoughts.CONTACT_PICK,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = SignalAmber,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThoughtToggleRow(
+    isPrivate: Boolean,
+    onTogglePrivate: () -> Unit,
+    isTodo: Boolean,
+    onToggleTodo: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        TogglePill(
+            selected = isPrivate,
+            onToggle = onTogglePrivate,
+            icon = Icons.Default.Lock,
+            selectedLabel = AppStrings.Reflect.Thoughts.PRIVATE,
+            unselectedLabel = AppStrings.Reflect.Thoughts.PUBLIC,
+            selectedColor = SignalAmber,
+            modifier = Modifier.weight(1f)
+        )
+        TogglePill(
+            selected = isTodo,
+            onToggle = onToggleTodo,
+            icon = if (isTodo) Icons.Default.CheckBox else Icons.Default.CheckBoxOutlineBlank,
+            selectedLabel = AppStrings.Reflect.Thoughts.TODO,
+            unselectedLabel = AppStrings.Reflect.Thoughts.NOT_TODO,
+            selectedColor = SignalGreen,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun ThoughtTodoDueDateSection(
+    isTodo: Boolean,
+    dueDate: Long?,
+    onPickDate: () -> Unit,
+    onClearDate: () -> Unit
+) {
+    AnimatedVisibility(visible = isTodo) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .clickable { onPickDate() },
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+        ) {
+            Row(
+                modifier = Modifier.padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    Icons.Default.Edit,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = SignalGreen
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    dueDate?.let {
+                        "${AppStrings.Reflect.Thoughts.DUE_DATE_PREFIX} ${DateUtils.formatMonthDayChinese(it)}"
+                    } ?: AppStrings.Reflect.Thoughts.DUE_DATE_SET,
+                    fontSize = 12.sp,
+                    color = if (dueDate != null) SignalGreen else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (dueDate != null) {
+                    Spacer(modifier = Modifier.weight(1f))
+                    IconButton(onClick = onClearDate, modifier = Modifier.size(24.dp)) {
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = AppStrings.Reflect.Common.CLEAR,
+                            modifier = Modifier.size(12.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThoughtDialogConfirmButton(isAdd: Boolean, canConfirm: Boolean, onConfirm: () -> Unit) {
+    TextButton(onClick = onConfirm, enabled = canConfirm) {
+        Text(if (isAdd) AppStrings.Reflect.Thoughts.ADD_BUTTON else AppStrings.Reflect.Thoughts.SAVE_BUTTON)
+    }
 }
 
 /**
@@ -331,10 +398,18 @@ private fun TogglePill(
             .clip(RoundedCornerShape(12.dp))
             .clickable { onToggle() },
         shape = RoundedCornerShape(12.dp),
-        color = if (selected) selectedColor.copy(alpha = AnimationTokens.Alpha.faint) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        color = if (selected) {
+            selectedColor.copy(alpha = AnimationTokens.Alpha.faint)
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        },
         border = BorderStroke(
             1.dp,
-            if (selected) selectedColor.copy(alpha = AnimationTokens.Alpha.subtle) else MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half)
+            if (selected) {
+                selectedColor.copy(alpha = AnimationTokens.Alpha.subtle)
+            } else {
+                MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half)
+            }
         )
     ) {
         Row(

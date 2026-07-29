@@ -1,5 +1,7 @@
 package com.tang.prm.feature.reflect.thoughts
 
+import android.database.sqlite.SQLiteException
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tang.prm.domain.model.Contact
@@ -12,14 +14,21 @@ import com.tang.prm.domain.usecase.ObserveFavoritesUseCase
 import com.tang.prm.domain.usecase.GamificationState
 import com.tang.prm.domain.usecase.ThoughtListUseCase
 import com.tang.prm.domain.usecase.ThoughtWriteUseCase
+import com.tang.prm.ui.common.SearchStateManager
+import com.tang.prm.ui.common.SearchState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import java.io.IOException
 import javax.inject.Inject
 
+@Immutable
 data class ThoughtsDataState(
     val allThoughts: List<Thought> = emptyList(),
+    val allThoughtsMap: Map<Long, Thought> = emptyMap(),
     val contacts: List<Contact> = emptyList(),
     val contactMap: Map<Long, Contact> = emptyMap(),
     val contactThoughts: List<ContactThoughts> = emptyList(),
@@ -30,24 +39,43 @@ data class ThoughtsDataState(
     val favoriteIds: Set<Long> = emptySet()
 )
 
+@Immutable
 data class ThoughtsDialogState(
     val showDialog: Boolean = false,
     val editingThought: Thought? = null,
     val dialogType: ThoughtType = ThoughtType.MURMUR
 )
 
+@Immutable
 data class ThoughtsUiState(
     val data: ThoughtsDataState = ThoughtsDataState(),
     val dialog: ThoughtsDialogState = ThoughtsDialogState(),
-    val gamification: GamificationState? = null
+    val gamification: GamificationState? = null,
+    val error: String? = null
 )
 
 private data class FilterState(
     val selectedFilter: String,
-    val selectedContactId: Long?
+    val selectedContactId: Long?,
+    val searchQuery: String = ""
 )
 
-@OptIn(ExperimentalCoroutinesApi::class)
+/**
+ * 一次性 UI 事件：写操作成功/失败通知。
+ *
+ * 使用 [Channel] + [receiveAsFlow] 保证订阅前发射的消息不丢失，
+ * 同时避免 Snackbar 事件被 StateFlow 缓存导致旋转屏后重复显示。
+ * 与 :feature:events / :feature:chat 的 Channel 模式对齐。
+ */
+internal sealed interface ThoughtsEvent {
+    data object Saved : ThoughtsEvent
+    data object SaveFailed : ThoughtsEvent
+    data object Deleted : ThoughtsEvent
+    data object DeleteFailed : ThoughtsEvent
+    data object FavoriteToggleFailed : ThoughtsEvent
+}
+
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class ThoughtsViewModel @Inject constructor(
     private val thoughtWriteUseCase: ThoughtWriteUseCase,
@@ -63,6 +91,12 @@ class ThoughtsViewModel @Inject constructor(
     private val _dialogType = MutableStateFlow(ThoughtType.MURMUR)
     private val _favoriteIds = MutableStateFlow<Set<Long>>(emptySet())
 
+    private val searchManager = SearchStateManager()
+    val searchState: StateFlow<SearchState> = searchManager.state
+
+    private val _events = Channel<ThoughtsEvent>(Channel.BUFFERED)
+    internal val events = _events.receiveAsFlow()
+
     init {
         viewModelScope.launch {
             observeFavoritesUseCase.getFavoriteIds(SourceTypes.THOUGHT).collect { ids ->
@@ -73,12 +107,15 @@ class ThoughtsViewModel @Inject constructor(
 
     private val filterState = combine(
         _selectedFilter,
-        _selectedContactId
-    ) { selectedFilter, selectedContactId ->
-        FilterState(selectedFilter, selectedContactId)
+        _selectedContactId,
+        searchManager.state
+            .map { it.query }
+            .debounce { query -> if (query.isBlank()) 0L else DEBOUNCE_MS }
+    ) { selectedFilter, selectedContactId, searchQuery ->
+        FilterState(selectedFilter, selectedContactId, searchQuery)
     }
 
-    // C-6 修复：移除私有 DialogState（与 ThoughtsDialogState 字段完全重复），直接复用公共类型
+    // 直接复用公共 ThoughtsDialogState，不再维护私有 DialogState
     private val dialogState = combine(
         _showDialog,
         _editingThought,
@@ -91,7 +128,7 @@ class ThoughtsViewModel @Inject constructor(
         thoughtListUseCase(
             selectedFilter = filter.selectedFilter,
             selectedContactId = filter.selectedContactId,
-            searchQuery = ""
+            searchQuery = filter.searchQuery
         )
     }
 
@@ -104,6 +141,7 @@ class ThoughtsViewModel @Inject constructor(
         ThoughtsUiState(
             data = ThoughtsDataState(
                 allThoughts = listState.allThoughts,
+                allThoughtsMap = listState.allThoughts.associateBy { it.id },
                 contacts = listState.contacts,
                 contactMap = listState.contactMap,
                 contactThoughts = listState.contactThoughts,
@@ -116,7 +154,9 @@ class ThoughtsViewModel @Inject constructor(
             dialog = dialog,
             gamification = listState.gamification
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ThoughtsUiState())
+    }
+        .catch { emit(ThoughtsUiState(error = it.message ?: "加载失败")) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ThoughtsUiState())
 
     fun thoughtExp(thought: Thought): Int = thoughtListUseCase.thoughtExp(thought)
 
@@ -124,6 +164,8 @@ class ThoughtsViewModel @Inject constructor(
         _selectedFilter.value = filter
         _selectedContactId.value = null
     }
+
+    fun onSearchQueryChange(query: String) = searchManager.onQueryChange(query)
 
     fun onContactFilterSelected(contactId: Long?) {
         if (_selectedContactId.value == contactId) {
@@ -159,57 +201,98 @@ class ThoughtsViewModel @Inject constructor(
         dueDate: Long? = null
     ) {
         viewModelScope.launch {
-            val thought = Thought(
-                content = content,
-                type = type,
-                contactId = contactId,
-                isPrivate = isPrivate,
-                isTodo = isTodo,
-                dueDate = dueDate
-            )
-            thoughtWriteUseCase.insert(thought)
+            try {
+                val thought = Thought(
+                    content = content,
+                    type = type,
+                    contactId = contactId,
+                    isPrivate = isPrivate,
+                    isTodo = isTodo,
+                    dueDate = dueDate
+                )
+                thoughtWriteUseCase.insert(thought)
+                _events.send(ThoughtsEvent.Saved)
+                dismissDialog()
+            } catch (e: IOException) {
+                _events.send(ThoughtsEvent.SaveFailed)
+            } catch (e: SQLiteException) {
+                _events.send(ThoughtsEvent.SaveFailed)
+            }
         }
-        dismissDialog()
     }
 
     fun updateThought(thought: Thought) {
         viewModelScope.launch {
-            thoughtWriteUseCase.update(thought)
+            try {
+                thoughtWriteUseCase.update(thought)
+                _events.send(ThoughtsEvent.Saved)
+                dismissDialog()
+            } catch (e: IOException) {
+                _events.send(ThoughtsEvent.SaveFailed)
+            } catch (e: SQLiteException) {
+                _events.send(ThoughtsEvent.SaveFailed)
+            }
         }
-        dismissDialog()
     }
 
     fun deleteThought(id: Long) {
         viewModelScope.launch {
-            thoughtWriteUseCase.delete(id)
+            try {
+                thoughtWriteUseCase.delete(id)
+                _events.send(ThoughtsEvent.Deleted)
+            } catch (e: IOException) {
+                _events.send(ThoughtsEvent.DeleteFailed)
+            } catch (e: SQLiteException) {
+                _events.send(ThoughtsEvent.DeleteFailed)
+            }
         }
     }
 
     fun toggleTodoDone(thought: Thought) {
         viewModelScope.launch {
-            thoughtWriteUseCase.toggleDone(thought)
+            try {
+                thoughtWriteUseCase.toggleDone(thought)
+            } catch (e: IOException) {
+                _events.send(ThoughtsEvent.SaveFailed)
+            } catch (e: SQLiteException) {
+                _events.send(ThoughtsEvent.SaveFailed)
+            }
         }
     }
 
-    /** O(1) Map 查找替代原 O(n) 线性扫描 */
-    fun getContactName(contactId: Long?): String? {
-        if (contactId == null) return null
-        return uiState.value.data.contactMap[contactId]?.name
-    }
-
-    fun getContactAvatar(contactId: Long?): String? {
-        if (contactId == null) return null
-        return uiState.value.data.contactMap[contactId]?.avatar
-    }
-
+    /**
+     * 切换想法收藏状态（乐观更新 + 失败回滚）。
+     *
+     * 与 [com.tang.prm.feature.reflect.album.PhotoAlbumViewModel.toggleFavorite] 行为对齐：
+     * 先立即翻转 [_favoriteIds] 使 UI 即时响应，写库失败时回滚到 [previousIds]。
+     */
     fun toggleFavorite(thoughtId: Long, content: String) {
+        val previousIds = _favoriteIds.value
+        val wasFavorite = thoughtId in previousIds
+        _favoriteIds.value = if (wasFavorite) previousIds - thoughtId else previousIds + thoughtId
         viewModelScope.launch {
-            favoriteToggleUseCase(
-                type = SourceTypes.THOUGHT,
-                sourceId = thoughtId,
-                title = content.take(50),
-                description = content
-            )
+            try {
+                if (wasFavorite) {
+                    favoriteToggleUseCase.deleteFavoriteBySource(SourceTypes.THOUGHT, thoughtId)
+                } else {
+                    favoriteToggleUseCase(
+                        type = SourceTypes.THOUGHT,
+                        sourceId = thoughtId,
+                        title = content.take(50),
+                        description = content
+                    )
+                }
+            } catch (e: IOException) {
+                _favoriteIds.value = previousIds
+                _events.send(ThoughtsEvent.FavoriteToggleFailed)
+            } catch (e: SQLiteException) {
+                _favoriteIds.value = previousIds
+                _events.send(ThoughtsEvent.FavoriteToggleFailed)
+            }
         }
+    }
+
+    companion object {
+        private const val DEBOUNCE_MS = 300L
     }
 }

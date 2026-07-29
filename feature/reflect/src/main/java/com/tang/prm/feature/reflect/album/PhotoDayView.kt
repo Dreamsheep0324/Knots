@@ -132,7 +132,7 @@ private fun DailyPhotoCard(
                 }
             }
 
-            // C-1 修复：DailyPhotoGrid 替换为统一的 PhotoGridLayout
+            // 使用统一的 PhotoGridLayout
             PhotoGridLayout(
                 photos = photos,
                 onPhotoClick = onPhotoClick,

@@ -1,5 +1,6 @@
 package com.tang.prm.feature.reflect.album
 
+import android.database.sqlite.SQLiteException
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.tang.prm.domain.model.AlbumPhoto
@@ -15,6 +16,7 @@ import io.mockk.junit5.MockKExtension
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -22,6 +24,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import java.io.IOException
 
 @ExtendWith(MockKExtension::class)
 class PhotoAlbumViewModelTest {
@@ -69,8 +72,8 @@ class PhotoAlbumViewModelTest {
     fun init_loadsPhotos() = runTest {
         viewModel.uiState.test {
             val state = awaitItem()
-            assertThat(state.photos).isNotEmpty()
-            assertThat(state.isLoading).isFalse()
+            assertThat(state.data.photos).isNotEmpty()
+            assertThat(state.data.isLoading).isFalse()
         }
     }
 
@@ -78,7 +81,7 @@ class PhotoAlbumViewModelTest {
     fun init_extractsEventPhotos() = runTest {
         viewModel.uiState.test {
             val state = awaitItem()
-            val eventPhoto = state.photos.find { it.sourceType == SourceTypes.ALBUM_EVENT }
+            val eventPhoto = state.data.photos.find { it.sourceType == SourceTypes.ALBUM_EVENT }
             assertThat(eventPhoto).isNotNull()
             assertThat(eventPhoto!!.sourceTitle).isEqualTo("Meetup")
         }
@@ -88,7 +91,7 @@ class PhotoAlbumViewModelTest {
     fun init_computesStats() = runTest {
         viewModel.uiState.test {
             val state = awaitItem()
-            assertThat(state.totalPhotoCount).isAtLeast(1)
+            assertThat(state.data.totalPhotoCount).isAtLeast(1)
         }
     }
 
@@ -98,7 +101,7 @@ class PhotoAlbumViewModelTest {
             awaitItem()
             viewModel.filterByContact(1L)
             val state = awaitItem()
-            assertThat(state.selectedContactId).isEqualTo(1L)
+            assertThat(state.filter.selectedContactId).isEqualTo(1L)
         }
     }
 
@@ -108,7 +111,7 @@ class PhotoAlbumViewModelTest {
             awaitItem()
             viewModel.filterBySourceType(SourceTypes.ALBUM_EVENT)
             val state = awaitItem()
-            assertThat(state.filterSourceType).isEqualTo(SourceTypes.ALBUM_EVENT)
+            assertThat(state.filter.filterSourceType).isEqualTo(SourceTypes.ALBUM_EVENT)
         }
     }
 
@@ -122,11 +125,61 @@ class PhotoAlbumViewModelTest {
             awaitItem()
             viewModel.clearFilters()
             var state = awaitItem()
-            while (state.selectedContactId != null || state.filterSourceType != null) {
+            while (state.filter.selectedContactId != null || state.filter.filterSourceType != null) {
                 state = awaitItem()
             }
-            assertThat(state.selectedContactId == null).isTrue()
-            assertThat(state.filterSourceType == null).isTrue()
+            assertThat(state.filter.selectedContactId == null).isTrue()
+            assertThat(state.filter.filterSourceType == null).isTrue()
+        }
+    }
+
+    // ====== P0 #4 toggleFavorite 错误路径测试 ======
+    // 使用 advanceUntilIdle() 确保 viewModelScope.launch 中的回滚逻辑执行完毕，
+    // 再断言最终状态。避免乐观更新与回滚之间的时序竞态。
+
+    @Test
+    fun toggleFavorite_failure_rollsBackFavoriteIds() = runTest {
+        coEvery { favoriteToggleUseCase(any(), any(), any(), any()) } throws IOException("io error")
+
+        viewModel.toggleFavorite(testPhoto)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.data.favoritePhotoIds).doesNotContain(testPhoto.stableId)
+    }
+
+    @Test
+    fun toggleFavorite_sqliteFailure_rollsBackFavoriteIds() = runTest {
+        coEvery { favoriteToggleUseCase(any(), any(), any(), any()) } throws SQLiteException("constraint")
+
+        viewModel.toggleFavorite(testPhoto)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.data.favoritePhotoIds).doesNotContain(testPhoto.stableId)
+    }
+
+    // ====== P0 #1 失败事件通知测试 ======
+
+    @Test
+    fun toggleFavorite_failure_emitsFavoriteToggleFailedEvent() = runTest {
+        coEvery { favoriteToggleUseCase(any(), any(), any(), any()) } throws IOException("io error")
+
+        viewModel.events.test {
+            viewModel.toggleFavorite(testPhoto)
+            advanceUntilIdle()
+            assertThat(awaitItem()).isEqualTo(PhotoAlbumEvent.FavoriteToggleFailed)
+        }
+    }
+
+    @Test
+    fun toggleFavorite_sqliteFailure_emitsFavoriteToggleFailedEvent() = runTest {
+        coEvery { favoriteToggleUseCase(any(), any(), any(), any()) } throws SQLiteException("constraint")
+
+        viewModel.events.test {
+            viewModel.toggleFavorite(testPhoto)
+            advanceUntilIdle()
+            assertThat(awaitItem()).isEqualTo(PhotoAlbumEvent.FavoriteToggleFailed)
         }
     }
 }

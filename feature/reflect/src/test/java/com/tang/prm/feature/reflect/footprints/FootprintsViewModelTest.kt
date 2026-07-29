@@ -1,4 +1,4 @@
-﻿package com.tang.prm.feature.reflect.footprints
+package com.tang.prm.feature.reflect.footprints
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
@@ -58,9 +58,9 @@ class FootprintsViewModelTest {
     fun init_loadsFootprints() = runTest {
         viewModel.uiState.test {
             val state = awaitItem()
-            assertThat(state.footprints).hasSize(1)
-            assertThat(state.footprints[0].location).isEqualTo("Beijing")
-            assertThat(state.footprints[0].eventTitle).isEqualTo("Trip")
+            assertThat(state.data.footprints).hasSize(1)
+            assertThat(state.data.footprints[0].location).isEqualTo("Beijing")
+            assertThat(state.data.footprints[0].eventTitle).isEqualTo("Trip")
             assertThat(state.isLoading).isFalse()
         }
     }
@@ -69,7 +69,7 @@ class FootprintsViewModelTest {
     fun init_computesStats() = runTest {
         viewModel.uiState.test {
             val state = awaitItem()
-            assertThat(state.totalFootprintCount).isEqualTo(1)
+            assertThat(state.data.totalFootprintCount).isEqualTo(1)
         }
     }
 
@@ -79,7 +79,7 @@ class FootprintsViewModelTest {
 
         viewModel.uiState.test {
             val state = awaitItem()
-            assertThat(state.selectedYear).isEqualTo(1970)
+            assertThat(state.filter.selectedYear).isEqualTo(1970)
         }
     }
 
@@ -87,12 +87,12 @@ class FootprintsViewModelTest {
     fun toggleView_switchesTimelineView() = runTest {
         viewModel.uiState.test {
             val initialState = awaitItem()
-            val initialView = initialState.isTimelineView
+            val initialView = initialState.filter.isTimelineView
 
             viewModel.toggleView()
 
             val state = awaitItem()
-            assertThat(state.isTimelineView).isEqualTo(!initialView)
+            assertThat(state.filter.isTimelineView).isEqualTo(!initialView)
         }
     }
 }

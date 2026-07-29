@@ -42,15 +42,19 @@ import com.tang.prm.ui.theme.TextGray
 import com.tang.prm.domain.model.FootprintItem
 import com.tang.prm.domain.util.DateUtils
 
+/** 时间轴三栏权重：左卡片 | 中线 | 右卡片 */
+private const val TIMELINE_SIDE_WEIGHT = 0.42f
+private const val TIMELINE_CENTER_WEIGHT = 0.08f
+
 /**
- * P-1 修复：timelineItems 从"单个 item 包装整个 Column"改为按月份分组懒加载。
+ * timelineItems 按月份分组懒加载。
  *
  * - 月份标题、足迹卡片、月份间距均为独立 item，LazyColumn 可按需回收
  * - 中线由每个 item 的 drawBehind 分段绘制，视觉上连续（items 紧邻排列）
  * - 用 itemsIndexed 的 index 计算 isLeft，O(1) 替代原 forEachIndexed + indexOf
  *
- * N-1 修复：TimelineCard 接收 displayName 参数，透传 resolveEventTypeStyle 的 style.displayName，
- * 移除内部 EventType.entries.find 重复查找（与 Q-8/ListCard 同类问题）。
+ * TimelineCard 接收 displayName 参数，透传 resolveEventTypeStyle 的 style.displayName，
+ * 移除内部 EventType.entries.find 重复查找（与 ListCard 同类问题）。
  */
 internal fun LazyListScope.timelineItems(
     footprints: List<FootprintItem>,
@@ -171,7 +175,7 @@ private fun TimelineItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                modifier = Modifier.weight(0.42f),
+                modifier = Modifier.weight(TIMELINE_SIDE_WEIGHT),
                 contentAlignment = Alignment.CenterEnd
             ) {
                 if (isLeft) {
@@ -180,7 +184,7 @@ private fun TimelineItem(
             }
 
             Box(
-                modifier = Modifier.weight(0.08f),
+                modifier = Modifier.weight(TIMELINE_CENTER_WEIGHT),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
@@ -191,7 +195,7 @@ private fun TimelineItem(
             }
 
             Box(
-                modifier = Modifier.weight(0.42f),
+                modifier = Modifier.weight(TIMELINE_SIDE_WEIGHT),
                 contentAlignment = Alignment.CenterStart
             ) {
                 if (!isLeft) {
@@ -286,10 +290,10 @@ private fun TimelineCard(
                     )
                 }
                 footprint.weather?.takeIf { it.isNotBlank() }?.let { weather ->
-                    // C-5 修复：缓存天气颜色，避免同 Composable 内重复解析
-                    val weatherColor = getWeatherColorForFootprint(weather)
+                    // 缓存天气颜色，避免同 Composable 内重复解析
+                    val weatherColor = weatherColorForFootprint(weather)
                     FootprintMetaTag(
-                        icon = getWeatherIconForFootprint(weather),
+                        icon = weatherIconForFootprint(weather),
                         text = weather,
                         bgColor = weatherColor.copy(alpha = AnimationTokens.Alpha.faint),
                         textColor = weatherColor
