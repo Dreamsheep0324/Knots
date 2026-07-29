@@ -1,5 +1,6 @@
 package com.tang.prm.domain.usecase
 
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.model.SubscriptionStatus
 import com.tang.prm.domain.model.computedStatus
@@ -27,7 +28,10 @@ class SubscriptionStatsUseCase @Inject constructor(
         val byCategorySubscriptions: Map<String, List<Subscription>>,
         val expiringSoon: List<Subscription>,
         val activeSubscriptions: List<Subscription>,
-        val activeCount: Int
+        val activeCount: Int,
+        val monthlyAverage: Double,
+        val dailyAverage: Double,
+        val categoryPercentages: Map<String, Double>
     )
 
     operator fun invoke(): Flow<SubscriptionStats> =
@@ -37,9 +41,9 @@ class SubscriptionStatsUseCase @Inject constructor(
                 val active = subs.filter { it.computedStatus() == SubscriptionStatus.ACTIVE }
                 val monthlyTotal = active.sumOf { it.monthlyEquivalent() }
                 val yearlyTotal = active.sumOf { it.yearlyEquivalent() }
-                val byCategory = active.groupBy { it.category ?: "未分类" }
+                val byCategory = active.groupBy { it.category ?: AppStrings.Subscription.Common.UNCATEGORIZED }
                     .mapValues { (_, list) -> list.sumOf { it.yearlyEquivalent() } }
-                val byCategorySubscriptions = active.groupBy { it.category ?: "未分类" }
+                val byCategorySubscriptions = active.groupBy { it.category ?: AppStrings.Subscription.Common.UNCATEGORIZED }
                 val expiringSoon = subs.filter {
                     // B-10 修复：加下界 >= 0，排除「已过期但 status 还是 ACTIVE 的窗口期」订阅
                     // （这些订阅应归类为已过期，不应显示在「即将到期」列表中）
@@ -47,6 +51,24 @@ class SubscriptionStatsUseCase @Inject constructor(
                     it.computedStatus() == SubscriptionStatus.ACTIVE &&
                     diff in 0..EXPIRING_SOON_WINDOW.inWholeMilliseconds
                 }
-                SubscriptionStats(monthlyTotal, yearlyTotal, byCategory, byCategorySubscriptions, expiringSoon, active, active.size)
+                val monthlyAverage = if (yearlyTotal == 0.0) 0.0 else yearlyTotal / 12
+                val dailyAverage = if (yearlyTotal == 0.0) 0.0 else yearlyTotal / 365
+                val categoryPercentages = if (yearlyTotal == 0.0) {
+                    byCategory.mapValues { 0.0 }
+                } else {
+                    byCategory.mapValues { (_, v) -> v / yearlyTotal * 100 }
+                }
+                SubscriptionStats(
+                    monthlyTotal = monthlyTotal,
+                    yearlyTotal = yearlyTotal,
+                    byCategory = byCategory,
+                    byCategorySubscriptions = byCategorySubscriptions,
+                    expiringSoon = expiringSoon,
+                    activeSubscriptions = active,
+                    activeCount = active.size,
+                    monthlyAverage = monthlyAverage,
+                    dailyAverage = dailyAverage,
+                    categoryPercentages = categoryPercentages
+                )
             }
 }

@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Anniversary
 import com.tang.prm.domain.model.AnniversaryType
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.theme.AnniversaryBirthday
 import com.tang.prm.ui.theme.AnniversaryDate
 import com.tang.prm.ui.theme.AnniversaryHoliday
@@ -39,7 +41,6 @@ import com.tang.prm.ui.theme.CardBorder
 import com.tang.prm.ui.theme.getAnniversaryIcon
 import com.tang.prm.ui.theme.getAnniversaryIconBackground
 import com.tang.prm.ui.theme.getAnniversaryIconTint
-import com.tang.prm.domain.util.DateCalcUtils
 import com.tang.prm.domain.util.DateUtils
 
 internal fun getTypeColor(type: AnniversaryType): Color {
@@ -56,7 +57,9 @@ internal fun AnniversaryCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val daysInfo = DateCalcUtils.calculateDaysInfo(anniversary.date)
+    val daysInfo = remember(anniversary.id, anniversary.date, anniversary.isRepeat, anniversary.type) {
+        anniversary.computeDaysInfo()
+    }
     val isToday = daysInfo.daysUntil == 0
     val iconName = anniversary.icon ?: "Cake"
     val typeColor = getTypeColor(anniversary.type)
@@ -176,7 +179,7 @@ internal fun AnniversaryCard(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "🎉 今天",
+                                text = AppStrings.Remember.Card.TODAY_BADGE,
                                 style = MaterialTheme.typography.labelLarge,
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold
@@ -184,6 +187,7 @@ internal fun AnniversaryCard(
                         }
                     }
                 } else {
+                    // B-3 修复：一次性已过期纪念日也显示"倒数"标签（滚动到次年）
                     Surface(
                         shape = RoundedCornerShape(10.dp),
                         color = when {
@@ -202,7 +206,7 @@ internal fun AnniversaryCard(
                                 horizontalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
                                 Text(
-                                    text = "倒数",
+                                    text = AppStrings.Remember.Card.COUNTDOWN,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color.White.copy(alpha = 0.85f),
                                     fontSize = 11.sp
@@ -215,7 +219,7 @@ internal fun AnniversaryCard(
                                     fontSize = 16.sp
                                 )
                                 Text(
-                                    text = "天",
+                                    text = AppStrings.Remember.Card.DAY_UNIT,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color.White.copy(alpha = 0.85f),
                                     fontSize = 11.sp
@@ -239,7 +243,7 @@ internal fun AnniversaryCard(
                             horizontalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
                             Text(
-                                text = "已过",
+                                text = AppStrings.Remember.Card.DAYS_PASSED,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 11.sp
@@ -252,7 +256,7 @@ internal fun AnniversaryCard(
                                 fontSize = 16.sp
                             )
                             Text(
-                                text = "天",
+                                text = AppStrings.Remember.Card.DAY_UNIT,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 11.sp

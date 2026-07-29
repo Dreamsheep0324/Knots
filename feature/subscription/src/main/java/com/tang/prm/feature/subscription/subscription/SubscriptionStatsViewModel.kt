@@ -17,19 +17,16 @@ class SubscriptionStatsViewModel @Inject constructor(
 
     val uiState: StateFlow<SubscriptionStatsUiState> = subscriptionStatsUseCase()
         .map { stats ->
-            val total = stats.yearlyTotal
             SubscriptionStatsUiState(
                 monthlyTotal = stats.monthlyTotal,
                 yearlyTotal = stats.yearlyTotal,
-                monthlyAverage = stats.yearlyTotal / 12,
-                dailyAverage = stats.yearlyTotal / 365,
+                monthlyAverage = stats.monthlyAverage,
+                dailyAverage = stats.dailyAverage,
                 activeCount = stats.activeCount,
                 expiringSoonCount = stats.expiringSoon.size,
                 byCategory = stats.byCategory,
                 byCategorySubscriptions = stats.byCategorySubscriptions,
-                categoryPercentages = stats.byCategory.mapValues { (_, v) ->
-                    if (total > 0) (v / total * 100).toFloat() else 0f
-                },
+                categoryPercentages = stats.categoryPercentages.mapValues { (_, v) -> v.toFloat() },
                 yearlyProjection = stats.yearlyTotal,
                 activeSubscriptions = stats.activeSubscriptions,
                 isLoading = false

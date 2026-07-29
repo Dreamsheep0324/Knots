@@ -19,10 +19,8 @@ fun NavGraphBuilder.rememberGraph(
     composable<AnniversariesRoute> {
         AnniversariesScreen(navController = navController, isTabletLayout = isTabletLayout)
     }
-    composable<AddAnniversaryRoute> { backStackEntry ->
-        val route = backStackEntry.toRoute<AddAnniversaryRoute>()
-        val contactId = route.contactId.let { if (it == 0L) null else it }
-        AddAnniversaryScreen(contactId = contactId, navController = navController)
+    composable<AddAnniversaryRoute> {
+        AddAnniversaryScreen(navController = navController)
     }
     composable<AnniversaryDetailRoute> { backStackEntry ->
         val route = backStackEntry.toRoute<AnniversaryDetailRoute>()

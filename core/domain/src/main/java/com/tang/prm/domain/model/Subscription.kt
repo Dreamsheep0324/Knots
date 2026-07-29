@@ -87,3 +87,23 @@ fun Subscription.yearlyEquivalent(): Double = when (cycle) {
     SubscriptionCycle.YEARLY -> price
     SubscriptionCycle.ONE_TIME -> price
 }
+
+/**
+ * 根据起始日期+周期计算下次扣费日（领域逻辑，UI/UseCase 均可复用）。
+ *
+ * - ONE_TIME 直接返回 startDate（一次性订阅无后续扣费）
+ * - 无效 timezone 回退到系统默认时区
+ */
+fun computeNextBillingDate(startDate: Long, cycle: SubscriptionCycle, timezone: String): Long {
+    if (cycle == SubscriptionCycle.ONE_TIME) return startDate
+    val zoneId = runCatching { java.time.ZoneId.of(timezone) }.getOrDefault(java.time.ZoneId.systemDefault())
+    val startZoned = java.time.Instant.ofEpochMilli(startDate).atZone(zoneId)
+    val nextZoned = when (cycle) {
+        SubscriptionCycle.WEEKLY -> startZoned.plusWeeks(1)
+        SubscriptionCycle.MONTHLY -> startZoned.plusMonths(1)
+        SubscriptionCycle.QUARTERLY -> startZoned.plusMonths(3)
+        SubscriptionCycle.YEARLY -> startZoned.plusYears(1)
+        SubscriptionCycle.ONE_TIME -> startZoned
+    }
+    return nextZoned.toInstant().toEpochMilli()
+}

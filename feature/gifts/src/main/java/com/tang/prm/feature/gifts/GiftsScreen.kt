@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.tang.prm.domain.model.GiftType
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.components.EmptyState
 import com.tang.prm.ui.navigation.AddGiftRoute
 import com.tang.prm.ui.navigation.GiftDetailRoute
@@ -46,23 +46,9 @@ fun GiftsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showFilterDialog by remember { mutableStateOf(false) }
-    var selectedTypeFilter by remember { mutableStateOf<GiftType?>(null) }
 
-    val filteredGifts = remember(uiState.data.gifts, uiState.data.filterType, uiState.data.selectedContactId, selectedTypeFilter) {
-        uiState.data.gifts
-            .filter { gift ->
-                when (uiState.data.filterType) {
-                    "sent" -> gift.isSent
-                    "received" -> !gift.isSent
-                    else -> true
-                }
-            }
-            .filter { gift -> uiState.data.selectedContactId?.let { it == gift.contactId } ?: true }
-            .filter { gift -> selectedTypeFilter?.let { it == gift.giftType } ?: true }
-    }
-
-    val sentCount = uiState.data.gifts.count { it.isSent }
-    val receivedCount = uiState.data.gifts.count { !it.isSent }
+    val sentCount = uiState.data.allGifts.count { it.isSent }
+    val receivedCount = uiState.data.allGifts.count { !it.isSent }
 
     Scaffold(
         topBar = {
@@ -77,7 +63,7 @@ fun GiftsScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            "磁带收藏室",
+                            AppStrings.Gift.Screen.TITLE,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
                             fontSize = 20.sp,
@@ -87,19 +73,19 @@ fun GiftsScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回", tint = OnSurface, modifier = Modifier.size(22.dp))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = AppStrings.Gift.Detail.BACK, tint = OnSurface, modifier = Modifier.size(22.dp))
                     }
                 },
                 actions = {
                     IconButton(onClick = { navController.navigate(AddGiftRoute) }) {
-                        Icon(Icons.Default.Add, contentDescription = "添加磁带", tint = OnSurface, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Default.Add, contentDescription = AppStrings.Gift.Screen.ADD_TAPE, tint = OnSurface, modifier = Modifier.size(22.dp))
                     }
                     IconButton(onClick = { showFilterDialog = true }) {
-                        Icon(Icons.Default.FilterList, contentDescription = "筛选", tint = OnSurface, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Default.FilterList, contentDescription = AppStrings.Gift.Screen.FILTER, tint = OnSurface, modifier = Modifier.size(22.dp))
                     }
                     if (uiState.data.selectedContactId != null) {
                         TextButton(onClick = { viewModel.clearContactFilter() }) {
-                            Text("清除", color = SignalElectric, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                            Text(AppStrings.Gift.Screen.CLEAR, color = SignalElectric, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
                         }
                     }
                 },
@@ -113,28 +99,28 @@ fun GiftsScreen(
             modifier = Modifier.fillMaxSize().padding(padding).background(MaterialTheme.colorScheme.surface)
         ) {
             RetroControlPanel(
-                totalCount = uiState.data.gifts.size,
+                totalCount = uiState.data.allGifts.size,
                 sentCount = sentCount,
                 receivedCount = receivedCount,
-                typeBreakdown = uiState.data.gifts.groupBy { it.giftType.name }.mapValues { it.value.size }
+                typeBreakdown = uiState.data.allGifts.groupBy { it.giftType.name }.mapValues { it.value.size }
             )
 
             TypeFilterStrip(
-                gifts = uiState.data.gifts,
-                selectedType = selectedTypeFilter,
-                onTypeSelect = { selectedTypeFilter = it }
+                gifts = uiState.data.allGifts,
+                selectedType = uiState.data.selectedGiftType,
+                onTypeSelect = { viewModel.updateGiftTypeFilter(it) }
             )
 
-            if (filteredGifts.isEmpty()) {
+            if (uiState.data.displayList.isEmpty()) {
                 EmptyState(
                     icon = Icons.Default.CardGiftcard,
-                    title = "还没有礼物",
-                    actionLabel = "添加礼物",
+                    title = AppStrings.Gift.Empty.TITLE,
+                    actionLabel = AppStrings.Gift.Empty.ACTION,
                     onAction = { navController.navigate(AddGiftRoute) }
                 )
             } else {
                 CassetteTapeRack(
-                    gifts = filteredGifts,
+                    gifts = uiState.data.displayList,
                     onTapeClick = { gift ->
                         navController.navigate(GiftDetailRoute(gift.id))
                     }

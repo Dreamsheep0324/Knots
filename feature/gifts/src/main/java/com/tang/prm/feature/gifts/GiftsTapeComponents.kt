@@ -11,19 +11,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.GiftType
 import com.tang.prm.domain.usecase.GiftRecord
+import com.tang.prm.ui.components.TapeReel
 import com.tang.prm.ui.theme.*
 import com.tang.prm.domain.util.DateUtils
 
@@ -101,7 +98,7 @@ private fun TapeLabelInfo(
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Text(
-                        if (gift.isSent) "A面 · 送出" else "B面 · 收到",
+                        if (gift.isSent) AppStrings.Gift.Common.SIDE_A_SENT else AppStrings.Gift.Common.SIDE_B_RECEIVED,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (gift.isSent) SignalAmber else SignalGreen
@@ -196,7 +193,7 @@ private fun TapeWindowWithPlayerReel(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PlayerStyleReel(
+            TapeReel(
                 color = giftTypeData.toStyle().color,
                 rotation = reelRotation,
                 size = 44.dp
@@ -252,7 +249,7 @@ private fun TapeWindowWithPlayerReel(
                 )
             }
 
-            PlayerStyleReel(
+            TapeReel(
                 color = giftTypeData.toStyle().color,
                 rotation = reelRotation + 180f,
                 size = 44.dp
@@ -261,67 +258,4 @@ private fun TapeWindowWithPlayerReel(
     }
 }
 
-// ── 播放器风格卷轴（6齿 + 内圈磁带）──
-@Composable
-private fun PlayerStyleReel(
-    color: Color,
-    rotation: Float,
-    size: Dp
-) {
-    val tapeGearColor = TapeGearColor
-    val tapeGearDarkColor = TapeGearDarkColor
-    val tapeWindow = TapeWindow
-    Box(
-        modifier = Modifier
-            .size(size)
-            .drawBehind {
-                val s = this.size
-                val cx = s.width / 2
-                val cy = s.height / 2
-                val r = s.width / 2 - 1
-
-                drawCircle(
-                    color = tapeGearColor.copy(alpha = 0.4f),
-                    radius = r,
-                    center = Offset(cx, cy),
-                    style = Stroke(width = 1.5f)
-                )
-
-                rotate(rotation, pivot = Offset(cx, cy)) {
-                    for (i in 0 until 6) {
-                        val angle = (i * 60f) * (Math.PI / 180f)
-                        val innerR = r * 0.3f
-                        val outerR = r * 0.85f
-                        val sx = cx + kotlin.math.cos(angle).toFloat() * innerR
-                        val sy = cy + kotlin.math.sin(angle).toFloat() * innerR
-                        val ex = cx + kotlin.math.cos(angle).toFloat() * outerR
-                        val ey = cy + kotlin.math.sin(angle).toFloat() * outerR
-                        drawLine(
-                            color = color.copy(alpha = AnimationTokens.Alpha.half),
-                            start = Offset(sx, sy),
-                            end = Offset(ex, ey),
-                            strokeWidth = 2.5f
-                        )
-                    }
-
-                    drawCircle(
-                        color = color.copy(alpha = 0.2f),
-                        radius = r * 0.55f,
-                        center = Offset(cx, cy),
-                        style = Stroke(width = 5f)
-                    )
-                }
-
-                drawCircle(
-                    color = tapeGearDarkColor,
-                    radius = r * 0.18f,
-                    center = Offset(cx, cy)
-                )
-                drawCircle(
-                    color = tapeWindow,
-                    radius = r * 0.08f,
-                    center = Offset(cx, cy)
-                )
-            }
-    )
-}
+// ── 播放器风格卷轴：已迁移至 core/ui/components/TapeReel.kt（Q-4 修复）──

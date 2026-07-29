@@ -49,8 +49,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.AnniversaryType
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
+import com.tang.prm.ui.theme.AnniversaryBirthday
+import com.tang.prm.ui.theme.AnniversaryDate
+import com.tang.prm.ui.theme.AnniversaryHoliday
 import com.tang.prm.ui.theme.DialogDefaults
 import com.tang.prm.ui.theme.OnPrimary
 import com.tang.prm.ui.theme.TextGray
@@ -72,26 +76,26 @@ internal val anniversaryTypeOptions = listOf(
     AnniversaryTypeOption(
         type = AnniversaryType.BIRTHDAY,
         icon = Icons.Default.Cake,
-        iconTint = Color(0xFFE8720C),
-        lightBg = Color(0xFFFFF8F0),
-        selectedBg = Color(0xFFFFF0E6),
-        description = "记录生日，自动倒数"
+        iconTint = AnniversaryBirthday,
+        lightBg = AnniversaryBirthday.copy(alpha = 0.08f),
+        selectedBg = AnniversaryBirthday.copy(alpha = 0.15f),
+        description = AppStrings.Remember.Form.TYPE_DESC_BIRTHDAY
     ),
     AnniversaryTypeOption(
         type = AnniversaryType.ANNIVERSARY,
         icon = Icons.Default.Favorite,
-        iconTint = Color(0xFFD81B60),
-        lightBg = Color(0xFFFFF5F7),
-        selectedBg = Color(0xFFFDE8EC),
-        description = "恋爱、结婚等重要日子"
+        iconTint = AnniversaryDate,
+        lightBg = AnniversaryDate.copy(alpha = 0.08f),
+        selectedBg = AnniversaryDate.copy(alpha = 0.15f),
+        description = AppStrings.Remember.Form.TYPE_DESC_ANNIVERSARY
     ),
     AnniversaryTypeOption(
         type = AnniversaryType.HOLIDAY,
         icon = Icons.Default.HolidayVillage,
-        iconTint = Color(0xFF00838F),
-        lightBg = Color(0xFFF0FAFA),
-        selectedBg = Color(0xFFE0F5F5),
-        description = "传统节日、公共假期"
+        iconTint = AnniversaryHoliday,
+        lightBg = AnniversaryHoliday.copy(alpha = 0.08f),
+        selectedBg = AnniversaryHoliday.copy(alpha = 0.15f),
+        description = AppStrings.Remember.Form.TYPE_DESC_HOLIDAY
     )
 )
 
@@ -105,7 +109,7 @@ internal fun IconPickerDialog(
         onDismissRequest = onDismiss,
         containerColor = DialogDefaults.containerColor,
         title = {
-            Text("选择图标", fontWeight = FontWeight.Bold)
+            Text(AppStrings.Remember.Form.ICON_PICKER_TITLE, fontWeight = FontWeight.Bold)
         },
         text = {
             LazyVerticalGrid(
@@ -151,7 +155,7 @@ internal fun IconPickerDialog(
                         Text(
                             text = iconDef.displayName,
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (isSelected) iconDef.iconTint else Color(0xFF6B7280),
+                            color = if (isSelected) iconDef.iconTint else TextGray,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -162,7 +166,7 @@ internal fun IconPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("关闭") }
+            TextButton(onClick = onDismiss) { Text(AppStrings.Remember.Form.ICON_PICKER_CLOSE) }
         }
     )
 }
@@ -201,7 +205,7 @@ internal fun AnniversaryNameSection(
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "点击更换图标",
+                text = AppStrings.Remember.Form.CHANGE_ICON_HINT,
                 style = MaterialTheme.typography.labelMedium,
                 color = TextGray,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -211,8 +215,8 @@ internal fun AnniversaryNameSection(
                 value = name,
                 onValueChange = onNameChange,
                 modifier = Modifier.fillMaxWidth().focusRequester(nameFocusRequester),
-                label = { Text("纪念日名称 *") },
-                placeholder = { Text("如：张三的生日") },
+                label = { Text(AppStrings.Remember.Form.NAME_LABEL) },
+                placeholder = { Text(AppStrings.Remember.Form.NAME_PLACEHOLDER) },
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp)
             )
@@ -234,7 +238,7 @@ internal fun AnniversaryTypeSection(
     ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
             Text(
-                "纪念日类型",
+                AppStrings.Remember.Form.TYPE_SECTION_LABEL,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -294,7 +298,11 @@ internal fun AnniversaryContactSection(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
-            Text("关联联系人", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                AppStrings.Remember.Form.CONTACT_LABEL,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = contactName ?: "",
@@ -304,9 +312,9 @@ internal fun AnniversaryContactSection(
                     .clickable { onClick() },
                 readOnly = true,
                 enabled = false,
-                placeholder = { Text("点击选择联系人（可选）") },
+                placeholder = { Text(AppStrings.Remember.Form.CONTACT_PLACEHOLDER) },
                 trailingIcon = {
-                    Icon(Icons.Default.Person, contentDescription = "选择", tint = TextGray)
+                    Icon(Icons.Default.Person, contentDescription = AppStrings.Remember.Form.CONTACT_PICK_HINT, tint = TextGray)
                 },
                 shape = RoundedCornerShape(16.dp)
             )
@@ -329,7 +337,11 @@ internal fun AnniversaryDateSection(
         shadowElevation = 8.dp
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
-            Text("日期", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                AppStrings.Remember.Form.DATE_LABEL,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = dateText,
@@ -340,7 +352,7 @@ internal fun AnniversaryDateSection(
                 readOnly = true,
                 enabled = false,
                 trailingIcon = {
-                    Icon(Icons.Default.CalendarToday, contentDescription = "选择日期", tint = TextGray)
+                    Icon(Icons.Default.CalendarToday, contentDescription = AppStrings.Remember.Form.DATE_PICK_HINT, tint = TextGray)
                 },
                 shape = RoundedCornerShape(16.dp)
             )
@@ -350,7 +362,7 @@ internal fun AnniversaryDateSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("每年重复", style = MaterialTheme.typography.bodyMedium)
+                Text(AppStrings.Remember.Form.REPEAT_LABEL, style = MaterialTheme.typography.bodyMedium)
                 Switch(
                     checked = isRepeat,
                     onCheckedChange = onRepeatChange,
@@ -380,8 +392,8 @@ internal fun AnniversaryRemarksSection(
                 value = remarks,
                 onValueChange = onRemarksChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("备注") },
-                placeholder = { Text("添加备注信息...") },
+                label = { Text(AppStrings.Remember.Form.REMARKS_LABEL) },
+                placeholder = { Text(AppStrings.Remember.Form.REMARKS_PLACEHOLDER) },
                 minLines = 3,
                 shape = RoundedCornerShape(16.dp)
             )

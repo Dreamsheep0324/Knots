@@ -2,7 +2,7 @@
 <SmellBaseline>
   <ManuallySuppressedIssues></ManuallySuppressedIssues>
   <CurrentIssues>
-    <ID>LongMethod:AddAnniversaryScreen.kt$@Composable fun AddAnniversaryScreen( contactId: Long? = null, navController: NavController, viewModel: AddAnniversaryViewModel = hiltViewModel() )</ID>
+    <ID>LongMethod:AddAnniversaryScreen.kt$@Composable fun AddAnniversaryScreen( navController: NavController, viewModel: AddAnniversaryViewModel = hiltViewModel() )</ID>
     <ID>LongMethod:AnniversariesComponents.kt$@Composable internal fun AnniversaryCard( anniversary: Anniversary, onClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:AnniversariesScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AnniversariesScreen( navController: NavController, isTabletLayout: Boolean = false, viewModel: AnniversariesViewModel = hiltViewModel() )</ID>
     <ID>LongMethod:AnniversaryDetailComponents.kt$@Composable internal fun AnniversaryHeader(anniversary: Anniversary)</ID>

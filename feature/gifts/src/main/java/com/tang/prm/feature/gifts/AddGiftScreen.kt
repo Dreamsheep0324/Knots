@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.GiftType
 import com.tang.prm.domain.usecase.GiftRecord
@@ -63,22 +64,27 @@ fun AddGiftScreen(
     var showContactPicker by remember { mutableStateOf(false) }
     var selectedDate by remember { mutableStateOf(System.currentTimeMillis()) }
     var showDatePicker by remember { mutableStateOf(false) }
-    var hasLoadedEditData by remember { mutableStateOf(false) }
 
-    LaunchedEffect(editingGift, uiState.data.availableContacts) {
-        if (isEditing && editingGift != null && !hasLoadedEditData && uiState.data.availableContacts.isNotEmpty()) {
-            editingGift?.let { g ->
-                val contact = uiState.data.availableContacts.find { it.id == g.contactId }
-                selectedContact = contact
-                giftName = g.giftName
-                giftType = g.giftType
-                isSent = g.isSent
-                occasion = g.occasion ?: ""
-                description = g.description ?: ""
-                selectedPhotos = g.photos
-                selectedDate = g.date
-            }
-            hasLoadedEditData = true
+    // B-1 修复：拆分为两个 LaunchedEffect，避免 availableContacts 刷新时覆盖用户已修改的表单字段
+    // selectedContact 跟随 availableContacts 刷新（仅更新引用，不覆盖表单输入）
+    LaunchedEffect(editingGift?.id, uiState.data.availableContacts) {
+        val g = editingGift
+        if (isEditing && g != null && uiState.data.availableContacts.isNotEmpty()) {
+            selectedContact = uiState.data.availableContacts.find { it.id == g.contactId }
+        }
+    }
+
+    // 表单字段仅在 editingGift?.id 变化时加载一次（切换不同礼物时重置）
+    LaunchedEffect(editingGift?.id) {
+        val g = editingGift
+        if (isEditing && g != null) {
+            giftName = g.giftName
+            giftType = g.giftType
+            isSent = g.isSent
+            occasion = g.occasion ?: ""
+            description = g.description ?: ""
+            selectedPhotos = g.photos
+            selectedDate = g.date
         }
     }
 
@@ -94,7 +100,7 @@ fun AddGiftScreen(
         ContactPickerDialog(
             contacts = uiState.data.availableContacts,
             onDismiss = { showContactPicker = false },
-            config = ContactPickerConfig(title = "选择人物"),
+            config = ContactPickerConfig(title = AppStrings.Gift.Form.CONTACT_PICKER_TITLE),
             onContactSelected = { selectedContact = it; showContactPicker = false }
         )
     }
@@ -109,7 +115,7 @@ fun AddGiftScreen(
     }
 
     FormScreenScaffold(
-        title = if (isEditing) "编辑礼物" else "新增礼物",
+        title = if (isEditing) AppStrings.Gift.Form.EDIT_TITLE else AppStrings.Gift.Form.ADD_TITLE,
         snackbarHostState = snackbarHostState,
         onSaveClick = {
             selectedContact?.let { contact ->

@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.components.SearchBar
 import com.tang.prm.ui.navigation.AddSubscriptionRoute
 import com.tang.prm.ui.navigation.SubscriptionDetailRoute
@@ -53,7 +54,7 @@ fun SubscriptionsScreen(
     navController: NavHostController,
     viewModel: SubscriptionsViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val dataState by viewModel.dataState.collectAsStateWithLifecycle()
     val searchState by viewModel.searchState.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -69,7 +70,7 @@ fun SubscriptionsScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            "订阅",
+                            AppStrings.Subscription.Screen.TITLE,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
                             fontSize = 20.sp,
@@ -79,12 +80,12 @@ fun SubscriptionsScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = AppStrings.Subscription.Screen.BACK, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
                     }
                 },
                 actions = {
                     IconButton(onClick = { navController.navigate(AddSubscriptionRoute) }) {
-                        Icon(Icons.Default.Add, contentDescription = "添加", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Default.Add, contentDescription = AppStrings.Subscription.Screen.ADD, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -104,12 +105,12 @@ fun SubscriptionsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = Dimens.paddingPage),
-                placeholder = "搜索订阅..."
+                placeholder = AppStrings.Subscription.Screen.SEARCH_PLACEHOLDER
             )
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            val stats = uiState.data.stats
+            val stats = dataState.stats
             if (stats != null) {
                 StatsSummaryCard(
                     monthlyTotal = stats.monthlyTotal,
@@ -123,14 +124,14 @@ fun SubscriptionsScreen(
             }
 
             FilterTabs(
-                selectedTab = uiState.data.selectedTab,
+                selectedTab = dataState.selectedTab,
                 onTabSelected = viewModel::onTabSelected,
                 modifier = Modifier.padding(horizontal = Dimens.paddingPage)
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            if (uiState.data.groupedByCategory.isEmpty() && !uiState.data.isLoading) {
+            if (dataState.groupedByCategory.isEmpty()) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
@@ -151,14 +152,14 @@ fun SubscriptionsScreen(
                         }
                         Spacer(modifier = Modifier.height(24.dp))
                         Text(
-                            "暂无订阅",
+                            AppStrings.Subscription.Screen.EMPTY_TITLE,
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            "添加你的第一个订阅服务",
+                            AppStrings.Subscription.Screen.EMPTY_HINT,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -170,7 +171,7 @@ fun SubscriptionsScreen(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    uiState.data.groupedByCategory.forEach { (category, subscriptions) ->
+                    dataState.groupedByCategory.forEach { (category, subscriptions) ->
                         item(key = "group_$category") {
                             CategoryGroupCard(
                                 category = category,

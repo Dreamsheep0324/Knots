@@ -53,7 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.tang.prm.domain.model.Anniversary
 import com.tang.prm.domain.model.AnniversaryType
-import com.tang.prm.domain.util.DateCalcUtils
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.animation.primitives.staggeredAppear
 import com.tang.prm.ui.components.TabletSearchBar
 import com.tang.prm.ui.navigation.AddAnniversaryRoute
@@ -78,7 +78,7 @@ fun AnniversaryTabletScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchState by viewModel.searchState.collectAsStateWithLifecycle()
-    val dataState = uiState.data
+    val dataState = uiState
     // 每次进入界面生成新的触发键，让 staggeredAppear 重新播放
     val appearKey = remember { Any() }
 
@@ -115,7 +115,7 @@ fun AnniversaryTabletScreen(
             // ── 全年时间轴 ──
             item {
                 YearTimelineSection(
-                    anniversaries = dataState.allAnniversaries,
+                    anniversaries = dataState.filteredAllAnniversaries,
                     modifier = Modifier.staggeredAppear(index = 2, triggerKey = appearKey)
                 )
             }
@@ -123,7 +123,7 @@ fun AnniversaryTabletScreen(
             // ── 按类型分组 ──
             item {
                 ByTypeSection(
-                    anniversaries = dataState.allAnniversaries,
+                    anniversaries = dataState.filteredAllAnniversaries,
                     modifier = Modifier.staggeredAppear(index = 3, triggerKey = appearKey)
                 )
             }
@@ -156,14 +156,14 @@ private fun GalleryTopBar(
         // 左侧：大标题 + 副标题
         Column {
             Text(
-                text = "纪念",
+                text = AppStrings.Remember.Screen.TITLE,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Black,
                 color = MaterialTheme.colorScheme.onSurface,
                 letterSpacing = (-0.5).sp
             )
             Text(
-                text = "共 $totalCount 个 · $upcomingCount 个即将到来 · $pastCount 个已过",
+                text = AppStrings.Remember.Tablet.STATS_TEMPLATE.format(totalCount, upcomingCount, pastCount),
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Medium,
@@ -179,7 +179,7 @@ private fun GalleryTopBar(
             TabletSearchBar(
                 query = searchQuery,
                 onQueryChange = onSearchQueryChange,
-                placeholder = "搜索人物、纪念日...",
+                placeholder = AppStrings.Remember.Tablet.SEARCH_PLACEHOLDER,
                 modifier = Modifier.width(360.dp)
             )
 
@@ -199,7 +199,7 @@ private fun GalleryTopBar(
             ) {
                 Icon(
                     Icons.Default.Add,
-                    contentDescription = "新建纪念",
+                    contentDescription = AppStrings.Remember.Screen.ADD_TABLET,
                     tint = Color.White,
                     modifier = Modifier.size(20.dp)
                 )
@@ -242,8 +242,8 @@ private fun UpcomingHeroCard(
     anniversary: Anniversary,
     typeColor: Color
 ) {
-    val daysInfo = remember(anniversary.id, anniversary.date) {
-        DateCalcUtils.calculateDaysInfo(anniversary.date)
+    val daysInfo = remember(anniversary.id, anniversary.date, anniversary.isRepeat, anniversary.type) {
+        anniversary.computeDaysInfo()
     }
     val date = remember(anniversary.date) {
         Instant.ofEpochMilli(anniversary.date).atZone(ZoneId.systemDefault()).toLocalDate()
@@ -300,7 +300,7 @@ private fun UpcomingHeroCard(
                         }
                     }
                     Text(
-                        text = "即将到来 · NEXT",
+                        text = AppStrings.Remember.Tablet.NEXT_BADGE,
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         letterSpacing = 2.sp,
@@ -349,9 +349,10 @@ private fun UpcomingHeroCard(
                         )
                     }
                     Text(
-                        text = buildString {
-                            append("${date.monthValue}月${date.dayOfMonth}日")
-                            if (anniversary.isRepeat) append(" · 每年")
+                        text = if (anniversary.isRepeat) {
+                            AppStrings.Remember.Tablet.DATE_WITH_REPEAT_TEMPLATE.format(date.monthValue, date.dayOfMonth)
+                        } else {
+                            AppStrings.Remember.Tablet.DATE_TEMPLATE.format(date.monthValue, date.dayOfMonth)
                         },
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -374,7 +375,7 @@ private fun UpcomingHeroCard(
                 modifier = Modifier.width(260.dp)
             ) {
                 Text(
-                    text = "COUNTDOWN",
+                    text = AppStrings.Remember.Tablet.COUNTDOWN_LABEL,
                     fontSize = 11.sp,
                     letterSpacing = 4.sp,
                     fontWeight = FontWeight.Bold,
@@ -393,7 +394,7 @@ private fun UpcomingHeroCard(
                         lineHeight = 100.sp
                     )
                     Text(
-                        text = "天",
+                        text = AppStrings.Remember.Detail.DAY_UNIT,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -401,7 +402,7 @@ private fun UpcomingHeroCard(
                     )
                 }
                 Text(
-                    text = if (daysInfo.daysUntil == 0) "就是今天" else "后到来",
+                    text = if (daysInfo.daysUntil == 0) AppStrings.Remember.Tablet.TODAY else AppStrings.Remember.Tablet.UPCOMING_SUFFIX,
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -433,12 +434,12 @@ private fun EmptyHeroCard() {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "暂无即将到来的纪念",
+                    text = AppStrings.Remember.Tablet.EMPTY_HERO_TITLE,
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "点击右上角新建一个纪念日",
+                    text = AppStrings.Remember.Tablet.EMPTY_HERO_HINT,
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.outline,
                     modifier = Modifier.padding(top = 2.dp)
@@ -478,9 +479,9 @@ private fun YearTimelineSection(
     ) {
         // 章节标题
         SectionHead(
-            title = "全年时间轴",
-            enTitle = "YEAR TIMELINE",
-            count = "12 个月"
+            title = AppStrings.Remember.Tablet.TIMELINE_TITLE,
+            enTitle = AppStrings.Remember.Tablet.TIMELINE_EN,
+            count = AppStrings.Remember.Tablet.TIMELINE_COUNT
         )
         Spacer(Modifier.height(20.dp))
 
@@ -544,7 +545,7 @@ private fun TimelineMonthColumn(
                         color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "${month}月",
+                        text = AppStrings.Remember.Tablet.MONTH_LABEL_TEMPLATE.format(month),
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -598,7 +599,7 @@ private fun TimelineMonthColumn(
                                     .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                             )
                             Text(
-                                text = "无纪念",
+                                text = AppStrings.Remember.Tablet.NO_EVENT,
                                 fontSize = 11.sp,
                                 fontStyle = FontStyle.Italic,
                                 color = MaterialTheme.colorScheme.outline
@@ -614,7 +615,7 @@ private fun TimelineMonthColumn(
                         }
                         if (anniversaries.size > 3) {
                             Text(
-                                text = "+ ${anniversaries.size - 3} 个",
+                                text = AppStrings.Remember.Tablet.MORE_TEMPLATE.format(anniversaries.size - 3),
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(start = 4.dp, top = 2.dp)
@@ -654,7 +655,7 @@ private fun TimelineEventChip(
         )
         // 日期
         Text(
-            text = "${date.dayOfMonth}日",
+            text = AppStrings.Remember.Tablet.DAY_LABEL_TEMPLATE.format(date.dayOfMonth),
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Serif,
@@ -701,9 +702,9 @@ private fun ByTypeSection(
             .padding(bottom = 80.dp)
     ) {
         SectionHead(
-            title = "按类型分组",
-            enTitle = "BY TYPE",
-            count = "${anniversaries.size} 个"
+            title = AppStrings.Remember.Tablet.BY_TYPE_TITLE,
+            enTitle = AppStrings.Remember.Tablet.BY_TYPE_EN,
+            count = AppStrings.Remember.Tablet.COUNT_FORMAT_PLURAL.format(anniversaries.size)
         )
         Spacer(Modifier.height(20.dp))
 
@@ -788,7 +789,7 @@ private fun TypeColumn(
 
         if (anniversaries.isEmpty()) {
             Text(
-                text = "暂无${type.displayName}",
+                text = AppStrings.Remember.Tablet.EMPTY_TYPE_TEMPLATE.format(type.displayName),
                 fontSize = 12.sp,
                 fontStyle = FontStyle.Italic,
                 color = MaterialTheme.colorScheme.outline,
@@ -812,8 +813,8 @@ private fun TypeCard(
     anniversary: Anniversary,
     typeColor: Color
 ) {
-    val daysInfo = remember(anniversary.id, anniversary.date) {
-        DateCalcUtils.calculateDaysInfo(anniversary.date)
+    val daysInfo = remember(anniversary.id, anniversary.date, anniversary.isRepeat, anniversary.type) {
+        anniversary.computeDaysInfo()
     }
     val date = remember(anniversary.date) {
         Instant.ofEpochMilli(anniversary.date).atZone(ZoneId.systemDefault()).toLocalDate()
@@ -848,7 +849,7 @@ private fun TypeCard(
                     lineHeight = 24.sp
                 )
                 Text(
-                    text = "${date.monthValue}月",
+                    text = AppStrings.Remember.Tablet.MONTH_LABEL_TEMPLATE.format(date.monthValue),
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp)
@@ -894,12 +895,10 @@ private fun TypeCard(
                         )
                     }
                     Text(
-                        text = buildString {
-                            if (anniversary.isRepeat) {
-                                append("每年")
-                            } else {
-                                append("单次")
-                            }
+                        text = if (anniversary.isRepeat) {
+                            AppStrings.Remember.Tablet.REPEAT_EVERY_YEAR
+                        } else {
+                            AppStrings.Remember.Tablet.REPEAT_ONCE
                         },
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -907,17 +906,22 @@ private fun TypeCard(
                 }
             }
 
-            // 倒数徽章
+            // 倒数徽章（B-3 修复：一次性已过期也显示"倒数 X 天"，滚动到次年）
             Surface(
                 shape = RoundedCornerShape(6.dp),
-                color = if (isSoon) typeColor.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant
+                color = if (isSoon) typeColor.copy(alpha = 0.12f)
+                    else MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Text(
-                    text = if (daysInfo.daysUntil == 0) "今天" else "${daysInfo.daysUntil}天",
+                    text = when {
+                        daysInfo.daysUntil == 0 -> AppStrings.Remember.Tablet.TODAY_BADGE
+                        else -> AppStrings.Remember.Tablet.DAYS_TEMPLATE.format(daysInfo.daysUntil)
+                    },
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Serif,
-                    color = if (isSoon) typeColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (isSoon) typeColor
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                 )
             }

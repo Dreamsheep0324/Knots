@@ -51,6 +51,28 @@ data class Anniversary(
         else -> date
     }
 
+    /**
+     * 计算用于 UI 显示的天数信息（B-3 修复）。
+     *
+     * - 一次性已过期纪念日：[effectiveDate] 返回原日期（已过去），
+     *   [DaysInfo.isPast] 为 true。daysPassed 为已过天数，
+     *   daysUntil 滚动到次年（正数），UI 层同时显示"已过 X 天"和"倒数 X 天"。
+     * - 生日/重复/一次性未来：[calculateDaysInfo] 正确滚动到次年，
+     *   daysUntil 为正数，正常显示"已过"和"倒数"。
+     */
+    fun computeDaysInfo(): DateCalcUtils.DaysInfo {
+        val daysUntil = DateCalcUtils.daysUntilFromToday(effectiveDate())
+        return if (daysUntil < 0) {
+            DateCalcUtils.DaysInfo(
+                daysPassed = -daysUntil,
+                daysUntil = DateCalcUtils.calculateDaysInfo(date).daysUntil,
+                isPast = true
+            )
+        } else {
+            DateCalcUtils.calculateDaysInfo(date)
+        }
+    }
+
     companion object {
         /** 纪念日提前提醒天数：1 天（与 Subscription 默认 3 天区分） */
         const val DEFAULT_ANNIVERSARY_REMINDER_DAYS = 1

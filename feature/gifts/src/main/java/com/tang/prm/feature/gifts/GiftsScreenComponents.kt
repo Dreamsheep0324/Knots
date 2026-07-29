@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -60,7 +61,7 @@ internal fun RetroControlPanel(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(SignalGreen))
-                    Text("播放机就绪", fontFamily = FontFamily.Monospace, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SignalGreen)
+                    Text(AppStrings.Gift.Stats.PLAYER_READY, fontFamily = FontFamily.Monospace, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SignalGreen)
                 }
                 Text(
                     "CASSETTE DECK",
@@ -74,8 +75,8 @@ internal fun RetroControlPanel(
             Spacer(modifier = Modifier.height(10.dp))
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                RetroMeter(modifier = Modifier.weight(1f), label = "A面 · 送出", count = sentCount, total = totalCount.coerceAtLeast(1), color = SignalAmber)
-                RetroMeter(modifier = Modifier.weight(1f), label = "B面 · 收到", count = receivedCount, total = totalCount.coerceAtLeast(1), color = SignalGreen)
+                RetroMeter(modifier = Modifier.weight(1f), label = AppStrings.Gift.Common.SIDE_A_SENT, count = sentCount, total = totalCount.coerceAtLeast(1), color = SignalAmber)
+                RetroMeter(modifier = Modifier.weight(1f), label = AppStrings.Gift.Common.SIDE_B_RECEIVED, count = receivedCount, total = totalCount.coerceAtLeast(1), color = SignalGreen)
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -216,10 +217,10 @@ internal fun CassetteTapeRack(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        items(gifts, key = { it.id }) { gift ->
+        itemsIndexed(gifts, key = { _, gift -> gift.id }) { index, gift ->
             CassetteTapeCard(
                 gift = gift,
-                index = gifts.indexOf(gift) + 1,
+                index = index + 1,
                 onClick = { onTapeClick(gift) }
             )
         }
@@ -242,10 +243,10 @@ internal fun GiftFilterDialog(
         containerColor = DialogDefaults.containerColor,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         textContentColor = MaterialTheme.colorScheme.onSurface,
-        title = { Text("筛选磁带", fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace) },
+        title = { Text(AppStrings.Gift.Filter.DIALOG_TITLE, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace) },
         text = {
             Column {
-                Text(text = "按人物筛选", style = MaterialTheme.typography.labelMedium, color = TextGray, fontFamily = FontFamily.Monospace)
+                Text(text = AppStrings.Gift.Filter.BY_CONTACT, style = MaterialTheme.typography.labelMedium, color = TextGray, fontFamily = FontFamily.Monospace)
                 Spacer(modifier = Modifier.height(12.dp))
                 Surface(
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { onContactSelect(null) },
@@ -255,7 +256,7 @@ internal fun GiftFilterDialog(
                     Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Storage, contentDescription = null, tint = if (selectedContactId == null) SignalElectric else TextGray, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text(text = "全部磁带", color = if (selectedContactId == null) SignalElectric else MaterialTheme.colorScheme.onSurface)
+                        Text(text = AppStrings.Gift.Filter.ALL_TAPES, color = if (selectedContactId == null) SignalElectric else MaterialTheme.colorScheme.onSurface)
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -277,7 +278,7 @@ internal fun GiftFilterDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("完成", color = SignalElectric) }
+            TextButton(onClick = onDismiss) { Text(AppStrings.Gift.Filter.DONE, color = SignalElectric) }
         }
     )
 }

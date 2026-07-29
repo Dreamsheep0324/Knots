@@ -17,6 +17,7 @@ import com.tang.prm.ui.components.DeleteConfirmDialog
 import com.tang.prm.ui.navigation.EditAnniversaryRoute
 import com.tang.prm.ui.navigation.ContactDetailRoute
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,8 +36,8 @@ fun AnniversaryDetailScreen(
 
     if (showDeleteDialog) {
         DeleteConfirmDialog(
-            title = "确认删除",
-            message = "确定要删除这个纪念日吗？删除后无法恢复。",
+            title = AppStrings.Remember.Dialog.DELETE_TITLE,
+            message = AppStrings.Remember.Dialog.DELETE_MESSAGE,
             onConfirm = {
                 viewModel.deleteAnniversary()
                 showDeleteDialog = false
@@ -52,7 +53,7 @@ fun AnniversaryDetailScreen(
                 title = {},
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = AppStrings.Remember.Detail.BACK)
                     }
                 },
                 actions = {
@@ -61,10 +62,10 @@ fun AnniversaryDetailScreen(
                             navController.navigate(EditAnniversaryRoute(it.id))
                         }
                     }) {
-                        Icon(Icons.Default.Edit, contentDescription = "编辑")
+                        Icon(Icons.Default.Edit, contentDescription = AppStrings.Remember.Detail.EDIT)
                     }
                     IconButton(onClick = { showDeleteDialog = true }) {
-                        Icon(Icons.Default.Delete, contentDescription = "删除", tint = Color.Red)
+                        Icon(Icons.Default.Delete, contentDescription = AppStrings.Remember.Detail.DELETE, tint = Color.Red)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -89,48 +90,6 @@ fun AnniversaryDetailScreen(
     }
 }
 
-/**
- * 平板双栏模式：纪念日详情内容（无 Scaffold/TopBar）。
- * 供 AnniversariesScreen 的右栏嵌入。
- */
-@Composable
-fun AnniversaryDetailContent(
-    anniversaryId: Long,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: AnniversaryDetailViewModel = hiltViewModel()
-) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var showDeleteDialog by remember { mutableStateOf(false) }
-
-    LaunchedEffect(anniversaryId) {
-        viewModel.loadAnniversary(anniversaryId)
-    }
-
-    if (showDeleteDialog) {
-        DeleteConfirmDialog(
-            title = "确认删除",
-            message = "确定要删除这个纪念日吗？删除后无法恢复。",
-            onConfirm = {
-                viewModel.deleteAnniversary()
-                showDeleteDialog = false
-                onDelete()
-            },
-            onDismiss = { showDeleteDialog = false }
-        )
-    }
-
-    AnniversaryDetailBody(
-        uiState = uiState,
-        showActionsInBody = true,
-        onEdit = onEdit,
-        onDelete = { showDeleteDialog = true },
-        onContactClick = { /* tablet: could navigate or ignore */ },
-        modifier = modifier
-    )
-}
-
 @Composable
 private fun AnniversaryDetailBody(
     uiState: AnniversaryDetailUiState,
@@ -153,10 +112,18 @@ private fun AnniversaryDetailBody(
                         horizontalArrangement = Arrangement.End
                     ) {
                         IconButton(onClick = onEdit) {
-                            Icon(Icons.Default.Edit, contentDescription = "编辑", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = AppStrings.Remember.Detail.EDIT,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                         IconButton(onClick = onDelete) {
-                            Icon(Icons.Default.Delete, contentDescription = "删除", tint = Color.Red)
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = AppStrings.Remember.Detail.DELETE,
+                                tint = Color.Red
+                            )
                         }
                     }
                 }
@@ -171,7 +138,6 @@ private fun AnniversaryDetailBody(
             if (contactId != null && contactId > 0 && contactName != null) {
                 item {
                     ContactCard(
-                        contactId = contactId,
                         contactName = contactName,
                         contactAvatar = anniversary.contactAvatar,
                         onClick = { onContactClick(contactId) }

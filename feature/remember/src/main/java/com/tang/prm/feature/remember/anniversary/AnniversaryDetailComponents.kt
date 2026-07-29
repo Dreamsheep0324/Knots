@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,19 +25,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.tang.prm.domain.model.Anniversary
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
+import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.theme.CardBorder
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalAmber
@@ -48,12 +46,13 @@ import com.tang.prm.ui.theme.TextGray
 import com.tang.prm.ui.theme.getAnniversaryIcon
 import com.tang.prm.ui.theme.getAnniversaryIconBackground
 import com.tang.prm.ui.theme.getAnniversaryIconTint
-import com.tang.prm.domain.util.DateCalcUtils
 import com.tang.prm.domain.util.DateUtils
 
 @Composable
 internal fun AnniversaryHeader(anniversary: Anniversary) {
-    val daysInfo = DateCalcUtils.calculateDaysInfo(anniversary.date)
+    val daysInfo = remember(anniversary.id, anniversary.date, anniversary.isRepeat, anniversary.type) {
+        anniversary.computeDaysInfo()
+    }
     val iconName = anniversary.icon ?: "Cake"
 
     Surface(
@@ -124,7 +123,7 @@ internal fun AnniversaryHeader(anniversary: Anniversary) {
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = "已过",
+                        text = AppStrings.Remember.Detail.DAYS_PASSED,
                         style = MaterialTheme.typography.labelMedium,
                         color = if (daysInfo.isPast) MaterialTheme.colorScheme.outline else TextGray
                     )
@@ -137,12 +136,13 @@ internal fun AnniversaryHeader(anniversary: Anniversary) {
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "天",
+                        text = AppStrings.Remember.Detail.DAY_UNIT,
                         style = MaterialTheme.typography.labelMedium,
                         color = if (daysInfo.isPast) MaterialTheme.colorScheme.outline else TextGray
                     )
                 }
 
+                // B-3 修复：一次性已过期纪念日同时显示"已过 X 天"和"倒数 X 天"（滚动到次年）
                 Box(
                     modifier = Modifier
                         .width(1.dp)
@@ -155,7 +155,7 @@ internal fun AnniversaryHeader(anniversary: Anniversary) {
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = "倒数",
+                        text = AppStrings.Remember.Detail.COUNTDOWN,
                         style = MaterialTheme.typography.labelMedium,
                         color = SignalAmber
                     )
@@ -168,7 +168,7 @@ internal fun AnniversaryHeader(anniversary: Anniversary) {
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "天",
+                        text = AppStrings.Remember.Detail.DAY_UNIT,
                         style = MaterialTheme.typography.labelMedium,
                         color = SignalAmber
                     )
@@ -180,7 +180,6 @@ internal fun AnniversaryHeader(anniversary: Anniversary) {
 
 @Composable
 internal fun ContactCard(
-    contactId: Long,
     contactName: String,
     contactAvatar: String?,
     onClick: () -> Unit
@@ -198,42 +197,13 @@ internal fun ContactCard(
                 modifier = Modifier.padding(Dimens.paddingCard),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val avatarGradients = listOf(
-                    Brush.linearGradient(colors = listOf(Color(0xFFFF7E5F), Color(0xFFFEC89A))),
-                    Brush.linearGradient(colors = listOf(Color(0xFF95E1D3), Color(0xFFF38181))),
-                    Brush.linearGradient(colors = listOf(Color(0xFF667EEA), Color(0xFF764BA2))),
-                    Brush.linearGradient(colors = listOf(Color(0xFF43E97B), Color(0xFF38F9D7))),
-                    Brush.linearGradient(colors = listOf(Color(0xFFFF9A9E), Color(0xFFFECFEF)))
-                )
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(CircleShape)
-                        .background(avatarGradients[contactId.toInt() % avatarGradients.size]),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (contactAvatar != null && contactAvatar.isNotBlank()) {
-                        AsyncImage(
-                            model = contactAvatar,
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        Text(
-                            text = contactName.firstOrNull()?.toString() ?: "?",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-                }
+                ContactAvatar(avatar = contactAvatar, name = contactName, size = 56.dp)
 
                 Spacer(modifier = Modifier.width(14.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "关联人物",
+                        text = AppStrings.Remember.Detail.CONTACT_LABEL,
                         style = MaterialTheme.typography.labelSmall,
                         color = TextGray
                     )
@@ -278,7 +248,7 @@ internal fun DateInfoSection(anniversary: Anniversary) {
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
-                        text = "纪念日期",
+                        text = AppStrings.Remember.Detail.DATE_LABEL,
                         style = MaterialTheme.typography.labelSmall,
                         color = TextGray
                     )
@@ -310,12 +280,12 @@ internal fun DateInfoSection(anniversary: Anniversary) {
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = "重复设置",
+                            text = AppStrings.Remember.Detail.REPEAT_LABEL,
                             style = MaterialTheme.typography.labelSmall,
                             color = TextGray
                         )
                         Text(
-                            text = "每年重复",
+                            text = AppStrings.Remember.Detail.REPEAT_VALUE,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = SignalGreen
@@ -350,7 +320,7 @@ internal fun RemarksSection(remarks: String) {
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = "备注",
+                    text = AppStrings.Remember.Detail.REMARKS_LABEL,
                     style = MaterialTheme.typography.labelSmall,
                     color = TextGray
                 )

@@ -3,9 +3,11 @@ package com.tang.prm.feature.subscription.subscription
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.tang.prm.domain.model.CustomCategory
+import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.model.SubscriptionCycle
 import com.tang.prm.domain.model.SubscriptionStatus
+import com.tang.prm.domain.model.computeNextBillingDate
 import com.tang.prm.domain.repository.CustomTypeRepository
 import com.tang.prm.domain.repository.SubscriptionRepository
 import io.mockk.coEvery
@@ -142,5 +144,123 @@ class AddSubscriptionViewModelTest {
         viewModel.updateCycle(SubscriptionCycle.ONE_TIME)
         val state = viewModel.uiState.value
         assertThat(state.nextBillingDate).isEqualTo(state.startDate)
+    }
+
+    // ── T-3：补充缺失方法测试 ──
+
+    @Test
+    fun `updateCategory changes category and marks unsaved`() = runTest {
+        viewModel.updateCategory("娱乐")
+        val state = viewModel.uiState.value
+        assertThat(state.category).isEqualTo("娱乐")
+        assertThat(state.hasUnsavedChanges).isTrue()
+    }
+
+    @Test
+    fun `updateCurrency changes currency and marks unsaved`() = runTest {
+        viewModel.updateCurrency("USD")
+        val state = viewModel.uiState.value
+        assertThat(state.currency).isEqualTo("USD")
+        assertThat(state.hasUnsavedChanges).isTrue()
+    }
+
+    @Test
+    fun `updateStartDate recalculates nextBillingDate`() = runTest {
+        val newDate = System.currentTimeMillis() + 10L * 24 * 60 * 60 * 1000
+        viewModel.updateStartDate(newDate)
+        val state = viewModel.uiState.value
+        assertThat(state.startDate).isEqualTo(newDate)
+        assertThat(state.nextBillingDate).isGreaterThan(newDate)
+        assertThat(state.hasUnsavedChanges).isTrue()
+    }
+
+    @Test
+    fun `updateNotes changes notes and marks unsaved`() = runTest {
+        viewModel.updateNotes("月度订阅备注")
+        val state = viewModel.uiState.value
+        assertThat(state.notes).isEqualTo("月度订阅备注")
+        assertThat(state.hasUnsavedChanges).isTrue()
+    }
+
+    @Test
+    fun `addCustomType calls repository insertType`() = runTest {
+        coEvery { customTypeRepository.insertType(any()) } returns 1L
+        viewModel.addCustomType("新分类", "#FF0000", "icon_name")
+        advanceUntilIdle()
+        coVerify { customTypeRepository.insertType(match { it.name == "新分类" && it.color == "#FF0000" }) }
+    }
+
+    @Test
+    fun `deleteCustomType clears category when matching selected`() = runTest {
+        viewModel.updateCategory("待删除")
+        assertThat(viewModel.uiState.value.category).isEqualTo("待删除")
+
+        val type = CustomType(
+            id = 10L, category = CustomCategory.SUBSCRIPTION_CATEGORY,
+            name = "待删除", sortOrder = 0
+        )
+        coEvery { customTypeRepository.deleteTypeById(10L) } returns Unit
+        viewModel.deleteCustomType(type)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.category).isNull()
+    }
+
+    @Test
+    fun `deleteCustomType does not clear category when not matching`() = runTest {
+        viewModel.updateCategory("保留")
+        val type = CustomType(
+            id = 11L, category = CustomCategory.SUBSCRIPTION_CATEGORY,
+            name = "其他分类", sortOrder = 0
+        )
+        coEvery { customTypeRepository.deleteTypeById(11L) } returns Unit
+        viewModel.deleteCustomType(type)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.category).isEqualTo("保留")
+    }
+
+    @Test
+    fun `WEEKLY cycle nextBillingDate is 7 days after startDate`() = runTest {
+        val start = System.currentTimeMillis()
+        val next = computeNextBillingDate(start, SubscriptionCycle.WEEKLY, "Asia/Shanghai")
+        val diffDays = (next - start) / (24L * 60 * 60 * 1000)
+        assertThat(diffDays).isEqualTo(7)
+    }
+
+    @Test
+    fun `QUARTERLY cycle nextBillingDate is ~3 months after startDate`() = runTest {
+        val start = System.currentTimeMillis()
+        val next = computeNextBillingDate(start, SubscriptionCycle.QUARTERLY, "Asia/Shanghai")
+        assertThat(next).isGreaterThan(start + 80L * 24 * 60 * 60 * 1000)
+        assertThat(next).isLessThan(start + 95L * 24 * 60 * 60 * 1000)
+    }
+
+    @Test
+    fun `YEARLY cycle nextBillingDate is ~365 days after startDate`() = runTest {
+        val start = System.currentTimeMillis()
+        val next = computeNextBillingDate(start, SubscriptionCycle.YEARLY, "Asia/Shanghai")
+        val diffDays = (next - start) / (24L * 60 * 60 * 1000)
+        assertThat(diffDays).isIn(364L..366L)
+    }
+
+    @Test
+    fun `invalid timezone falls back to system default`() = runTest {
+        val start = System.currentTimeMillis()
+        val invalidResult = computeNextBillingDate(start, SubscriptionCycle.MONTHLY, "Invalid/Timezone")
+        // 无效时区回退到系统默认，仍应正确计算约 30 天后
+        assertThat(invalidResult).isGreaterThan(start)
+        assertThat(invalidResult).isGreaterThan(start + 25L * 24 * 60 * 60 * 1000)
+        assertThat(invalidResult).isLessThan(start + 35L * 24 * 60 * 60 * 1000)
+    }
+
+    @Test
+    fun `updateCycle with MONTHLY recalculates nextBillingDate correctly`() = runTest {
+        viewModel.updateCycle(SubscriptionCycle.MONTHLY)
+        val state = viewModel.uiState.value
+        val diffMs = state.nextBillingDate - state.startDate
+        // MONTHLY 约 28-31 天
+        assertThat(diffMs).isGreaterThan(27L * 24 * 60 * 60 * 1000)
+        assertThat(diffMs).isLessThan(32L * 24 * 60 * 60 * 1000)
     }
 }

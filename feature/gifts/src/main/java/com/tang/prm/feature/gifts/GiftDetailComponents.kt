@@ -18,11 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -33,10 +29,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.GiftType
 import com.tang.prm.domain.usecase.GiftRecord
 import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.primitives.rememberContinuousRotation
+import com.tang.prm.ui.components.TapeReel
 import com.tang.prm.ui.theme.*
 import com.tang.prm.domain.util.DateUtils
 
@@ -134,7 +132,7 @@ internal fun MainInfoCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // 左卷轴
-                    DetailReel(color = giftTypeData.toStyle().color, rotation = reelRotation, size = 72.dp)
+                    TapeReel(color = giftTypeData.toStyle().color, rotation = reelRotation, size = 72.dp)
 
                     // 中间磁头
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -158,7 +156,7 @@ internal fun MainInfoCard(
                     }
 
                     // 右卷轴
-                    DetailReel(color = giftTypeData.toStyle().color, rotation = reelRotation + 180f, size = 72.dp)
+                    TapeReel(color = giftTypeData.toStyle().color, rotation = reelRotation + 180f, size = 72.dp)
                 }
             }
 
@@ -174,7 +172,7 @@ internal fun MainInfoCard(
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         Text(
-                            if (gift.isSent) "A面 · 送出" else "B面 · 收到",
+                            if (gift.isSent) AppStrings.Gift.Common.SIDE_A_SENT else AppStrings.Gift.Common.SIDE_B_RECEIVED,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (gift.isSent) SignalAmber else SignalGreen
@@ -220,7 +218,7 @@ internal fun DetailInfoCard(
     ) {
         Column(modifier = Modifier.padding(Dimens.paddingCard)) {
             Text(
-                "磁带信息",
+                AppStrings.Gift.Detail.INFO_TITLE,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 color = TextGray,
@@ -228,11 +226,11 @@ internal fun DetailInfoCard(
             )
 
             // 信息行
-            DetailRow(label = "关联人物", value = gift.contactName)
-            DetailRow(label = "记录日期", value = dateFormat(gift.date))
-            DetailRow(label = "礼物分类", value = giftTypeData.displayName)
-            gift.occasion?.let { DetailRow(label = "赠送场合", value = it) }
-            gift.location?.let { DetailRow(label = "赠送地点", value = it) }
+            DetailRow(label = AppStrings.Gift.Detail.CONTACT_LABEL, value = gift.contactName)
+            DetailRow(label = AppStrings.Gift.Detail.DATE_LABEL, value = dateFormat(gift.date))
+            DetailRow(label = AppStrings.Gift.Detail.CATEGORY_LABEL, value = giftTypeData.displayName)
+            gift.occasion?.let { DetailRow(label = AppStrings.Gift.Detail.OCCASION_LABEL, value = it) }
+            gift.location?.let { DetailRow(label = AppStrings.Gift.Detail.LOCATION_LABEL, value = it) }
         }
     }
 }
@@ -249,7 +247,7 @@ internal fun MemoCard(description: String) {
     ) {
         Column(modifier = Modifier.padding(Dimens.paddingCard)) {
             Text(
-                "磁带备注",
+                AppStrings.Gift.Detail.MEMO_TITLE,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 color = TextGray,
@@ -280,7 +278,7 @@ internal fun PhotosCard(
     ) {
         Column(modifier = Modifier.padding(Dimens.paddingCard)) {
             Text(
-                "影像记录 (${photos.size})",
+                AppStrings.Gift.Detail.PHOTOS_TITLE_TEMPLATE.format(photos.size),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 color = TextGray,
@@ -290,7 +288,7 @@ internal fun PhotosCard(
                 items(photos, key = { it }) { photoUri ->
                     AsyncImage(
                         model = photoUri,
-                        contentDescription = "礼物照片",
+                        contentDescription = AppStrings.Gift.Detail.PHOTO_CONTENT_DESC,
                         modifier = Modifier
                             .size(90.dp)
                             .clip(RoundedCornerShape(8.dp))
@@ -333,74 +331,7 @@ internal fun DetailRow(label: String, value: String) {
     }
 }
 
-// ── 详情页卷轴（与列表页统一风格）──
-@Composable
-internal fun DetailReel(
-    color: Color,
-    rotation: Float,
-    size: androidx.compose.ui.unit.Dp
-) {
-    val tapeGearColor = TapeGearColor
-    val tapeGearDarkColor = TapeGearDarkColor
-    val tapeWindow = TapeWindow
-    Box(
-        modifier = Modifier
-            .size(size)
-            .drawBehind {
-                val s = this.size
-                val cx = s.width / 2
-                val cy = s.height / 2
-                val r = s.width / 2 - 1
-
-                // 外圈
-                drawCircle(
-                    color = tapeGearColor.copy(alpha = 0.4f),
-                    radius = r,
-                    center = Offset(cx, cy),
-                    style = Stroke(width = 1.5f)
-                )
-
-                // 磁带卷（旋转）
-                rotate(rotation, pivot = Offset(cx, cy)) {
-                    for (i in 0 until 6) {
-                        val angle = (i * 60f) * (Math.PI / 180f)
-                        val innerR = r * 0.3f
-                        val outerR = r * 0.85f
-                        val sx = cx + kotlin.math.cos(angle).toFloat() * innerR
-                        val sy = cy + kotlin.math.sin(angle).toFloat() * innerR
-                        val ex = cx + kotlin.math.cos(angle).toFloat() * outerR
-                        val ey = cy + kotlin.math.sin(angle).toFloat() * outerR
-                        drawLine(
-                            color = color.copy(alpha = AnimationTokens.Alpha.half),
-                            start = Offset(sx, sy),
-                            end = Offset(ex, ey),
-                            strokeWidth = 2.5f
-                        )
-                    }
-
-                    // 内圈磁带
-                    drawCircle(
-                        color = color.copy(alpha = 0.2f),
-                        radius = r * 0.55f,
-                        center = Offset(cx, cy),
-                        style = Stroke(width = 5f)
-                    )
-                }
-
-                // 中心轴
-                drawCircle(
-                    color = tapeGearDarkColor,
-                    radius = r * 0.18f,
-                    center = Offset(cx, cy)
-                )
-                drawCircle(
-                    color = tapeWindow,
-                    radius = r * 0.08f,
-                    center = Offset(cx, cy)
-                )
-            }
-    )
-}
+// ── 详情页卷轴：已迁移至 core/ui/components/TapeReel.kt（Q-4 修复）──
 
 // ═══════════════════════════════════════════════════════════════
 //  PHOTO VIEWER DIALOG — 照片查看弹窗
@@ -436,7 +367,7 @@ internal fun PhotoViewerDialog(
         ) {
             AsyncImage(
                 model = photoUri,
-                contentDescription = "放大查看照片",
+                contentDescription = AppStrings.Gift.Detail.PHOTO_VIEWER_OPEN,
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer(
@@ -458,7 +389,7 @@ internal fun PhotoViewerDialog(
             ) {
                 Icon(
                     Icons.Default.Close,
-                    contentDescription = "关闭",
+                    contentDescription = AppStrings.Gift.Detail.PHOTO_VIEWER_CLOSE,
                     tint = Color.White,
                     modifier = Modifier.size(28.dp)
                 )
@@ -477,7 +408,7 @@ internal fun PhotoViewerDialog(
                 ) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         IconButton(onClick = { scale = (scale - 0.5f).coerceAtLeast(0.5f); offsetX = 0f; offsetY = 0f }) {
-                            Icon(Icons.Default.ZoomOut, contentDescription = "缩小", tint = Color.White, modifier = Modifier.size(24.dp))
+                            Icon(Icons.Default.ZoomOut, contentDescription = AppStrings.Gift.Detail.PHOTO_VIEWER_ZOOM_OUT, tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                     }
                 }
@@ -489,7 +420,7 @@ internal fun PhotoViewerDialog(
                 ) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         IconButton(onClick = { scale = (scale + 0.5f).coerceAtMost(4f); offsetX = 0f; offsetY = 0f }) {
-                            Icon(Icons.Default.ZoomIn, contentDescription = "放大", tint = Color.White, modifier = Modifier.size(24.dp))
+                            Icon(Icons.Default.ZoomIn, contentDescription = AppStrings.Gift.Detail.PHOTO_VIEWER_ZOOM_IN, tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                     }
                 }

@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.GiftType
 import com.tang.prm.domain.usecase.GiftRecord
 import com.tang.prm.ui.components.DeleteConfirmDialog
@@ -39,7 +40,7 @@ fun GiftDetailScreen(
     val giftRecord = remember(gift, uiState.data.availableContacts) {
         gift?.let { g ->
             val contact = uiState.data.availableContacts.find { it.id == g.contactId }
-            GiftRecord(gift = g, contactName = contact?.name ?: "未知人物", contactAvatar = contact?.avatar)
+            GiftRecord(gift = g, contactName = contact?.name ?: AppStrings.Gift.Common.UNKNOWN_CONTACT, contactAvatar = contact?.avatar)
         }
     }
     var selectedPhotoUri by remember { mutableStateOf<android.net.Uri?>(null) }
@@ -51,8 +52,8 @@ fun GiftDetailScreen(
 
     if (showDeleteDialog) {
         DeleteConfirmDialog(
-            title = "删除礼物",
-            message = "确定要删除这个礼物吗？此操作不可撤销。",
+            title = AppStrings.Gift.Dialog.DELETE_TITLE,
+            message = AppStrings.Gift.Dialog.DELETE_MESSAGE,
             onConfirm = { giftRecord?.let { viewModel.deleteGift(it.id); navController.popBackStack() } },
             onDismiss = { showDeleteDialog = false }
         )
@@ -61,29 +62,29 @@ fun GiftDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("磁带详情", fontWeight = FontWeight.Medium, fontSize = 17.sp, color = OnSurface) },
+                title = { Text(AppStrings.Gift.Detail.TITLE, fontWeight = FontWeight.Medium, fontSize = 17.sp, color = OnSurface) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回", tint = OnSurface)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = AppStrings.Gift.Detail.BACK, tint = OnSurface)
                     }
                 },
                 actions = {
                     IconButton(onClick = {
                         navController.navigate(com.tang.prm.ui.navigation.EditGiftRoute(giftId))
                     }) {
-                        Icon(Icons.Default.Edit, contentDescription = "编辑", tint = OnSurface, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Default.Edit, contentDescription = AppStrings.Gift.Detail.EDIT, tint = OnSurface, modifier = Modifier.size(22.dp))
                     }
                     val isFavorite = uiState.data.favoriteGiftIds.contains(giftId)
                     IconButton(onClick = { giftRecord?.let { viewModel.toggleFavorite(it.id, it.giftName, it.contactName) } }) {
                         Icon(
                             if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                            contentDescription = "收藏",
+                            contentDescription = AppStrings.Gift.Detail.FAVORITE,
                             tint = if (isFavorite) FavoriteGold else TextGray,
                             modifier = Modifier.size(22.dp)
                         )
                     }
                     IconButton(onClick = { showDeleteDialog = true }) {
-                        Icon(Icons.Default.Delete, contentDescription = "删除", tint = SignalCoral, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Default.Delete, contentDescription = AppStrings.Gift.Detail.DELETE, tint = SignalCoral, modifier = Modifier.size(22.dp))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)

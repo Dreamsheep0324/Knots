@@ -62,7 +62,7 @@ fun AnniversariesScreen(
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchState by viewModel.searchState.collectAsStateWithLifecycle()
-    val dataState = uiState.data
+    val dataState = uiState
     val tabs = listOf(AppStrings.Tabs.ALL, AppStrings.Tabs.UPCOMING, AppStrings.Tabs.PAST)
 
     Column(
@@ -72,7 +72,7 @@ fun AnniversariesScreen(
     ) {
         TopAppBar(
             title = {
-                Text("纪念", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall)
+                Text(AppStrings.Remember.Screen.TITLE, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall)
             },
             actions = {
                 IconButton(onClick = { navController.navigate(AddAnniversaryRoute()) }) {
@@ -84,7 +84,7 @@ fun AnniversariesScreen(
                     ) {
                         Icon(
                             Icons.Default.Add,
-                            contentDescription = "新建纪念日",
+                            contentDescription = AppStrings.Remember.Screen.ADD_ANNIVERSARY,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)
                         )
@@ -102,7 +102,7 @@ fun AnniversariesScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = Dimens.paddingPage),
-            placeholder = "搜索人物、昵称、纪念日"
+            placeholder = AppStrings.Remember.Screen.SEARCH_PLACEHOLDER
         )
 
         Spacer(modifier = Modifier.height(6.dp))
@@ -151,14 +151,14 @@ fun AnniversariesScreen(
                     }
                     Spacer(modifier = Modifier.height(24.dp))
                     Text(
-                        "暂无纪念日",
+                        AppStrings.Remember.Empty.TITLE,
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "记录重要的纪念日",
+                        AppStrings.Remember.Empty.HINT,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -169,7 +169,7 @@ fun AnniversariesScreen(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("新建纪念日")
+                        Text(AppStrings.Remember.Screen.ADD_ANNIVERSARY)
                     }
                 }
             }

@@ -2,7 +2,9 @@ package com.tang.prm.feature.gifts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.Gift
+import com.tang.prm.domain.model.GiftType
 import com.tang.prm.domain.model.SourceTypes
 import com.tang.prm.domain.repository.GiftRepository
 import com.tang.prm.domain.usecase.FavoriteToggleUseCase
@@ -14,9 +16,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class GiftsDataState(
-    val gifts: List<GiftRecord> = emptyList(),
-    val filterType: String = "all",
+    val allGifts: List<GiftRecord> = emptyList(),
+    val displayList: List<GiftRecord> = emptyList(),
     val selectedContactId: Long? = null,
+    val selectedGiftType: GiftType? = null,
     val availableContacts: List<com.tang.prm.domain.model.Contact> = emptyList(),
     val isLoading: Boolean = false,
     val favoriteGiftIds: Set<Long> = emptySet()
@@ -38,32 +41,33 @@ class GiftsViewModel @Inject constructor(
     private val observeGiftListUseCase: ObserveGiftListUseCase
 ) : ViewModel() {
 
-    private val _filterType = MutableStateFlow("all")
     private val _selectedContactId = MutableStateFlow<Long?>(null)
+    private val _selectedGiftType = MutableStateFlow<GiftType?>(null)
     private val _dialogState = MutableStateFlow(GiftsDialogState())
 
     val uiState: StateFlow<GiftsUiState> = combine(
-        combine(
-            observeGiftListUseCase(),
-            _filterType,
-            _selectedContactId
-        ) { aggregate, filterType, selectedContactId ->
-            GiftsDataState(
-                gifts = aggregate.gifts,
-                filterType = filterType,
-                selectedContactId = selectedContactId,
-                availableContacts = aggregate.availableContacts,
-                isLoading = false,
-                favoriteGiftIds = aggregate.favoriteGiftIds
-            )
-        },
-        _dialogState
-    ) { data, dialog ->
+        observeGiftListUseCase(),
+        _selectedContactId,
+        _selectedGiftType
+    ) { aggregate, contactId, giftType ->
+        val filtered = aggregate.gifts
+            .filter { contactId?.let { id -> id == it.contactId } ?: true }
+            .filter { giftType?.let { type -> type == it.giftType } ?: true }
+        GiftsDataState(
+            allGifts = aggregate.gifts,
+            displayList = filtered,
+            selectedContactId = contactId,
+            selectedGiftType = giftType,
+            availableContacts = aggregate.availableContacts,
+            isLoading = false,
+            favoriteGiftIds = aggregate.favoriteGiftIds
+        )
+    }.combine(_dialogState) { data, dialog ->
         GiftsUiState(data = data, dialog = dialog)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GiftsUiState())
 
-    fun updateFilterType(type: String) {
-        _filterType.value = type
+    fun updateGiftTypeFilter(type: GiftType?) {
+        _selectedGiftType.value = type
     }
 
     fun filterByContact(contactId: Long?) {
@@ -108,7 +112,7 @@ class GiftsViewModel @Inject constructor(
                     type = SourceTypes.GIFT,
                     sourceId = giftId,
                     title = giftName,
-                    description = "来自" + contactName + "的礼物"
+                    description = AppStrings.Gift.Favorite.DESCRIPTION_TEMPLATE.format(contactName)
                 )
             } catch (e: Exception) {
                 // Error handling - favoriteIds will auto-correct from the flow

@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.model.SubscriptionCycle
 import com.tang.prm.domain.model.SubscriptionStatus
@@ -57,6 +58,7 @@ import com.tang.prm.domain.model.computedStatus
 import com.tang.prm.domain.model.monthlyEquivalent
 import com.tang.prm.domain.model.yearlyEquivalent
 import com.tang.prm.domain.util.DateUtils
+import com.tang.prm.domain.util.daysBetween
 import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.DeleteConfirmDialog
@@ -65,20 +67,6 @@ import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
-
-data class SubscriptionDetailDataState(
-    val subscription: Subscription? = null,
-    val isLoading: Boolean = false
-)
-
-data class SubscriptionDetailDialogState(
-    val showDeleteConfirm: Boolean = false
-)
-
-data class SubscriptionDetailUiState(
-    val data: SubscriptionDetailDataState = SubscriptionDetailDataState(),
-    val dialog: SubscriptionDetailDialogState = SubscriptionDetailDialogState()
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,8 +78,8 @@ fun SubscriptionDetailScreen(
 
     if (uiState.dialog.showDeleteConfirm) {
         DeleteConfirmDialog(
-            title = "确认删除",
-            message = "确定要删除这个订阅吗？删除后无法恢复。",
+            title = AppStrings.Subscription.Detail.DELETE_TITLE,
+            message = AppStrings.Subscription.Detail.DELETE_MESSAGE,
             onConfirm = {
                 viewModel.hideDeleteConfirm()
                 viewModel.deleteSubscription()
@@ -107,7 +95,7 @@ fun SubscriptionDetailScreen(
                 title = {},
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = AppStrings.Subscription.Detail.BACK, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
                     }
                 },
                 actions = {
@@ -116,12 +104,12 @@ fun SubscriptionDetailScreen(
                             navController.navigate(EditSubscriptionRoute(it.id))
                         }
                     }) {
-                        Icon(Icons.Default.Edit, contentDescription = "编辑", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Default.Edit, contentDescription = AppStrings.Subscription.Detail.EDIT, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
                     }
                     IconButton(onClick = { viewModel.showDeleteConfirm() }) {
                         Icon(
                             Icons.Default.Delete,
-                            contentDescription = "删除",
+                            contentDescription = AppStrings.Subscription.Detail.DELETE,
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(22.dp)
                         )
@@ -163,9 +151,9 @@ fun SubscriptionDetailScreen(
 private fun SubscriptionHeroCard(sub: Subscription) {
     val status = sub.computedStatus()
     val (statusLabel, statusColor) = when (status) {
-        SubscriptionStatus.ACTIVE -> "活跃" to SignalGreen
-        SubscriptionStatus.CANCELLED -> "已取消" to MaterialTheme.colorScheme.onSurfaceVariant
-        SubscriptionStatus.EXPIRED -> "已过期" to SignalAmber
+        SubscriptionStatus.ACTIVE -> AppStrings.Subscription.Detail.STATUS_ACTIVE to SignalGreen
+        SubscriptionStatus.CANCELLED -> AppStrings.Subscription.Detail.STATUS_CANCELLED to MaterialTheme.colorScheme.onSurfaceVariant
+        SubscriptionStatus.EXPIRED -> AppStrings.Subscription.Detail.STATUS_EXPIRED to SignalAmber
     }
 
     AppCard(modifier = Modifier.fillMaxWidth()) {
@@ -216,8 +204,8 @@ private fun BillingProgressCard(sub: Subscription) {
     val cycleDuration = sub.nextBillingDate - sub.startDate
     val elapsed = (now - sub.startDate).coerceAtLeast(0)
     val progress = if (cycleDuration > 0) (elapsed.toFloat() / cycleDuration).coerceIn(0f, 1f) else 0f
-    val daysUntilBilling = ((sub.nextBillingDate - now) / (1000 * 60 * 60 * 24)).toInt()
-    val daysSinceStart = ((now - sub.startDate) / (1000 * 60 * 60 * 24)).toInt()
+    val daysUntilBilling = daysBetween(now, sub.nextBillingDate)
+    val daysSinceStart = daysBetween(sub.startDate, now)
 
     val progressColor = when {
         daysUntilBilling <= 3 -> SignalAmber
@@ -228,11 +216,11 @@ private fun BillingProgressCard(sub: Subscription) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("扣费周期", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(AppStrings.Subscription.Detail.BILLING_CYCLE, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (daysUntilBilling > 0) "${daysUntilBilling}" else "0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = if (daysUntilBilling <= 7) SignalAmber else SignalGreen, fontFamily = FontFamily.Monospace)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(if (daysUntilBilling > 0) "天后扣费" else "已到期", style = MaterialTheme.typography.labelMedium, color = if (daysUntilBilling <= 7) SignalAmber else SignalGreen, fontWeight = FontWeight.SemiBold)
+                    Text(if (daysUntilBilling > 0) AppStrings.Subscription.Detail.DAYS_UNTIL_BILLING else AppStrings.Subscription.Detail.EXPIRED, style = MaterialTheme.typography.labelMedium, color = if (daysUntilBilling <= 7) SignalAmber else SignalGreen, fontWeight = FontWeight.SemiBold)
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
@@ -250,11 +238,11 @@ private fun BillingProgressCard(sub: Subscription) {
             }
             Spacer(modifier = Modifier.height(12.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                ProgressStatItem("已订阅", "${daysSinceStart}天", SignalSky)
+                ProgressStatItem(AppStrings.Subscription.Detail.SUBSCRIBED, "${daysSinceStart}天", SignalSky)
                 Box(modifier = Modifier.width(1.dp).height(32.dp).background(MaterialTheme.colorScheme.outline.copy(alpha = 0.15f)).align(Alignment.CenterVertically))
-                ProgressStatItem("进度", "${(progress * 100).toInt()}%", MaterialTheme.colorScheme.primary)
+                ProgressStatItem(AppStrings.Subscription.Detail.PROGRESS, "${(progress * 100).toInt()}%", MaterialTheme.colorScheme.primary)
                 Box(modifier = Modifier.width(1.dp).height(32.dp).background(MaterialTheme.colorScheme.outline.copy(alpha = 0.15f)).align(Alignment.CenterVertically))
-                ProgressStatItem("剩余", "${daysUntilBilling}天", if (daysUntilBilling <= 7) SignalAmber else SignalGreen)
+                ProgressStatItem(AppStrings.Subscription.Detail.REMAINING, "${daysUntilBilling}天", if (daysUntilBilling <= 7) SignalAmber else SignalGreen)
             }
         }
     }
@@ -273,9 +261,9 @@ private fun ProgressStatItem(label: String, value: String, color: Color) {
 @Composable
 private fun CostConversionRow(sub: Subscription) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ConversionCard("日均", formatPriceWithSymbol(sub.yearlyEquivalent() / 365.0, sub.currency), SignalSky, Modifier.weight(1f))
-        ConversionCard("月均", formatPriceWithSymbol(sub.monthlyEquivalent(), sub.currency), SignalPurple, Modifier.weight(1f))
-        ConversionCard("年均", formatPriceWithSymbol(sub.yearlyEquivalent(), sub.currency), SignalAmber, Modifier.weight(1f))
+        ConversionCard(AppStrings.Subscription.Detail.DAILY, formatPriceWithSymbol(sub.yearlyEquivalent() / 365.0, sub.currency), SignalSky, Modifier.weight(1f))
+        ConversionCard(AppStrings.Subscription.Detail.MONTHLY, formatPriceWithSymbol(sub.monthlyEquivalent(), sub.currency), SignalPurple, Modifier.weight(1f))
+        ConversionCard(AppStrings.Subscription.Detail.YEARLY, formatPriceWithSymbol(sub.yearlyEquivalent(), sub.currency), SignalAmber, Modifier.weight(1f))
     }
 }
 
@@ -296,7 +284,7 @@ private fun ConversionCard(label: String, value: String, color: Color, modifier:
 @Composable
 private fun SubscriptionTimelineCard(sub: Subscription) {
     val now = System.currentTimeMillis()
-    val totalDays = ((now - sub.startDate) / (1000 * 60 * 60 * 24)).toInt()
+    val totalDays = daysBetween(sub.startDate, now)
     val totalMonths = totalDays / 30
     val totalYears = totalDays / 365
 
@@ -307,14 +295,14 @@ private fun SubscriptionTimelineCard(sub: Subscription) {
                     Icon(Icons.Default.Schedule, contentDescription = null, tint = SignalPurple, modifier = Modifier.size(16.dp))
                 }
                 Spacer(modifier = Modifier.width(10.dp))
-                Text("订阅时长", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(AppStrings.Subscription.Detail.DURATION, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(modifier = Modifier.height(14.dp))
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                TimelineItem("年", totalYears.toString(), SignalAmber)
-                TimelineItem("月", totalMonths.toString(), SignalPurple)
-                TimelineItem("日", totalDays.toString(), SignalSky)
+                TimelineItem(AppStrings.Subscription.Detail.YEAR_UNIT, totalYears.toString(), SignalAmber)
+                TimelineItem(AppStrings.Subscription.Detail.MONTH_UNIT, totalMonths.toString(), SignalPurple)
+                TimelineItem(AppStrings.Subscription.Detail.DAY_UNIT, totalDays.toString(), SignalSky)
             }
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -336,9 +324,9 @@ private fun TimelineItem(unit: String, value: String, color: Color) {
 private fun DateInfoCard(sub: Subscription) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
-            DateInfoRow(icon = Icons.Default.Payments, label = "开始日期", value = DateUtils.formatYearMonthDayChineseFull(sub.startDate), iconColor = SignalSky)
+            DateInfoRow(icon = Icons.Default.Payments, label = AppStrings.Subscription.Detail.START_DATE, value = DateUtils.formatYearMonthDayChineseFull(sub.startDate), iconColor = SignalSky)
             Spacer(modifier = Modifier.height(14.dp))
-            DateInfoRow(icon = Icons.Default.CalendarMonth, label = "下次扣费", value = DateUtils.formatYearMonthDayChineseFull(sub.nextBillingDate), iconColor = SignalAmber)
+            DateInfoRow(icon = Icons.Default.CalendarMonth, label = AppStrings.Subscription.Detail.NEXT_BILLING, value = DateUtils.formatYearMonthDayChineseFull(sub.nextBillingDate), iconColor = SignalAmber)
         }
     }
 }
@@ -367,13 +355,13 @@ private fun SubscriptionCycleInfoCard(sub: Subscription) {
                     Icon(Icons.Default.Repeat, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                 }
                 Spacer(modifier = Modifier.width(10.dp))
-                Text("周期信息", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(AppStrings.Subscription.Detail.CYCLE_INFO, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(modifier = Modifier.height(14.dp))
 
-            CycleInfoRow("扣费周期", sub.cycle.displayName)
+            CycleInfoRow(AppStrings.Subscription.Detail.BILLING_CYCLE, sub.cycle.displayName)
             Spacer(modifier = Modifier.height(8.dp))
-            CycleInfoRow("货币", when (sub.currency) { "CNY" -> "人民币 (¥)"; "USD" -> "美元 ($)"; "EUR" -> "欧元 (€)"; "GBP" -> "英镑 (£)"; else -> sub.currency })
+            CycleInfoRow(AppStrings.Subscription.Detail.CURRENCY, formatCurrencyName(sub.currency))
             if (sub.cycle != SubscriptionCycle.ONE_TIME) {
                 Spacer(modifier = Modifier.height(8.dp))
                 val cycleDays = when (sub.cycle) {
@@ -383,9 +371,9 @@ private fun SubscriptionCycleInfoCard(sub: Subscription) {
                     SubscriptionCycle.YEARLY -> 365
                     SubscriptionCycle.ONE_TIME -> 0
                 }
-                CycleInfoRow("周期天数", "${cycleDays}天")
+                CycleInfoRow(AppStrings.Subscription.Detail.CYCLE_DAYS, AppStrings.Subscription.Detail.CYCLE_DAYS_TEMPLATE.format(cycleDays))
                 Spacer(modifier = Modifier.height(8.dp))
-                CycleInfoRow("日均成本", formatPriceWithSymbol(sub.yearlyEquivalent() / 365.0, sub.currency))
+                CycleInfoRow(AppStrings.Subscription.Detail.DAILY_COST, formatPriceWithSymbol(sub.yearlyEquivalent() / 365.0, sub.currency))
             }
         }
     }
@@ -404,7 +392,7 @@ private fun CycleInfoRow(label: String, value: String) {
 private fun NotesCard(notes: String) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
-            Text("备注", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(AppStrings.Subscription.Detail.NOTES, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(modifier = Modifier.height(10.dp))
             Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
                 Text(notes, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(14.dp), lineHeight = 22.sp)

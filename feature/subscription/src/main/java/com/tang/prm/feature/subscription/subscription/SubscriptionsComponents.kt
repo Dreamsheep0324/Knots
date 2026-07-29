@@ -26,18 +26,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.model.SubscriptionStatus
 import com.tang.prm.domain.model.computedStatus
 import com.tang.prm.domain.model.monthlyEquivalent
+import com.tang.prm.domain.util.daysBetween
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.theme.SemanticAmberBg
-import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SemanticCoralBg
 import com.tang.prm.ui.theme.SemanticGreenBg
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalCoral
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.SubscriptionChartPalette
 
 @Composable
 fun StatsSummaryCard(
@@ -56,13 +58,13 @@ fun StatsSummaryCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "费用概览",
+                    AppStrings.Subscription.Summary.TITLE,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    "查看统计 ›",
+                    AppStrings.Subscription.Summary.VIEW_STATS,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold,
@@ -74,23 +76,23 @@ fun StatsSummaryCard(
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 StatItem(
-                    label = "月度支出",
+                    label = AppStrings.Subscription.Summary.MONTHLY_EXPENSE,
                     value = "¥${"%.0f".format(monthlyTotal)}",
                     modifier = Modifier.weight(1f)
                 )
                 StatItem(
-                    label = "年度支出",
+                    label = AppStrings.Subscription.Summary.YEARLY_EXPENSE,
                     value = "¥${"%.0f".format(yearlyTotal)}",
                     modifier = Modifier.weight(1f)
                 )
                 StatItem(
-                    label = "即将到期",
+                    label = AppStrings.Subscription.Summary.EXPIRING_SOON,
                     value = "$expiringSoonCount",
                     valueColor = if (expiringSoonCount > 0) SignalAmber else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
                 StatItem(
-                    label = "活跃订阅",
+                    label = AppStrings.Subscription.Summary.ACTIVE,
                     value = "$activeCount",
                     modifier = Modifier.weight(1f)
                 )
@@ -129,7 +131,12 @@ fun FilterTabs(
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val tabs = listOf("全部", "活跃", "已取消", "已过期")
+    val tabs = listOf(
+        AppStrings.Subscription.Tabs.ALL,
+        AppStrings.Subscription.Tabs.ACTIVE,
+        AppStrings.Subscription.Tabs.CANCELLED,
+        AppStrings.Subscription.Tabs.EXPIRED
+    )
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -280,7 +287,7 @@ fun CountdownBadge(
             color = MaterialTheme.colorScheme.surfaceVariant
         ) {
             Text(
-                text = "已过期",
+                text = AppStrings.Subscription.Badge.EXPIRED,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -294,7 +301,7 @@ fun CountdownBadge(
             color = MaterialTheme.colorScheme.surfaceVariant
         ) {
             Text(
-                text = "已取消",
+                text = AppStrings.Subscription.Badge.CANCELLED,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -302,7 +309,7 @@ fun CountdownBadge(
             )
         }
     } else {
-        val daysRemaining = ((subscription.nextBillingDate - System.currentTimeMillis()) / (1000 * 60 * 60 * 24)).toInt()
+        val daysRemaining = daysBetween(System.currentTimeMillis(), subscription.nextBillingDate)
         val (bgColor, textColor) = when {
             daysRemaining <= 3 -> SemanticCoralBg to SignalCoral
             daysRemaining <= 7 -> SemanticAmberBg to SignalAmber
@@ -314,7 +321,7 @@ fun CountdownBadge(
             color = bgColor
         ) {
             Text(
-                text = "${daysRemaining}天",
+                text = AppStrings.Subscription.Badge.DAYS_TEMPLATE.format(daysRemaining),
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color = textColor,
@@ -328,10 +335,7 @@ private fun formatPrice(subscription: Subscription): String =
     "${formatPriceWithSymbol(subscription.price, subscription.currency)}/${subscription.cycle.displayName}"
 
 private val categoryColors: List<Color>
-    @Composable get() = listOf(
-        SignalGreen, SignalAmber, SignalCoral, MaterialTheme.colorScheme.primary,
-        Color(0xFF6366F1), Color(0xFFEC4899), Color(0xFF8B5CF6), Color(0xFF14B8A6)
-    )
+    @Composable get() = SubscriptionChartPalette
 
 @Composable
 private fun getCategoryColor(category: String?): Color {

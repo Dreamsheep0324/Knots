@@ -198,3 +198,11 @@ object DateUtils {
         }
     }
 }
+
+/**
+ * 计算 [from] 到 [to] 之间的天数差（[to] 在 [from] 之后返回正数，之前返回负数）。
+ *
+ * 用于订阅模块的"剩余天数"/"已订阅天数"等场景，消除 `1000*60*60*24` 魔法数字散落。
+ */
+fun daysBetween(from: Long, to: Long): Int =
+    ((to - from) / DateUtils.MILLIS_PER_DAY).toInt()

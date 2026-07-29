@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,6 +20,7 @@ import androidx.activity.compose.BackHandler
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.components.AppDatePicker
 import com.tang.prm.ui.components.ContactPickerDialog
 import com.tang.prm.ui.components.FormScreenScaffold
@@ -28,25 +28,16 @@ import com.tang.prm.ui.components.DiscardEditDialog
 
 @Composable
 fun AddAnniversaryScreen(
-    contactId: Long? = null,
     navController: NavController,
     viewModel: AddAnniversaryViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val nameFocusRequester = remember { FocusRequester() }
-    val snackbarHostState = remember { SnackbarHostState() }
     var showContactSelector by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showIconPicker by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { nameFocusRequester.requestFocus() }
-
-    LaunchedEffect(contactId) {
-        contactId?.let { id ->
-            val contact = uiState.contacts.firstOrNull { it.id == id }
-            contact?.let { viewModel.updateContact(it) }
-        }
-    }
 
     var showExitDialog by remember { mutableStateOf(false) }
     BackHandler(enabled = uiState.hasUnsavedChanges) { showExitDialog = true }
@@ -93,12 +84,11 @@ fun AddAnniversaryScreen(
     }
 
     FormScreenScaffold(
-        title = if (uiState.isEditing) "编辑纪念日" else "新建纪念日",
+        title = if (uiState.isEditing) AppStrings.Remember.Screen.EDIT_ANNIVERSARY else AppStrings.Remember.Screen.ADD_ANNIVERSARY,
         onSaveClick = { viewModel.saveAnniversary() },
         saveEnabled = uiState.name.isNotBlank(),
         onBackClick = { if (uiState.hasUnsavedChanges) showExitDialog = true else navController.popBackStack() },
-        containerColor = MaterialTheme.colorScheme.surface,
-        snackbarHostState = snackbarHostState
+        containerColor = MaterialTheme.colorScheme.surface
     ) { padding ->
         LazyColumn(
             modifier = Modifier

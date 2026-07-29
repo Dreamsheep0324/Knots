@@ -1,8 +1,8 @@
 package com.tang.prm.feature.subscription.subscription
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.model.SubscriptionStatus
 import com.tang.prm.domain.model.computedStatus
@@ -25,19 +25,13 @@ class SubscriptionsViewModel @Inject constructor(
     private val subscriptionRepository: SubscriptionRepository,
     private val subscriptionStatsUseCase: SubscriptionStatsUseCase
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(SubscriptionsUiState())
-    val uiState: StateFlow<SubscriptionsUiState> = _uiState.asStateFlow()
+    private val _dataState = MutableStateFlow(SubscriptionsDataState())
+    val dataState: StateFlow<SubscriptionsDataState> = _dataState.asStateFlow()
 
     private val searchManager = SearchStateManager()
     val searchState: StateFlow<SearchState> = searchManager.state
 
     private val _selectedTab = MutableStateFlow(0)
-
-    private fun launchWithErrorHandling(block: suspend () -> Unit) {
-        viewModelScope.launch {
-            runCatching { block() }.onFailure { Log.e(TAG, "操作失败", it) }
-        }
-    }
 
     init {
         observeSubscriptions()
@@ -56,13 +50,13 @@ class SubscriptionsViewModel @Inject constructor(
                 val filtered = subs.filterBy(status = tabToStatus(tab), keyword = keyword)
                 val grouped = filtered
                     .filter { it.computedStatus() != SubscriptionStatus.EXPIRED || tab == 3 }
-                    .groupBy { it.category ?: "未分类" }
-                _uiState.update { it.copy(data = it.data.copy(
+                    .groupBy { it.category ?: AppStrings.Subscription.Common.UNCATEGORIZED }
+                _dataState.update { it.copy(
                     allSubscriptions = subs,
                     displayList = filtered,
                     groupedByCategory = grouped,
                     selectedTab = tab
-                ))}
+                )}
             }
         }
     }
@@ -77,7 +71,7 @@ class SubscriptionsViewModel @Inject constructor(
     private fun observeStats() {
         viewModelScope.launch {
             subscriptionStatsUseCase().collect { stats ->
-                _uiState.update { it.copy(data = it.data.copy(stats = stats)) }
+                _dataState.update { it.copy(stats = stats) }
             }
         }
     }
@@ -85,22 +79,11 @@ class SubscriptionsViewModel @Inject constructor(
     fun onTabSelected(tab: Int) { _selectedTab.value = tab }
 
     fun onSearchQueryChange(query: String) = searchManager.onQueryChange(query)
-    fun onSearchActiveChange(active: Boolean) {
-        if (active) searchManager.toggleSearch() else searchManager.deactivate()
-    }
-
-    fun deleteSubscription(id: Long) {
-        launchWithErrorHandling { subscriptionRepository.deleteSubscription(id) }
-    }
 
     private fun tabToStatus(tab: Int): SubscriptionStatus? = when (tab) {
         1 -> SubscriptionStatus.ACTIVE
         2 -> SubscriptionStatus.CANCELLED
         3 -> SubscriptionStatus.EXPIRED
         else -> null
-    }
-
-    private companion object {
-        const val TAG = "SubscriptionsViewModel"
     }
 }

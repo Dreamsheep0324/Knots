@@ -41,6 +41,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.GiftType
 import com.tang.prm.ui.components.AppCard
@@ -58,7 +59,7 @@ internal fun ContactSelectionCard(
 ) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            FormSectionLabel(icon = Icons.Default.Person, label = "关联人物", color = MaterialTheme.colorScheme.primary)
+            FormSectionLabel(icon = Icons.Default.Person, label = AppStrings.Gift.Form.CONTACT_LABEL, color = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.height(12.dp))
             Surface(
                 modifier = Modifier
@@ -78,7 +79,7 @@ internal fun ContactSelectionCard(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (isSent) "送给" else "来自",
+                                text = if (isSent) AppStrings.Gift.Form.CONTACT_DIRECTION_SENT else AppStrings.Gift.Form.CONTACT_DIRECTION_RECEIVED,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -100,8 +101,8 @@ internal fun ContactSelectionCard(
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text("选择人物", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
-                            Text("点击选择关联对象", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(AppStrings.Gift.Form.CONTACT_PICKER_TITLE, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
+                            Text(AppStrings.Gift.Form.CONTACT_HINT, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Spacer(modifier = Modifier.weight(1f))
@@ -116,12 +117,12 @@ internal fun ContactSelectionCard(
 internal fun DirectionToggleCard(isSent: Boolean, onToggle: (Boolean) -> Unit) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            FormSectionLabel(icon = Icons.Default.SwapHoriz, label = "收送方向", color = if (isSent) SignalAmber else SignalGreen)
+            FormSectionLabel(icon = Icons.Default.SwapHoriz, label = AppStrings.Gift.Form.DIRECTION_LABEL, color = if (isSent) SignalAmber else SignalGreen)
             Spacer(modifier = Modifier.height(12.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 DirectionButton(
                     modifier = Modifier.weight(1f),
-                    label = "送出",
+                    label = AppStrings.Gift.Form.DIRECTION_SENT,
                     icon = Icons.AutoMirrored.Filled.Send,
                     color = SignalAmber,
                     isSelected = isSent,
@@ -129,7 +130,7 @@ internal fun DirectionToggleCard(isSent: Boolean, onToggle: (Boolean) -> Unit) {
                 )
                 DirectionButton(
                     modifier = Modifier.weight(1f),
-                    label = "收到",
+                    label = AppStrings.Gift.Form.DIRECTION_RECEIVED,
                     icon = Icons.Default.Download,
                     color = SignalGreen,
                     isSelected = !isSent,
@@ -171,13 +172,13 @@ internal fun DirectionButton(
 internal fun GiftNameCard(giftName: String, onNameChange: (String) -> Unit, focusRequester: FocusRequester? = null) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            FormSectionLabel(icon = Icons.Default.CardGiftcard, label = "礼物名称", color = SignalCoral)
+            FormSectionLabel(icon = Icons.Default.CardGiftcard, label = AppStrings.Gift.Form.NAME_LABEL, color = SignalCoral)
             Spacer(modifier = Modifier.height(12.dp))
             OutlinedTextField(
                 value = giftName,
                 onValueChange = onNameChange,
                 modifier = Modifier.fillMaxWidth().then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
-                placeholder = { Text("如：机械键盘、护肤品", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
+                placeholder = { Text(AppStrings.Gift.Form.NAME_PLACEHOLDER, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -195,7 +196,7 @@ internal fun GiftNameCard(giftName: String, onNameChange: (String) -> Unit, focu
 internal fun GiftTypeCard(selectedType: GiftType, onTypeSelect: (GiftType) -> Unit) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            FormSectionLabel(icon = Icons.Default.Category, label = "礼物分类", color = SignalPurple)
+            FormSectionLabel(icon = Icons.Default.Category, label = AppStrings.Gift.Form.CATEGORY_LABEL, color = SignalPurple)
             Spacer(modifier = Modifier.height(12.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(GiftType.entries, key = { it }) { type ->
@@ -236,7 +237,7 @@ internal fun GiftTypeCard(selectedType: GiftType, onTypeSelect: (GiftType) -> Un
 internal fun DateSelectionCard(selectedDate: Long, onClick: () -> Unit) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            FormSectionLabel(icon = Icons.Default.CalendarToday, label = "日期", color = MaterialTheme.colorScheme.primary)
+            FormSectionLabel(icon = Icons.Default.CalendarToday, label = AppStrings.Gift.Form.DATE_LABEL, color = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.height(12.dp))
             Surface(
                 modifier = Modifier
@@ -261,7 +262,7 @@ internal fun DateSelectionCard(selectedDate: Long, onClick: () -> Unit) {
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("选择日期", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(AppStrings.Gift.Form.DATE_PICK_HINT, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             text = DateUtils.formatYearMonthDayChineseFull(selectedDate),
                             style = MaterialTheme.typography.bodyMedium,
@@ -280,13 +281,13 @@ internal fun DateSelectionCard(selectedDate: Long, onClick: () -> Unit) {
 internal fun OccasionFieldCard(occasion: String, onOccasionChange: (String) -> Unit) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            FormSectionLabel(icon = Icons.Default.Event, label = "场合（选填）", color = SignalAmber)
+            FormSectionLabel(icon = Icons.Default.Event, label = AppStrings.Gift.Form.OCCASION_LABEL, color = SignalAmber)
             Spacer(modifier = Modifier.height(12.dp))
             OutlinedTextField(
                 value = occasion,
                 onValueChange = onOccasionChange,
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("如：生日、纪念日", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
+                placeholder = { Text(AppStrings.Gift.Form.OCCASION_PLACEHOLDER, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 leadingIcon = { Icon(Icons.Default.Event, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) },
@@ -305,13 +306,13 @@ internal fun OccasionFieldCard(occasion: String, onOccasionChange: (String) -> U
 internal fun DescriptionFieldCard(description: String, onDescriptionChange: (String) -> Unit) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            FormSectionLabel(icon = Icons.Default.EditNote, label = "备注（选填）", color = TextSlate)
+            FormSectionLabel(icon = Icons.Default.EditNote, label = AppStrings.Gift.Form.NOTES_LABEL, color = TextSlate)
             Spacer(modifier = Modifier.height(12.dp))
             OutlinedTextField(
                 value = description,
                 onValueChange = onDescriptionChange,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
-                placeholder = { Text("写下关于这份礼物的描述...", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
+                placeholder = { Text(AppStrings.Gift.Form.NOTES_PLACEHOLDER, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
                 maxLines = 4,
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -333,7 +334,7 @@ internal fun PhotoSelectionCard(
 ) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            FormSectionLabel(icon = Icons.Default.AddPhotoAlternate, label = "照片（选填）", color = SignalSky)
+            FormSectionLabel(icon = Icons.Default.AddPhotoAlternate, label = AppStrings.Gift.Form.PHOTOS_LABEL, color = SignalSky)
             Spacer(modifier = Modifier.height(12.dp))
             if (photos.isNotEmpty()) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -358,7 +359,7 @@ internal fun PhotoSelectionCard(
                             ) {
                                 Icon(
                                     Icons.Default.Close,
-                                    contentDescription = "删除",
+                                    contentDescription = AppStrings.Gift.Form.PHOTO_DELETE,
                                     tint = Color.White,
                                     modifier = Modifier.size(14.dp)
                                 )
@@ -376,7 +377,7 @@ internal fun PhotoSelectionCard(
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
                         ) {
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.Add, contentDescription = "添加照片", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+                                Icon(Icons.Default.Add, contentDescription = AppStrings.Gift.Form.PHOTO_ADD, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
                             }
                         }
                     }
@@ -399,7 +400,7 @@ internal fun PhotoSelectionCard(
                     ) {
                         Icon(Icons.Default.AddPhotoAlternate, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text("添加礼物照片", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                        Text(AppStrings.Gift.Form.PHOTO_ADD_TITLE, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }

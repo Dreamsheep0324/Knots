@@ -49,9 +49,18 @@ class GiftsViewModelTest {
     private lateinit var viewModel: GiftsViewModel
 
     private val contact = Contact(id = 1L, name = "Alice", avatar = "avatar.jpg")
+    private val contact2 = Contact(id = 2L, name = "Bob", avatar = null)
     private val gift = Gift(
         id = 10L, contactId = 1L, giftName = "巧克力", giftType = GiftType.FOOD,
         date = 2000L, isSent = true
+    )
+    private val gift2 = Gift(
+        id = 11L, contactId = 2L, giftName = "键盘", giftType = GiftType.DIGITAL,
+        date = 3000L, isSent = false
+    )
+    private val gift3 = Gift(
+        id = 12L, contactId = 1L, giftName = "诗集", giftType = GiftType.BOOKS,
+        date = 4000L, isSent = true
     )
 
     private val aggregateFlow = MutableStateFlow(
@@ -87,10 +96,10 @@ class GiftsViewModelTest {
         fun loadsGiftsAndMapsContactName() = runTest {
             viewModel.uiState.test {
                 val state = awaitItem()
-                assertThat(state.data.gifts).hasSize(1)
-                assertThat(state.data.gifts[0].giftName).isEqualTo("巧克力")
-                assertThat(state.data.gifts[0].contactName).isEqualTo("Alice")
-                assertThat(state.data.gifts[0].contactAvatar).isEqualTo("avatar.jpg")
+                assertThat(state.data.allGifts).hasSize(1)
+                assertThat(state.data.allGifts[0].giftName).isEqualTo("巧克力")
+                assertThat(state.data.allGifts[0].contactName).isEqualTo("Alice")
+                assertThat(state.data.allGifts[0].contactAvatar).isEqualTo("avatar.jpg")
             }
         }
 
@@ -111,7 +120,7 @@ class GiftsViewModelTest {
 
             vm.uiState.test {
                 val state = awaitItem()
-                assertThat(state.data.gifts[0].contactName).isEqualTo("未知人物")
+                assertThat(state.data.allGifts[0].contactName).isEqualTo("未知人物")
             }
         }
 
@@ -131,37 +140,151 @@ class GiftsViewModelTest {
                 assertThat(state.data.isLoading).isFalse()
             }
         }
+
+        @Test
+        fun displayList_initiallyEqualsAllGifts() = runTest {
+            viewModel.uiState.test {
+                val state = awaitItem()
+                assertThat(state.data.displayList).hasSize(1)
+                assertThat(state.data.displayList).isEqualTo(state.data.allGifts)
+            }
+        }
     }
 
     @Nested
     @DisplayName("筛选")
     inner class FilterTest {
 
+        // 复用多个礼物 + 联系人的聚合流，便于筛选断言
+        private fun buildMultiGiftFlow(): MutableStateFlow<GiftListAggregateData> {
+            val gifts = listOf(
+                GiftRecord(gift = gift, contactName = "Alice", contactAvatar = "avatar.jpg"),
+                GiftRecord(gift = gift2, contactName = "Bob", contactAvatar = null),
+                GiftRecord(gift = gift3, contactName = "Alice", contactAvatar = "avatar.jpg")
+            )
+            return MutableStateFlow(
+                GiftListAggregateData(
+                    gifts = gifts,
+                    availableContacts = listOf(contact, contact2),
+                    favoriteGiftIds = emptySet()
+                )
+            )
+        }
+
         @Test
-        fun updateFilterType_updatesState() = runTest {
+        fun updateGiftTypeFilter_filtersDisplayListByType() = runTest {
+            val flow = buildMultiGiftFlow()
+            every { observeGiftListUseCase() } returns flow
+            viewModel = GiftsViewModel(giftRepository, favoriteToggleUseCase, observeGiftListUseCase)
             val job = launch { viewModel.uiState.collect { } }
             advanceUntilIdle()
-            viewModel.updateFilterType("sent")
+
+            // 初始：3 条
+            assertThat(viewModel.uiState.value.data.displayList).hasSize(3)
+            assertThat(viewModel.uiState.value.data.allGifts).hasSize(3)
+
+            // 筛选 FOOD 类型（gift.id=10）
+            viewModel.updateGiftTypeFilter(GiftType.FOOD)
             advanceUntilIdle()
-            assertThat(viewModel.uiState.value.data.filterType).isEqualTo("sent")
+            val foodList = viewModel.uiState.value.data.displayList
+            assertThat(foodList).hasSize(1)
+            assertThat(foodList[0].giftName).isEqualTo("巧克力")
+            assertThat(viewModel.uiState.value.data.selectedGiftType).isEqualTo(GiftType.FOOD)
+            // allGifts 不受筛选影响
+            assertThat(viewModel.uiState.value.data.allGifts).hasSize(3)
             job.cancel()
         }
 
         @Test
-        fun filterByContact_setsSelectedContactId() = runTest {
+        fun updateGiftTypeFilter_null_clearsTypeFilter() = runTest {
+            val flow = buildMultiGiftFlow()
+            every { observeGiftListUseCase() } returns flow
+            viewModel = GiftsViewModel(giftRepository, favoriteToggleUseCase, observeGiftListUseCase)
             val job = launch { viewModel.uiState.collect { } }
             advanceUntilIdle()
-            viewModel.filterByContact(42L)
+
+            viewModel.updateGiftTypeFilter(GiftType.BOOKS)
             advanceUntilIdle()
-            assertThat(viewModel.uiState.value.data.selectedContactId).isEqualTo(42L)
+            assertThat(viewModel.uiState.value.data.displayList).hasSize(1)
+
+            // 传入 null 清除筛选
+            viewModel.updateGiftTypeFilter(null)
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.data.displayList).hasSize(3)
+            assertThat(viewModel.uiState.value.data.selectedGiftType).isNull()
             job.cancel()
         }
 
         @Test
-        fun clearContactFilter_clearsSelectedContactId() {
-            viewModel.filterByContact(42L)
+        fun filterByContact_filtersDisplayListByContactId() = runTest {
+            val flow = buildMultiGiftFlow()
+            every { observeGiftListUseCase() } returns flow
+            viewModel = GiftsViewModel(giftRepository, favoriteToggleUseCase, observeGiftListUseCase)
+            val job = launch { viewModel.uiState.collect { } }
+            advanceUntilIdle()
+
+            // 筛选 Alice (id=1)：gift + gift3，共 2 条
+            viewModel.filterByContact(1L)
+            advanceUntilIdle()
+            val aliceList = viewModel.uiState.value.data.displayList
+            assertThat(aliceList).hasSize(2)
+            assertThat(aliceList.all { it.contactName == "Alice" }).isTrue()
+            assertThat(viewModel.uiState.value.data.selectedContactId).isEqualTo(1L)
+            job.cancel()
+        }
+
+        @Test
+        fun clearContactFilter_restoresFullDisplayList() = runTest {
+            val flow = buildMultiGiftFlow()
+            every { observeGiftListUseCase() } returns flow
+            viewModel = GiftsViewModel(giftRepository, favoriteToggleUseCase, observeGiftListUseCase)
+            val job = launch { viewModel.uiState.collect { } }
+            advanceUntilIdle()
+
+            viewModel.filterByContact(2L)
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.data.displayList).hasSize(1)
+
             viewModel.clearContactFilter()
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.data.displayList).hasSize(3)
             assertThat(viewModel.uiState.value.data.selectedContactId).isNull()
+            job.cancel()
+        }
+
+        @Test
+        fun combinedTypeAndContactFilter_intersectsResults() = runTest {
+            val flow = buildMultiGiftFlow()
+            every { observeGiftListUseCase() } returns flow
+            viewModel = GiftsViewModel(giftRepository, favoriteToggleUseCase, observeGiftListUseCase)
+            val job = launch { viewModel.uiState.collect { } }
+            advanceUntilIdle()
+
+            // 组合：Alice + BOOKS → 仅 gift3
+            viewModel.filterByContact(1L)
+            viewModel.updateGiftTypeFilter(GiftType.BOOKS)
+            advanceUntilIdle()
+            val combined = viewModel.uiState.value.data.displayList
+            assertThat(combined).hasSize(1)
+            assertThat(combined[0].giftName).isEqualTo("诗集")
+            assertThat(combined[0].contactName).isEqualTo("Alice")
+            job.cancel()
+        }
+
+        @Test
+        fun filterWithNoMatch_returnsEmptyDisplayList() = runTest {
+            val flow = buildMultiGiftFlow()
+            every { observeGiftListUseCase() } returns flow
+            viewModel = GiftsViewModel(giftRepository, favoriteToggleUseCase, observeGiftListUseCase)
+            val job = launch { viewModel.uiState.collect { } }
+            advanceUntilIdle()
+
+            // 筛选 TOYS 类型（无匹配）
+            viewModel.updateGiftTypeFilter(GiftType.TOYS)
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.data.displayList).isEmpty()
+            assertThat(viewModel.uiState.value.data.allGifts).hasSize(3)
+            job.cancel()
         }
     }
 
@@ -196,9 +319,40 @@ class GiftsViewModelTest {
 
         @Test
         fun toggleFavoriteTwice_removesFromFavoriteSet() = runTest {
+            val baseAggregate = GiftListAggregateData(
+                gifts = listOf(GiftRecord(gift = gift, contactName = "Alice", contactAvatar = "avatar.jpg")),
+                availableContacts = listOf(contact),
+                favoriteGiftIds = emptySet()
+            )
+            val aggregateFlowWithFav = MutableStateFlow(baseAggregate)
+            every { observeGiftListUseCase() } returns aggregateFlowWithFav
+            // T-1 修复：用 toggleCount 交替 add/remove，真正测试"二次切换移除"逻辑
+            var toggleCount = 0
+            coEvery { favoriteToggleUseCase(any(), any(), any(), any()) } answers {
+                val sourceId = secondArg<Long>()
+                val current = aggregateFlowWithFav.value
+                toggleCount++
+                aggregateFlowWithFav.value = if (toggleCount % 2 == 1) {
+                    current.copy(favoriteGiftIds = current.favoriteGiftIds + sourceId)
+                } else {
+                    current.copy(favoriteGiftIds = current.favoriteGiftIds - sourceId)
+                }
+                true
+            }
+            viewModel = GiftsViewModel(giftRepository, favoriteToggleUseCase, observeGiftListUseCase)
+            val job = launch { viewModel.uiState.collect { } }
+            advanceUntilIdle()
+
+            // 第一次 toggle：添加
             viewModel.toggleFavorite(10L, "巧克力", "Alice")
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.data.favoriteGiftIds).contains(10L)
+
+            // 第二次 toggle：移除
             viewModel.toggleFavorite(10L, "巧克力", "Alice")
+            advanceUntilIdle()
             assertThat(viewModel.uiState.value.data.favoriteGiftIds).doesNotContain(10L)
+            job.cancel()
         }
 
         @Test

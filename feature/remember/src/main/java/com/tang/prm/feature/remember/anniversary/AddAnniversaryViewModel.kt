@@ -6,11 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.tang.prm.domain.model.Anniversary
 import com.tang.prm.domain.model.AnniversaryType
 import com.tang.prm.domain.model.Contact
-import com.tang.prm.domain.model.CustomCategory
-import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.repository.AnniversaryRepository
 import com.tang.prm.domain.repository.ContactRepository
-import com.tang.prm.domain.repository.CustomTypeRepository
 import com.tang.prm.domain.util.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,20 +22,21 @@ import javax.inject.Inject
 class AddAnniversaryViewModel @Inject constructor(
     private val anniversaryRepository: AnniversaryRepository,
     private val contactRepository: ContactRepository,
-    private val customTypeRepository: CustomTypeRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val anniversaryId: Long = savedStateHandle.get<Long>("anniversaryId") ?: 0L
+    private val presetContactId: Long = savedStateHandle.get<Long>("contactId") ?: 0L
 
     private val _uiState = MutableStateFlow(AddAnniversaryUiState())
     val uiState: StateFlow<AddAnniversaryUiState> = _uiState.asStateFlow()
 
     init {
         loadContacts()
-        loadAnniversaryTypes()
         if (anniversaryId != 0L) {
             loadAnniversary(anniversaryId)
+        } else if (presetContactId != 0L) {
+            loadPresetContact(presetContactId)
         }
     }
 
@@ -46,18 +44,6 @@ class AddAnniversaryViewModel @Inject constructor(
         viewModelScope.launch {
             contactRepository.getAllContacts().collect { contacts ->
                 _uiState.update { it.copy(contacts = contacts) }
-            }
-        }
-    }
-
-    /**
-     * 订阅纪念日类型流，新建/删除类型后 UI 实时刷新。
-     * 修复：原先用 `.first()` 只取一次，用户新建类型后必须退出再重进才能看到。
-     */
-    private fun loadAnniversaryTypes() {
-        viewModelScope.launch {
-            customTypeRepository.getTypesByCategory(CustomCategory.ANNIVERSARY_TYPE).collect { types ->
-                _uiState.update { it.copy(anniversaryTypes = types) }
             }
         }
     }
@@ -87,12 +73,22 @@ class AddAnniversaryViewModel @Inject constructor(
         }
     }
 
+    private fun loadPresetContact(contactId: Long) {
+        viewModelScope.launch {
+            val contacts = contactRepository.getAllContacts().first()
+            contacts.firstOrNull { it.id == contactId }?.let { contact ->
+                _uiState.update {
+                    it.copy(contactId = contact.id, contactName = contact.name, hasUnsavedChanges = true)
+                }
+            }
+        }
+    }
+
     fun updateName(value: String) = _uiState.update { it.copy(name = value, hasUnsavedChanges = true) }
     fun updateContact(contact: Contact?) = _uiState.update {
         it.copy(contactId = contact?.id, contactName = contact?.name, hasUnsavedChanges = true)
     }
     fun updateSelectedType(value: AnniversaryType) = _uiState.update { it.copy(selectedType = value, hasUnsavedChanges = true) }
-    fun updateTypeName(value: String) = _uiState.update { it.copy(typeName = value, hasUnsavedChanges = true) }
     fun updateSelectedIcon(value: String) = _uiState.update { it.copy(selectedIcon = value, hasUnsavedChanges = true) }
     fun updateDate(millis: Long) {
         val dateText = DateUtils.formatDate(millis)
@@ -100,23 +96,6 @@ class AddAnniversaryViewModel @Inject constructor(
     }
     fun updateIsRepeat(value: Boolean) = _uiState.update { it.copy(isRepeat = value, hasUnsavedChanges = true) }
     fun updateRemarks(value: String) = _uiState.update { it.copy(remarks = value, hasUnsavedChanges = true) }
-
-    fun addAnniversaryType(name: String) {
-        viewModelScope.launch {
-            val newType = CustomType(
-                category = CustomCategory.ANNIVERSARY_TYPE,
-                name = name,
-                sortOrder = _uiState.value.anniversaryTypes.size
-            )
-            customTypeRepository.insertType(newType)
-        }
-    }
-
-    fun deleteAnniversaryType(type: CustomType) {
-        viewModelScope.launch {
-            customTypeRepository.deleteTypeById(type.id)
-        }
-    }
 
     fun saveAnniversary() {
         viewModelScope.launch {

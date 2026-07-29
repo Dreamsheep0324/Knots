@@ -7,6 +7,7 @@ import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.model.SubscriptionCycle
 import com.tang.prm.domain.model.SubscriptionStatus
+import com.tang.prm.domain.model.computeNextBillingDate
 import com.tang.prm.domain.repository.CustomTypeRepository
 import com.tang.prm.domain.repository.SubscriptionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -154,21 +155,5 @@ class AddSubscriptionViewModel @Inject constructor(
                 _uiState.update { it.copy(category = null) }
             }
         }
-    }
-
-    private fun computeNextBillingDate(startDate: Long, cycle: SubscriptionCycle, timezone: String): Long {
-        if (cycle == SubscriptionCycle.ONE_TIME) return startDate
-        val zoneId = try { java.time.ZoneId.of(timezone) } catch (_: Exception) { java.time.ZoneId.systemDefault() }
-        val startInstant = java.time.Instant.ofEpochMilli(startDate)
-        val startZoned = startInstant.atZone(zoneId)
-
-        val nextZoned = when (cycle) {
-            SubscriptionCycle.WEEKLY -> startZoned.plusWeeks(1)
-            SubscriptionCycle.MONTHLY -> startZoned.plusMonths(1)
-            SubscriptionCycle.QUARTERLY -> startZoned.plusMonths(3)
-            SubscriptionCycle.YEARLY -> startZoned.plusYears(1)
-            SubscriptionCycle.ONE_TIME -> startZoned
-        }
-        return nextZoned.toInstant().toEpochMilli()
     }
 }

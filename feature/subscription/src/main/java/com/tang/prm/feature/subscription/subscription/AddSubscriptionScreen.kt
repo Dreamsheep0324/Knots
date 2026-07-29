@@ -46,6 +46,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.SubscriptionCycle
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.ui.animation.core.AnimationTokens
@@ -103,7 +104,7 @@ fun AddSubscriptionScreen(
     }
 
     FormScreenScaffold(
-        title = if (uiState.isEdit) "编辑订阅" else "新建订阅",
+        title = if (uiState.isEdit) AppStrings.Subscription.Form.EDIT_TITLE else AppStrings.Subscription.Form.ADD_TITLE,
         onSaveClick = { viewModel.saveSubscription() },
         saveEnabled = uiState.name.isNotBlank() && uiState.price.isNotBlank(),
         onBackClick = { if (uiState.hasUnsavedChanges) showExitDialog = true else onBack() }
@@ -121,13 +122,13 @@ fun AddSubscriptionScreen(
                 SubscriptionFormSection(
                     icon = Icons.Default.CreditCard,
                     iconColor = SignalSky,
-                    title = "名称"
+                    title = AppStrings.Subscription.Form.NAME_LABEL
                 ) {
                     OutlinedTextField(
                         value = uiState.name,
                         onValueChange = viewModel::updateName,
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("订阅名称", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
+                        placeholder = { Text(AppStrings.Subscription.Form.NAME_PLACEHOLDER, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                         colors = textFieldColors()
@@ -140,14 +141,14 @@ fun AddSubscriptionScreen(
                 SubscriptionFormSection(
                     icon = Icons.Default.Style,
                     iconColor = SignalPurple,
-                    title = "分类"
+                    title = AppStrings.Subscription.Form.CATEGORY_LABEL
                 ) {
                     TagSelector(
                         config = TagSelectorConfig(
                             mode = TagSelectorMode.SINGLE,
                             showHeader = false,
                             showIconPicker = false,
-                            emptyText = "暂无分类，点击新增"
+                            emptyText = AppStrings.Subscription.Form.CATEGORY_EMPTY
                         ),
                         availableItems = uiState.categoryOptions,
                         selectedItems = listOfNotNull(uiState.category),
@@ -165,21 +166,19 @@ fun AddSubscriptionScreen(
                 SubscriptionFormSection(
                     icon = Icons.Default.Payments,
                     iconColor = SignalGreen,
-                    title = "价格与周期"
+                    title = AppStrings.Subscription.Form.PRICE_SECTION
                 ) {
                     // 价格输入
                     OutlinedTextField(
                         value = uiState.price,
                         onValueChange = viewModel::updatePrice,
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("金额", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
+                        placeholder = { Text(AppStrings.Subscription.Form.PRICE_PLACEHOLDER, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         leadingIcon = {
                             Text(
-                                when (uiState.currency) {
-                                    "CNY" -> "¥"; "USD" -> "$"; "EUR" -> "€"; "GBP" -> "£"; else -> uiState.currency
-                                },
+                                formatCurrencySymbol(uiState.currency),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -211,7 +210,7 @@ fun AddSubscriptionScreen(
                 SubscriptionFormSection(
                     icon = Icons.Default.CalendarToday,
                     iconColor = SceneOrange,
-                    title = "日期"
+                    title = AppStrings.Subscription.Form.DATE_SECTION
                 ) {
                     // 开始日期 - 可点击选择
                     Row(
@@ -225,11 +224,11 @@ fun AddSubscriptionScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("开始日期", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(AppStrings.Subscription.Form.START_DATE_LABEL, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(formatTimestamp(uiState.startDate), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         }
-                        Text("选择", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                        Text(AppStrings.Subscription.Form.PICK_HINT, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     // 下次扣费 - 自动计算，只读展示
@@ -241,11 +240,11 @@ fun AddSubscriptionScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("下次扣费", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(AppStrings.Subscription.Form.NEXT_BILLING_LABEL, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(formatTimestamp(uiState.nextBillingDate), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         }
-                        Text("自动计算", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                        Text(AppStrings.Subscription.Form.AUTO_CALCULATED, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
                     }
                 }
             }
@@ -255,13 +254,13 @@ fun AddSubscriptionScreen(
                 SubscriptionFormSection(
                     icon = Icons.Default.EditNote,
                     iconColor = TextSlate,
-                    title = "备注"
+                    title = AppStrings.Subscription.Form.NOTES_LABEL
                 ) {
                     OutlinedTextField(
                         value = uiState.notes,
                         onValueChange = viewModel::updateNotes,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
-                        placeholder = { Text("添加备注...", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
+                        placeholder = { Text(AppStrings.Subscription.Form.NOTES_PLACEHOLDER, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
                         maxLines = 5,
                         shape = RoundedCornerShape(12.dp),
                         colors = textFieldColors()

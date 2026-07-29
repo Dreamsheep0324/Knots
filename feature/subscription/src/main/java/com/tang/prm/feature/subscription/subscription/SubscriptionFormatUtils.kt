@@ -13,6 +13,15 @@ fun formatCurrencySymbol(currency: String): String = when (currency) {
     else -> currency
 }
 
+/** 货币代码 → 中文名 + 符号组合（如"人民币 (¥)"），用于详情页展示 */
+fun formatCurrencyName(currency: String): String = when (currency) {
+    "CNY" -> "人民币 (¥)"
+    "USD" -> "美元 ($)"
+    "EUR" -> "欧元 (€)"
+    "GBP" -> "英镑 (£)"
+    else -> currency
+}
+
 /** 组合显示：货币符号 + 价格 */
 fun formatPriceWithSymbol(price: Double, currency: String): String =
     "${formatCurrencySymbol(currency)}${formatPriceValue(price)}"
