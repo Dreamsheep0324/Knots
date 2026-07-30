@@ -44,7 +44,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -78,7 +77,7 @@ fun DivinationHistoryScreen(
                     Text(
                         text = "占卜记录",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 16.sp,
+                        fontSize = Dimens.fontSizeTitle,
                         fontWeight = FontWeight.Medium
                     )
                 },
@@ -117,14 +116,14 @@ fun DivinationHistoryScreen(
                     Text(
                         text = "暂无记录",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 14.sp,
+                        fontSize = Dimens.fontSizeBody,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "起卦后点击保存即可记录",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
+                        fontSize = Dimens.fontSizeCaption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     )
                 }

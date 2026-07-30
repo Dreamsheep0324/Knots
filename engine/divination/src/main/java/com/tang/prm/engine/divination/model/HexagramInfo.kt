@@ -10,7 +10,6 @@ data class HexagramInfo(
     val binarySymbol: String,
     val upper: String,
     val lower: String,
-    val palace: String,
     val description: String,
     val guaciMeaning: String = "",
     val hexagramMeaning: String = ""

@@ -28,109 +28,23 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.divination.model.DivinationRecord
-import com.tang.prm.domain.util.DateUtils
-import com.tang.prm.engine.divination.model.LiuyaoData
-import com.tang.prm.engine.divination.model.MeihuaData
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
-import kotlinx.serialization.json.Json
 
+/**
+ * 占卜记录详情页（Q-8：渲染逻辑与数据提取分离）。
+ *
+ * 数据准备由 [DivinationRecord.toDetailState] 纯函数完成，本 Composable 仅负责
+ * 从 [RecordDetailState] 渲染 TopAppBar + 滚动内容区（Header/Guaci/体用/关系/爻表/Footer）。
+ */
 @Composable
 fun RecordDetailScreen(
     record: DivinationRecord,
     onBack: () -> Unit,
     onDelete: () -> Unit
 ) {
-    // 类型化反序列化替代 Gson JsonObject 手动解析
-    val liuyaoData = remember(record.id) {
-        if (record.method == "liuyao") {
-            try { Json.decodeFromString<LiuyaoData>(record.resultJson) } catch (_: Exception) { null }
-        } else null
-    }
-    val meihuaData = remember(record.id) {
-        if (record.method == "meihua") {
-            try { Json.decodeFromString<MeihuaData>(record.resultJson) } catch (_: Exception) { null }
-        } else null
-    }
-
-    val isMeihua = record.method == "meihua"
-    val methodLabel = if (isMeihua) "梅花" else "六爻"
-    val methodColor = if (isMeihua) SignalGreen else MaterialTheme.colorScheme.onSurface
-
-    val originalName = liuyaoData?.originalName ?: meihuaData?.originalName ?: "—"
-    val changedName = liuyaoData?.changedName ?: meihuaData?.changedName ?: ""
-    val interName = liuyaoData?.interName ?: meihuaData?.interName ?: ""
-    val calculationMethod = meihuaData?.calculation?.methodKey ?: ""
-
-    val ganzhi = liuyaoData?.ganzhi ?: meihuaData?.ganzhi
-    val ganzhiStr = if (ganzhi != null) {
-        "${ganzhi.year} ${ganzhi.month} ${ganzhi.day} ${ganzhi.hour}"
-    } else ""
-
-    val dateStr = DateUtils.formatYearMonthDaySlashTime(record.createdAt)
-
-    val mainHexagram = meihuaData?.mainHexagram
-    val description = mainHexagram?.description ?: liuyaoData?.palace?.let { "${it.name}（${it.wuxing}）" } ?: ""
-    val guaciMeaning = mainHexagram?.guaciMeaning ?: ""
-    val hexagramMeaning = mainHexagram?.hexagramMeaning ?: ""
-
-    val analysis = meihuaData?.analysis
-    val tiYongRelation = analysis?.tiYongRelation ?: ""
-    val season = analysis?.season ?: ""
-    val tiSeasonState = analysis?.tiSeasonState ?: ""
-    val yongSeasonState = analysis?.yongSeasonState ?: ""
-    val inter1Relation = analysis?.inter1Relation ?: ""
-    val inter2Relation = analysis?.inter2Relation ?: ""
-    val changedRelation = analysis?.changedRelation ?: ""
-
-    val tiGua = meihuaData?.tiGua
-    val yongGua = meihuaData?.yongGua
-    val tiGuaName = tiGua?.name ?: ""
-    val tiGuaElement = tiGua?.element ?: ""
-    val tiGuaNature = tiGua?.nature ?: ""
-    val yongGuaName = yongGua?.name ?: ""
-    val yongGuaElement = yongGua?.element ?: ""
-    val yongGuaNature = yongGua?.nature ?: ""
-
-    val movingYao = meihuaData?.movingYao
-    val movingYaoName = movingYao?.yaoName ?: ""
-    val movingYaoDesc = movingYao?.description ?: ""
-
-    val palace = liuyaoData?.palace
-    val palaceName = palace?.name ?: ""
-    val palaceWuxing = palace?.wuxing ?: ""
-
-    val voidBranches = liuyaoData?.voidBranches ?: emptyList()
-    val specialPattern = liuyaoData?.specialPattern
-    val specialAdvice = liuyaoData?.specialAdvice
-    val isChaotic = liuyaoData?.isChaotic ?: false
-    val chaoticReason = liuyaoData?.chaoticReason ?: ""
-
-    val changingYaos = liuyaoData?.changingYaos?.map { Triple(it.position, it.isChanging, it.type) } ?: emptyList()
-
-    val yaosDetail = liuyaoData?.yaosDetail?.map { yao ->
-        LiuyaoYaoRecord(
-            position = yao.position,
-            yaoType = yao.yaoType,
-            isChanging = yao.isChanging,
-            sixGod = yao.sixGod,
-            sixRelative = yao.sixRelative,
-            najiaDizhi = yao.najiaDizhi,
-            wuxing = yao.wuxing,
-            isWorld = yao.isWorld,
-            isResponse = yao.isResponse,
-            isVoid = yao.isVoid,
-            changedDizhi = yao.changedYao?.dizhi ?: "",
-            changedWuxing = yao.changedYao?.wuxing ?: "",
-            changedLiuqin = yao.changedYao?.liuqin ?: "",
-            changedIsVoid = yao.changedYao?.isVoid ?: false
-        )
-    } ?: emptyList()
-
-    val lowerName = mainHexagram?.lower ?: ""
-    val upperName = mainHexagram?.upper ?: ""
+    val state = remember(record.id) { record.toDetailState() }
 
     Column(
         modifier = Modifier
@@ -138,122 +52,137 @@ fun RecordDetailScreen(
             .pointerInput(Unit) {
                 detectHorizontalDragGestures { change, dragAmount ->
                     change.consume()
-                    if (dragAmount > 50f) {
-                        onBack()
-                    }
+                    if (dragAmount > 50f) onBack()
                 }
             }
     ) {
-        CenterAlignedTopAppBar(
-            title = {
-                Text(
-                    text = "记录详情",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            },
-            navigationIcon = {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "返回",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-            },
-            actions = {
-                Spacer(modifier = Modifier.width(48.dp))
-            },
-            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                containerColor = Color.Transparent
-            )
+        RecordDetailTopBar(onBack = onBack)
+        RecordDetailContent(state = state, onDelete = onDelete)
+    }
+}
+
+@Composable
+private fun RecordDetailContent(
+    state: RecordDetailState,
+    onDelete: () -> Unit
+) {
+    val methodColor = if (state.isMeihua) SignalGreen else MaterialTheme.colorScheme.onSurface
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = Dimens.paddingPage)
+            .verticalScroll(rememberScrollState())
+    ) {
+        RecordDetailHeader(
+            originalName = state.originalName,
+            description = state.description,
+            isMeihua = state.isMeihua,
+            methodLabel = state.methodLabel,
+            methodColor = methodColor,
+            calculationMethod = state.calculationMethod,
+            palaceName = state.palaceName,
+            palaceWuxing = state.palaceWuxing,
+            changedName = state.changedName,
+            interName = state.interName,
+            voidBranches = state.voidBranches,
+            ganzhiStr = state.ganzhiStr,
+            season = state.season,
+            tiSeasonState = state.tiSeasonState,
+            yongSeasonState = state.yongSeasonState,
+            movingYaoName = state.movingYaoName,
+            movingYaoDesc = state.movingYaoDesc,
+            changingYaos = state.changingYaos,
+            dateStr = state.dateStr
         )
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = Dimens.paddingPage)
-                .verticalScroll(rememberScrollState())
-        ) {
-            RecordDetailHeader(
-                originalName = originalName,
-                description = description,
-                isMeihua = isMeihua,
-                methodLabel = methodLabel,
-                methodColor = methodColor,
-                calculationMethod = calculationMethod,
-                palaceName = palaceName,
-                palaceWuxing = palaceWuxing,
-                changedName = changedName,
-                interName = interName,
-                voidBranches = voidBranches,
-                ganzhiStr = ganzhiStr,
-                season = season,
-                tiSeasonState = tiSeasonState,
-                yongSeasonState = yongSeasonState,
-                movingYaoName = movingYaoName,
-                movingYaoDesc = movingYaoDesc,
-                changingYaos = changingYaos,
-                dateStr = dateStr
-            )
+        GuaciSection(
+            description = state.description,
+            guaciMeaning = state.guaciMeaning,
+            hexagramMeaning = state.hexagramMeaning,
+            isMeihua = state.isMeihua,
+            changingYaos = state.changingYaos
+        )
 
-            GuaciSection(
-                description = description,
-                guaciMeaning = guaciMeaning,
-                hexagramMeaning = hexagramMeaning,
-                isMeihua = isMeihua,
-                changingYaos = changingYaos
-            )
+        if (state.isMeihua) MeihuaDetailSections(state)
+        if (!state.isMeihua) LiuyaoDetailSections(state)
 
-            if (isMeihua && tiGuaName.isNotEmpty()) {
-                MeihuaTiYongSection(
-                    tiGuaName = tiGuaName,
-                    tiGuaElement = tiGuaElement,
-                    tiGuaNature = tiGuaNature,
-                    tiSeasonState = tiSeasonState,
-                    yongGuaName = yongGuaName,
-                    yongGuaElement = yongGuaElement,
-                    yongGuaNature = yongGuaNature,
-                    yongSeasonState = yongSeasonState,
-                    tiYongRelation = tiYongRelation,
-                    interName = interName,
-                    inter1Relation = inter1Relation,
-                    inter2Relation = inter2Relation,
-                    changedName = changedName,
-                    changedRelation = changedRelation
-                )
-            }
-
-            if (isMeihua && tiYongRelation.isNotEmpty()) {
-                MeihuaRelationsSection(
-                    tiYongRelation = tiYongRelation,
-                    yongGuaName = yongGuaName,
-                    lowerName = lowerName,
-                    upperName = upperName,
-                    inter1Relation = inter1Relation,
-                    inter2Relation = inter2Relation,
-                    changedName = changedName,
-                    changedRelation = changedRelation
-                )
-            }
-
-            if (!isMeihua && yaosDetail.isNotEmpty()) {
-                LiuyaoTableSection(yaosDetail = yaosDetail)
-                LiuyaoYaoDetailSection(
-                    yaosDetail = yaosDetail,
-                    specialPattern = specialPattern,
-                    specialAdvice = specialAdvice,
-                    isChaotic = isChaotic,
-                    chaoticReason = chaoticReason
-                )
-            }
-
-            RecordDetailFooter(
-                aiAnalysis = record.aiAnalysis,
-                onDelete = onDelete
-            )
-        }
+        RecordDetailFooter(aiAnalysis = state.aiAnalysis, onDelete = onDelete)
     }
+}
+
+@Composable
+private fun MeihuaDetailSections(state: RecordDetailState) {
+    if (state.tiGuaName.isNotEmpty()) {
+        MeihuaTiYongSection(
+            tiGuaName = state.tiGuaName,
+            tiGuaElement = state.tiGuaElement,
+            tiGuaNature = state.tiGuaNature,
+            tiSeasonState = state.tiSeasonState,
+            yongGuaName = state.yongGuaName,
+            yongGuaElement = state.yongGuaElement,
+            yongGuaNature = state.yongGuaNature,
+            yongSeasonState = state.yongSeasonState,
+            tiYongRelation = state.tiYongRelation,
+            interName = state.interName,
+            inter1Relation = state.inter1Relation,
+            inter2Relation = state.inter2Relation,
+            changedName = state.changedName,
+            changedRelation = state.changedRelation
+        )
+    }
+    if (state.tiYongRelation.isNotEmpty()) {
+        MeihuaRelationsSection(
+            tiYongRelation = state.tiYongRelation,
+            yongGuaName = state.yongGuaName,
+            lowerName = state.lowerName,
+            upperName = state.upperName,
+            inter1Relation = state.inter1Relation,
+            inter2Relation = state.inter2Relation,
+            changedName = state.changedName,
+            changedRelation = state.changedRelation
+        )
+    }
+}
+
+@Composable
+private fun LiuyaoDetailSections(state: RecordDetailState) {
+    if (state.yaosDetail.isNotEmpty()) {
+        LiuyaoTableSection(yaosDetail = state.yaosDetail)
+        LiuyaoYaoDetailSection(
+            yaosDetail = state.yaosDetail,
+            specialPattern = state.specialPattern,
+            specialAdvice = state.specialAdvice,
+            isChaotic = state.isChaotic,
+            chaoticReason = state.chaoticReason
+        )
+    }
+}
+
+@Composable
+private fun RecordDetailTopBar(onBack: () -> Unit) {
+    CenterAlignedTopAppBar(
+        title = {
+            Text(
+                text = "记录详情",
+                fontFamily = FontFamily.Monospace,
+                fontSize = Dimens.fontSizeTitle,
+                fontWeight = FontWeight.Medium
+            )
+        },
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "返回",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        },
+        actions = { Spacer(modifier = Modifier.width(48.dp)) },
+        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+            containerColor = Color.Transparent
+        )
+    )
 }

@@ -2,50 +2,38 @@
 
 package com.tang.prm.feature.divination.meihua
 
-import android.app.Activity
-import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.net.Uri
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider
 import com.tang.prm.engine.divination.model.MeihuaData
+import com.tang.prm.feature.divination.components.InfoRow
+import com.tang.prm.feature.divination.components.InfoTag
 import com.tang.prm.feature.divination.components.YaoDisplayData
+import com.tang.prm.feature.divination.components.positionName
 import com.tang.prm.ui.components.TerminalSectionHeader
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
-import java.io.File
-import java.io.FileOutputStream
 
 @Composable
 internal fun InterpretationSection(data: MeihuaData) {
@@ -53,7 +41,7 @@ internal fun InterpretationSection(data: MeihuaData) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             TerminalSectionHeader(title = "卦辞")
@@ -62,7 +50,7 @@ internal fun InterpretationSection(data: MeihuaData) {
 
             Text(
                 text = data.mainHexagram.description,
-                fontSize = 12.sp,
+                fontSize = Dimens.fontSizeSubtitle,
                 lineHeight = 20.sp,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -72,7 +60,7 @@ internal fun InterpretationSection(data: MeihuaData) {
                 Text(
                     text = data.mainHexagram.guaciMeaning,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 18.sp
                 )
@@ -83,7 +71,7 @@ internal fun InterpretationSection(data: MeihuaData) {
                 Text(
                     text = "核心象义",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     fontWeight = FontWeight.Bold,
                     color = SignalGreen
                 )
@@ -91,7 +79,7 @@ internal fun InterpretationSection(data: MeihuaData) {
                 Text(
                     text = data.mainHexagram.hexagramMeaning,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 18.sp
                 )
@@ -102,7 +90,7 @@ internal fun InterpretationSection(data: MeihuaData) {
             Text(
                 text = "体用总断",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 fontWeight = FontWeight.Bold,
                 color = SignalGreen
             )
@@ -112,7 +100,7 @@ internal fun InterpretationSection(data: MeihuaData) {
             val tiYongSummary = buildTiYongSummary(data)
             Text(
                 text = tiYongSummary,
-                fontSize = 12.sp,
+                fontSize = Dimens.fontSizeSubtitle,
                 lineHeight = 20.sp,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -127,7 +115,7 @@ internal fun InterpretationSection(data: MeihuaData) {
             val deepAnalysis = buildDeepAnalysis(data)
             Text(
                 text = deepAnalysis,
-                fontSize = 12.sp,
+                fontSize = Dimens.fontSizeSubtitle,
                 lineHeight = 20.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -136,8 +124,6 @@ internal fun InterpretationSection(data: MeihuaData) {
 }
 
 internal fun buildMeihuaYaoDisplayData(data: MeihuaData): List<YaoDisplayData> {
-    val positionNames = listOf("初", "二", "三", "四", "五", "上")
-
     return data.yaosDetail.map { yao ->
         val trigramName = if (yao.position <= 3) data.mainHexagram.lower else data.mainHexagram.upper
         val element = if (yao.tiYong == "体") data.tiGua.element else data.yongGua.element
@@ -152,7 +138,7 @@ internal fun buildMeihuaYaoDisplayData(data: MeihuaData): List<YaoDisplayData> {
             position = yao.position,
             isYang = yao.yaoType == "阳",
             isChanging = yao.isChanging,
-            leftLabel = positionNames.getOrElse(yao.position - 1) { "${yao.position}" },
+            leftLabel = positionName(yao.position),
             rightInfo = rightInfo
         )
     }
@@ -208,136 +194,6 @@ internal fun buildDeepAnalysis(data: MeihuaData): String {
 }
 
 @Composable
-internal fun MeihuaInfoTag(text: String, color: Color) {
-    Surface(
-        shape = RoundedCornerShape(4.dp),
-        color = color.copy(alpha = 0.12f)
-    ) {
-        Text(
-            text = text,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Medium,
-            color = color,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-        )
-    }
-}
-
-@Composable
-internal fun MeihuaInfoRow(label: String, value: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp)
-    ) {
-        Text(
-            text = label,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(48.dp)
-        )
-        Text(
-            text = value,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-@Composable
-internal fun StepIndicator(currentStep: Int, totalSteps: Int = 3) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        for (step in 1..totalSteps) {
-            val isActive = step == currentStep
-            val isCompleted = step < currentStep
-            val color = when {
-                isActive -> MaterialTheme.colorScheme.onSurface
-                isCompleted -> MaterialTheme.colorScheme.onSurface
-                else -> MaterialTheme.colorScheme.outline
-            }
-            Box(modifier = Modifier.size(4.dp).clip(CircleShape).background(color))
-            if (step < totalSteps) {
-                Spacer(modifier = Modifier.width(4.dp))
-                Box(modifier = Modifier.width(16.dp).height(1.dp).background(
-                    if (isCompleted) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
-                ))
-                Spacer(modifier = Modifier.width(4.dp))
-            }
-        }
-    }
-}
-
-@Composable
-internal fun BottomNav(onReset: () -> Unit, onShare: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        OutlinedButton(
-            onClick = onReset,
-            modifier = Modifier
-                .weight(1f)
-                .height(44.dp),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            ),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-        ) {
-            Text(
-                text = "← 重新起卦",
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp
-            )
-        }
-
-        OutlinedButton(
-            onClick = onShare,
-            modifier = Modifier
-                .weight(1f)
-                .height(44.dp),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = MaterialTheme.colorScheme.onSurface,
-                contentColor = MaterialTheme.colorScheme.surface
-            ),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
-        ) {
-            Text(
-                text = "分享 →",
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp
-            )
-        }
-    }
-}
-
-internal fun shareScreenCapture(activity: Activity) {
-    val decorView = activity.window.decorView
-    val bitmap = Bitmap.createBitmap(decorView.width, decorView.height, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(bitmap)
-    decorView.draw(canvas)
-
-    val file = File(activity.cacheDir, "divination_share.png")
-    FileOutputStream(file).use { out ->
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-    }
-    bitmap.recycle()
-
-    val uri: Uri = FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", file)
-    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-        type = "image/png"
-        putExtra(Intent.EXTRA_STREAM, uri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    activity.startActivity(Intent.createChooser(shareIntent, "分享卦象"))
-}
-
-@Composable
 internal fun MeihuaHexagramInfoSection(data: MeihuaData) {
     Text(
         text = data.originalName,
@@ -353,7 +209,7 @@ internal fun MeihuaHexagramInfoSection(data: MeihuaData) {
 
     Text(
         text = data.mainHexagram.description,
-        fontSize = 11.sp,
+        fontSize = Dimens.fontSizeCaption,
         fontStyle = FontStyle.Italic,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth(),
@@ -367,22 +223,22 @@ internal fun MeihuaHexagramInfoSection(data: MeihuaData) {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        MeihuaInfoTag(
+        InfoTag(
             text = data.calculation?.method ?: "起卦",
             color = SignalGreen
         )
         Spacer(modifier = Modifier.width(8.dp))
-        MeihuaInfoTag(
+        InfoTag(
             text = "变 ${data.changedName}",
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.width(8.dp))
-        MeihuaInfoTag(
+        InfoTag(
             text = "互 ${data.interName}",
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.width(8.dp))
-        MeihuaInfoTag(
+        InfoTag(
             text = "${data.analysis.season}·${data.analysis.tiSeasonState}",
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -390,10 +246,10 @@ internal fun MeihuaHexagramInfoSection(data: MeihuaData) {
 
     Spacer(modifier = Modifier.height(16.dp))
 
-    MeihuaInfoRow(label = "起卦", value = data.calculation?.method ?: "—")
-    MeihuaInfoRow(label = "变卦", value = data.changedName)
-    MeihuaInfoRow(label = "互卦", value = data.interName)
-    MeihuaInfoRow(label = "动爻", value = data.movingYao.description)
-    MeihuaInfoRow(label = "干支", value = "${data.ganzhi.year} ${data.ganzhi.month} ${data.ganzhi.day} ${data.ganzhi.hour}")
-    MeihuaInfoRow(label = "时令", value = "${data.analysis.season} · 体${data.analysis.tiSeasonState} · 用${data.analysis.yongSeasonState}")
+    InfoRow(label = "起卦", value = data.calculation?.method ?: "—")
+    InfoRow(label = "变卦", value = data.changedName)
+    InfoRow(label = "互卦", value = data.interName)
+    InfoRow(label = "动爻", value = data.movingYao.description)
+    InfoRow(label = "干支", value = "${data.ganzhi.year} ${data.ganzhi.month} ${data.ganzhi.day} ${data.ganzhi.hour}")
+    InfoRow(label = "时令", value = "${data.analysis.season} · 体${data.analysis.tiSeasonState} · 用${data.analysis.yongSeasonState}")
 }

@@ -2,7 +2,6 @@ package com.tang.prm.feature.divination.liuyao
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,32 +36,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.feature.divination.components.HexagramDisplay
 import com.tang.prm.feature.divination.components.YaoDisplayData
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
 
 internal val YAO_LABELS = listOf("初", "二", "三", "四", "五", "上")
-
-@Composable
-internal fun StepIndicator(currentStep: Int, totalSteps: Int = 3) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        for (step in 1..totalSteps) {
-            val isActive = step == currentStep
-            val isCompleted = step < currentStep
-            val color = when {
-                isActive -> MaterialTheme.colorScheme.onSurface
-                isCompleted -> MaterialTheme.colorScheme.onSurface
-                else -> MaterialTheme.colorScheme.outline
-            }
-            Box(modifier = Modifier.size(4.dp).clip(CircleShape).background(color))
-            if (step < totalSteps) {
-                Spacer(modifier = Modifier.width(4.dp))
-                Box(modifier = Modifier.width(16.dp).height(1.dp).background(
-                    if (isCompleted) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
-                ))
-                Spacer(modifier = Modifier.width(4.dp))
-            }
-        }
-    }
-}
 
 @Composable
 internal fun ProgressRow(currentYaoIndex: Int) {
@@ -115,7 +92,7 @@ internal fun ProgressRow(currentYaoIndex: Int) {
                     Text(
                         text = YAO_LABELS[i],
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
+                        fontSize = Dimens.fontSizeSubtitle,
                         fontWeight = if (isDone) FontWeight.Bold else FontWeight.Normal,
                         color = when {
                             isDone -> Color.White
@@ -168,7 +145,7 @@ internal fun LastResultIndicator(yaoResults: List<Int>, lastCoinFlips: List<Int>
                         Text(
                             text = if (isHeads) "正" else "反",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 10.sp,
+                            fontSize = Dimens.fontSizeMicro,
                             fontWeight = FontWeight.Bold,
                             color = if (isHeads) SignalGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -188,18 +165,28 @@ internal fun LastResultIndicator(yaoResults: List<Int>, lastCoinFlips: List<Int>
         ) {
             Text(
                 text = symbol,
-                fontSize = 16.sp,
+                fontSize = Dimens.fontSizeTitle,
                 color = if (isChanging) SignalGreen else MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = label,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp,
+                fontSize = Dimens.fontSizeSubtitle,
                 color = if (isChanging) SignalGreen else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
+}
+
+/** 铜钱金属渐变调色板（Q-4：消除 6 个硬编码灰色魔法值） */
+private object CoinPalette {
+    val castingHighlight = Color(0xFF8A8A8A)
+    val castingShadow = Color(0xFF5A5A5A)
+    val tailsHighlight = Color(0xFF9A9A9A)
+    val tailsShadow = Color(0xFF6A6A6A)
+    val idleHighlight = Color(0xFF7A7A7A)
+    val idleShadow = Color(0xFF4A4A4A)
 }
 
 @Composable
@@ -234,20 +221,20 @@ internal fun CoinArea(
                         brush = Brush.radialGradient(
                             colors = when {
                                 isCasting -> listOf(
-                                    Color(0xFF8A8A8A).copy(alpha = 0.8f),
-                                    Color(0xFF5A5A5A).copy(alpha = 0.8f)
+                                    CoinPalette.castingHighlight.copy(alpha = 0.8f),
+                                    CoinPalette.castingShadow.copy(alpha = 0.8f)
                                 )
                                 coinResult != null && isHeads -> listOf(
                                     SignalGreen.copy(alpha = 0.6f),
                                     SignalGreen.copy(alpha = 0.3f)
                                 )
                                 coinResult != null -> listOf(
-                                    Color(0xFF9A9A9A).copy(alpha = 0.7f),
-                                    Color(0xFF6A6A6A).copy(alpha = 0.5f)
+                                    CoinPalette.tailsHighlight.copy(alpha = 0.7f),
+                                    CoinPalette.tailsShadow.copy(alpha = 0.5f)
                                 )
                                 else -> listOf(
-                                    Color(0xFF7A7A7A).copy(alpha = glowAlpha),
-                                    Color(0xFF4A4A4A).copy(alpha = glowAlpha * 0.7f)
+                                    CoinPalette.idleHighlight.copy(alpha = glowAlpha),
+                                    CoinPalette.idleShadow.copy(alpha = glowAlpha * 0.7f)
                                 )
                             },
                             center = Offset(size.width * 0.35f, size.height * 0.35f),
@@ -339,7 +326,7 @@ internal fun CastDisplaySection(
         Text(
             text = if (allDone) "六爻已成" else if (currentYaoIndex > 0) "${YAO_LABELS[currentYaoIndex - 1]}爻" else "准备起卦",
             fontFamily = FontFamily.Monospace,
-            fontSize = 16.sp,
+            fontSize = Dimens.fontSizeTitle,
             fontWeight = FontWeight.Bold,
             color = if (allDone) SignalGreen else MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
@@ -397,7 +384,7 @@ internal fun CastActionsSection(
                     else -> "继续掷币"
                 },
                 fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp,
+                fontSize = Dimens.fontSizeSubtitle,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -423,7 +410,7 @@ internal fun CastActionsSection(
                 Text(
                     text = "重新起卦",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -443,7 +430,7 @@ internal fun CastActionsSection(
                 Text(
                     text = "查看卦象 →",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     fontWeight = FontWeight.Medium
                 )
             }

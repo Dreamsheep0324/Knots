@@ -85,22 +85,23 @@ object WuXingHelper {
         return "未知"
     }
 
-    fun getElementSeasonState(element: String, season: String): String {
-        val states = mapOf(
-            "春" to mapOf("木" to "旺", "火" to "相", "水" to "休", "金" to "囚", "土" to "死"),
-            "夏" to mapOf("火" to "旺", "土" to "相", "木" to "休", "水" to "囚", "金" to "死"),
-            "秋" to mapOf("金" to "旺", "水" to "相", "土" to "休", "火" to "囚", "木" to "死"),
-            "冬" to mapOf("水" to "旺", "木" to "相", "金" to "休", "土" to "囚", "火" to "死")
-        )
-        return states[season]?.get(element) ?: "未知"
-    }
+    fun getElementSeasonState(element: String, season: String): String =
+        SEASON_STATES[season]?.get(element) ?: "未知"
 
     fun getSeasonByMonth(month: Int): String = when (month) {
         in 1..3 -> "春"
         in 4..6 -> "夏"
         in 7..9 -> "秋"
-        else -> "冬"
+        in 10..12 -> "冬"
+        else -> throw IllegalArgumentException("月份越界: $month（有效范围 1..12）")
     }
+
+    private val SEASON_STATES: Map<String, Map<String, String>> = mapOf(
+        "春" to mapOf("木" to "旺", "火" to "相", "水" to "休", "金" to "囚", "土" to "死"),
+        "夏" to mapOf("火" to "旺", "土" to "相", "木" to "休", "水" to "囚", "金" to "死"),
+        "秋" to mapOf("金" to "旺", "水" to "相", "土" to "休", "火" to "囚", "木" to "死"),
+        "冬" to mapOf("水" to "旺", "木" to "相", "金" to "休", "土" to "囚", "火" to "死")
+    )
 
     private val JIEQI_SEASON = mapOf(
         "立春" to "春", "雨水" to "春", "惊蛰" to "春", "春分" to "春", "清明" to "春", "谷雨" to "春",
@@ -124,8 +125,21 @@ object WuXingHelper {
                 getSeasonByMonth(month)
             }
         } catch (e: Exception) {
-            val month = calendar.get(java.util.Calendar.MONTH) + 1
-            getSeasonByMonth(month)
+            // lunar 库异常时回退：使用公历月份近似判断季节（以节气近似为界）
+            // 注意：不能用 getSeasonByMonth，因为它期望农历月份
+            getSeasonBySolarMonth(calendar.get(java.util.Calendar.MONTH) + 1)
         }
+    }
+
+    /**
+     * 根据公历月份近似判断季节（以节气近似为界）。
+     * 仅作为 lunar 库异常时的回退，精度低于 [getSeasonByJieQi]。
+     * 2-4 月≈春（立春后），5-7 月≈夏，8-10 月≈秋，其余≈冬。
+     */
+    private fun getSeasonBySolarMonth(solarMonth: Int): String = when (solarMonth) {
+        in 2..4 -> "春"
+        in 5..7 -> "夏"
+        in 8..10 -> "秋"
+        else -> "冬"
     }
 }

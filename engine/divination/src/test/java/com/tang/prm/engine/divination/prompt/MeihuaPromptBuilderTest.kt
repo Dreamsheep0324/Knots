@@ -1,7 +1,6 @@
-package com.tang.prm.engine.prompt
+package com.tang.prm.engine.divination.prompt
 
 import com.tang.prm.engine.divination.model.*
-import com.tang.prm.engine.divination.prompt.MeihuaPromptBuilder
 import com.google.common.truth.Truth.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested

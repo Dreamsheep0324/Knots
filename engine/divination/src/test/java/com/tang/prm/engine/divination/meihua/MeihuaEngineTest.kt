@@ -278,31 +278,33 @@ class MeihuaEngineTest {
     inner class TiYongTest {
 
         @Test
-        fun movingYaoInLower_trigram_makesUpperTi() {
-            // number=8(坤), numberB=8(坤), movingYao=mod6(16)=4 → 上卦动 → 下卦为体
+        fun movingYaoInUpper_trigram_makesLowerTi() {
+            // number=4(震)→上卦震, numberB=6(坎)→下卦坎
+            // movingYao=mod6(10)=4 → 上卦动 → 下卦为体
             val data = MeihuaEngine.generate(
                 method = MeihuaEngine.Method.NUMBER,
-                number = 8,
-                numberB = 8,
+                number = 4,
+                numberB = 6,
                 customDate = fixedDate
             )
-            // movingYao=4 > 3 → 上卦为用，下卦为体
-            assertThat(data.tiGua.name).isEqualTo("坤")
-            assertThat(data.yongGua.name).isEqualTo("坤")
+            // 上卦动 → 上卦为用，下卦为体
+            assertThat(data.tiGua.name).isEqualTo("坎")
+            assertThat(data.yongGua.name).isEqualTo("震")
         }
 
         @Test
-        fun movingYaoInUpper_trigram_makesLowerTi() {
-            // number=1(乾), numberB=1(乾), movingYao=mod6(2)=2 → 下卦动 → 上卦为体
+        fun movingYaoInLower_trigram_makesUpperTi() {
+            // number=1(乾)→上卦乾, numberB=8(坤)→下卦坤
+            // movingYao=mod6(9)=3 → 下卦动 → 上卦为体
             val data = MeihuaEngine.generate(
                 method = MeihuaEngine.Method.NUMBER,
                 number = 1,
-                numberB = 1,
+                numberB = 8,
                 customDate = fixedDate
             )
-            // movingYao=2 ≤ 3 → 上卦为体，下卦为用
+            // 下卦动 → 下卦为用，上卦为体
             assertThat(data.tiGua.name).isEqualTo("乾")
-            assertThat(data.yongGua.name).isEqualTo("乾")
+            assertThat(data.yongGua.name).isEqualTo("坤")
         }
 
         @Test
@@ -319,6 +321,29 @@ class MeihuaEngineTest {
             val yongCount = data.yaosDetail.count { it.tiYong == "用" }
             assertThat(tiCount).isEqualTo(3)
             assertThat(yongCount).isEqualTo(3)
+        }
+
+        @Test
+        fun pureHexagram_yaosDetail_hasThreeTiAndThreeYong() {
+            // 八纯卦回归测试：number=1(乾), numberB=1(乾) → 乾为天
+            // movingYao=mod6(2)=2 → 下卦动 → 上卦为体
+            // 修复前：纯卦全部爻被标为"体"（bug N-1）
+            // 修复后：应 3 爻"体"（上卦）+ 3 爻"用"（下卦）
+            val data = MeihuaEngine.generate(
+                method = MeihuaEngine.Method.NUMBER,
+                number = 1,
+                numberB = 1,
+                customDate = fixedDate
+            )
+            val tiCount = data.yaosDetail.count { it.tiYong == "体" }
+            val yongCount = data.yaosDetail.count { it.tiYong == "用" }
+            assertThat(tiCount).isEqualTo(3)
+            assertThat(yongCount).isEqualTo(3)
+            // 上卦（4,5,6爻）为体，下卦（1,2,3爻）为用
+            val upperTi = data.yaosDetail.filter { it.position >= 4 }.all { it.tiYong == "体" }
+            val lowerYong = data.yaosDetail.filter { it.position <= 3 }.all { it.tiYong == "用" }
+            assertThat(upperTi).isTrue()
+            assertThat(lowerYong).isTrue()
         }
     }
 

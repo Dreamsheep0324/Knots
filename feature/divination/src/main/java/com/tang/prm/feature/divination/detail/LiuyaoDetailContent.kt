@@ -21,12 +21,17 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.feature.divination.components.LiuyaoYaoRecord
+import com.tang.prm.feature.divination.components.TableCell
+import com.tang.prm.feature.divination.components.TableHeaderCell
+import com.tang.prm.feature.divination.components.positionName
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalCoral
 import com.tang.prm.ui.components.TerminalSectionHeader
 import com.tang.prm.ui.theme.SignalGreen
 
 @Composable
-internal fun LiuyaoTableSection(
+fun LiuyaoTableSection(
     yaosDetail: List<LiuyaoYaoRecord>
 ) {
     Spacer(modifier = Modifier.height(20.dp))
@@ -123,7 +128,7 @@ internal fun LiuyaoTableSection(
 }
 
 @Composable
-internal fun LiuyaoYaoDetailSection(
+fun LiuyaoYaoDetailSection(
     yaosDetail: List<LiuyaoYaoRecord>,
     specialPattern: String?,
     specialAdvice: String?,
@@ -136,7 +141,7 @@ internal fun LiuyaoYaoDetailSection(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             TerminalSectionHeader("爻辞详注")
@@ -158,7 +163,7 @@ internal fun LiuyaoYaoDetailSection(
                 Text(
                     text = line,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
+                    fontSize = Dimens.fontSizeMicro,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 16.sp
                 )
@@ -169,7 +174,7 @@ internal fun LiuyaoYaoDetailSection(
                 Text(
                     text = "特殊卦式：$specialPattern",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     fontWeight = FontWeight.Bold,
                     color = SignalGreen
                 )
@@ -180,7 +185,7 @@ internal fun LiuyaoYaoDetailSection(
                 Text(
                     text = specialAdvice,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 18.sp
                 )
@@ -195,7 +200,7 @@ internal fun LiuyaoYaoDetailSection(
                     Text(
                         text = "⚠ 乱动卦：${chaoticReason}",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
+                        fontSize = Dimens.fontSizeMicro,
                         color = SignalCoral,
                         modifier = Modifier.padding(8.dp),
                         lineHeight = 16.sp

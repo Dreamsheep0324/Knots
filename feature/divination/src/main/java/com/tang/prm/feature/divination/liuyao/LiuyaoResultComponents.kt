@@ -2,11 +2,6 @@
 
 package com.tang.prm.feature.divination.liuyao
 
-import android.app.Activity
-import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,31 +12,29 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider
 import com.tang.prm.engine.divination.model.LiuyaoData
-import com.tang.prm.engine.divination.data.HexagramData
+import com.tang.prm.engine.divination.liuyao.LiuyaoEngine
+import com.tang.prm.feature.divination.components.InfoRow
+import com.tang.prm.feature.divination.components.InfoTag
+import com.tang.prm.feature.divination.components.positionName
 import com.tang.prm.ui.components.SectionHeader
-import com.tang.prm.feature.divination.detail.positionName
+import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.SignalCoral
 import com.tang.prm.ui.theme.SignalGreen
-import java.io.File
-import java.io.FileOutputStream
 
 @Composable
 internal fun TagsRow(liuyaoData: LiuyaoData) {
@@ -68,26 +61,9 @@ internal fun TagsRow(liuyaoData: LiuyaoData) {
             Spacer(modifier = Modifier.width(8.dp))
             InfoTag(
                 text = "空 ${liuyaoData.voidBranches.joinToString("")}",
-                color = Color(0xFFEF4444)
+                color = SignalCoral
             )
         }
-    }
-}
-
-@Composable
-private fun InfoTag(text: String, color: Color) {
-    Surface(
-        shape = RoundedCornerShape(4.dp),
-        color = color.copy(alpha = 0.12f)
-    ) {
-        Text(
-            text = text,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Medium,
-            color = color,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-        )
     }
 }
 
@@ -120,36 +96,12 @@ internal fun InfoRows(liuyaoData: LiuyaoData) {
 }
 
 @Composable
-private fun InfoRow(label: String, value: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = label,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(40.dp)
-        )
-        Text(
-            text = value,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-@Composable
 internal fun InterpretationSection(liuyaoData: LiuyaoData) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             SectionHeader(title = "卦辞")
@@ -161,7 +113,7 @@ internal fun InterpretationSection(liuyaoData: LiuyaoData) {
                 Text(
                     text = desc,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     color = MaterialTheme.colorScheme.onSurface,
                     lineHeight = 20.sp
                 )
@@ -173,7 +125,7 @@ internal fun InterpretationSection(liuyaoData: LiuyaoData) {
                 Text(
                     text = meaning,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 18.sp
                 )
@@ -185,7 +137,7 @@ internal fun InterpretationSection(liuyaoData: LiuyaoData) {
                 Text(
                     text = "核心象义",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     fontWeight = FontWeight.Bold,
                     color = SignalGreen
                 )
@@ -193,7 +145,7 @@ internal fun InterpretationSection(liuyaoData: LiuyaoData) {
                 Text(
                     text = hexMeaning,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 18.sp
                 )
@@ -204,7 +156,7 @@ internal fun InterpretationSection(liuyaoData: LiuyaoData) {
                 Text(
                     text = "动爻提示：",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     fontWeight = FontWeight.Bold,
                     color = SignalGreen
                 )
@@ -213,7 +165,7 @@ internal fun InterpretationSection(liuyaoData: LiuyaoData) {
                     Text(
                         text = "${positionName(changingYao.position)}爻·${changingYao.type}",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
+                        fontSize = Dimens.fontSizeCaption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 18.sp
                     )
@@ -242,7 +194,7 @@ internal fun InterpretationSection(liuyaoData: LiuyaoData) {
                 Text(
                     text = line,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
+                    fontSize = Dimens.fontSizeMicro,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 16.sp
                 )
@@ -253,7 +205,7 @@ internal fun InterpretationSection(liuyaoData: LiuyaoData) {
                 Text(
                     text = "特殊卦式：${liuyaoData.specialPattern}",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     fontWeight = FontWeight.Bold,
                     color = SignalGreen
                 )
@@ -264,7 +216,7 @@ internal fun InterpretationSection(liuyaoData: LiuyaoData) {
                 Text(
                     text = advice,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 18.sp
                 )
@@ -274,13 +226,13 @@ internal fun InterpretationSection(liuyaoData: LiuyaoData) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Surface(
                     shape = RoundedCornerShape(4.dp),
-                    color = Color(0xFFEF4444).copy(alpha = 0.1f)
+                    color = SignalCoral.copy(alpha = 0.1f)
                 ) {
                     Text(
                         text = "⚠ 乱动卦：${liuyaoData.chaoticReason ?: ""}",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        color = Color(0xFFEF4444),
+                        fontSize = Dimens.fontSizeMicro,
+                        color = SignalCoral,
                         modifier = Modifier.padding(8.dp),
                         lineHeight = 16.sp
                     )
@@ -297,82 +249,15 @@ internal fun buildChangingNote(liuyaoData: LiuyaoData): String {
 }
 
 internal fun getHexagramDescription(liuyaoData: LiuyaoData): String {
-    return HexagramData.findByName(liuyaoData.originalName)?.description ?: ""
+    return LiuyaoEngine.getHexagramInfo(liuyaoData.originalName)?.description ?: ""
 }
 
 internal fun getHexagramGuaciMeaning(liuyaoData: LiuyaoData): String {
-    return HexagramData.findByName(liuyaoData.originalName)?.guaciMeaning ?: ""
+    return LiuyaoEngine.getHexagramInfo(liuyaoData.originalName)?.guaciMeaning ?: ""
 }
 
 internal fun getHexagramMeaning(liuyaoData: LiuyaoData): String {
-    return HexagramData.findByName(liuyaoData.originalName)?.hexagramMeaning ?: ""
-}
-
-@Composable
-internal fun BottomNav(onReset: () -> Unit, onShare: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        OutlinedButton(
-            onClick = onReset,
-            modifier = Modifier
-                .weight(1f)
-                .height(44.dp),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            ),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-        ) {
-            Text(
-                text = "← 重新起卦",
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp
-            )
-        }
-
-        OutlinedButton(
-            onClick = onShare,
-            modifier = Modifier
-                .weight(1f)
-                .height(44.dp),
-            shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = MaterialTheme.colorScheme.onSurface,
-                contentColor = MaterialTheme.colorScheme.surface
-            ),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
-        ) {
-            Text(
-                text = "分享 →",
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp
-            )
-        }
-    }
-}
-
-internal fun shareScreenCapture(activity: Activity) {
-    val decorView = activity.window.decorView
-    val bitmap = Bitmap.createBitmap(decorView.width, decorView.height, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(bitmap)
-    decorView.draw(canvas)
-
-    val file = File(activity.cacheDir, "divination_share.png")
-    FileOutputStream(file).use { out ->
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-    }
-    bitmap.recycle()
-
-    val uri: Uri = FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", file)
-    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-        type = "image/png"
-        putExtra(Intent.EXTRA_STREAM, uri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    activity.startActivity(Intent.createChooser(shareIntent, "分享卦象"))
+    return LiuyaoEngine.getHexagramInfo(liuyaoData.originalName)?.hexagramMeaning ?: ""
 }
 
 @Composable
@@ -393,7 +278,7 @@ internal fun LiuyaoHexagramInfoSection(liuyaoData: LiuyaoData) {
     if (desc.isNotEmpty()) {
         Text(
             text = desc,
-            fontSize = 11.sp,
+            fontSize = Dimens.fontSizeCaption,
             fontStyle = FontStyle.Italic,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth(),

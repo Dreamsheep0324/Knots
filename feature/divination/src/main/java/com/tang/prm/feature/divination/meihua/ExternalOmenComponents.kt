@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.engine.divination.data.ExternalOmenData
 import com.tang.prm.engine.divination.data.ExternalOmenOption
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -41,7 +42,7 @@ internal fun SelectedSummary(selections: Map<String, ExternalOmenOption>) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(10.dp),
         color = SignalGreen.copy(alpha = 0.06f),
-        border = BorderStroke(0.5.dp, SignalGreen.copy(alpha = 0.15f))
+        border = BorderStroke(Dimens.hairline, SignalGreen.copy(alpha = 0.15f))
     ) {
         Row(
             modifier = Modifier
@@ -52,7 +53,7 @@ internal fun SelectedSummary(selections: Map<String, ExternalOmenOption>) {
             Text(
                 text = "已选 ${selections.size}",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 fontWeight = FontWeight.Bold,
                 color = SignalGreen
             )
@@ -84,7 +85,7 @@ internal fun SelectedSummary(selections: Map<String, ExternalOmenOption>) {
                             Text(
                                 text = option.name,
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 10.sp,
+                                fontSize = Dimens.fontSizeMicro,
                                 fontWeight = FontWeight.Medium,
                                 color = SignalGreen
                             )
@@ -119,7 +120,7 @@ internal fun CategoryCard(
                 Text(
                     text = category.label,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -132,7 +133,7 @@ internal fun CategoryCard(
                         Text(
                             text = selected.trigramName,
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 10.sp,
+                            fontSize = Dimens.fontSizeMicro,
                             fontWeight = FontWeight.Medium,
                             color = SignalGreen,
                             modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
@@ -144,7 +145,7 @@ internal fun CategoryCard(
                     Text(
                         text = "未选",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
+                        fontSize = Dimens.fontSizeMicro,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                     )
                 }
@@ -206,7 +207,7 @@ internal fun OptionChip(
             Text(
                 text = option.name,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                 color = if (isSelected) SignalGreen else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -237,7 +238,7 @@ internal fun CountSection(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(10.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Row(
             modifier = Modifier
@@ -249,14 +250,14 @@ internal fun CountSection(
                 Text(
                     text = "数量",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "用于定动爻",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
+                    fontSize = Dimens.fontSizeMicro,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )
             }
@@ -276,7 +277,7 @@ internal fun CountSection(
                 singleLine = true,
                 textStyle = androidx.compose.ui.text.TextStyle(
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 14.sp,
+                    fontSize = Dimens.fontSizeBody,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 ),

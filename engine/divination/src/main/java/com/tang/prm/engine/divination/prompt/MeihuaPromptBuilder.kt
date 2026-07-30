@@ -157,8 +157,19 @@ object MeihuaPromptBuilder {
 ❌ 八纯卦只说比和不说六冲——漏掉了关键风险
 ❌ 用六爻的概念解读梅花——比如提到"用神""原神""忌神""世爻""应爻"，这些是六爻的概念，梅花易数只用体卦、用卦、互卦、变卦"""
 
+    /**
+     * 将体用关系字符串（"用生体"/"体克用"/"体用比和"等）转换为互卦与体卦关系的描述。
+     * 互卦不是"用卦"，复用 getElementRelation 的返回值时需将"用/体"映射为"互/主"，
+     * 避免拼接出"互上用生体体"这种语义混乱的表述。
+     */
+    private fun interRelationDesc(relation: String): String = when {
+        relation == "无" -> "无互卦"
+        relation == "体用比和" -> "互与主卦比和"
+        else -> relation.replace("用", "互").replace("体", "主")
+    }
+
     fun buildUserPrompt(data: MeihuaData, gender: String, birthDate: String, question: String): String {
-        val positionNames = listOf("初", "二", "三", "四", "五", "上")
+        val positionNames = PromptConstants.YAO_POSITION_NAMES
 
         val yaoLines = data.yaosDetail.sortedByDescending { it.position }.joinToString("\n") { yao ->
             val posName = positionNames[yao.position - 1]
@@ -192,7 +203,7 @@ object MeihuaPromptBuilder {
 结构明细：
 - 四时旺衰：${data.analysis.season}季，体卦${data.analysis.tiSeasonState}，用卦${data.analysis.yongSeasonState}
 - 体用关系：${data.analysis.tiYongRelation}
-- 过程关系：互上${data.analysis.inter2Relation}体，互下${data.analysis.inter1Relation}体
+- 过程关系：互上${interRelationDesc(data.analysis.inter2Relation)}，互下${interRelationDesc(data.analysis.inter1Relation)}
 - 结果关系：${data.analysis.changedRelation}
 $changedTiYongInfo
 ${pureHexagramNote}六爻明细：

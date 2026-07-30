@@ -34,10 +34,16 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.tang.prm.ui.components.EmptyState
 import com.tang.prm.ui.components.TerminalSectionHeader
+import com.tang.prm.feature.divination.AiDeepSection
 import com.tang.prm.feature.divination.DivinationViewModel
 import com.tang.prm.feature.divination.AiViewModel
+import com.tang.prm.feature.divination.UserProfileViewModel
+import com.tang.prm.feature.divination.components.ResultBottomBar
 import com.tang.prm.feature.divination.components.ResultHexagramDisplay
 import com.tang.prm.feature.divination.components.ShallowDeepTabSwitcher
+import com.tang.prm.feature.divination.components.StepIndicator
+import com.tang.prm.feature.divination.components.shareScreenCapture
+import com.tang.prm.feature.divination.detail.MeihuaRelationsSection
 import com.tang.prm.ui.navigation.DivinationRoute
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
@@ -48,10 +54,11 @@ fun MeihuaResultScreen(
     viewModel: DivinationViewModel = hiltViewModel(
         viewModelStoreOwner = navController.getBackStackEntry(DivinationRoute)
     ),
-    aiViewModel: AiViewModel = hiltViewModel()
+    aiViewModel: AiViewModel = hiltViewModel(),
+    userProfileViewModel: UserProfileViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val data = uiState.meihuaData
+    val data = uiState.meihuaInput.data
 
     if (data == null) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -84,7 +91,7 @@ fun MeihuaResultScreen(
         return
     }
 
-    val meihua = checkNotNull(data) { "梅花数据不应为空" }
+    val meihua = data
 
     LaunchedEffect(meihua) {
         viewModel.saveResult()
@@ -141,19 +148,22 @@ fun MeihuaResultScreen(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                TerminalSectionHeader(title = "六爻详情")
+                TerminalSectionHeader(title = "卦爻详情")
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 YaoDetailTable(meihua.yaosDetail, meihua)
 
-                Spacer(modifier = Modifier.height(20.dp))
-
-                TerminalSectionHeader(title = "事之始终")
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                RelationMap(meihua)
+                MeihuaRelationsSection(
+                    tiYongRelation = meihua.analysis.tiYongRelation,
+                    yongGuaName = meihua.yongGua.name,
+                    lowerName = meihua.mainHexagram.lower,
+                    upperName = meihua.mainHexagram.upper,
+                    inter1Relation = meihua.analysis.inter1Relation,
+                    inter2Relation = meihua.analysis.inter2Relation,
+                    changedName = meihua.changedName,
+                    changedRelation = meihua.analysis.changedRelation
+                )
 
                 Spacer(modifier = Modifier.height(20.dp))
 
@@ -164,11 +174,17 @@ fun MeihuaResultScreen(
                 )
 
                 if (showDeep) {
-                    MeihuaAiDeepSection(
-                        meihuaData = meihua,
+                    AiDeepSection(
                         viewModel = aiViewModel,
+                        userProfileViewModel = userProfileViewModel,
+                        onStart = { gender, birthDate, question ->
+                            aiViewModel.startMeihuaAnalysis(meihua, gender, birthDate, question)
+                        },
                         onQuestionChange = { viewModel.updateQuestion(it) },
-                        onAnalysisComplete = { viewModel.saveAiAnalysis(it) }
+                        onAnalysisComplete = { analysis ->
+                            viewModel.updateAiAnalysis(analysis)
+                            viewModel.persistAiAnalysis(analysis)
+                        }
                     )
                 } else {
                     InterpretationSection(meihua)
@@ -177,7 +193,7 @@ fun MeihuaResultScreen(
                 Spacer(modifier = Modifier.height(24.dp))
             }
 
-            BottomNav(
+            ResultBottomBar(
                 onReset = {
                     viewModel.resetMeihua()
                     navController.popBackStack(DivinationRoute, inclusive = false)

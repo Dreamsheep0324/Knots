@@ -1,5 +1,7 @@
 package com.tang.prm.engine.divination.data
 
+import com.tang.prm.engine.divination.core.DivinationMath
+
 data class ExternalOmenOption(
     val name: String,
     val displayName: String,
@@ -102,27 +104,15 @@ object ExternalOmenData {
 
         val upperTrigramIndex = mapped[0].second.trigramIndex
         val lowerTrigramIndex = mapped[1].second.trigramIndex
-        val movingYaoIndex = mod6(count)
+        val movingYaoIndex = DivinationMath.mod1(count, 6)
 
         return Triple(upperTrigramIndex, lowerTrigramIndex, movingYaoIndex)
     }
 
     fun buildSummary(selections: Map<String, ExternalOmenOption>, count: Int): String {
-        val categoryLabels = mapOf(
-            "direction" to "方位",
-            "person" to "人物",
-            "animal" to "动物",
-            "object" to "物件",
-            "sound" to "声音",
-            "color" to "颜色"
-        )
+        val labelMap = categories.associate { it.key to it.label }
         return priority.mapNotNull { key ->
-            selections[key]?.let { "${categoryLabels[key]}：${it.name}（${it.trigramName}）" }
+            selections[key]?.let { "${labelMap[key]}：${it.name}（${it.trigramName}）" }
         }.joinToString("；") + "；数量：$count"
-    }
-
-    private fun mod6(value: Int): Int {
-        val r = value % 6
-        return if (r == 0) 6 else r
     }
 }

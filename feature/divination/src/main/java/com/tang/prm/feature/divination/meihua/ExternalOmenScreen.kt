@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.tang.prm.feature.divination.DivinationViewModel
+import com.tang.prm.feature.divination.components.StepIndicator
 import com.tang.prm.ui.navigation.DivinationRoute
 import com.tang.prm.ui.navigation.MeihuaResultRoute
 import com.tang.prm.ui.theme.Dimens
@@ -50,8 +51,8 @@ fun ExternalOmenScreen(
     )
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val selectedCount = uiState.externalSelections.size
-    val canProceed = selectedCount >= 2 && uiState.externalCount.toIntOrNull()?.let { it > 0 } == true
+    val selectedCount = uiState.meihuaInput.externalSelections.size
+    val canProceed = selectedCount >= 2 && uiState.meihuaInput.externalCount.toIntOrNull()?.let { it > 0 } == true
 
     Column(modifier = Modifier.fillMaxSize()) {
         CenterAlignedTopAppBar(
@@ -93,7 +94,7 @@ fun ExternalOmenScreen(
 
             Text(
                 text = "观象取卦 · 至少选择两项",
-                fontSize = 12.sp,
+                fontSize = Dimens.fontSizeSubtitle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center
@@ -106,19 +107,19 @@ fun ExternalOmenScreen(
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
             ) {
-                if (uiState.externalSelections.isNotEmpty()) {
-                    SelectedSummary(selections = uiState.externalSelections)
+                if (uiState.meihuaInput.externalSelections.isNotEmpty()) {
+                    SelectedSummary(selections = uiState.meihuaInput.externalSelections)
                     Spacer(modifier = Modifier.height(12.dp))
                 }
 
                 com.tang.prm.engine.divination.data.ExternalOmenData.categories.forEachIndexed { index, category ->
                     CategoryCard(
                         category = category,
-                        selected = uiState.externalSelections[category.key],
+                        selected = uiState.meihuaInput.externalSelections[category.key],
                         onSelect = { option ->
                             viewModel.updateExternalSelection(
                                 category.key,
-                                if (uiState.externalSelections[category.key]?.name == option.name) null else option
+                                if (uiState.meihuaInput.externalSelections[category.key]?.name == option.name) null else option
                             )
                         }
                     )
@@ -130,7 +131,7 @@ fun ExternalOmenScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 CountSection(
-                    count = uiState.externalCount,
+                    count = uiState.meihuaInput.externalCount,
                     onCountChange = { viewModel.updateExternalCount(it) }
                 )
 
@@ -160,7 +161,7 @@ fun ExternalOmenScreen(
                 Text(
                     text = if (canProceed) "起卦 →" else "请选择至少两项并输入数量",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 14.sp,
+                    fontSize = Dimens.fontSizeBody,
                     fontWeight = FontWeight.Medium
                 )
             }

@@ -20,10 +20,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.feature.divination.components.RelationTag
 import com.tang.prm.ui.components.TerminalSectionHeader
+import com.tang.prm.ui.theme.Dimens
 
 @Composable
-internal fun MeihuaTiYongSection(
+fun MeihuaTiYongSection(
     tiGuaName: String,
     tiGuaElement: String,
     tiGuaNature: String,
@@ -49,7 +51,7 @@ internal fun MeihuaTiYongSection(
         Text(
             text = "体卦：${tiGuaName}（${tiGuaElement}·${tiGuaNature}）$tiSeasonState",
             fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
+            fontSize = Dimens.fontSizeCaption,
             color = MaterialTheme.colorScheme.onSurface,
             lineHeight = 18.sp
         )
@@ -57,7 +59,7 @@ internal fun MeihuaTiYongSection(
         Text(
             text = "用卦：${yongGuaName}（${yongGuaElement}·${yongGuaNature}）$yongSeasonState",
             fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
+            fontSize = Dimens.fontSizeCaption,
             color = MaterialTheme.colorScheme.onSurface,
             lineHeight = 18.sp
         )
@@ -66,7 +68,7 @@ internal fun MeihuaTiYongSection(
             Text(
                 text = "体用关系：$tiYongRelation",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = MaterialTheme.colorScheme.onSurface,
                 lineHeight = 18.sp
             )
@@ -76,7 +78,7 @@ internal fun MeihuaTiYongSection(
             Text(
                 text = "互卦：$interName — 互下$inter1Relation，互上$inter2Relation",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = MaterialTheme.colorScheme.onSurface,
                 lineHeight = 18.sp
             )
@@ -86,7 +88,7 @@ internal fun MeihuaTiYongSection(
             Text(
                 text = "变卦：$changedName — $changedRelation",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = MaterialTheme.colorScheme.onSurface,
                 lineHeight = 18.sp
             )
@@ -95,7 +97,7 @@ internal fun MeihuaTiYongSection(
 }
 
 @Composable
-internal fun MeihuaRelationsSection(
+fun MeihuaRelationsSection(
     tiYongRelation: String,
     yongGuaName: String,
     lowerName: String,
@@ -133,7 +135,7 @@ internal fun MeihuaRelationsSection(
                     Text(
                         text = stage,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
+                        fontSize = Dimens.fontSizeMicro,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -143,7 +145,7 @@ internal fun MeihuaRelationsSection(
                 Text(
                     text = name,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
@@ -166,7 +168,7 @@ internal fun MeihuaRelationsSection(
                     Text(
                         text = "↓",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
+                        fontSize = Dimens.fontSizeMicro,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

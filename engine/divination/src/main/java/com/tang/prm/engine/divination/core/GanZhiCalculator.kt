@@ -41,19 +41,19 @@ object GanZhiCalculator {
         return EightChar.fromLunar(lunar)
     }
 
-    fun getDayGan(year: Int, month: Int, day: Int): String {
+    private fun getDayGan(year: Int, month: Int, day: Int): String {
         return getEightChar(year, month, day).dayGan
     }
 
-    fun getDayGanZhi(year: Int, month: Int, day: Int): String {
+    private fun getDayGanZhi(year: Int, month: Int, day: Int): String {
         return getEightChar(year, month, day).day
     }
 
-    fun getHourZhi(hour: Int): String {
+    private fun getHourZhi(hour: Int): String {
         return DIZHI[getHourZhiIndex0(hour)]
     }
 
-    fun getHourZhiIndex(hour: Int): Int {
+    private fun getHourZhiIndex(hour: Int): Int {
         return getHourZhiIndex0(hour) + 1
     }
 

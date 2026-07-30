@@ -43,23 +43,37 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tang.prm.engine.divination.model.LiuyaoData
 import com.tang.prm.ui.components.AppDatePicker
-
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.domain.util.DateUtils
 
+/**
+ * AI 深度解读区段。原本存在 [AiDeepSection] 与 meihua 包内 MeihuaAiDeepSection 两份
+ * 350+ 行逐字相同的实现（仅最后的业务调用不同），现统一为单一组件：调用方通过
+ * [onStart] lambda 注入"按数据启动分析"的具体逻辑，由本组件统一负责 UI 状态、表单、
+ * Loading/Streaming/Result 四态渲染与事件订阅。
+ *
+ * @param viewModel 共享的 [AiViewModel]，负责 AI 解读流程状态。
+ * @param userProfileViewModel 用户档案 [UserProfileViewModel]，负责性别、生日、API 密钥状态
+ *                （Q-7 从 [AiViewModel] 拆出，遵循单一职责原则）。
+ * @param onStart 启动 AI 解读的回调，参数为 (性别, 出生日期, 问题)。调用方在此闭包内
+ *                捕获自己的卦象数据并调用 `startLiuyaoAnalysis` / `startMeihuaAnalysis`。
+ * @param onQuestionChange 问题输入变化的回调。
+ * @param onAnalysisComplete AI 解读完成的回调，参数为完整内容。
+ */
 @Composable
 fun AiDeepSection(
-    liuyaoData: LiuyaoData,
     viewModel: AiViewModel,
+    userProfileViewModel: UserProfileViewModel,
+    onStart: (gender: String, birthDate: String, question: String) -> Unit,
     onQuestionChange: (String) -> Unit = {},
     onAnalysisComplete: (String) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val apiKeyConfigured by viewModel.apiKeyConfigured.collectAsStateWithLifecycle()
-    val savedGender by viewModel.savedGender.collectAsStateWithLifecycle()
-    val savedBirthDate by viewModel.savedBirthDate.collectAsStateWithLifecycle()
+    val apiKeyConfigured by userProfileViewModel.apiKeyConfigured.collectAsStateWithLifecycle()
+    val savedGender by userProfileViewModel.savedGender.collectAsStateWithLifecycle()
+    val savedBirthDate by userProfileViewModel.savedBirthDate.collectAsStateWithLifecycle()
 
     var gender by remember { mutableStateOf(savedGender) }
     var birthDate by remember { mutableStateOf(savedBirthDate) }
@@ -69,7 +83,7 @@ fun AiDeepSection(
 
     LaunchedEffect(savedGender) { gender = savedGender }
     LaunchedEffect(savedBirthDate) { birthDate = savedBirthDate }
-    LaunchedEffect(Unit) { viewModel.refreshApiKeyStatus() }
+    LaunchedEffect(Unit) { userProfileViewModel.refreshApiKeyStatus() }
     LaunchedEffect(Unit) {
         viewModel.analysisCompleteEvent.collect { content -> onAnalysisComplete(content) }
     }
@@ -95,7 +109,7 @@ fun AiDeepSection(
             onDateSelected = { millis ->
                 val date = DateUtils.formatDate(millis)
                 birthDate = date
-                viewModel.saveBirthDate(date)
+                userProfileViewModel.saveBirthDate(date)
             },
             initialDate = initialDateMillis
         )
@@ -110,13 +124,13 @@ fun AiDeepSection(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                    border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
                             text = "补充信息",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 12.sp,
+                            fontSize = Dimens.fontSizeSubtitle,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -136,7 +150,7 @@ fun AiDeepSection(
                                     value = gender,
                                     onValueChange = {},
                                     readOnly = true,
-                                    label = { Text("性别", fontSize = 10.sp) },
+                                    label = { Text("性别", fontSize = Dimens.fontSizeMicro) },
                                     trailingIcon = {
                                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = genderExpanded)
                                     },
@@ -170,7 +184,7 @@ fun AiDeepSection(
                                             },
                                             onClick = {
                                                 gender = option
-                                                viewModel.saveGender(option)
+                                                userProfileViewModel.saveGender(option)
                                                 genderExpanded = false
                                             }
                                         )
@@ -187,8 +201,8 @@ fun AiDeepSection(
                                     value = birthDate,
                                     onValueChange = {},
                                     readOnly = true,
-                                    label = { Text("出生日期", fontSize = 10.sp) },
-                                    placeholder = { Text("点击选择", fontSize = 10.sp) },
+                                    label = { Text("出生日期", fontSize = Dimens.fontSizeMicro) },
+                                    placeholder = { Text("点击选择", fontSize = Dimens.fontSizeMicro) },
                                     trailingIcon = {
                                         Icon(
                                             Icons.Default.CalendarToday,
@@ -223,7 +237,7 @@ fun AiDeepSection(
                                 question = it
                                 onQuestionChange(it)
                             },
-                            label = { Text("请输入你想问的问题", fontSize = 10.sp) },
+                            label = { Text("请输入你想问的问题", fontSize = Dimens.fontSizeMicro) },
                             modifier = Modifier.fillMaxWidth(),
                             textStyle = MaterialTheme.typography.bodySmall.copy(
                                 fontFamily = FontFamily.Monospace,
@@ -245,7 +259,7 @@ fun AiDeepSection(
                             Text(
                                 text = (state as AiDeepState.Error).message,
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 11.sp,
+                                fontSize = Dimens.fontSizeCaption,
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
@@ -255,7 +269,7 @@ fun AiDeepSection(
                         OutlinedButton(
                             onClick = {
                                 if (question.isNotBlank()) {
-                                    viewModel.startLiuyaoAnalysis(liuyaoData, gender, birthDate, question)
+                                    onStart(gender, birthDate, question)
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
@@ -280,7 +294,7 @@ fun AiDeepSection(
                             Text(
                                 text = "提示：需先在设置中配置AI API密钥",
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 10.sp,
+                                fontSize = Dimens.fontSizeMicro,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -298,7 +312,7 @@ fun AiDeepSection(
                     Text(
                         text = "AI解读中...",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 14.sp,
+                        fontSize = Dimens.fontSizeBody,
                         color = SignalGreen
                     )
                 }
@@ -310,13 +324,13 @@ fun AiDeepSection(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                    border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
                             text = "AI解读中...",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
+                            fontSize = Dimens.fontSizeCaption,
                             fontWeight = FontWeight.Bold,
                             color = SignalGreen
                         )
@@ -324,7 +338,7 @@ fun AiDeepSection(
                         Text(
                             text = content + "▌",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 12.sp,
+                            fontSize = Dimens.fontSizeSubtitle,
                             color = MaterialTheme.colorScheme.onSurface,
                             lineHeight = 18.sp
                         )
@@ -338,13 +352,13 @@ fun AiDeepSection(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                    border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
                             text = "AI解读",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
+                            fontSize = Dimens.fontSizeCaption,
                             fontWeight = FontWeight.Bold,
                             color = SignalGreen
                         )
@@ -352,7 +366,7 @@ fun AiDeepSection(
                         Text(
                             text = content,
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 12.sp,
+                            fontSize = Dimens.fontSizeSubtitle,
                             color = MaterialTheme.colorScheme.onSurface,
                             lineHeight = 18.sp
                         )
@@ -372,7 +386,7 @@ fun AiDeepSection(
                             Text(
                                 text = "重新提问",
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 12.sp
+                                fontSize = Dimens.fontSizeSubtitle
                             )
                         }
                     }

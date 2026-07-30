@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package com.tang.prm.feature.divination.detail
 
 import androidx.compose.foundation.BorderStroke
@@ -16,8 +18,23 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.feature.divination.components.positionName
 import com.tang.prm.ui.components.TerminalSectionHeader
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
+
+/**
+ * 动爻信息（具名 DTO）。
+ * - [position] 爻位（1-6）
+ * - [type] 动爻类型描述
+ *
+ * 替代原 `Triple<Int, Boolean, String>`：原 `Boolean`（isChanging）字段在渲染处被忽略，
+ * 真正需要的是爻位 + 类型；具名类避免 `it.first` / `it.third` 这类位置取值歧义。
+ */
+internal data class ChangingYaoInfo(
+    val position: Int,
+    val type: String
+)
 
 @Composable
 internal fun GuaciSection(
@@ -25,7 +42,7 @@ internal fun GuaciSection(
     guaciMeaning: String,
     hexagramMeaning: String,
     isMeihua: Boolean,
-    changingYaos: List<Triple<Int, Boolean, String>>
+    changingYaos: List<ChangingYaoInfo>
 ) {
     if (description.isNotEmpty() || guaciMeaning.isNotEmpty() || hexagramMeaning.isNotEmpty()) {
         Spacer(modifier = Modifier.height(20.dp))
@@ -34,7 +51,7 @@ internal fun GuaciSection(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(8.dp),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+            border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 TerminalSectionHeader("卦辞")
@@ -44,7 +61,7 @@ internal fun GuaciSection(
                 if (description.isNotEmpty()) {
                     Text(
                         text = description,
-                        fontSize = 12.sp,
+                        fontSize = Dimens.fontSizeSubtitle,
                         lineHeight = 20.sp,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -55,7 +72,7 @@ internal fun GuaciSection(
                     Text(
                         text = guaciMeaning,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
+                        fontSize = Dimens.fontSizeCaption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 18.sp
                     )
@@ -66,7 +83,7 @@ internal fun GuaciSection(
                     Text(
                         text = "核心象义",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
+                        fontSize = Dimens.fontSizeCaption,
                         fontWeight = FontWeight.Bold,
                         color = SignalGreen
                     )
@@ -74,7 +91,7 @@ internal fun GuaciSection(
                     Text(
                         text = hexagramMeaning,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
+                        fontSize = Dimens.fontSizeCaption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 18.sp
                     )
@@ -85,16 +102,16 @@ internal fun GuaciSection(
                     Text(
                         text = "动爻提示",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
+                        fontSize = Dimens.fontSizeCaption,
                         fontWeight = FontWeight.Bold,
                         color = SignalGreen
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    changingYaos.forEach { (pos, _, type) ->
+                    changingYaos.forEach { yao ->
                         Text(
-                            text = "${positionName(pos)}爻·$type",
+                            text = "${positionName(yao.position)}爻·${yao.type}",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
+                            fontSize = Dimens.fontSizeCaption,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 18.sp
                         )

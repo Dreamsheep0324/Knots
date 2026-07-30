@@ -1,5 +1,6 @@
 package com.tang.prm.engine.divination.meihua
 
+import com.tang.prm.engine.divination.core.DivinationMath
 import com.tang.prm.engine.divination.model.*
 import com.tang.prm.engine.divination.core.GanZhiCalculator
 import com.tang.prm.engine.divination.core.WuXingHelper
@@ -14,15 +15,7 @@ object MeihuaEngine {
 
     enum class Method { TIME, NUMBER, RANDOM, EXTERNAL }
 
-    private fun mod8(value: Int): Int {
-        val r = value % 8
-        return if (r == 0) 8 else r
-    }
-
-    private fun mod6(value: Int): Int {
-        val r = value % 6
-        return if (r == 0) 6 else r
-    }
+    private val YAO_NAMES = listOf("初爻", "二爻", "三爻", "四爻", "五爻", "上爻")
 
     fun generate(
         method: Method = Method.TIME,
@@ -45,11 +38,20 @@ object MeihuaEngine {
 
         val methodResult = when (method) {
             Method.TIME -> resolveTimeMethod(ganzhi, lunarMonth, lunarDay)
-            Method.NUMBER -> resolveNumberMethod(number, numberB, ganzhi)
+            Method.NUMBER -> resolveNumberMethod(number, numberB)
             Method.RANDOM -> resolveRandomMethod()
             Method.EXTERNAL -> resolveExternalMethod(externalSelections, externalCount)
         }
 
+        val hexagrams = deriveHexagrams(methodResult)
+        return buildMeihuaData(hexagrams, methodResult, ganzhi, calendar, timestamp)
+    }
+
+    /**
+     * 卦象推导层：根据起卦策略结果，推导主卦、互卦、变卦、体用、爻详情。
+     * 仅负责领域逻辑，不涉及最终 MeihuaData 的组装。
+     */
+    private fun deriveHexagrams(methodResult: MethodResult): HexagramSet {
         val upperTrigram = trigramByIndex(methodResult.upperTrigramIndex)
         val lowerTrigram = trigramByIndex(methodResult.lowerTrigramIndex)
 
@@ -83,75 +85,105 @@ object MeihuaEngine {
             )
         } else null
 
+        // 体卦位于上卦还是下卦：动爻 > 3 → 上卦为用、下卦为体；否则上卦为体、下卦为用
+        // 按位置判断而非按卦名比较，避免八纯卦（上下卦同名）时全部爻被标为"体"
+        val tiIsUpper = methodResult.movingYaoIndex <= 3
         val yaosDetail = mainLines.mapIndexed { index, line ->
-            val trigram = if (index < 3) lowerTrigram else upperTrigram
+            val isUpperYao = index >= 3
             MeihuaYaoDetail(
                 position = index + 1,
                 yaoType = if (line == 1) "阳" else "阴",
                 isChanging = index == methodResult.movingYaoIndex - 1,
-                tiYong = if (trigram.name == tiYong.tiGua.name) "体" else "用"
+                tiYong = if (isUpperYao == tiIsUpper) "体" else "用"
             )
         }
 
+        return HexagramSet(
+            mainHexagram = mainHexagram,
+            interHexagram = interHexagram,
+            changingHexagram = changingHexagram,
+            upperTrigram = upperTrigram,
+            lowerTrigram = lowerTrigram,
+            interLowerTrigram = interLowerTrigram?.second,
+            interUpperTrigram = interUpperTrigram?.second,
+            changedLowerTrigram = changedLowerTrigram?.second,
+            changedUpperTrigram = changedUpperTrigram?.second,
+            tiYong = tiYong,
+            changedTiYong = changedTiYong,
+            yaosDetail = yaosDetail
+        )
+    }
+
+    /**
+     * 结果组装层：将推导出的卦象、体用、爻详情等中间结果，组装为最终的 [MeihuaData]。
+     * 仅负责数据映射，不涉及卦象推导逻辑。
+     */
+    private fun buildMeihuaData(
+        hexagrams: HexagramSet,
+        methodResult: MethodResult,
+        ganzhi: GanZhiInfo,
+        calendar: Calendar,
+        timestamp: Long
+    ): MeihuaData {
         val season = WuXingHelper.getSeasonByJieQi(calendar)
-        val tiSeasonState = WuXingHelper.getElementSeasonState(tiYong.tiGua.element, season)
-        val yongSeasonState = WuXingHelper.getElementSeasonState(tiYong.yongGua.element, season)
+        val tiSeasonState = WuXingHelper.getElementSeasonState(hexagrams.tiYong.tiGua.element, season)
+        val yongSeasonState = WuXingHelper.getElementSeasonState(hexagrams.tiYong.yongGua.element, season)
 
         return MeihuaData(
-            originalName = mainHexagram.name,
-            changedName = changingHexagram?.name ?: "",
-            interName = interHexagram?.name ?: "",
+            originalName = hexagrams.mainHexagram.name,
+            changedName = hexagrams.changingHexagram?.name ?: "",
+            interName = hexagrams.interHexagram?.name ?: "",
             ganzhi = ganzhi,
             timestamp = timestamp,
-            tiGua = TiYongGuaInfo(tiYong.tiGua.name, tiYong.tiGua.element, tiYong.tiGua.nature),
-            yongGua = TiYongGuaInfo(tiYong.yongGua.name, tiYong.yongGua.element, tiYong.yongGua.nature),
-            changedTiGua = changedTiYong?.let { TiYongGuaInfo(it.tiGua.name, it.tiGua.element, it.tiGua.nature) },
-            changedYongGua = changedTiYong?.let { TiYongGuaInfo(it.yongGua.name, it.yongGua.element, it.yongGua.nature) },
+            tiGua = TiYongGuaInfo(hexagrams.tiYong.tiGua.name, hexagrams.tiYong.tiGua.element, hexagrams.tiYong.tiGua.nature),
+            yongGua = TiYongGuaInfo(hexagrams.tiYong.yongGua.name, hexagrams.tiYong.yongGua.element, hexagrams.tiYong.yongGua.nature),
+            changedTiGua = hexagrams.changedTiYong?.let { TiYongGuaInfo(it.tiGua.name, it.tiGua.element, it.tiGua.nature) },
+            changedYongGua = hexagrams.changedTiYong?.let { TiYongGuaInfo(it.yongGua.name, it.yongGua.element, it.yongGua.nature) },
             movingYao = MovingYaoInfo(
                 position = methodResult.movingYaoIndex,
                 description = "第${methodResult.movingYaoIndex}爻动",
-                yaoName = listOf("初爻", "二爻", "三爻", "四爻", "五爻", "上爻")[methodResult.movingYaoIndex - 1]
+                yaoName = YAO_NAMES[methodResult.movingYaoIndex - 1]
             ),
             analysis = MeihuaAnalysis(
                 season = season,
-                tiYongRelation = WuXingHelper.getElementRelation(tiYong.yongGua.element, tiYong.tiGua.element),
+                tiYongRelation = WuXingHelper.getElementRelation(hexagrams.tiYong.yongGua.element, hexagrams.tiYong.tiGua.element),
                 tiSeasonState = tiSeasonState,
                 yongSeasonState = yongSeasonState,
-                inter1Relation = interLowerTrigram?.let {
-                    WuXingHelper.getElementRelation(it.second.element, tiYong.tiGua.element)
+                inter1Relation = hexagrams.interLowerTrigram?.let {
+                    WuXingHelper.getElementRelation(it.element, hexagrams.tiYong.tiGua.element)
                 } ?: "无",
-                inter2Relation = interUpperTrigram?.let {
-                    WuXingHelper.getElementRelation(it.second.element, tiYong.tiGua.element)
+                inter2Relation = hexagrams.interUpperTrigram?.let {
+                    WuXingHelper.getElementRelation(it.element, hexagrams.tiYong.tiGua.element)
                 } ?: "无",
-                changedRelation = changedTiYong?.let {
+                changedRelation = hexagrams.changedTiYong?.let {
                     // 变卦用卦与原卦体卦的五行关系
-                    WuXingHelper.getElementRelation(it.yongGua.element, tiYong.tiGua.element)
+                    WuXingHelper.getElementRelation(it.yongGua.element, hexagrams.tiYong.tiGua.element)
                 } ?: "无变卦",
-                changedTiYongRelation = changedTiYong?.let {
+                changedTiYongRelation = hexagrams.changedTiYong?.let {
                     // 变卦内部体用关系
                     WuXingHelper.getElementRelation(it.yongGua.element, it.tiGua.element)
                 } ?: "无变卦"
             ),
             mainHexagram = HexagramDetail(
-                mainHexagram.name, mainHexagram.symbol,
-                upperTrigram.name, lowerTrigram.name, mainHexagram.description,
-                mainHexagram.guaciMeaning, mainHexagram.hexagramMeaning
+                hexagrams.mainHexagram.name, hexagrams.mainHexagram.symbol,
+                hexagrams.upperTrigram.name, hexagrams.lowerTrigram.name, hexagrams.mainHexagram.description,
+                hexagrams.mainHexagram.guaciMeaning, hexagrams.mainHexagram.hexagramMeaning
             ),
-            interHexagram = interHexagram?.let {
+            interHexagram = hexagrams.interHexagram?.let {
                 HexagramDetail(
                     it.name, it.symbol,
-                    interUpperTrigram?.second?.name ?: "", interLowerTrigram?.second?.name ?: "", it.description,
+                    hexagrams.interUpperTrigram?.name ?: "", hexagrams.interLowerTrigram?.name ?: "", it.description,
                     it.guaciMeaning, it.hexagramMeaning
                 )
             },
-            changedHexagram = changingHexagram?.let {
+            changedHexagram = hexagrams.changingHexagram?.let {
                 HexagramDetail(
                     it.name, it.symbol,
-                    changedUpperTrigram?.second?.name ?: "", changedLowerTrigram?.second?.name ?: "", it.description,
+                    hexagrams.changedUpperTrigram?.name ?: "", hexagrams.changedLowerTrigram?.name ?: "", it.description,
                     it.guaciMeaning, it.hexagramMeaning
                 )
             },
-            yaosDetail = yaosDetail,
+            yaosDetail = hexagrams.yaosDetail,
             calculation = methodResult.calculation
         )
     }
@@ -168,13 +200,31 @@ object MeihuaEngine {
         val yongGua: TrigramInfo
     )
 
+    /**
+     * 卦象推导的中间结果集，避免 [deriveHexagrams] 与 [buildMeihuaData] 之间传递大量局部变量。
+     */
+    private data class HexagramSet(
+        val mainHexagram: HexagramInfo,
+        val interHexagram: HexagramInfo?,
+        val changingHexagram: HexagramInfo?,
+        val upperTrigram: TrigramInfo,
+        val lowerTrigram: TrigramInfo,
+        val interLowerTrigram: TrigramInfo?,
+        val interUpperTrigram: TrigramInfo?,
+        val changedLowerTrigram: TrigramInfo?,
+        val changedUpperTrigram: TrigramInfo?,
+        val tiYong: TiYongResult,
+        val changedTiYong: TiYongResult?,
+        val yaosDetail: List<MeihuaYaoDetail>
+    )
+
     private fun resolveTimeMethod(ganzhi: GanZhiInfo, lunarMonth: Int, lunarDay: Int): MethodResult {
         val yearZhiIndex = GanZhiCalculator.getYearZhiIndex(ganzhi.year)
         val timeZhiIndex = GanZhiCalculator.getTimeZhiIndex(ganzhi.hour)
 
-        val upperTrigramIndex = mod8(yearZhiIndex + lunarMonth + lunarDay)
-        val lowerTrigramIndex = mod8(yearZhiIndex + lunarMonth + lunarDay + timeZhiIndex)
-        val movingYaoIndex = mod6(yearZhiIndex + lunarMonth + lunarDay + timeZhiIndex)
+        val upperTrigramIndex = DivinationMath.mod1(yearZhiIndex + lunarMonth + lunarDay, 8)
+        val lowerTrigramIndex = DivinationMath.mod1(yearZhiIndex + lunarMonth + lunarDay + timeZhiIndex, 8)
+        val movingYaoIndex = DivinationMath.mod1(yearZhiIndex + lunarMonth + lunarDay + timeZhiIndex, 6)
 
         return MethodResult(
             upperTrigramIndex, lowerTrigramIndex, movingYaoIndex,
@@ -189,13 +239,13 @@ object MeihuaEngine {
         )
     }
 
-    private fun resolveNumberMethod(numberA: Int, numberB: Int, ganzhi: GanZhiInfo): MethodResult {
+    private fun resolveNumberMethod(numberA: Int, numberB: Int): MethodResult {
         require(numberA > 0) { "第一组数字必须为正整数" }
         require(numberB > 0) { "第二组数字必须为正整数" }
 
-        val upperTrigramIndex = mod8(numberA)
-        val lowerTrigramIndex = mod8(numberB)
-        val movingYaoIndex = mod6(numberA + numberB)
+        val upperTrigramIndex = DivinationMath.mod1(numberA, 8)
+        val lowerTrigramIndex = DivinationMath.mod1(numberB, 8)
+        val movingYaoIndex = DivinationMath.mod1(numberA + numberB, 6)
 
         return MethodResult(
             upperTrigramIndex, lowerTrigramIndex, movingYaoIndex,

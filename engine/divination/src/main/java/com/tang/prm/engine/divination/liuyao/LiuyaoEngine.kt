@@ -8,8 +8,44 @@ import com.tang.prm.engine.divination.data.NaJiaData
 import com.tang.prm.engine.divination.data.PalaceData
 import java.util.Calendar
 import java.util.Date
+import kotlin.random.Random
 
 object LiuyaoEngine {
+
+    // 六爻起卦公开常量
+    const val YAO_COUNT = 6
+    const val COIN_COUNT = 3
+    const val COIN_YIN = 2
+    const val COIN_YANG = 3
+
+    // LCG（线性同余生成器）常量，来自 Numerical Recipes
+    private const val LCG_MULTIPLIER = 1664525L
+    private const val LCG_INCREMENT = 1013904223L
+    private const val LCG_MODULUS = 2147483647L // 2^31 - 1
+    private const val LCG_TIME_STEP = 1000L
+    private const val LCG_COIN_STEP = 97L
+
+    // 八宫世爻查找表：索引=世代（0=本宫/八纯，1-5=一世~五世，6=游魂，7=归魂）
+    private val SHI_YAO_MAP = mapOf(0 to 6, 1 to 1, 2 to 2, 3 to 3, 4 to 4, 5 to 5, 6 to 4, 7 to 3)
+
+    /**
+     * 三钱起卦：模拟掷三枚铜钱一次，返回每枚正反面及总和。
+     *
+     * 总和含义：6=老阴（阴动）、7=少阳（阳）、8=少阴（阴）、9=老阳（阳动）。
+     * 使用 [Random] 提供非确定性随机，符合手动摇卦的不可预测性。
+     */
+    fun castNextYao(): YaoCastResult {
+        val flips = List(COIN_COUNT) {
+            if (Random.nextBoolean()) COIN_YIN else COIN_YANG
+        }
+        return YaoCastResult(flips, flips.sum())
+    }
+
+    /**
+     * 按卦名查询卦象信息（封装 engine.data 层访问）。
+     * Feature 模块应通过此 API 获取卦象描述，而非直接访问 [HexagramData]。
+     */
+    fun getHexagramInfo(name: String): HexagramInfo? = HexagramData.findByName(name)
 
     fun generate(yaoArray: List<Int>? = null, customDate: Date? = null): LiuyaoData {
         val targetDate = customDate ?: Date()
@@ -112,17 +148,16 @@ object LiuyaoEngine {
         )
     }
 
-    private fun generateYaosByTime(timestamp: Long, count: Int): List<Int> {
-        return (0 until count).map { i ->
+    private fun generateYaosByTime(timestamp: Long, count: Int): List<Int> =
+        (0 until count).map { yaoIndex ->
             var total = 0
             for (coinIndex in 0..2) {
-                val seed = (timestamp + i * 1000L + coinIndex * 97L) % 2147483647
-                val bit = ((seed * 1664525L + 1013904223L) % 2147483647L) % 2
+                val seed = (timestamp + yaoIndex * LCG_TIME_STEP + coinIndex * LCG_COIN_STEP) % LCG_MODULUS
+                val bit = ((seed * LCG_MULTIPLIER + LCG_INCREMENT) % LCG_MODULUS) % 2
                 total += if (bit == 0L) 2 else 3
             }
             total
         }
-    }
 
     private fun getInterHexagram(mainYaos: List<String>): List<String> {
         val interLower = mainYaos.slice(1..3)
@@ -145,13 +180,14 @@ object LiuyaoEngine {
     private data class ShiYing(val shi: Int, val ying: Int)
 
     private fun getShiYing(hexagramName: String, palaceName: String): ShiYing {
-        // 八宫世爻规律：本宫卦世在六爻，一世卦世在初爻，二世卦世在二爻，三世卦世在三爻，
-        // 四世卦世在四爻，五世卦世在五爻，游魂卦世在四爻，归魂卦世在三爻
-        val shiYaoMap = mapOf(0 to 6, 1 to 1, 2 to 2, 3 to 3, 4 to 4, 5 to 5, 6 to 4, 7 to 3)
         val hexagramsInPalace = PalaceData.palaceHexagrams[palaceName]
             ?: throw IllegalStateException("无法找到宫卦数据 (palace=$palaceName)")
         val generation = hexagramsInPalace.indexOf(hexagramName)
-        val shiYao = shiYaoMap[generation] ?: 6
+        // 数据不一致时 fail-fast，避免静默返回错误世应导致断卦错误
+        require(generation >= 0) {
+            "卦 '$hexagramName' 不在宫 '$palaceName' 的列表中（PalaceData 与 HexagramData 数据不一致）"
+        }
+        val shiYao = SHI_YAO_MAP.getValue(generation)
         val yingYao = if (shiYao + 3 > 6) shiYao - 3 else shiYao + 3
         return ShiYing(shiYao, yingYao)
     }
@@ -187,3 +223,14 @@ object LiuyaoEngine {
         }
     }
 }
+
+/**
+ * 三钱起卦单次结果。
+ *
+ * @param flips 每枚铜钱的值（[LiuyaoEngine.COIN_YIN]=2 字面/[LiuyaoEngine.COIN_YANG]=3 背面）
+ * @param total 三枚之和：6=老阴、7=少阳、8=少阴、9=老阳
+ */
+data class YaoCastResult(
+    val flips: List<Int>,
+    val total: Int
+)

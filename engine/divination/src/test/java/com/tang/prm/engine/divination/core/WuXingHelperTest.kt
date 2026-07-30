@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 
@@ -180,6 +181,60 @@ class WuXingHelperTest {
         @CsvSource("1,春", "2,春", "3,春", "4,夏", "5,夏", "6,夏", "7,秋", "8,秋", "9,秋", "10,冬", "11,冬", "12,冬")
         fun mapsCorrectly(month: Int, expected: String) {
             assertThat(WuXingHelper.getSeasonByMonth(month)).isEqualTo(expected)
+        }
+
+        @Test
+        fun invalidMonth_throwsException() {
+            // B-2 回归保护：非法月份必须抛 IllegalArgumentException，而非静默返回"冬"
+            assertThrows<IllegalArgumentException> { WuXingHelper.getSeasonByMonth(0) }
+            assertThrows<IllegalArgumentException> { WuXingHelper.getSeasonByMonth(13) }
+            assertThrows<IllegalArgumentException> { WuXingHelper.getSeasonByMonth(-1) }
+        }
+    }
+
+    @Nested
+    @DisplayName("getSeasonByJieQi")
+    inner class GetSeasonByJieQiTest {
+
+        @Test
+        fun normalDate_returnsNonEmptySeason() {
+            val calendar = java.util.Calendar.getInstance().apply {
+                set(2024, 5, 15, 14, 30, 0) // 2024-06-15
+                set(java.util.Calendar.MILLISECOND, 0)
+            }
+            val season = WuXingHelper.getSeasonByJieQi(calendar)
+            assertThat(season).isAnyOf("春", "夏", "秋", "冬")
+        }
+
+        @Test
+        fun sameDate_returnsSameSeason() {
+            val calendar = java.util.Calendar.getInstance().apply {
+                set(2024, 5, 15, 14, 30, 0)
+                set(java.util.Calendar.MILLISECOND, 0)
+            }
+            val a = WuXingHelper.getSeasonByJieQi(calendar)
+            val b = WuXingHelper.getSeasonByJieQi(calendar)
+            assertThat(a).isEqualTo(b)
+        }
+
+        @Test
+        fun midSummer_returnsSummer() {
+            // 2024-07-15 在小暑之后、立秋之前，应为夏
+            val calendar = java.util.Calendar.getInstance().apply {
+                set(2024, 6, 15, 12, 0, 0)
+                set(java.util.Calendar.MILLISECOND, 0)
+            }
+            assertThat(WuXingHelper.getSeasonByJieQi(calendar)).isEqualTo("夏")
+        }
+
+        @Test
+        fun midWinter_returnsWinter() {
+            // 2024-01-15 在冬至之后、立春之前，应为冬
+            val calendar = java.util.Calendar.getInstance().apply {
+                set(2024, 0, 15, 12, 0, 0)
+                set(java.util.Calendar.MILLISECOND, 0)
+            }
+            assertThat(WuXingHelper.getSeasonByJieQi(calendar)).isEqualTo("冬")
         }
     }
 }

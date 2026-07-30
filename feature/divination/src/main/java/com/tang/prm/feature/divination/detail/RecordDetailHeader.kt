@@ -17,6 +17,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.feature.divination.components.InfoRow
+import com.tang.prm.feature.divination.components.InfoTag
+import com.tang.prm.feature.divination.components.positionName
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalCoral
 
 @Composable
@@ -38,7 +42,7 @@ internal fun RecordDetailHeader(
     yongSeasonState: String,
     movingYaoName: String,
     movingYaoDesc: String,
-    changingYaos: List<Triple<Int, Boolean, String>>,
+    changingYaos: List<ChangingYaoInfo>,
     dateStr: String
 ) {
     Text(
@@ -55,7 +59,7 @@ internal fun RecordDetailHeader(
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = description,
-            fontSize = 11.sp,
+            fontSize = Dimens.fontSizeCaption,
             fontStyle = FontStyle.Italic,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth(),
@@ -108,7 +112,7 @@ internal fun RecordDetailHeader(
         if (interName.isNotEmpty()) InfoRow("互卦", interName)
         if (changingYaos.isNotEmpty()) {
             val changingDesc = if (changingYaos.isEmpty()) "静卦（无动爻）"
-            else changingYaos.joinToString("、") { "${positionName(it.first)}爻·${it.third}" }
+            else changingYaos.joinToString("、") { "${positionName(it.position)}爻·${it.type}" }
             InfoRow("动爻", changingDesc)
         } else {
             InfoRow("动爻", "静卦（无动爻）")

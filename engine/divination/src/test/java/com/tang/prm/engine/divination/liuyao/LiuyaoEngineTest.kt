@@ -67,12 +67,12 @@ class LiuyaoEngineTest {
         }
 
         @Test
-        fun changedName_differsFromOriginal_whenHasChangingYao() {
-            // 乾为天（全阳），第一爻变（9→阴）→ 天泽履
-            // binary: main=111111(乾为天), changed=111110(天泽履, reversed后第一爻在最右)
+        fun qianFirstYaoChanging_yieldsTianFengGou() {
+            // 乾为天（全阳），第一爻变（9→阴）→ 天风姤
+            // binary: main=111111(乾为天), changed=111110(天风姤, reversed后第一爻在最右)
             val data = LiuyaoEngine.generate(yaoArray = listOf(9, 7, 7, 7, 7, 7), customDate = fixedDate)
             assertThat(data.originalName).isEqualTo("乾为天")
-            assertThat(data.changedName).isEqualTo("天泽履")
+            assertThat(data.changedName).isEqualTo("天风姤")
         }
     }
 
@@ -102,12 +102,24 @@ class LiuyaoEngineTest {
         }
 
         @Test
-        fun sixChanging_nonQianKun_yieldsQuanDongAndChaotic() {
-            // 需要一个非乾坤但六爻全动的卦
+        fun threeChanging_nonQianKun_noSpecialPattern() {
+            // 非乾坤但仅3个动爻，不构成特殊格局
             // 7=阳, 6=老阴(阴→阳)，混合使主卦非乾坤
-            // [6,7,6,7,6,7] → 主卦阴阳交替，变卦全阳
+            // [6,7,6,7,6,7] → 主卦阴阳交替，变卦全阳，但只3个动爻
             val data = LiuyaoEngine.generate(yaoArray = listOf(6, 7, 6, 7, 6, 7), customDate = fixedDate)
-            assertThat(data.changingYaos).hasSize(3) // 只有6是动爻
+            assertThat(data.changingYaos).hasSize(3)
+            assertThat(data.specialPattern).isNull()
+        }
+
+        @Test
+        fun sixChanging_nonQianKun_yieldsQuanDongAndChaotic() {
+            // 非乾坤六爻全动 → 全动卦（乱动卦）
+            // [6,6,6,6,6,9] → 主卦阴阴阴阴阴阳 = 山地剥，六爻全动
+            val data = LiuyaoEngine.generate(yaoArray = listOf(6, 6, 6, 6, 6, 9), customDate = fixedDate)
+            assertThat(data.changingYaos).hasSize(6)
+            assertThat(data.specialPattern).isEqualTo("全动卦")
+            assertThat(data.isChaotic).isTrue()
+            assertThat(data.chaoticReason).contains("乱动卦")
         }
 
         @Test

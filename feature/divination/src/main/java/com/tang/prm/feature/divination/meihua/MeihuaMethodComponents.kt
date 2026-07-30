@@ -1,78 +1,21 @@
 package com.tang.prm.feature.divination.meihua
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-
-@Composable
-internal fun MethodCard(
-    modifier: Modifier = Modifier,
-    icon: ImageVector,
-    name: String,
-    desc: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    val borderColor = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
-    val contentColor = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-
-    Surface(
-        modifier = modifier.clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.5.dp, borderColor)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 20.dp, horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = name,
-                modifier = Modifier.size(28.dp),
-                tint = contentColor
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = name,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = contentColor
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = desc,
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
+import com.tang.prm.ui.theme.Dimens
 
 @Composable
 internal fun NumberInputDialog(
@@ -108,7 +51,7 @@ internal fun NumberInputDialog(
                         Text(
                             text = "A数（上卦），需大于0",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 14.sp
+                            fontSize = Dimens.fontSizeBody
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -117,7 +60,7 @@ internal fun NumberInputDialog(
                     isError = currentValueA.isNotEmpty() && currentValueA.toIntOrNull()?.let { it <= 0 } != false,
                     textStyle = androidx.compose.ui.text.TextStyle(
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 16.sp,
+                        fontSize = Dimens.fontSizeTitle,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 )
@@ -133,7 +76,7 @@ internal fun NumberInputDialog(
                         Text(
                             text = "B数（下卦），需大于0",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 14.sp
+                            fontSize = Dimens.fontSizeBody
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -142,7 +85,7 @@ internal fun NumberInputDialog(
                     isError = currentValueB.isNotEmpty() && currentValueB.toIntOrNull()?.let { it <= 0 } != false,
                     textStyle = androidx.compose.ui.text.TextStyle(
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 16.sp,
+                        fontSize = Dimens.fontSizeTitle,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 )

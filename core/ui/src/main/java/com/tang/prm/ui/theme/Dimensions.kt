@@ -69,8 +69,16 @@ object Dimens {
     val iconEntry = 22.dp
 
     // ── 字体大小 ───────────────────────────────────────────
+    /** 微标签字号（标签、指示器、表头小字） */
+    val fontSizeMicro = 10.sp
+    /** 说明文字字号（小标签、元信息、卡片副标题） */
+    val fontSizeCaption = 11.sp
     /** 设置项副标题字号（SettingsEntryItem 等共用） */
     val fontSizeSubtitle = 12.sp
+    /** 正文字号 */
+    val fontSizeBody = 14.sp
+    /** 标题字号（屏幕/区块标题） */
+    val fontSizeTitle = 16.sp
 
     // ── 分隔线 ──────────────────────────────────────────────
     /** 发丝级分隔线粗细（TerminalSectionHeader 等渐变线） */

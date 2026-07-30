@@ -27,13 +27,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.divination.model.DivinationRecord
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.engine.divination.model.LiuyaoData
 import com.tang.prm.engine.divination.model.MeihuaData
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
-import kotlinx.serialization.json.Json
 
 @Composable
 internal fun RecordItem(
@@ -41,16 +40,13 @@ internal fun RecordItem(
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
-    // 类型化反序列化替代 Gson JsonObject
     val liuyaoData = remember(record.id) {
-        if (record.method == "liuyao") {
-            try { Json.decodeFromString<LiuyaoData>(record.resultJson) } catch (_: Exception) { null }
-        } else null
+        if (record.method == "liuyao") decodeDivinationRecord<LiuyaoData>(record.resultJson)
+        else null
     }
     val meihuaData = remember(record.id) {
-        if (record.method == "meihua") {
-            try { Json.decodeFromString<MeihuaData>(record.resultJson) } catch (_: Exception) { null }
-        } else null
+        if (record.method == "meihua") decodeDivinationRecord<MeihuaData>(record.resultJson)
+        else null
     }
 
     val methodLabel = when (record.method) {
@@ -76,7 +72,7 @@ internal fun RecordItem(
             .clickable { onClick() },
         shape = RoundedCornerShape(10.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Row(
             modifier = Modifier
@@ -87,14 +83,14 @@ internal fun RecordItem(
             Surface(
                 shape = RoundedCornerShape(8.dp),
                 color = methodColor.copy(alpha = 0.08f),
-                border = BorderStroke(0.5.dp, methodColor.copy(alpha = 0.2f)),
+                border = BorderStroke(Dimens.hairline, methodColor.copy(alpha = 0.2f)),
                 modifier = Modifier.size(44.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
                         text = methodLabel,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
+                        fontSize = Dimens.fontSizeCaption,
                         fontWeight = FontWeight.Bold,
                         color = methodColor
                     )
@@ -108,7 +104,7 @@ internal fun RecordItem(
                     Text(
                         text = hexagramName,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 14.sp,
+                        fontSize = Dimens.fontSizeBody,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -117,7 +113,7 @@ internal fun RecordItem(
                         Text(
                             text = "→ $changedName",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
+                            fontSize = Dimens.fontSizeCaption,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -128,7 +124,7 @@ internal fun RecordItem(
                         Text(
                             text = methodKey,
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 10.sp,
+                            fontSize = Dimens.fontSizeMicro,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -136,7 +132,7 @@ internal fun RecordItem(
                     Text(
                         text = dateStr,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
+                        fontSize = Dimens.fontSizeMicro,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                     )
                 }

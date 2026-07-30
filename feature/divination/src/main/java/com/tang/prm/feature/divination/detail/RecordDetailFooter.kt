@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.ui.components.TerminalSectionHeader
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalCoral
 
 @Composable
@@ -31,7 +32,7 @@ internal fun RecordDetailFooter(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(8.dp),
             color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-            border = BorderStroke(0.5.dp, androidx.compose.material3.MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+            border = BorderStroke(Dimens.hairline, androidx.compose.material3.MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 TerminalSectionHeader("AI解读")
@@ -41,7 +42,7 @@ internal fun RecordDetailFooter(
                 Text(
                     text = aiAnalysis,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
                     lineHeight = 18.sp
                 )
@@ -66,7 +67,7 @@ internal fun RecordDetailFooter(
         Text(
             text = "删除此记录",
             fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp
+            fontSize = Dimens.fontSizeSubtitle
         )
     }
 

@@ -85,6 +85,26 @@ class DataIntegrityTest {
                 }
             }
         }
+
+        /**
+         * 防止 B-1 类数据互换 bug 再次发生：对每个卦，用 TrigramData 推导上下卦 lines，
+         * 拼出 binarySymbol，与 HexagramData 中的 binarySymbol 交叉验证。
+         */
+        @Test
+        fun binarySymbol_matchesTrigramComposition() {
+            HexagramData.all.forEach { hexagram ->
+                val upper = TrigramData.findBySymbol(hexagram.symbol.substring(0, 1))
+                val lower = TrigramData.findBySymbol(hexagram.symbol.substring(1, 2))
+                assertThat(upper).isNotNull()
+                assertThat(lower).isNotNull()
+
+                // hexagram lines: lower(bottom→top) + upper(bottom→top)
+                val bottomToTop = lower!!.lines + upper!!.lines
+                // binarySymbol 是 top→bottom
+                val expected = bottomToTop.reversed().joinToString("") { it.toString() }
+                assertThat(hexagram.binarySymbol).isEqualTo(expected)
+            }
+        }
     }
 
     @Nested
@@ -243,6 +263,38 @@ class DataIntegrityTest {
         fun allHexagramNamesExistInHexagramData() {
             NaJiaData.hexagramNaJia.keys.forEach { name ->
                 assertThat(HexagramData.findByName(name)).isNotNull()
+            }
+        }
+
+        /**
+         * 全面校验 NaJia 数据：对每个卦，根据上下卦的纳甲规则推导期望值，与 NaJiaData 交叉验证。
+         * 纳甲规则（卦 → 内卦地支 / 外卦地支，均从下到上）：
+         * 乾: 内(子寅辰), 外(午申戌)
+         * 坤: 内(未巳卯), 外(丑亥酉)
+         * 震: 内(子寅辰), 外(午申戌)
+         * 巽: 内(丑亥酉), 外(未巳卯)
+         * 坎: 内(寅辰午), 外(申戌子)
+         * 离: 内(卯丑亥), 外(酉未巳)
+         * 艮: 内(辰午申), 外(戌子寅)
+         * 兑: 内(巳卯丑), 外(亥酉未)
+         */
+        @Test
+        fun najia_matchesTrigramComposition() {
+            val najiaByTrigram: Map<String, Pair<String, String>> = mapOf(
+                "乾" to ("子寅辰" to "午申戌"),
+                "坤" to ("未巳卯" to "丑亥酉"),
+                "震" to ("子寅辰" to "午申戌"),
+                "巽" to ("丑亥酉" to "未巳卯"),
+                "坎" to ("寅辰午" to "申戌子"),
+                "离" to ("卯丑亥" to "酉未巳"),
+                "艮" to ("辰午申" to "戌子寅"),
+                "兑" to ("巳卯丑" to "亥酉未")
+            )
+            HexagramData.all.forEach { hexagram ->
+                val inner = najiaByTrigram[hexagram.lower]!!.first
+                val outer = najiaByTrigram[hexagram.upper]!!.second
+                val expected = (inner + outer).chunked(1)
+                assertThat(NaJiaData.hexagramNaJia[hexagram.name]).isEqualTo(expected)
             }
         }
     }

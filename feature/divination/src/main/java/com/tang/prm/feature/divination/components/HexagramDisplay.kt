@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
@@ -34,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.ui.theme.Dimens
 
 data class YaoDisplayData(
     val position: Int,
@@ -42,6 +44,59 @@ data class YaoDisplayData(
     val leftLabel: String,
     val rightInfo: String
 )
+
+/**
+ * 绘制单根爻线（阳爻为整线，阴爻为两段，动爻用虚线）。
+ * 由 [HexagramDisplay] 与 [ResultHexagramDisplay] 共用，避免绘制算法漂移。
+ */
+private fun DrawScope.drawYaoLine(
+    y: Float,
+    startX: Float,
+    endX: Float,
+    strokePx: Float,
+    isYang: Boolean,
+    isChanging: Boolean,
+    onSurfaceColor: Color,
+    onSurfaceVariantColor: Color,
+    dashEffect: PathEffect
+) {
+    val lineColor = if (isChanging) onSurfaceVariantColor else onSurfaceColor
+    val pathEffect = if (isChanging) dashEffect else null
+    val lineWidth = endX - startX
+
+    if (isYang) {
+        drawLine(
+            color = lineColor,
+            start = Offset(startX, y),
+            end = Offset(endX, y),
+            strokeWidth = strokePx,
+            cap = StrokeCap.Round,
+            pathEffect = pathEffect
+        )
+    } else {
+        val segmentWidth = lineWidth * 0.4f
+        val gapWidth = lineWidth * 0.2f
+        val leftEnd = startX + segmentWidth
+        val rightStart = leftEnd + gapWidth
+
+        drawLine(
+            color = lineColor,
+            start = Offset(startX, y),
+            end = Offset(leftEnd, y),
+            strokeWidth = strokePx,
+            cap = StrokeCap.Round,
+            pathEffect = pathEffect
+        )
+        drawLine(
+            color = lineColor,
+            start = Offset(rightStart, y),
+            end = Offset(endX, y),
+            strokeWidth = strokePx,
+            cap = StrokeCap.Round,
+            pathEffect = pathEffect
+        )
+    }
+}
 
 @Composable
 fun HexagramDisplay(
@@ -83,44 +138,20 @@ fun HexagramDisplay(
 
         reversed.forEachIndexed { index, yao ->
             val y = verticalPaddingPx + index * (strokePx + spacingPx) + strokePx / 2
-            val lineColor = if (yao.isChanging) onSurfaceVariantColor else onSurfaceColor
-            val pathEffect = if (yao.isChanging) dashEffect else null
-
             val startX = leftLabelPx
             val endX = leftLabelPx + canvasLineW
 
-            if (yao.isYang) {
-                drawLine(
-                    color = lineColor,
-                    start = Offset(startX, y),
-                    end = Offset(endX, y),
-                    strokeWidth = strokePx,
-                    cap = StrokeCap.Round,
-                    pathEffect = pathEffect
-                )
-            } else {
-                val gapWidth = canvasLineW * 0.2f
-                val segmentWidth = canvasLineW * 0.4f
-                val leftEnd = startX + segmentWidth
-                val rightStart = leftEnd + gapWidth
-
-                drawLine(
-                    color = lineColor,
-                    start = Offset(startX, y),
-                    end = Offset(leftEnd, y),
-                    strokeWidth = strokePx,
-                    cap = StrokeCap.Round,
-                    pathEffect = pathEffect
-                )
-                drawLine(
-                    color = lineColor,
-                    start = Offset(rightStart, y),
-                    end = Offset(endX, y),
-                    strokeWidth = strokePx,
-                    cap = StrokeCap.Round,
-                    pathEffect = pathEffect
-                )
-            }
+            drawYaoLine(
+                y = y,
+                startX = startX,
+                endX = endX,
+                strokePx = strokePx,
+                isYang = yao.isYang,
+                isChanging = yao.isChanging,
+                onSurfaceColor = onSurfaceColor,
+                onSurfaceVariantColor = onSurfaceVariantColor,
+                dashEffect = dashEffect
+            )
 
             drawText(
                 textMeasurer = textMeasurer,
@@ -190,41 +221,18 @@ fun ResultHexagramDisplay(
 
             reversed.forEachIndexed { index, yao ->
                 val y = verticalPaddingPx + index * (strokePx + spacingPx) + strokePx / 2
-                val lineColor = if (yao.isChanging) onSurfaceVariantColor else onSurfaceColor
-                val pathEffect = if (yao.isChanging) dashEffect else null
 
-                if (yao.isYang) {
-                    drawLine(
-                        color = lineColor,
-                        start = Offset(lineStartX, y),
-                        end = Offset(lineEndX, y),
-                        strokeWidth = strokePx,
-                        cap = StrokeCap.Round,
-                        pathEffect = pathEffect
-                    )
-                } else {
-                    val gapWidth = canvasLineW * 0.2f
-                    val segmentWidth = canvasLineW * 0.4f
-                    val leftEnd = lineStartX + segmentWidth
-                    val rightStart = leftEnd + gapWidth
-
-                    drawLine(
-                        color = lineColor,
-                        start = Offset(lineStartX, y),
-                        end = Offset(leftEnd, y),
-                        strokeWidth = strokePx,
-                        cap = StrokeCap.Round,
-                        pathEffect = pathEffect
-                    )
-                    drawLine(
-                        color = lineColor,
-                        start = Offset(rightStart, y),
-                        end = Offset(lineEndX, y),
-                        strokeWidth = strokePx,
-                        cap = StrokeCap.Round,
-                        pathEffect = pathEffect
-                    )
-                }
+                drawYaoLine(
+                    y = y,
+                    startX = lineStartX,
+                    endX = lineEndX,
+                    strokePx = strokePx,
+                    isYang = yao.isYang,
+                    isChanging = yao.isChanging,
+                    onSurfaceColor = onSurfaceColor,
+                    onSurfaceVariantColor = onSurfaceVariantColor,
+                    dashEffect = dashEffect
+                )
 
                 val labelLayout = textMeasurer.measure(yao.leftLabel, labelStyle)
                 drawText(
@@ -255,7 +263,7 @@ fun ResultHexagramDisplay(
             Text(
                 text = changingNote,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = onSurfaceVariantColor
             )
         }
@@ -272,7 +280,7 @@ fun ShallowDeepTabSwitcher(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Row(
             modifier = Modifier.padding(4.dp),
@@ -288,7 +296,7 @@ fun ShallowDeepTabSwitcher(
                 Text(
                     text = "浅解",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     fontWeight = FontWeight.Bold,
                     color = if (!showDeep) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -305,7 +313,7 @@ fun ShallowDeepTabSwitcher(
                 Text(
                     text = "AI深解",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     fontWeight = FontWeight.Bold,
                     color = if (showDeep) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,

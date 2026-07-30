@@ -47,6 +47,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.tang.prm.feature.divination.DivinationViewModel
 import com.tang.prm.feature.divination.MeihuaMethodType
+import com.tang.prm.feature.divination.components.MethodCard
+import com.tang.prm.feature.divination.components.StepIndicator
 import com.tang.prm.ui.navigation.DivinationRoute
 import com.tang.prm.ui.navigation.ExternalOmenRoute
 import com.tang.prm.ui.navigation.MeihuaResultRoute
@@ -119,7 +121,7 @@ fun MeihuaMethodScreen(
 
             Text(
                 text = "邵氏心易 · 四法起卦",
-                fontSize = 12.sp,
+                fontSize = Dimens.fontSizeSubtitle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center
@@ -133,7 +135,13 @@ fun MeihuaMethodScreen(
             ) {
                 MethodCard(
                     modifier = Modifier.weight(1f),
-                    icon = Icons.Default.Schedule,
+                    icon = {
+                        MethodCardIcon(
+                            imageVector = Icons.Default.Schedule,
+                            contentDescription = "时间",
+                            selected = uiState.selectedMeihuaMethod is MeihuaMethodType.Time
+                        )
+                    },
                     name = "时间",
                     desc = "年月日时",
                     selected = uiState.selectedMeihuaMethod is MeihuaMethodType.Time,
@@ -141,7 +149,13 @@ fun MeihuaMethodScreen(
                 )
                 MethodCard(
                     modifier = Modifier.weight(1f),
-                    icon = Icons.Default.Pin,
+                    icon = {
+                        MethodCardIcon(
+                            imageVector = Icons.Default.Pin,
+                            contentDescription = "数字",
+                            selected = uiState.selectedMeihuaMethod is MeihuaMethodType.Number
+                        )
+                    },
                     name = "数字",
                     desc = "输入两组数",
                     selected = uiState.selectedMeihuaMethod is MeihuaMethodType.Number,
@@ -157,7 +171,13 @@ fun MeihuaMethodScreen(
             ) {
                 MethodCard(
                     modifier = Modifier.weight(1f),
-                    icon = Icons.Default.Shuffle,
+                    icon = {
+                        MethodCardIcon(
+                            imageVector = Icons.Default.Shuffle,
+                            contentDescription = "随机",
+                            selected = uiState.selectedMeihuaMethod is MeihuaMethodType.Random
+                        )
+                    },
                     name = "随机",
                     desc = "随机起卦",
                     selected = uiState.selectedMeihuaMethod is MeihuaMethodType.Random,
@@ -165,7 +185,13 @@ fun MeihuaMethodScreen(
                 )
                 MethodCard(
                     modifier = Modifier.weight(1f),
-                    icon = Icons.Default.Visibility,
+                    icon = {
+                        MethodCardIcon(
+                            imageVector = Icons.Default.Visibility,
+                            contentDescription = "外应",
+                            selected = uiState.selectedMeihuaMethod is MeihuaMethodType.External
+                        )
+                    },
                     name = "外应",
                     desc = "观象取卦",
                     selected = uiState.selectedMeihuaMethod is MeihuaMethodType.External,
@@ -182,11 +208,11 @@ fun MeihuaMethodScreen(
                             navController.navigate(ExternalOmenRoute)
                         }
                         is MeihuaMethodType.Number -> {
-                            if (uiState.numberInput.isEmpty() || uiState.numberInputB.isEmpty()) {
+                            if (uiState.meihuaInput.numberInput.isEmpty() || uiState.meihuaInput.numberInputB.isEmpty()) {
                                 showNumberDialog = true
                             } else {
                                 viewModel.generateMeihuaResult()
-                                if (uiState.inputError.isNotEmpty()) {
+                                if (viewModel.uiState.value.dialog.inputError.isNotEmpty()) {
                                     showNumberDialog = true
                                 } else {
                                     navController.navigate(MeihuaResultRoute)
@@ -212,7 +238,7 @@ fun MeihuaMethodScreen(
                 Text(
                     text = "下一步 →",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 14.sp,
+                    fontSize = Dimens.fontSizeBody,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -223,8 +249,8 @@ fun MeihuaMethodScreen(
 
     if (showNumberDialog) {
         NumberInputDialog(
-            currentValueA = uiState.numberInput,
-            currentValueB = uiState.numberInputB,
+            currentValueA = uiState.meihuaInput.numberInput,
+            currentValueB = uiState.meihuaInput.numberInputB,
             onValueChangeA = { viewModel.updateNumberInput(it) },
             onValueChangeB = { viewModel.updateNumberInputB(it) },
             onDismiss = { showNumberDialog = false },
@@ -235,4 +261,19 @@ fun MeihuaMethodScreen(
             }
         )
     }
+}
+
+/** 起卦方式卡片的图标。selected 决定 tint，与 MethodCard 边框配色保持一致。 */
+@Composable
+private fun MethodCardIcon(
+    imageVector: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String,
+    selected: Boolean
+) {
+    Icon(
+        imageVector = imageVector,
+        contentDescription = contentDescription,
+        modifier = Modifier.size(28.dp),
+        tint = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }

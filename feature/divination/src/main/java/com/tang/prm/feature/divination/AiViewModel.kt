@@ -1,6 +1,5 @@
 package com.tang.prm.feature.divination
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tang.prm.domain.repository.AiRepository
@@ -11,12 +10,10 @@ import com.tang.prm.engine.divination.model.LiuyaoData
 import com.tang.prm.engine.divination.model.MeihuaData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
@@ -30,6 +27,39 @@ sealed class AiDeepState {
     data class Error(val message: String) : AiDeepState()
 }
 
+/** AI 流式事件类型（Q-9：替代字符串前缀解析） */
+sealed interface AiStreamEvent {
+    data class Chunk(val content: String) : AiStreamEvent
+    data class Error(val type: AiErrorType) : AiStreamEvent
+}
+
+/** AI 错误类型枚举 */
+enum class AiErrorType(val message: String) {
+    NO_API_KEY("请先在设置中配置AI API密钥"),
+    INVALID_API_KEY("API密钥无效，请检查设置"),
+    RATE_LIMIT("请求过于频繁，请稍后重试"),
+    SERVER_ERROR("AI服务暂时不可用，请稍后重试"),
+    NETWORK("网络不可用，请检查网络连接"),
+    EMPTY_RESPONSE("AI服务返回空响应，请稍后重试"),
+    UNKNOWN("解读失败");
+}
+
+/** 将流式 chunk 字符串解析为 sealed 事件 */
+internal fun parseStreamEvent(chunk: String): AiStreamEvent {
+    if (!chunk.startsWith("ERROR:")) return AiStreamEvent.Chunk(chunk)
+    val errorType = chunk.removePrefix("ERROR:")
+    val type = when (errorType) {
+        "NO_API_KEY" -> AiErrorType.NO_API_KEY
+        "INVALID_API_KEY" -> AiErrorType.INVALID_API_KEY
+        "RATE_LIMIT" -> AiErrorType.RATE_LIMIT
+        "SERVER_ERROR" -> AiErrorType.SERVER_ERROR
+        "NETWORK" -> AiErrorType.NETWORK
+        "EMPTY_RESPONSE" -> AiErrorType.EMPTY_RESPONSE
+        else -> AiErrorType.UNKNOWN
+    }
+    return AiStreamEvent.Error(type)
+}
+
 @HiltViewModel
 class AiViewModel @Inject constructor(
     private val aiRepository: AiRepository,
@@ -41,41 +71,6 @@ class AiViewModel @Inject constructor(
 
     private val _analysisCompleteEvent = Channel<String>()
     val analysisCompleteEvent = _analysisCompleteEvent.receiveAsFlow()
-
-    private val _apiKeyConfigured = MutableStateFlow(false)
-    val apiKeyConfigured: StateFlow<Boolean> = _apiKeyConfigured.asStateFlow()
-
-    private fun launchWithErrorHandling(block: suspend () -> Unit) {
-        viewModelScope.launch {
-            runCatching { block() }.onFailure { Log.e(TAG, "操作失败", it) }
-        }
-    }
-
-    val savedGender: StateFlow<String> = settingsRepository.aiGender
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "男")
-
-    val savedBirthDate: StateFlow<String> = settingsRepository.aiBirthDate
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
-
-    init {
-        viewModelScope.launch {
-            _apiKeyConfigured.value = settingsRepository.aiApiKey.first().isNotBlank()
-        }
-    }
-
-    fun refreshApiKeyStatus() {
-        viewModelScope.launch {
-            _apiKeyConfigured.value = settingsRepository.aiApiKey.first().isNotBlank()
-        }
-    }
-
-    fun saveGender(gender: String) {
-        launchWithErrorHandling { settingsRepository.setAiGender(gender) }
-    }
-
-    fun saveBirthDate(date: String) {
-        launchWithErrorHandling { settingsRepository.setAiBirthDate(date) }
-    }
 
     fun startLiuyaoAnalysis(data: LiuyaoData, gender: String, birthDate: String, question: String) {
         viewModelScope.launch {
@@ -117,24 +112,15 @@ class AiViewModel @Inject constructor(
         try {
             withTimeout(60_000L) {
                 aiRepository.streamChat(systemPrompt, userPrompt).collect { chunk ->
-                    if (chunk.startsWith("ERROR:")) {
-                        val errorType = chunk.removePrefix("ERROR:")
-                        _state.value = AiDeepState.Error(
-                            when (errorType) {
-                                "NO_API_KEY" -> "请先在设置中配置AI API密钥"
-                                "INVALID_API_KEY" -> "API密钥无效，请检查设置"
-                                "RATE_LIMIT" -> "请求过于频繁，请稍后重试"
-                                "SERVER_ERROR" -> "AI服务暂时不可用，请稍后重试"
-                                "NETWORK" -> "网络不可用，请检查网络连接"
-                                "EMPTY_RESPONSE" -> "AI服务返回空响应，请稍后重试"
-                                else -> "解读失败：$errorType"
-                            }
-                        )
-                        return@collect
+                    when (val event = parseStreamEvent(chunk)) {
+                        is AiStreamEvent.Chunk -> {
+                            contentBuilder.append(event.content)
+                            _state.value = AiDeepState.Streaming(contentBuilder.toString())
+                        }
+                        is AiStreamEvent.Error -> {
+                            _state.value = AiDeepState.Error(event.type.message)
+                        }
                     }
-
-                    contentBuilder.append(chunk)
-                    _state.value = AiDeepState.Streaming(contentBuilder.toString())
                 }
             }
 
@@ -152,9 +138,5 @@ class AiViewModel @Inject constructor(
 
     fun reset() {
         _state.value = AiDeepState.Idle
-    }
-
-    private companion object {
-        const val TAG = "AiViewModel"
     }
 }

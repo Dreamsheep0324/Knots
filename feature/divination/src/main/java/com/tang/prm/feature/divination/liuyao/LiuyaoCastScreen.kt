@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.tang.prm.feature.divination.DivinationViewModel
+import com.tang.prm.feature.divination.components.StepIndicator
 import com.tang.prm.ui.navigation.LiuyaoResultRoute
 import com.tang.prm.ui.navigation.DivinationRoute
 import com.tang.prm.ui.theme.Dimens
@@ -55,7 +56,7 @@ fun LiuyaoCastScreen(
     )
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val allDone = uiState.currentYaoIndex >= 6
+    val allDone = uiState.liuyaoCast.currentYaoIndex >= 6
 
     var isCasting by remember { mutableStateOf(false) }
     val coinScaleY = remember { Animatable(1f) }
@@ -104,7 +105,7 @@ fun LiuyaoCastScreen(
         ) {
             Spacer(modifier = Modifier.height(12.dp))
 
-            ProgressRow(currentYaoIndex = uiState.currentYaoIndex)
+            ProgressRow(currentYaoIndex = uiState.liuyaoCast.currentYaoIndex)
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -117,9 +118,9 @@ fun LiuyaoCastScreen(
                 Spacer(modifier = Modifier.weight(1f))
 
                 CastDisplaySection(
-                    yaoResults = uiState.yaoResults,
-                    lastCoinFlips = uiState.lastCoinFlips,
-                    currentYaoIndex = uiState.currentYaoIndex,
+                    yaoResults = uiState.liuyaoCast.yaoResults,
+                    lastCoinFlips = uiState.liuyaoCast.lastCoinFlips,
+                    currentYaoIndex = uiState.liuyaoCast.currentYaoIndex,
                     allDone = allDone,
                     coinScaleY = coinScaleY.value,
                     glowAlpha = glowAlpha,
@@ -132,7 +133,7 @@ fun LiuyaoCastScreen(
             CastActionsSection(
                 allDone = allDone,
                 isCasting = isCasting,
-                yaoResults = uiState.yaoResults,
+                yaoResults = uiState.liuyaoCast.yaoResults,
                 onCast = {
                     scope.launch {
                         isCasting = true

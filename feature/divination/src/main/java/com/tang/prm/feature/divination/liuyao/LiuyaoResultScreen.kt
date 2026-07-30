@@ -35,14 +35,18 @@ import androidx.navigation.NavController
 import com.tang.prm.feature.divination.DivinationViewModel
 import com.tang.prm.feature.divination.AiViewModel
 import com.tang.prm.feature.divination.AiDeepSection
-import com.tang.prm.feature.divination.detail.positionName
-import com.tang.prm.ui.components.EmptyState
-import com.tang.prm.ui.components.SectionHeader
+import com.tang.prm.feature.divination.UserProfileViewModel
+import com.tang.prm.feature.divination.components.ResultBottomBar
 import com.tang.prm.feature.divination.components.ResultHexagramDisplay
 import com.tang.prm.feature.divination.components.ShallowDeepTabSwitcher
+import com.tang.prm.feature.divination.components.StepIndicator
 import com.tang.prm.feature.divination.components.YaoDisplayData
+import com.tang.prm.feature.divination.components.positionName
+import com.tang.prm.feature.divination.components.shareScreenCapture
+import com.tang.prm.feature.divination.components.toYaoRecords
+import com.tang.prm.feature.divination.detail.LiuyaoTableSection
+import com.tang.prm.ui.components.EmptyState
 import com.tang.prm.ui.navigation.DivinationRoute
-import com.tang.prm.ui.navigation.LiuyaoCastRoute
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
 
@@ -52,10 +56,11 @@ fun LiuyaoResultScreen(
     viewModel: DivinationViewModel = hiltViewModel(
         viewModelStoreOwner = navController.getBackStackEntry(DivinationRoute)
     ),
-    aiViewModel: AiViewModel = hiltViewModel()
+    aiViewModel: AiViewModel = hiltViewModel(),
+    userProfileViewModel: UserProfileViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val liuyaoData = uiState.liuyaoData
+    val liuyaoData = uiState.liuyaoCast.data
 
     if (liuyaoData == null) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -88,7 +93,7 @@ fun LiuyaoResultScreen(
         return
     }
 
-    val liuyao = checkNotNull(liuyaoData) { "六爻数据不应为空" }
+    val liuyao = liuyaoData
 
     LaunchedEffect(liuyao) {
         viewModel.saveResult()
@@ -160,13 +165,7 @@ fun LiuyaoResultScreen(
 
                 LiuyaoHexagramInfoSection(liuyaoData = liuyao)
 
-                Spacer(modifier = Modifier.height(20.dp))
-
-                SectionHeader(title = "六爻详情")
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                YaoDetailTable(liuyaoData = liuyao)
+                LiuyaoTableSection(yaosDetail = liuyao.toYaoRecords())
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -178,10 +177,16 @@ fun LiuyaoResultScreen(
 
                 if (showDeep) {
                     AiDeepSection(
-                        liuyaoData = liuyao,
                         viewModel = aiViewModel,
+                        userProfileViewModel = userProfileViewModel,
+                        onStart = { gender, birthDate, question ->
+                            aiViewModel.startLiuyaoAnalysis(liuyao, gender, birthDate, question)
+                        },
                         onQuestionChange = { viewModel.updateQuestion(it) },
-                        onAnalysisComplete = { viewModel.saveAiAnalysis(it) }
+                        onAnalysisComplete = { analysis ->
+                            viewModel.updateAiAnalysis(analysis)
+                            viewModel.persistAiAnalysis(analysis)
+                        }
                     )
                 } else {
                     InterpretationSection(liuyaoData = liuyao)
@@ -190,12 +195,10 @@ fun LiuyaoResultScreen(
                 Spacer(modifier = Modifier.height(24.dp))
             }
 
-            BottomNav(
+            ResultBottomBar(
                 onReset = {
                     viewModel.resetLiuyao()
-                    navController.navigate(LiuyaoCastRoute) {
-                        popUpTo(DivinationRoute) { inclusive = false }
-                    }
+                    navController.popBackStack(DivinationRoute, inclusive = false)
                 },
                 onShare = {
                     val activity = navController.context as? android.app.Activity

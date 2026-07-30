@@ -125,7 +125,7 @@ object LiuyaoPromptBuilder {
 ❌ 只给结论不给分析——"能成。建议继续努力。"——太短太敷衍"""
 
     fun buildUserPrompt(data: LiuyaoData, gender: String, birthDate: String, question: String): String {
-        val positionNames = listOf("初", "二", "三", "四", "五", "上")
+        val positionNames = PromptConstants.YAO_POSITION_NAMES
 
         val yaoLines = data.yaosDetail.sortedByDescending { it.position }.joinToString("\n") { detail ->
             val posName = positionNames[detail.position - 1]
