@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -38,7 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,6 +57,8 @@ import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalElectric
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import kotlinx.coroutines.launch
 
 @Composable
@@ -146,6 +146,7 @@ private fun TitleSection(
     state: AddRecipeDataState,
     viewModel: AddRecipeViewModel
 ) {
+    val shapes = LocalShapeToken.current
     SectionCard(title = "菜名", icon = Icons.Default.LocalDining, iconTint = SignalElectric) {
         OutlinedTextField(
             value = state.title,
@@ -154,7 +155,7 @@ private fun TitleSection(
             placeholder = { Text("给这道菜起个名字", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)) },
             singleLine = true,
             isError = false,
-            shape = RoundedCornerShape(12.dp),
+            shape = shapes.button,
             colors = RecipeFieldColors()
         )
     }
@@ -165,6 +166,7 @@ private fun DescriptionSection(
     state: AddRecipeDataState,
     viewModel: AddRecipeViewModel
 ) {
+    val shapes = LocalShapeToken.current
     SectionCard(title = "简介", icon = Icons.Default.Edit, iconTint = SignalElectric) {
         OutlinedTextField(
             value = state.description,
@@ -172,7 +174,7 @@ private fun DescriptionSection(
             modifier = Modifier.fillMaxWidth(),
             placeholder = { Text("简单描述这道菜的特色...", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)) },
             minLines = 3,
-            shape = RoundedCornerShape(12.dp),
+            shape = shapes.button,
             colors = RecipeFieldColors()
         )
     }
@@ -183,6 +185,8 @@ private fun CuisineDifficultySection(
     state: AddRecipeDataState,
     viewModel: AddRecipeViewModel
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     SectionCard(title = "菜系与难度", icon = Icons.Default.RestaurantMenu, iconTint = SignalAmber) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             // 菜系：输入框 + 常见菜系快捷选择
@@ -190,8 +194,8 @@ private fun CuisineDifficultySection(
                 Text(
                     "菜系",
                     style = MaterialTheme.typography.labelMedium,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+                    fontWeight = typography.weightSemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 OutlinedTextField(
@@ -200,7 +204,7 @@ private fun CuisineDifficultySection(
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("请输入菜系", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = shapes.button,
                     colors = RecipeFieldColors()
                 )
                 CuisineQuickSelector(
@@ -213,8 +217,8 @@ private fun CuisineDifficultySection(
                 Text(
                     "难度",
                     style = MaterialTheme.typography.labelMedium,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+                    fontWeight = typography.weightSemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 DifficultySelector(
@@ -231,6 +235,7 @@ private fun TimeServingsSection(
     state: AddRecipeDataState,
     viewModel: AddRecipeViewModel
 ) {
+    val shapes = LocalShapeToken.current
     SectionCard(title = "时间与份数", icon = Icons.Default.Timer, iconTint = SignalGreen) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -243,7 +248,7 @@ private fun TimeServingsSection(
                 modifier = Modifier.weight(1f),
                 placeholder = { Text("时间(分钟)", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)) },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = shapes.button,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 colors = RecipeFieldColors()
             )
@@ -254,7 +259,7 @@ private fun TimeServingsSection(
                 modifier = Modifier.weight(1f),
                 placeholder = { Text("份数", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)) },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = shapes.button,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 colors = RecipeFieldColors()
             )
@@ -382,6 +387,7 @@ private fun NotesSection(
     state: AddRecipeDataState,
     viewModel: AddRecipeViewModel
 ) {
+    val shapes = LocalShapeToken.current
     SectionCard(title = "笔记", icon = Icons.Default.AutoAwesome, iconTint = SignalPurple) {
         OutlinedTextField(
             value = state.notes,
@@ -389,7 +395,7 @@ private fun NotesSection(
             modifier = Modifier.fillMaxWidth(),
             placeholder = { Text("记录烹饪心得、注意事项...", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)) },
             minLines = 3,
-            shape = RoundedCornerShape(12.dp),
+            shape = shapes.button,
             colors = RecipeFieldColors()
         )
     }

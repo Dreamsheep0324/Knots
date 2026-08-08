@@ -39,13 +39,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.tang.prm.domain.usecase.RecipeListItem
 import com.tang.prm.ui.components.AppCard
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun RecipeCard(
@@ -56,6 +57,8 @@ internal fun RecipeCard(
 ) {
     var showMenu by remember { mutableStateOf(false) }
     val cardShape = RoundedCornerShape(RecipeDimens.cornerCardLg)
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
 
     // #13 修复：使用共享 AppCard 组件替代手写 Surface，保留原 20dp 圆角与 1dp 阴影的设计意图。
     // clickable 通过 modifier 传入以保留 Role.Button 语义；不使用 AppCard 的 onClick 参数
@@ -67,8 +70,8 @@ internal fun RecipeCard(
             .clickable(role = Role.Button, onClick = onClick),
         shape = cardShape,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        shadowElevation = 1.dp
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline),
+        shadowElevation = 1.dp // Phase3-Custom: 1dp 列表卡阴影
     ) {
         Box {
             Row(modifier = Modifier.padding(16.dp)) {
@@ -76,7 +79,7 @@ internal fun RecipeCard(
                 Box(
                     modifier = Modifier
                         .size(56.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(16.dp)) // Phase3-Custom: 16dp 缩略图圆角（与列表卡 20dp 圆角区分）
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
                     contentAlignment = Alignment.Center
                 ) {
@@ -85,13 +88,13 @@ internal fun RecipeCard(
                         AsyncImage(
                             model = firstPhoto,
                             contentDescription = item.title,
-                            modifier = Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)),
+                            modifier = Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)), // Phase3-Custom: 16dp 缩略图圆角
                             contentScale = ContentScale.Crop
                         )
                     } else {
                         Text(
                             text = foodEmoji(item.cuisine),
-                            fontSize = 28.sp
+                            fontSize = 28.sp // Phase3-Custom: 28sp emoji 大字号
                         )
                     }
                 }
@@ -106,8 +109,8 @@ internal fun RecipeCard(
                             query = searchQuery
                         ),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
+                        fontWeight = typography.weightBold,
+                        fontSize = 16.sp, // Phase3-Custom: 16sp 非标准字号档位
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -123,7 +126,7 @@ internal fun RecipeCard(
                                 Text(
                                     text = "${it}分钟",
                                     style = MaterialTheme.typography.bodySmall,
-                                    fontSize = 12.sp,
+                                    fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -139,7 +142,7 @@ internal fun RecipeCard(
                                 Text(
                                     text = "${it}人份",
                                     style = MaterialTheme.typography.bodySmall,
-                                    fontSize = 12.sp,
+                                    fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -154,7 +157,7 @@ internal fun RecipeCard(
                                 query = searchQuery
                             ),
                             style = MaterialTheme.typography.bodySmall,
-                            fontSize = 14.sp,
+                            fontSize = 14.sp, // Phase3-Custom: 14sp 非标准字号档位
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -224,6 +227,7 @@ internal fun RecipeCard(
 
 @Composable
 private fun CategoryTag(text: String) {
+    val typography = LocalTypographyToken.current
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
@@ -233,14 +237,15 @@ private fun CategoryTag(text: String) {
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold
+            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+            fontWeight = typography.weightSemiBold
         )
     }
 }
 
 @Composable
 private fun PersonTag(text: String) {
+    val typography = LocalTypographyToken.current
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceVariant
@@ -250,8 +255,8 @@ private fun PersonTag(text: String) {
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold
+            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+            fontWeight = typography.weightSemiBold
         )
     }
 }

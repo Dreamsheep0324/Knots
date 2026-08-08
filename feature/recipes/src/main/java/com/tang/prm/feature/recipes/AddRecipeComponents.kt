@@ -22,8 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import androidx.compose.ui.unit.sp
 
 // ─────────────────────────────────────────────────────────────────
@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
  */
 @Composable
 internal fun AddRowButton(text: String, onClick: () -> Unit) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -58,9 +59,9 @@ internal fun AddRowButton(text: String, onClick: () -> Unit) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            fontSize = 13.sp,
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
             color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = typography.weightSemiBold
         )
     }
 }

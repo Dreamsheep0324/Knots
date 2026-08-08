@@ -59,7 +59,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -72,6 +71,8 @@ import com.tang.prm.ui.navigation.AddRecipeRoute
 import com.tang.prm.ui.navigation.RecipeDetailRoute
 import com.tang.prm.ui.theme.OnSurface
 import com.tang.prm.ui.theme.SignalElectric
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun RecipesScreen(
@@ -85,6 +86,7 @@ fun RecipesScreen(
     // #11 修复：用枚举替代魔法字符串，并用 rememberSaveable 让旋转/切后台返回后保留选择。
     var viewModeKey by rememberSaveable { mutableStateOf(RecipeViewMode.LIST.key) }
     val viewMode = RecipeViewMode.fromKey(viewModeKey)
+    val typography = LocalTypographyToken.current
 
     Scaffold(
         topBar = {
@@ -101,8 +103,8 @@ fun RecipesScreen(
                         Text(
                             "菜谱",
                             fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
+                            fontWeight = typography.weightBold,
+                            fontSize = 20.sp, // Phase3-Custom: 20sp 标题字号
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -214,7 +216,7 @@ fun RecipesScreen(
             onDismissRequest = { viewModel.dismissDeleteConfirm() },
             containerColor = MaterialTheme.colorScheme.surface,
             titleContentColor = MaterialTheme.colorScheme.onSurface,
-            title = { Text("删除这道菜谱？", fontWeight = FontWeight.Bold) },
+            title = { Text("删除这道菜谱？", fontWeight = typography.weightBold) },
             text = {
                 Text(
                     "删除后将无法恢复，关联的人物记录也会解除。",
@@ -223,7 +225,7 @@ fun RecipesScreen(
             },
             confirmButton = {
                 TextButton(onClick = { viewModel.deleteRecipe() }) {
-                    Text("删除", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                    Text("删除", color = MaterialTheme.colorScheme.error, fontWeight = typography.weightBold)
                 }
             },
             dismissButton = {
@@ -251,19 +253,20 @@ private fun RecipeSearchBar(
     else MaterialTheme.colorScheme.surfaceVariant
     val borderColor = if (isFocused) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
     else Color.Transparent
+    val borders = LocalBorderToken.current
 
     Surface(
         modifier = modifier
             .height(46.dp)
             .then(
                 if (isFocused) Modifier.shadow(
-                    elevation = 1.dp,
+                    elevation = 1.dp, // Phase3-Custom: 1dp 搜索栏聚焦阴影
                     shape = CircleShape,
                     ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
                     spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
                 ) else Modifier
             )
-            .border(2.dp, borderColor, CircleShape),
+            .border(borders.thick, borderColor, CircleShape),
         shape = CircleShape,
         color = bgColor
     ) {
@@ -359,6 +362,7 @@ private fun RecipeFilterChip(
     else MaterialTheme.colorScheme.surfaceVariant
     val contentColor = if (selected) MaterialTheme.colorScheme.onPrimary
     else MaterialTheme.colorScheme.onSurfaceVariant
+    val typography = LocalTypographyToken.current
     // #N10 修复：clickable 加 role = Role.Button 供屏幕阅读器识别。
     Surface(
         modifier = Modifier
@@ -366,7 +370,7 @@ private fun RecipeFilterChip(
             .clickable(role = Role.Button, onClick = onClick)
             .then(
                 if (selected) Modifier.shadow(
-                    elevation = 1.dp,
+                    elevation = 1.dp, // Phase3-Custom: 1dp 选中筛选阴影
                     shape = CircleShape,
                     ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
                     spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
@@ -380,8 +384,8 @@ private fun RecipeFilterChip(
             modifier = Modifier.padding(horizontal = 15.dp, vertical = 7.dp),
             style = MaterialTheme.typography.labelLarge,
             color = contentColor,
-            fontSize = 13.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+            fontWeight = if (selected) typography.weightSemiBold else typography.weightMedium
         )
     }
 }

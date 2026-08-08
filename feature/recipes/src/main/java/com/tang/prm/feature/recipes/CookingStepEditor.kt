@@ -50,6 +50,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.CookingStep
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 // ─────────────────────────────────────────────────────────────────
 // 2. 步骤编辑器
@@ -67,6 +69,7 @@ fun StepEditor(
     onRemove: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(RecipeDimens.cornerGroup),
@@ -93,8 +96,8 @@ fun StepEditor(
                 Text(
                     text = (index + 1).toString(),
                     style = MaterialTheme.typography.labelMedium,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+                    fontWeight = FontWeight.ExtraBold, // Phase3-Custom: ExtraBold 字重少数派
                     color = MaterialTheme.colorScheme.primary
                 )
             }
@@ -104,8 +107,7 @@ fun StepEditor(
                     value = step.description,
                     onValueChange = onUpdate,
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("描述这一步的做法...", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) },
-                    minLines = 2,
+                    placeholder = { Text("描述这一步的做法...", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) }, // Phase3-Custom: 13sp 非标准字号档位                    minLines = 2,
                     shape = RoundedCornerShape(RecipeDimens.cornerField),
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         color = MaterialTheme.colorScheme.onSurface,
@@ -145,12 +147,15 @@ private fun TimerToggleButton(
     onToggle: () -> Unit
 ) {
     val active = timerSeconds != null
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     Surface(
-        modifier = Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onToggle),
-        shape = RoundedCornerShape(50),
+        modifier = Modifier.clip(RoundedCornerShape(50)) // Phase3-Custom: 50 圆形按钮圆角
+            .clickable(onClick = onToggle),
+        shape = RoundedCornerShape(50), // Phase3-Custom: 50 圆形按钮圆角
         color = if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent,
         border = BorderStroke(
-            1.dp,
+            borders.thin,
             if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
             else MaterialTheme.colorScheme.outline
         )
@@ -170,7 +175,7 @@ private fun TimerToggleButton(
                 text = "定时",
                 style = MaterialTheme.typography.labelMedium,
                 color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Medium
+                fontWeight = typography.weightMedium
             )
         }
     }
@@ -186,11 +191,12 @@ private fun TimerValueChip(
     val focusRequester = remember { FocusRequester() }
 
     if (editing) {
+        val borders = LocalBorderToken.current
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(50))
+                .clip(RoundedCornerShape(50)) // Phase3-Custom: 50 圆形按钮圆角
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(50))
+                .border(borders.thin, MaterialTheme.colorScheme.primary, RoundedCornerShape(50)) // Phase3-Custom: 50 圆形按钮圆角
                 .padding(start = 10.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -233,9 +239,10 @@ private fun TimerValueChip(
             focusRequester.requestFocus()
         }
     } else {
+        val typography = LocalTypographyToken.current
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(50))
+                .clip(RoundedCornerShape(50)) // Phase3-Custom: 50 圆形按钮圆角
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
                 .clickable { editing = true }
                 .padding(horizontal = 10.dp, vertical = 5.dp),
@@ -252,7 +259,7 @@ private fun TimerValueChip(
                 text = formatDuration(seconds),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Medium
+                fontWeight = typography.weightMedium
             )
         }
     }

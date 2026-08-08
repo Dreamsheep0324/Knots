@@ -29,9 +29,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tang.prm.domain.model.RecipeTag
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 // ─────────────────────────────────────────────────────────────────
 // 7. 标签选择器
@@ -66,6 +68,8 @@ internal fun RecipeTagChip(
     onClick: (() -> Unit)? = null
 ) {
     val isActionChip = leadingIcon != null && trailingIcon == null
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     val containerColor = when {
         selected -> MaterialTheme.colorScheme.primary
         isActionChip -> MaterialTheme.colorScheme.surface
@@ -82,9 +86,9 @@ internal fun RecipeTagChip(
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val fontWeight = when {
-        selected -> FontWeight.SemiBold
-        isActionChip -> FontWeight.Medium
-        else -> FontWeight.Normal
+        selected -> typography.weightSemiBold
+        isActionChip -> typography.weightMedium
+        else -> typography.weightRegular
     }
     val borderColor = when {
         selected -> null
@@ -124,7 +128,7 @@ internal fun RecipeTagChip(
             leadingIconContentColor = iconTint,
             trailingIconContentColor = iconTint
         ),
-        border = borderColor?.let { BorderStroke(1.dp, it) }
+        border = borderColor?.let { BorderStroke(borders.thin, it) }
     )
 }
 
@@ -201,9 +205,10 @@ fun TagSelector(
     }
 
     deleteTarget?.let { tag ->
+        val typography = LocalTypographyToken.current
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("删除标签？", fontWeight = FontWeight.Bold) },
+            title = { Text("删除标签？", fontWeight = typography.weightBold) },
             text = {
                 Text(
                     "「${tag.name}」将被永久删除。",
@@ -215,7 +220,7 @@ fun TagSelector(
                     onDelete(tag)
                     deleteTarget = null
                 }) {
-                    Text("删除", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                    Text("删除", color = MaterialTheme.colorScheme.error, fontWeight = typography.weightBold)
                 }
             },
             dismissButton = {
@@ -234,11 +239,13 @@ private fun RecipeTagAddDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(20.dp),
-        title = { Text("新建标签", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
+        shape = RoundedCornerShape(20.dp), // Phase3-Custom: 20dp 对话框圆角
+        title = { Text("新建标签", fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.onSurface) },
         text = {
             OutlinedTextField(
                 value = name,
@@ -246,13 +253,13 @@ private fun RecipeTagAddDialog(
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text("标签名称") },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = shapes.button,
                 colors = RecipeFieldColors()
             )
         },
         confirmButton = {
             TextButton(onClick = onConfirm, enabled = name.isNotBlank()) {
-                Text("添加", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                Text("添加", color = MaterialTheme.colorScheme.primary, fontWeight = typography.weightSemiBold)
             }
         },
         dismissButton = {

@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,6 +49,8 @@ import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalGold
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 // ─────────────────────────────────────────────────────────────────
 // 3. 评分星标
@@ -108,7 +109,7 @@ fun CuisineQuickSelector(
             FilterChip(
                 selected = isSelected,
                 onClick = { onSelect(cuisine) },
-                label = { Text(cuisine, fontSize = 12.sp) },
+                label = { Text(cuisine, fontSize = 12.sp) }, // Phase3-Custom: 12sp 非标准字号档位
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                     selectedLabelColor = MaterialTheme.colorScheme.primary
@@ -133,6 +134,7 @@ fun DifficultySelector(
     onSelect: (RecipeDifficulty) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -174,8 +176,8 @@ fun DifficultySelector(
                 }
                 Text(
                     text = difficulty.displayName,
-                    fontSize = 13.sp,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                    fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+                    fontWeight = if (isSelected) typography.weightSemiBold else typography.weightRegular,
                     color = if (isSelected) accentColor
                     else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -201,6 +203,8 @@ fun PersonAvatarSelector(
     modifier: Modifier = Modifier
 ) {
     val selectedContacts = contacts.filter { it.id in selectedIds }
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
 
     if (selectedContacts.isEmpty()) {
         // 空态：可点击的添加卡片
@@ -211,7 +215,7 @@ fun PersonAvatarSelector(
                 .clickable(onClick = onAdd),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
             shape = RoundedCornerShape(RecipeDimens.cornerField),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline)
         ) {
             Row(
                 modifier = Modifier.padding(14.dp),
@@ -229,7 +233,7 @@ fun PersonAvatarSelector(
                     text = "添加关联人物",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = typography.weightMedium
                 )
             }
         }
@@ -259,14 +263,15 @@ private fun SelectedContactChip(
     contact: Contact,
     onRemove: () -> Unit
 ) {
+    val borders = LocalBorderToken.current
     Surface(
         modifier = Modifier
             .padding(top = 6.dp)
             .width(64.dp),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(8.dp), // Phase3-Custom: 8dp 拍立得卡圆角
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        shadowElevation = 3.dp
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline),
+        shadowElevation = 3.dp // Phase3-Custom: 3dp 拍立得卡阴影
     ) {
         Column(
             modifier = Modifier.padding(5.dp),
@@ -298,7 +303,7 @@ private fun SelectedContactChip(
             Text(
                 text = contact.name,
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
+                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -312,14 +317,15 @@ private fun SelectedContactChip(
  */
 @Composable
 private fun AddContactButton(onClick: () -> Unit) {
+    val borders = LocalBorderToken.current
     Surface(
         modifier = Modifier
             .padding(top = 6.dp)
             .width(64.dp),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(8.dp), // Phase3-Custom: 8dp 拍立得卡圆角
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        shadowElevation = 3.dp
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline),
+        shadowElevation = 3.dp // Phase3-Custom: 3dp 拍立得卡阴影
     ) {
         Column(
             modifier = Modifier
@@ -342,7 +348,7 @@ private fun AddContactButton(onClick: () -> Unit) {
             Text(
                 text = "添加",
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
+                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

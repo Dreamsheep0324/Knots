@@ -74,7 +74,7 @@ fun highlightSearchMatches(
             SpanStyle(
                 background = highlightBackgroundColor,
                 color = highlightTextColor,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold // Phase3-Skip: 非 Composable 纯函数，无法读 CompositionLocal
             )
         ) {
             append(text.substring(matchIndex, matchIndex + query.length))

@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,6 +37,7 @@ import com.tang.prm.domain.model.IngredientGroupType
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 // ─────────────────────────────────────────────────────────────────
 // 1. 食材分组编辑器
@@ -60,6 +60,7 @@ fun IngredientGroupEditor(
         IngredientGroupType.SUB -> SignalGreen
         IngredientGroupType.SEASONING -> SignalPurple
     }
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(RecipeDimens.cornerGroup),
@@ -77,15 +78,15 @@ fun IngredientGroupEditor(
                 Text(
                     text = groupType.displayName,
                     style = MaterialTheme.typography.labelMedium,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     text = "${ingredients.size} 项",
                     style = MaterialTheme.typography.labelSmall,
-                    fontSize = 11.sp,
+                    fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                 )
             }
@@ -130,7 +131,10 @@ private fun IngredientEditorRow(
             value = ingredient.name,
             onValueChange = { onUpdate(ingredient.copy(name = it)) },
             modifier = Modifier.weight(1.4f),
-            placeholder = { Text("名称", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) },
+            placeholder = {
+                Text("名称", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
+                // Phase3-Custom: 13sp 非标准字号档位
+            },
             singleLine = true,
             shape = RoundedCornerShape(RecipeDimens.cornerField),
             textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
@@ -140,7 +144,10 @@ private fun IngredientEditorRow(
             value = ingredient.amount,
             onValueChange = { onUpdate(ingredient.copy(amount = it)) },
             modifier = Modifier.weight(0.8f),
-            placeholder = { Text("用量", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) },
+            placeholder = {
+                Text("用量", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
+                // Phase3-Custom: 13sp 非标准字号档位
+            },
             singleLine = true,
             shape = RoundedCornerShape(RecipeDimens.cornerField),
             textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
@@ -151,7 +158,10 @@ private fun IngredientEditorRow(
             value = ingredient.unit,
             onValueChange = { onUpdate(ingredient.copy(unit = it)) },
             modifier = Modifier.weight(0.6f),
-            placeholder = { Text("单位", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) },
+            placeholder = {
+                Text("单位", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
+                // Phase3-Custom: 13sp 非标准字号档位
+            },
             singleLine = true,
             shape = RoundedCornerShape(RecipeDimens.cornerField),
             textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),

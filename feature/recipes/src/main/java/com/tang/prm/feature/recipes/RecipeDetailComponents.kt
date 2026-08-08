@@ -41,6 +41,9 @@ import com.tang.prm.domain.model.IngredientGroupType
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 份数调节器：胶囊形容器，左右各一个加减按钮，中间显示当前人份。
@@ -51,11 +54,13 @@ fun PortionScaler(
     onAdjust: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     Surface(
         modifier = modifier,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Row(
             modifier = Modifier.padding(3.dp),
@@ -69,8 +74,8 @@ fun PortionScaler(
             Text(
                 text = "$currentServings 人份",
                 style = MaterialTheme.typography.labelLarge,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.width(48.dp),
                 textAlign = TextAlign.Center
@@ -94,7 +99,7 @@ private fun ScalerButton(
         modifier = Modifier.size(26.dp),
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 1.dp
+        shadowElevation = 1.dp // Phase3-Custom: 1dp 调节按钮阴影
     ) {
         IconButton(onClick = onClick, modifier = Modifier.size(26.dp)) {
             Icon(
@@ -151,6 +156,8 @@ fun IngredientGroupSection(
     val accentColor = groupStyle.accentColor
     val amountTextColor = groupStyle.amountTextColor
     val englishLabel = groupStyle.englishLabel
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
 
     Column(modifier = modifier.fillMaxWidth()) {
         // 组标题行：色条 + 中文名 + 英文小标 + 数量徽章
@@ -164,23 +171,23 @@ fun IngredientGroupSection(
                 modifier = Modifier
                     .width(3.dp)
                     .height(18.dp)
-                    .clip(RoundedCornerShape(1.5.dp))
+                    .clip(RoundedCornerShape(1.5.dp)) // Phase3-Custom: 1.5dp 色条小圆角
                     .background(accentColor)
             )
             Spacer(modifier = Modifier.width(10.dp))
             Text(
                 text = groupName,
                 style = MaterialTheme.typography.labelLarge,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontSize = 14.sp, // Phase3-Custom: 14sp 非标准字号档位
+                fontWeight = FontWeight.ExtraBold, // Phase3-Custom: ExtraBold 字重少数派
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = englishLabel,
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
+                fontWeight = typography.weightBold,
                 color = accentColor.copy(alpha = 0.7f),
                 letterSpacing = 1.5.sp
             )
@@ -188,11 +195,11 @@ fun IngredientGroupSection(
             Text(
                 text = "${ingredients.size} 项",
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+                fontWeight = typography.weightBold,
                 color = accentColor,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(shapes.sm)
                     .background(accentColor.copy(alpha = 0.1f))
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             )
@@ -239,6 +246,7 @@ private fun IngredientDisplayRow(
     val amountText = formatIngredientAmount(ingredient)
     val pillColor = if (scaled) MaterialTheme.colorScheme.primary else accentColor
     val pillTextColor = if (scaled) MaterialTheme.colorScheme.primary else amountTextColor
+    val typography = LocalTypographyToken.current
 
     Row(
         modifier = Modifier
@@ -269,8 +277,8 @@ private fun IngredientDisplayRow(
                 Text(
                     text = ingredient.name,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 14.5.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.5.sp, // Phase3-Custom: 14.5sp 非标准字号档位
+                    fontWeight = typography.weightMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -288,8 +296,8 @@ private fun IngredientDisplayRow(
             Text(
                 text = amountText,
                 style = MaterialTheme.typography.labelMedium,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+                fontWeight = typography.weightBold,
                 color = pillTextColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -315,6 +323,7 @@ fun DetailSectionLabel(
     iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     trailing: @Composable (() -> Unit)? = null
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -343,8 +352,8 @@ fun DetailSectionLabel(
             Text(
                 text = text,
                 style = MaterialTheme.typography.titleSmall,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp, // Phase3-Custom: 15sp 非标准字号档位
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }

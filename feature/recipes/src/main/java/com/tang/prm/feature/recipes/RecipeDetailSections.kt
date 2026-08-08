@@ -75,6 +75,9 @@ import com.tang.prm.ui.theme.SignalElectric
 import com.tang.prm.ui.theme.SignalGold
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun HeroSection(
@@ -84,6 +87,7 @@ internal fun HeroSection(
     onEdit: () -> Unit
 ) {
     val coverPhoto = recipe.photos.firstOrNull()
+    val shapes = LocalShapeToken.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -125,8 +129,8 @@ internal fun HeroSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(210.dp)
-                .shadow(8.dp, RoundedCornerShape(24.dp))
-                .clip(RoundedCornerShape(24.dp))
+                .shadow(8.dp, shapes.xxl) // Phase3-Custom: 8dp Hero 照片大阴影
+                .clip(shapes.xxl)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
             if (coverPhoto != null) {
@@ -151,7 +155,7 @@ internal fun HeroSection(
                 ) {
                     Text(
                         text = foodEmoji(recipe.cuisine),
-                        fontSize = 80.sp,
+                        fontSize = 80.sp, // Phase3-Custom: 80sp Hero 大字号
                         modifier = Modifier.align(Alignment.Center)
                     )
                 }
@@ -209,7 +213,7 @@ private fun GlassIconButton(
         modifier = modifier.size(size.dp),
         shape = CircleShape,
         color = backgroundColor,
-        shadowElevation = 2.dp
+        shadowElevation = 2.dp // Phase3-Custom: 2dp 玻璃按钮阴影
     ) {
         IconButton(onClick = onClick, modifier = Modifier.size(size.dp)) {
             Icon(
@@ -228,10 +232,11 @@ private fun InfoCapsule(
     tint: Color,
     leadingIcon: ImageVector? = null
 ) {
+    val typography = LocalTypographyToken.current
     Surface(
         shape = CircleShape,
         color = Color.White.copy(alpha = 0.92f),
-        shadowElevation = 1.dp
+        shadowElevation = 1.dp // Phase3-Custom: 1dp 胶囊阴影
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -249,8 +254,8 @@ private fun InfoCapsule(
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelMedium,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+                fontWeight = typography.weightSemiBold,
                 color = tint
             )
         }
@@ -259,11 +264,12 @@ private fun InfoCapsule(
 
 @Composable
 internal fun TitleRow(recipe: Recipe) {
+    val typography = LocalTypographyToken.current
     Column {
         Text(
             text = recipe.title,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.ExtraBold,
+            fontSize = 28.sp, // Phase3-Custom: 28sp Hero 标题大字号
+            fontWeight = FontWeight.ExtraBold, // Phase3-Custom: ExtraBold 字重少数派
             color = MaterialTheme.colorScheme.onSurface,
             letterSpacing = (-0.4).sp,
             lineHeight = 36.sp,
@@ -275,7 +281,7 @@ internal fun TitleRow(recipe: Recipe) {
             Text(
                 text = DateUtils.formatYearMonthDayDot(recipe.createdAt),
                 style = MaterialTheme.typography.bodySmall,
-                fontSize = 13.sp,
+                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (recipe.rating > 0) {
@@ -288,6 +294,7 @@ internal fun TitleRow(recipe: Recipe) {
 
 @Composable
 private fun RatingBadge(rating: Int) {
+    val typography = LocalTypographyToken.current
     Surface(
         shape = CircleShape,
         color = SignalGold.copy(alpha = 0.12f)
@@ -306,8 +313,8 @@ private fun RatingBadge(rating: Int) {
             Text(
                 text = "$rating",
                 style = MaterialTheme.typography.labelMedium,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+                fontWeight = typography.weightBold,
                 color = SignalAmber
             )
         }
@@ -324,13 +331,15 @@ internal fun BasicInfoCard(
     currentServings: Int,
     onAdjustServings: (Int) -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     // #13 修复：使用共享 AppCard 组件替代手写 Surface，保留 20dp 圆角与半透明边框的设计意图。
     AppCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(RecipeDimens.cornerCardLg),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
-        shadowElevation = 2.dp
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
+        shadowElevation = 2.dp // Phase3-Custom: 2dp 卡片阴影
     ) {
         Row(
             modifier = Modifier
@@ -365,7 +374,7 @@ internal fun BasicInfoCard(
                 Text(
                     text = "份数",
                     style = MaterialTheme.typography.labelSmall,
-                    fontSize = 11.sp,
+                    fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -386,6 +395,7 @@ private fun InfoStat(
     value: String,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -403,15 +413,15 @@ private fun InfoStat(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            fontSize = 11.sp,
+            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = value,
             style = MaterialTheme.typography.labelLarge,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp, // Phase3-Custom: 14sp 非标准字号档位
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface
         )
     }
@@ -434,6 +444,8 @@ private fun StatDivider() {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TagsSection(tags: List<String>) {
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -442,15 +454,15 @@ internal fun TagsSection(tags: List<String>) {
             Surface(
                 shape = CircleShape,
                 color = SignalPurple.copy(alpha = 0.08f),
-                border = BorderStroke(1.dp, SignalPurple.copy(alpha = 0.22f))
+                border = BorderStroke(borders.thin, SignalPurple.copy(alpha = 0.22f))
             ) {
                 Text(
                     text = tag,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                     style = MaterialTheme.typography.labelMedium,
-                    fontSize = 12.sp,
+                    fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
                     color = SignalPurple,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = typography.weightMedium
                 )
             }
         }
@@ -463,6 +475,8 @@ internal fun TagsSection(tags: List<String>) {
 
 @Composable
 internal fun RelatedPeopleSection(contacts: List<Contact>) {
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     DetailSectionLabel("关联人物", icon = Icons.Default.Group, iconTint = SignalGreen)
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -475,8 +489,8 @@ internal fun RelatedPeopleSection(contacts: List<Contact>) {
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.5.dp, SignalGreen.copy(alpha = 0.3f)),
-                    shadowElevation = 1.dp
+                    border = BorderStroke(borders.medium, SignalGreen.copy(alpha = 0.3f)),
+                    shadowElevation = 1.dp // Phase3-Custom: 1dp 头像阴影
                 ) {
                     ContactAvatar(
                         avatar = contact.avatar,
@@ -489,7 +503,7 @@ internal fun RelatedPeopleSection(contacts: List<Contact>) {
                 Text(
                     text = contact.name,
                     style = MaterialTheme.typography.labelSmall,
-                    fontSize = 12.sp,
+                    fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -510,6 +524,8 @@ internal fun IngredientsSection(
     originalServings: Int
 ) {
     val isScaled = originalServings > 0 && currentServings != originalServings
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     DetailSectionLabel(
         text = "食材清单",
         icon = Icons.Default.BreakfastDining,
@@ -519,15 +535,15 @@ internal fun IngredientsSection(
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
+                border = BorderStroke(borders.thin, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
             ) {
                 Text(
                     text = "已按 $currentServings 人份换算",
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall,
-                    fontSize = 10.sp,
+                    fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = typography.weightSemiBold
                 )
             }
         }
@@ -569,13 +585,15 @@ internal fun StepsSection(steps: List<CookingStep>) {
 @Suppress("FunctionNaming")
 @Composable
 private fun StepCardItem(step: CookingStep) {
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     // #13 修复：使用共享 AppCard 组件替代手写 Surface，保留 14dp 圆角与琥珀色边框。
     AppCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(RecipeDimens.cornerGroup),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, SignalAmber.copy(alpha = 0.14f)),
-        shadowElevation = 1.dp
+        border = BorderStroke(borders.thin, SignalAmber.copy(alpha = 0.14f)),
+        shadowElevation = 1.dp // Phase3-Custom: 1dp 步骤卡阴影
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
             // 左侧编号区
@@ -596,7 +614,7 @@ private fun StepCardItem(step: CookingStep) {
                 Text(
                     text = step.description,
                     style = MaterialTheme.typography.bodyLarge,
-                    fontSize = 14.5.sp,
+                    fontSize = 14.5.sp, // Phase3-Custom: 14.5sp 非标准字号档位
                     color = MaterialTheme.colorScheme.onSurface,
                     lineHeight = 21.sp
                 )
@@ -604,8 +622,8 @@ private fun StepCardItem(step: CookingStep) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(7.dp))
-                            .border(1.dp, SignalAmber.copy(alpha = 0.3f), RoundedCornerShape(7.dp))
+                            .clip(RoundedCornerShape(7.dp)) // Phase3-Custom: 7dp 非标准圆角档位
+                            .border(borders.thin, SignalAmber.copy(alpha = 0.3f), RoundedCornerShape(7.dp)) // Phase3-Custom: 7dp 非标准圆角档位
                             .padding(horizontal = 8.dp, vertical = 3.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -618,9 +636,9 @@ private fun StepCardItem(step: CookingStep) {
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = formatDuration(seconds),
-                            fontSize = 11.sp,
+                            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
                             color = SignalAmber,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = typography.weightBold,
                             letterSpacing = 0.3.sp
                         )
                     }
@@ -633,6 +651,7 @@ private fun StepCardItem(step: CookingStep) {
 @Suppress("FunctionNaming")
 @Composable
 private fun StepNumberBadge(step: CookingStep) {
+    val typography = LocalTypographyToken.current
     Box(
         modifier = Modifier
             .width(56.dp)
@@ -650,15 +669,15 @@ private fun StepNumberBadge(step: CookingStep) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = step.order.toString(),
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Black,
+                fontSize = 26.sp, // Phase3-Custom: 26sp Hero 编号大字号
+                fontWeight = FontWeight.Black, // Phase3-Custom: Black 字重少数派
                 color = SignalAmber
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = "STEP",
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
+                fontWeight = typography.weightBold,
                 color = SignalAmber.copy(alpha = 0.6f),
                 letterSpacing = 1.5.sp
             )
@@ -672,19 +691,20 @@ private fun StepNumberBadge(step: CookingStep) {
 
 @Composable
 internal fun PhotosGallerySection(photos: List<String>) {
+    val shapes = LocalShapeToken.current
     DetailSectionLabel("成品照片", icon = Icons.Default.Image, iconTint = SignalAmber)
     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(photos, key = { it }) { photo ->
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                shadowElevation = 2.dp
+                shape = shapes.lg,
+                shadowElevation = 2.dp // Phase3-Custom: 2dp 照片卡阴影
             ) {
                 AsyncImage(
                     model = photo,
                     contentDescription = "成品照片",
                     modifier = Modifier
                         .size(112.dp)
-                        .clip(RoundedCornerShape(16.dp)),
+                        .clip(shapes.lg),
                     contentScale = ContentScale.Crop
                 )
             }
@@ -698,12 +718,14 @@ internal fun PhotosGallerySection(photos: List<String>) {
 
 @Composable
 internal fun NotesSection(notes: String) {
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     DetailSectionLabel("备忘笔记", icon = Icons.AutoMirrored.Filled.Notes, iconTint = SignalPurple)
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(18.dp), // Phase3-Custom: 18dp 非标准圆角档位
         color = SignalPurple.copy(alpha = 0.05f),
-        border = BorderStroke(1.dp, SignalPurple.copy(alpha = 0.18f))
+        border = BorderStroke(borders.thin, SignalPurple.copy(alpha = 0.18f))
     ) {
         Column {
             Box(
@@ -715,7 +737,7 @@ internal fun NotesSection(notes: String) {
             Text(
                 text = notes,
                 style = MaterialTheme.typography.bodyMedium,
-                fontSize = 14.sp,
+                fontSize = 14.sp, // Phase3-Custom: 14sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurface,
                 lineHeight = 24.sp,
                 modifier = Modifier.padding(16.dp)
@@ -730,18 +752,19 @@ internal fun NotesSection(notes: String) {
 
 @Composable
 internal fun DescriptionSection(description: String) {
+    val borders = LocalBorderToken.current
     DetailSectionLabel("简介", icon = Icons.Default.AutoAwesome, iconTint = SignalElectric)
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(18.dp), // Phase3-Custom: 18dp 非标准圆角档位
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
-        shadowElevation = 1.dp
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
+        shadowElevation = 1.dp // Phase3-Custom: 1dp 简介卡阴影
     ) {
         Text(
             text = description,
             style = MaterialTheme.typography.bodyMedium,
-            fontSize = 14.sp,
+            fontSize = 14.sp, // Phase3-Custom: 14sp 非标准字号档位
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             lineHeight = 24.sp,
             modifier = Modifier.padding(16.dp)
@@ -751,12 +774,14 @@ internal fun DescriptionSection(description: String) {
 
 @Composable
 internal fun DeleteButton(onDelete: () -> Unit) {
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     Spacer(modifier = Modifier.height(28.dp))
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(RecipeDimens.cornerGroup),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f))
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.error.copy(alpha = 0.35f))
     ) {
         TextButton(
             onClick = onDelete,
@@ -772,8 +797,8 @@ internal fun DeleteButton(onDelete: () -> Unit) {
             Text(
                 "删除菜谱",
                 color = MaterialTheme.colorScheme.error,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp
+                fontWeight = typography.weightSemiBold,
+                fontSize = 14.sp // Phase3-Custom: 14sp 非标准字号档位
             )
         }
     }

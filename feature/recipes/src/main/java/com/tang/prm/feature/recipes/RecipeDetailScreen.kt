@@ -29,7 +29,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -40,6 +39,7 @@ import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.Ingredient
 import com.tang.prm.domain.model.Recipe
 import com.tang.prm.ui.navigation.EditRecipeRoute
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun RecipeDetailScreen(
@@ -66,11 +66,12 @@ fun RecipeDetailScreen(
     }
 
     if (uiState.dialog.showDeleteConfirm) {
+        val typography = LocalTypographyToken.current
         AlertDialog(
             onDismissRequest = { viewModel.dismissDeleteConfirm() },
             containerColor = MaterialTheme.colorScheme.surface,
             titleContentColor = MaterialTheme.colorScheme.onSurface,
-            title = { Text("删除这道菜谱？", fontWeight = FontWeight.Bold) },
+            title = { Text("删除这道菜谱？", fontWeight = typography.weightBold) },
             text = {
                 Text(
                     "删除后将无法恢复，关联的人物记录也会解除。",
@@ -79,7 +80,7 @@ fun RecipeDetailScreen(
             },
             confirmButton = {
                 TextButton(onClick = { viewModel.deleteRecipe() }) {
-                    Text("删除", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                    Text("删除", color = MaterialTheme.colorScheme.error, fontWeight = typography.weightBold)
                 }
             },
             dismissButton = {
@@ -130,6 +131,7 @@ private fun ErrorState(
     onRetry: () -> Unit,
     onBack: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -156,7 +158,7 @@ private fun ErrorState(
                 Text("返回")
             }
             TextButton(onClick = onRetry) {
-                Text("重试", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                Text("重试", color = MaterialTheme.colorScheme.primary, fontWeight = typography.weightSemiBold)
             }
         }
     }

@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,6 +43,8 @@ import coil.compose.AsyncImage
 import com.tang.prm.domain.usecase.RecipeListItem
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.theme.SignalGold
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 // ─────────────────────────────────────────────────────────────────
 // 画廊视图（grid）：美食画报风格大卡片，照片占满，底部信息浮层叠加
@@ -79,8 +80,10 @@ private fun RecipeGridCard(
     item: RecipeListItem,
     onClick: () -> Unit
 ) {
-    val cardShape = RoundedCornerShape(16.dp)
+    val cardShape = RoundedCornerShape(16.dp) // Phase3-Custom: 16dp 网格卡圆角（与列表卡统一）
     val firstPhoto = item.photos.firstOrNull()
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
 
     // #13 修复：使用共享 AppCard 组件替代手写 Surface，保留 16dp 圆角与 2dp 阴影。
     // 原版无 border；这里采用 AppCard 默认 1dp outline border 以统一三视图卡片视觉一致性。
@@ -91,7 +94,7 @@ private fun RecipeGridCard(
             .clickable(role = Role.Button, onClick = onClick),
         shape = cardShape,
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp
+        shadowElevation = 2.dp // Phase3-Custom: 2dp 网格卡阴影
     ) {
         Box(
             modifier = Modifier
@@ -122,7 +125,7 @@ private fun RecipeGridCard(
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = foodEmoji(item.cuisine), fontSize = 52.sp)
+                    Text(text = foodEmoji(item.cuisine), fontSize = 52.sp) // Phase3-Custom: 52sp Hero 大字号
                 }
             }
             // 底部渐变遮罩 + 信息浮层
@@ -145,15 +148,15 @@ private fun RecipeGridCard(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(10.dp),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = shapes.sm,
                     color = Color.White.copy(alpha = 0.9f)
                 ) {
                     Text(
                         text = cuisine,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        fontSize = 11.sp,
+                        fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
                         color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = typography.weightSemiBold
                     )
                 }
             }
@@ -178,8 +181,8 @@ private fun RecipeGridCard(
                         )
                         Text(
                             text = item.rating.toString(),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+                            fontWeight = typography.weightBold,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(start = 2.dp)
                         )
@@ -195,8 +198,8 @@ private fun RecipeGridCard(
             ) {
                 Text(
                     text = item.title,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp, // Phase3-Custom: 15sp 非标准字号档位
+                    fontWeight = typography.weightBold,
                     color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -210,7 +213,7 @@ private fun RecipeGridCard(
                     item.cookingTime?.let {
                         Text(
                             text = "${it}分",
-                            fontSize = 11.sp,
+                            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
                             color = Color.White.copy(alpha = 0.85f)
                         )
                     }
@@ -225,7 +228,7 @@ private fun RecipeGridCard(
                     item.servings?.let {
                         Text(
                             text = "${it}人份",
-                            fontSize = 11.sp,
+                            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
                             color = Color.White.copy(alpha = 0.85f)
                         )
                     }
@@ -238,7 +241,7 @@ private fun RecipeGridCard(
                         )
                         Text(
                             text = "${item.contactNames.size}人喜欢",
-                            fontSize = 11.sp,
+                            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
                             color = Color.White.copy(alpha = 0.85f)
                         )
                     }

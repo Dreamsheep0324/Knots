@@ -37,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,6 +44,8 @@ import coil.compose.AsyncImage
 import com.tang.prm.domain.usecase.RecipeListItem
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.theme.SignalGold
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 // ─────────────────────────────────────────────────────────────────
 // 相册视图（gallery）：菜谱卡风格，照片为主，下方信息块
@@ -81,8 +82,10 @@ private fun RecipeGalleryCard(
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val cardShape = RoundedCornerShape(16.dp)
+    val cardShape = RoundedCornerShape(16.dp) // Phase3-Custom: 16dp 相册卡圆角（与列表卡统一）
     val firstPhoto = item.photos.firstOrNull()
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
 
     // #13 修复：使用共享 AppCard 组件替代手写 Surface，保留 16dp 圆角、1dp 阴影与半透明边框。
     AppCard(
@@ -92,8 +95,8 @@ private fun RecipeGalleryCard(
             .clickable(role = Role.Button, onClick = onClick),
         shape = cardShape,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
-        shadowElevation = 1.dp
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+        shadowElevation = 1.dp // Phase3-Custom: 1dp 相册卡阴影
     ) {
         Row(
             modifier = Modifier.height(120.dp),
@@ -114,7 +117,7 @@ private fun RecipeGalleryCard(
                         contentScale = ContentScale.Crop
                     )
                 } else {
-                    Text(text = foodEmoji(item.cuisine), fontSize = 40.sp)
+                    Text(text = foodEmoji(item.cuisine), fontSize = 40.sp) // Phase3-Custom: 40sp 大字号
                 }
             }
             // 右：信息区
@@ -131,15 +134,15 @@ private fun RecipeGalleryCard(
                 ) {
                     item.cuisine?.takeIf { it.isNotEmpty() }?.let {
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(6.dp), // Phase3-Custom: 6dp 菜系徽章小圆角
                             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
                         ) {
                             Text(
                                 text = it,
                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                                fontSize = 10.sp,
+                                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                                 color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = typography.weightSemiBold
                             )
                         }
                     }
@@ -153,8 +156,8 @@ private fun RecipeGalleryCard(
                             )
                             Text(
                                 text = item.rating.toString(),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+                                fontWeight = typography.weightBold,
                                 color = SignalGold,
                                 modifier = Modifier.padding(start = 2.dp)
                             )
@@ -174,8 +177,8 @@ private fun RecipeGalleryCard(
                 // 标题
                 Text(
                     text = item.title,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp, // Phase3-Custom: 15sp 非标准字号档位
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -195,7 +198,7 @@ private fun RecipeGalleryCard(
                             )
                             Text(
                                 text = "${it}分",
-                                fontSize = 11.sp,
+                                fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(start = 3.dp)
                             )
@@ -212,7 +215,7 @@ private fun RecipeGalleryCard(
                     item.servings?.let {
                         Text(
                             text = "${it}人份",
-                            fontSize = 11.sp,
+                            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -229,7 +232,7 @@ private fun RecipeGalleryCard(
                         Text(
                             text = item.contactNames.joinToString("、").takeIf { it.isNotEmpty() }
                                 ?: "${item.contactNames.size}人喜欢",
-                            fontSize = 11.sp,
+                            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
