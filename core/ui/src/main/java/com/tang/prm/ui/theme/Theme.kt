@@ -41,8 +41,8 @@ private fun Context.findActivity(): Activity? = when (this) {
 /**
  * 语义色 CompositionLocal（兼容现有 Color.kt getter）。
  *
- * 阶段 3 完成后，Color.kt 的兼容 getter 全部迁移到 LocalColorToken.current，
- * 此 LocalSemanticColors 可合并到 LocalColorToken。
+ * 由 [TangTheme] 根据 darkTheme 选择注入（ColorToken.semanticsLight / semanticsDark）。
+ * feature 层不直接读此 Local，统一经 Color.kt 的 @Composable getter 使用。
  */
 val LocalSemanticColors = staticCompositionLocalOf<SemanticColors> {
     error("SemanticColors 未提供，请在 TangTheme 内包装")

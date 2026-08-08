@@ -7,13 +7,11 @@ import androidx.compose.ui.graphics.Color
 import com.tang.prm.domain.model.IntimacyTier
 
 // ══════════════════════════════════════════════════════════════════
-// 颜色定义规范（DesignToken 系统上线后）：
+// 颜色定义规范（DesignToken 系统）：
 //
-// 1. 顶层 val — 基础色板，仅用于 skins/ClassicTokens.kt 填充 ColorToken
+// 1. 顶层 val — 基础色板与品牌信号色（明暗通用、跨皮肤一致），SSOT
 // 2. @Composable getter — 兼容层，读 LocalSemanticColors（明暗由皮肤决定）
 // 3. CompositionLocal — Token 注入（LocalColorToken / LocalSemanticColors / LocalIntimacyColors）
-//
-// feature 层迁移完成后（阶段 3），顶层 val 将移到 skins/ 包内私有化。
 // ══════════════════════════════════════════════════════════════════
 
 // ── 基础色板（仅用于 ClassicTokens.kt 填充 ColorToken） ──────────

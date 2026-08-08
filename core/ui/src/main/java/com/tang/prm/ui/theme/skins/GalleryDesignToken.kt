@@ -11,7 +11,8 @@ import com.tang.prm.ui.theme.DesignToken
  * TODO(阶段4): 设计 Gallery 7 维度 Token
  * - 颜色：暖米墨绿
  * - 形状：更小圆角（2-6dp）
- * - 字体：FontFamily.Serif
+ * - 字体：FontFamily.Serif（注意 TypographyToken 当前无 fontFamily 字段，
+ *   若 Gallery 需差异化字族，需先恢复该字段并接入 toMaterialTypography）
  * - 动效：更慢 + Linear 缓动
  * - elevation：更扁平
  * - border：更细

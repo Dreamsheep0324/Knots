@@ -9,7 +9,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 /**
  * 动效令牌（时长 + 缓动 + 弹簧）。
  *
- * 收编原 AnimationTokens 全部档位（已退役）+ 44 处硬编码 tween/spring。
+ * 收编原 AnimationTokens 全部档位（该 object 已退役）与散落的硬编码 tween/spring。
  * 皮肤可差异化动效风格（如 Classic 用 FastOutSlowIn，Gallery 用 Linear）。
  */
 data class MotionToken(

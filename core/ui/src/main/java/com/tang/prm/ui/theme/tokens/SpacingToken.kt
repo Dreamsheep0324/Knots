@@ -2,12 +2,11 @@ package com.tang.prm.ui.theme.tokens
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 
 /**
  * 间距令牌（多档位）。
  *
- * 复用现有 Dimens 的值，重组为语义化档位。
+ * 值复用重构前 Dimens 的对应档位。
  * feature 层迁移时从 Dimens.xxx 改为 LocalSpacingToken.current.xxx。
  */
 data class SpacingToken(

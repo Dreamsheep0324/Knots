@@ -1,14 +1,13 @@
 package com.tang.prm.ui.theme.tokens
 
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Shape
 
 /**
  * 形状令牌（多档位圆角 + 语义化别名）。
  *
- * 收编原散落的 RoundedCornerShape(N.dp)（345 处，阶段 3 迁移）。
- * 皮肤可差异化圆角风格。
+ * 收编原散落的 RoundedCornerShape(N.dp)；无标准档位对应的特殊值
+ * 保留原值并标注 Phase3-Custom。皮肤可差异化圆角风格。
  */
 data class ShapeToken(
     // ── 基础档位 ────────────────────────────────────────

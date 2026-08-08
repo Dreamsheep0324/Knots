@@ -2,13 +2,12 @@ package com.tang.prm.ui.theme.tokens
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 
 /**
  * 边框令牌（多档位）。
  *
  * 收编原散落的 border(N.dp, ...)（176 处，阶段 3 迁移）。
- * 现有 Dimens.hairline 作为 hairline 档位值来源。
+ * 档位值在皮肤实例内联定义（无独立 SSOT）。
  */
 data class BorderToken(
     val hairline: Dp,    // 0.5dp
