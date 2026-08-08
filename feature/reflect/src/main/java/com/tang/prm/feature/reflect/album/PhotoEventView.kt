@@ -179,7 +179,7 @@ private fun EventPhotoCardHeader(
                     text = dateFormat(group.date),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextGray,
-                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                 )
                 group.location?.let {
                     Spacer(modifier = Modifier.width(4.dp))
@@ -193,7 +193,7 @@ private fun EventPhotoCardHeader(
                         text = it,
                         style = MaterialTheme.typography.bodySmall,
                         color = TextGray,
-                        fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                        fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -210,7 +210,7 @@ private fun EventPhotoCardHeader(
                 style = MaterialTheme.typography.labelMedium,
                 color = sourceColor,
                 fontWeight = typography.weightBold,
-                fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
             )
         }
@@ -277,7 +277,7 @@ private fun EventPhotoContactsRow(contacts: List<Pair<String?, String?>>) {
                     text = name,
                     style = MaterialTheme.typography.bodySmall,
                     color = TextGray,
-                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                 )
             }
         }

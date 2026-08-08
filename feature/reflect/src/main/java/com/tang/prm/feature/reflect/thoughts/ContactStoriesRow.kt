@@ -70,7 +70,7 @@ internal fun ContactStoriesRow(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     ct.contact.name,
-                    fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                    fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                     fontWeight = if (isSelected) typography.weightSemiBold else typography.weightRegular,
                     color = if (isSelected) SignalAmber else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

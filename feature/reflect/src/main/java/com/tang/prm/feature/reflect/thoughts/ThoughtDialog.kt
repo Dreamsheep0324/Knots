@@ -206,7 +206,7 @@ private fun ThoughtTypeSelector(selectedType: ThoughtType, onTypeSelect: (Though
             FilterChip(
                 selected = selectedType == type,
                 onClick = { onTypeSelect(type) },
-                label = { Text(typeStyle.label, fontSize = 12.sp) }, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                label = { Text(typeStyle.label, fontSize = 12.sp) }, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                 leadingIcon = {
                     Icon(
                         typeStyle.icon,
@@ -364,7 +364,7 @@ private fun ThoughtTodoDueDateSection(
                     dueDate?.let {
                         "${AppStrings.Reflect.Thoughts.DUE_DATE_PREFIX} ${DateUtils.formatMonthDayChinese(it)}"
                     } ?: AppStrings.Reflect.Thoughts.DUE_DATE_SET,
-                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                     color = if (dueDate != null) SignalGreen else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (dueDate != null) {
@@ -441,7 +441,7 @@ private fun TogglePill(
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 if (selected) selectedLabel else unselectedLabel,
-                fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                 fontWeight = if (selected) typography.weightSemiBold else typography.weightRegular,
                 color = if (selected) selectedColor else MaterialTheme.colorScheme.onSurfaceVariant
             )

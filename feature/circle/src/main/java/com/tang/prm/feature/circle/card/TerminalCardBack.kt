@@ -167,7 +167,7 @@ private fun TerminalCardBackNameRow(
     ) {
         Text(
             contact.name,
-            fontSize = 20.sp, // Phase3-Custom: 硬编码字号（= typography.h3 档位值，语义未收编）
+            fontSize = 20.sp, // Phase3-Custom: 硬编码字号=typography.h3 档位值
             fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface,
             letterSpacing = 2.sp

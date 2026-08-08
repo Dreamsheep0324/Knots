@@ -99,7 +99,7 @@ private fun LogDateHeader(date: String) {
         "── $date ──",
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
         fontFamily = FontFamily.Monospace,
-        fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+        fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
         color = TermComment,
         letterSpacing = 1.sp
     )
@@ -126,7 +126,7 @@ private fun LogEntryMainRow(time: String, fav: Favorite, type: FavoriteType) {
         Text(
             time,
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+            fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
             color = TermComment,
             modifier = Modifier.width(32.dp)
         )
@@ -134,7 +134,7 @@ private fun LogEntryMainRow(time: String, fav: Favorite, type: FavoriteType) {
         Text(
             "ADD",
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+            fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
             fontWeight = typography.weightBold,
             color = SignalGreen
         )
@@ -156,7 +156,7 @@ private fun LogEntryMainRow(time: String, fav: Favorite, type: FavoriteType) {
         Text(
             fav.title,
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+            fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
             color = TermHighlight,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -201,7 +201,7 @@ private fun LogFooter(totalCount: Int, dateCount: Int) {
         "-- 共 $totalCount 条记录 · $dateCount 个日期 --",
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
         fontFamily = FontFamily.Monospace,
-        fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+        fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
         color = TermComment
     )
 }

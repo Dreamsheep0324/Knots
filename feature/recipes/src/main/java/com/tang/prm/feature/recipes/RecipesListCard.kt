@@ -110,7 +110,7 @@ internal fun RecipeCard(
                         ),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = typography.weightBold,
-                        fontSize = 16.sp, // Phase3-Custom: 硬编码字号（= typography.body 档位值，语义未收编）
+                        fontSize = 16.sp, // Phase3-Custom: 硬编码字号=typography.body 档位值
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -126,7 +126,7 @@ internal fun RecipeCard(
                                 Text(
                                     text = "${it}分钟",
                                     style = MaterialTheme.typography.bodySmall,
-                                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -142,7 +142,7 @@ internal fun RecipeCard(
                                 Text(
                                     text = "${it}人份",
                                     style = MaterialTheme.typography.bodySmall,
-                                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -157,7 +157,7 @@ internal fun RecipeCard(
                                 query = searchQuery
                             ),
                             style = MaterialTheme.typography.bodySmall,
-                            fontSize = 14.sp, // Phase3-Custom: 硬编码字号（= typography.bodySmall 档位值，语义未收编）
+                            fontSize = 14.sp, // Phase3-Custom: 硬编码字号=typography.bodySmall 档位值
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,

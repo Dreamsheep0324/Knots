@@ -199,7 +199,7 @@ internal fun MainInfoCard(
                 // 礼物名称
                 Text(
                     text = gift.giftName,
-                    fontSize = 24.sp, // Phase3-Custom: 硬编码字号（= typography.h2 档位值，语义未收编）
+                    fontSize = 24.sp, // Phase3-Custom: 硬编码字号=typography.h2 档位值
                     fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     lineHeight = 32.sp

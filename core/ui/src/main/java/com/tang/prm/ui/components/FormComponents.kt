@@ -154,7 +154,7 @@ fun IconGradientSectionHeader(
                     Text(
                         action,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                        fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                         color = iconColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )

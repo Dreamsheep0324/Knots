@@ -83,7 +83,7 @@ fun LabeledTextFieldSection(
                 value = value,
                 onValueChange = onValueChange,
                 label = { Text(label) },
-                placeholder = { Text(placeholder, fontSize = 12.sp) }, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                placeholder = { Text(placeholder, fontSize = 12.sp) }, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                 leadingIcon = if (leadingIcon != null) {
                     {
                         Icon(

@@ -106,7 +106,7 @@ private fun ContactListTopBar(
                     AppStrings.Circle.Screen.TITLE,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = typography.weightBold,
-                    fontSize = 20.sp, // Phase3-Custom: 硬编码字号（= typography.h3 档位值，语义未收编）
+                    fontSize = 20.sp, // Phase3-Custom: 硬编码字号=typography.h3 档位值
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }

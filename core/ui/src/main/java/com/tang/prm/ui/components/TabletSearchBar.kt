@@ -54,10 +54,10 @@ fun TabletSearchBar(
         focusRequester = null,
         iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
         textStyle = MaterialTheme.typography.bodyMedium.copy(
-            fontSize = 14.sp, // Phase3-Custom: 硬编码字号（= typography.bodySmall 档位值，语义未收编）
+            fontSize = 14.sp, // Phase3-Custom: 硬编码字号=typography.bodySmall 档位值
             color = MaterialTheme.colorScheme.onSurface
         ),
-        placeholderTextStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.sp), // Phase3-Custom: 硬编码字号（= typography.bodySmall 档位值，语义未收编）
+        placeholderTextStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.sp), // Phase3-Custom: 硬编码字号=bodySmall 档位值
         placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
         clearButton = null
     )

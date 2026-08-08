@@ -193,7 +193,7 @@ private fun ContactsTabletTopBar(
         Column {
             Text(
                 text = "人物",
-                fontSize = 28.sp, // Phase3-Custom: 硬编码字号（= typography.h1 档位值，语义未收编）（Hero 大标题）
+                fontSize = 28.sp, // Phase3-Custom: 硬编码字号=typography.h1 档位值（Hero 大标题）
                 fontWeight = FontWeight.Black, // Phase3-Custom: Black 非标准字重档位
                 color = MaterialTheme.colorScheme.onSurface,
                 letterSpacing = (-0.5).sp
@@ -389,7 +389,7 @@ private fun ContactTabletCard(
                     ) {
                         Text(
                             text = contactInitial(contact.name),
-                            fontSize = 24.sp, // Phase3-Custom: 硬编码字号（= typography.h2 档位值，语义未收编）
+                            fontSize = 24.sp, // Phase3-Custom: 硬编码字号=typography.h2 档位值
                             fontWeight = FontWeight.Black, // Phase3-Custom: Black 非标准字重档位
                             color = Color.White.copy(alpha = 0.95f)
                         )

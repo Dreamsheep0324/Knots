@@ -109,7 +109,7 @@ fun CuisineQuickSelector(
             FilterChip(
                 selected = isSelected,
                 onClick = { onSelect(cuisine) },
-                label = { Text(cuisine, fontSize = 12.sp) }, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                label = { Text(cuisine, fontSize = 12.sp) }, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                     selectedLabelColor = MaterialTheme.colorScheme.primary
@@ -303,7 +303,7 @@ private fun SelectedContactChip(
             Text(
                 text = contact.name,
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -348,7 +348,7 @@ private fun AddContactButton(onClick: () -> Unit) {
             Text(
                 text = "添加",
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

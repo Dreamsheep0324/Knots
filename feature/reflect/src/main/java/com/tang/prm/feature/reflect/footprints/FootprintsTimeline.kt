@@ -261,7 +261,7 @@ private fun TimelineCard(
                         Text(
                             text = DateUtils.formatMonthDayChineseFull(footprint.date),
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                            fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                             color = TextGray.copy(alpha = motion.alphaHalf)
                         )
                         Icon(
@@ -272,7 +272,7 @@ private fun TimelineCard(
                         )
                         Text(
                             text = footprint.location,
-                            fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                            fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                             color = SignalSky,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis

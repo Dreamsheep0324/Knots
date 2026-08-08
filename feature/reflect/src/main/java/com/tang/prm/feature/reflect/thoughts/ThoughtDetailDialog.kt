@@ -152,7 +152,7 @@ private fun ThoughtDetailHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 style.label,
-                fontSize = 14.sp, // Phase3-Custom: 硬编码字号（= typography.bodySmall 档位值，语义未收编）
+                fontSize = 14.sp, // Phase3-Custom: 硬编码字号=typography.bodySmall 档位值
                 fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -163,7 +163,7 @@ private fun ThoughtDetailHeader(
                 Text(
                     DateUtils.formatRelativeTime(createdAt),
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                    fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (isPrivate) {
@@ -223,7 +223,7 @@ private fun ThoughtDetailBody(thought: Thought) {
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     if (thought.isDone) "已完成" else "待办中",
-                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                     color = if (thought.isDone) SignalGreen else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 thought.dueDate?.let { dueDate ->
@@ -231,7 +231,7 @@ private fun ThoughtDetailBody(thought: Thought) {
                     Text(
                         "· 截止 ${DateUtils.formatMonthDayChinese(dueDate)}",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                        fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                         color = SignalGreen
                     )
                 }
@@ -261,7 +261,7 @@ private fun ThoughtDetailActions(
         TextButton(onClick = onDelete) {
             Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(14.dp), tint = SignalCoral)
             Spacer(modifier = Modifier.width(3.dp))
-            Text(AppStrings.Reflect.Common.DELETE, color = SignalCoral, fontSize = 12.sp) // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+            Text(AppStrings.Reflect.Common.DELETE, color = SignalCoral, fontSize = 12.sp) // Phase3-Custom: 硬编码字号=typography.caption 档位值
         }
 
         Spacer(modifier = Modifier.width(4.dp))
@@ -269,7 +269,7 @@ private fun ThoughtDetailActions(
         TextButton(onClick = onEdit) {
             Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(14.dp), tint = typeColor)
             Spacer(modifier = Modifier.width(3.dp))
-            Text(AppStrings.Reflect.Common.EDIT, color = typeColor, fontSize = 12.sp) // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+            Text(AppStrings.Reflect.Common.EDIT, color = typeColor, fontSize = 12.sp) // Phase3-Custom: 硬编码字号=typography.caption 档位值
         }
     }
 }

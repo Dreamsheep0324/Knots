@@ -64,7 +64,7 @@ private fun TreeBarChart(typeCounts: Map<FavoriteType, Int>) {
             Text(
                 type.shortCode,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                 color = TermMuted,
                 modifier = Modifier.width(32.dp)
             )
@@ -79,7 +79,7 @@ private fun TreeBarChart(typeCounts: Map<FavoriteType, Int>) {
             Text(
                 "$count",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                 color = TermComment
             )
         }
@@ -124,7 +124,12 @@ private fun TreeStructure(
     typeCounts: Map<FavoriteType, Int>
 ) {
     Column(modifier = Modifier.padding(horizontal = 12.dp)) {
-        Text("favorites/", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermText) // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+        Text(
+            "favorites/",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
+            color = TermText
+        )
 
         val typeEntries = typeCounts.entries.toList()
         typeEntries.forEachIndexed { index, (type, count) ->
@@ -133,9 +138,19 @@ private fun TreeStructure(
             val prefix = if (isLast) "    " else "│   "
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(connector, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermComment) // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                Text(
+                    connector,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
+                    color = TermComment
+                )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("${type.label}/", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermText) // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                Text(
+                    "${type.label}/",
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
+                    color = TermText
+                )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text("($count)", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermComment) // Phase3-Custom: 9sp 非标准字号档位
             }
@@ -149,14 +164,14 @@ private fun TreeStructure(
                     Text(
                         "$prefix$itemConnector",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                        fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                         color = TermComment
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         fav.title,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                        fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                         color = TermHighlight,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -168,7 +183,7 @@ private fun TreeStructure(
                     Text(
                         "${prefix}└──",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                        fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                         color = TermComment
                     )
                     Spacer(modifier = Modifier.width(4.dp))

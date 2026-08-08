@@ -71,7 +71,7 @@ internal fun TermStatusBar(totalItems: Int, isLive: Boolean = false) {
                 Text(
                     "LIVE",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                    fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                     fontWeight = typography.weightBold,
                     color = SignalGreen,
                     letterSpacing = 1.sp
@@ -81,7 +81,7 @@ internal fun TermStatusBar(totalItems: Int, isLive: Boolean = false) {
             Text(
                 "UTF-8 · LF",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                 color = TermMuted
             )
         }
@@ -89,13 +89,13 @@ internal fun TermStatusBar(totalItems: Int, isLive: Boolean = false) {
             Text(
                 "${FavoriteType.entries.size} types",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                 color = TermMuted
             )
             Text(
                 "$totalItems items",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                 color = TermMuted
             )
         }
@@ -117,12 +117,17 @@ internal fun TermPathBar(segments: List<String>) {
     ) {
         segments.forEachIndexed { index, seg ->
             if (index > 0) {
-                Text("/", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = TermDim) // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                Text(
+                    "/",
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
+                    color = TermDim
+                )
             }
             Text(
                 seg,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                 fontWeight = if (index == segments.lastIndex) typography.weightBold else typography.weightRegular,
                 color = if (index == 0) TermMuted else TermText
             )
@@ -202,14 +207,14 @@ internal fun TermPromptLine(cmd: String) {
         Text(
             "$ ",
             fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+            fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
             fontWeight = typography.weightBold,
             color = TermText
         )
         Text(
             cmd,
             fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+            fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
             color = TermText
         )
     }
@@ -330,7 +335,7 @@ internal fun TermTableRow(
             Text(
                 type.label,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                 fontWeight = typography.weightBold,
                 color = Color.White
             )
@@ -340,7 +345,7 @@ internal fun TermTableRow(
             favorite.title,
             modifier = Modifier.weight(1f),
             fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+            fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
             fontWeight = if (isSelected) typography.weightBold else typography.weightMedium,
             color = if (isSelected) TermActiveTab else TermText,
             maxLines = 1,
@@ -350,7 +355,7 @@ internal fun TermTableRow(
             dateFormat(favorite.createdAt),
             modifier = Modifier.width(44.dp),
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+            fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
             color = if (isSelected) TermText else TermMuted
         )
     }
@@ -369,11 +374,11 @@ internal fun TermKvRow(key: String, value: String) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(key, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermComment) // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+        Text(key, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermComment) // Phase3-Custom: 硬编码字号=typography.label 档位值
         Text(
             value,
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+            fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
             color = TermText,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -385,11 +390,11 @@ internal fun TermKvRow(key: String, value: String) {
 internal fun TermStatItem(key: String, value: String) {
     val typography = LocalTypographyToken.current
     Row {
-        Text(key, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermComment) // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+        Text(key, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermComment) // Phase3-Custom: 硬编码字号=typography.label 档位值
         Text(
             value,
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+            fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
             fontWeight = typography.weightSemiBold,
             color = TermHighlight
         )

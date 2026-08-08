@@ -180,7 +180,7 @@ private fun TerminalCardAvatarSection(
             Text(
                 contact.name,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 18.sp, // Phase3-Custom: 硬编码字号（= typography.h4 档位值，语义未收编）
+                fontSize = 18.sp, // Phase3-Custom: 硬编码字号=typography.h4 档位值
                 fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.onSurface
             )
             Row(

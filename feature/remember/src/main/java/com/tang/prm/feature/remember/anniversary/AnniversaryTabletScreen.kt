@@ -868,7 +868,7 @@ private fun TypeCard(
                     fontWeight = FontWeight.Black, // Phase3-Custom: Black 不在字重档位内
                     fontFamily = FontFamily.Serif,
                     color = typeColor,
-                    lineHeight = 24.sp // Phase3-Custom: 硬编码字号（= typography.h2 档位值，语义未收编）（行高）
+                    lineHeight = 24.sp // Phase3-Custom: 硬编码字号=typography.h2 档位值（行高）
                 )
                 Text(
                     text = AppStrings.Remember.Tablet.MONTH_LABEL_TEMPLATE.format(date.monthValue),

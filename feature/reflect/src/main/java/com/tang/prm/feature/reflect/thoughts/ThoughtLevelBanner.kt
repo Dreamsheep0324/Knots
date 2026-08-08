@@ -105,7 +105,7 @@ private fun RowScope.LevelProgressBar(gamification: GamificationState) {
             "EXP ${gamification.currentExp}/${gamification.expForNextLevel}" +
                 " · 距离 Lv.${gamification.nextLevel} 还需 ${gamification.expToNextLevel} EXP",
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+            fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp)
         )

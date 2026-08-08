@@ -420,7 +420,7 @@ private fun InfoStat(
         Text(
             text = value,
             style = MaterialTheme.typography.labelLarge,
-            fontSize = 14.sp, // Phase3-Custom: 硬编码字号（= typography.bodySmall 档位值，语义未收编）
+            fontSize = 14.sp, // Phase3-Custom: 硬编码字号=typography.bodySmall 档位值
             fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -460,7 +460,7 @@ internal fun TagsSection(tags: List<String>) {
                     text = tag,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                     style = MaterialTheme.typography.labelMedium,
-                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                     color = SignalPurple,
                     fontWeight = typography.weightMedium
                 )
@@ -503,7 +503,7 @@ internal fun RelatedPeopleSection(contacts: List<Contact>) {
                 Text(
                     text = contact.name,
                     style = MaterialTheme.typography.labelSmall,
-                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
+                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号=typography.caption 档位值
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -541,7 +541,7 @@ internal fun IngredientsSection(
                     text = "已按 $currentServings 人份换算",
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall,
-                    fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
+                    fontSize = 10.sp, // Phase3-Custom: 硬编码字号=typography.label 档位值
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = typography.weightSemiBold
                 )
@@ -737,7 +737,7 @@ internal fun NotesSection(notes: String) {
             Text(
                 text = notes,
                 style = MaterialTheme.typography.bodyMedium,
-                fontSize = 14.sp, // Phase3-Custom: 硬编码字号（= typography.bodySmall 档位值，语义未收编）
+                fontSize = 14.sp, // Phase3-Custom: 硬编码字号=typography.bodySmall 档位值
                 color = MaterialTheme.colorScheme.onSurface,
                 lineHeight = 24.sp,
                 modifier = Modifier.padding(16.dp)
@@ -764,7 +764,7 @@ internal fun DescriptionSection(description: String) {
         Text(
             text = description,
             style = MaterialTheme.typography.bodyMedium,
-            fontSize = 14.sp, // Phase3-Custom: 硬编码字号（= typography.bodySmall 档位值，语义未收编）
+            fontSize = 14.sp, // Phase3-Custom: 硬编码字号=typography.bodySmall 档位值
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             lineHeight = 24.sp,
             modifier = Modifier.padding(16.dp)
@@ -798,7 +798,7 @@ internal fun DeleteButton(onDelete: () -> Unit) {
                 "删除菜谱",
                 color = MaterialTheme.colorScheme.error,
                 fontWeight = typography.weightSemiBold,
-                fontSize = 14.sp // Phase3-Custom: 硬编码字号（= typography.bodySmall 档位值，语义未收编）
+                fontSize = 14.sp // Phase3-Custom: 硬编码字号=typography.bodySmall 档位值
             )
         }
     }
