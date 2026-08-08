@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.dp
 data class ElevationToken(
     val none: Dp,        // 0dp
     val card: Dp,        // 3dp
-    val raised: Dp,      // 6dp
     val dialog: Dp,      // 12dp
     val nav: Dp,         // 8dp
     val dragged: Dp      // 16dp
@@ -22,6 +21,3 @@ data class ElevationToken(
 val LocalElevationToken = staticCompositionLocalOf<ElevationToken> {
     error("ElevationToken 未提供")
 }
-
-/** 0dp 便捷引用 */
-val TokenElevationNone: Dp = 0.dp

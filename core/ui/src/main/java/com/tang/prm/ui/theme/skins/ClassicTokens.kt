@@ -151,22 +151,18 @@ val ClassicShapeToken = ShapeToken(
     lg = RoundedCornerShape(16.dp),
     xl = RoundedCornerShape(20.dp),
     xxl = RoundedCornerShape(24.dp),
-    xxxl = RoundedCornerShape(28.dp),
     full = CircleShape,
     card = RoundedCornerShape(16.dp),
-    dialog = RoundedCornerShape(24.dp),
     chip = RoundedCornerShape(8.dp),
     button = RoundedCornerShape(12.dp),
     avatar = CircleShape,
     entryBg = RoundedCornerShape(10.dp),
-    iconBg = RoundedCornerShape(4.dp),
     navRail = RoundedCornerShape(28.dp)
 )
 
 /** Classic 字体令牌（值来自重构前 Type.kt） */
 @Suppress("TopLevelPropertyNaming")
 val ClassicTypographyToken = TypographyToken(
-    fontFamily = FontFamily.Default,
     h1 = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Medium, fontSize = 28.sp, lineHeight = 36.sp),
     h2 = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Medium, fontSize = 24.sp, lineHeight = 32.sp),
     h3 = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Medium, fontSize = 20.sp, lineHeight = 28.sp),
@@ -186,7 +182,6 @@ val ClassicTypographyToken = TypographyToken(
 val ClassicMotionToken = MotionToken(
     durationInstant = 150,
     durationFast = 300,
-    durationMedium = 500,
     durationSlow = 800,
     durationXSlow = 1200,
     cycleFast = 600,
@@ -205,10 +200,8 @@ val ClassicMotionToken = MotionToken(
     alphaStrong = 0.8f,
     alphaFull = 1f,
     fast = tokenTween(300, FastOutSlowInEasing),
-    medium = tokenTween(500, FastOutSlowInEasing),
     slow = tokenTween(800, FastOutSlowInEasing),
-    springDefault = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-    springBouncy = spring(dampingRatio = Spring.DampingRatioLowBouncy)
+    springDefault = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
 )
 
 /** Classic 阴影令牌（值来自重构前 Dimens.elevationCard 等） */
@@ -216,7 +209,6 @@ val ClassicMotionToken = MotionToken(
 val ClassicElevationToken = ElevationToken(
     none = 0.dp,
     card = 3.dp,
-    raised = 6.dp,
     dialog = 12.dp,
     nav = 8.dp,
     dragged = 16.dp
@@ -235,12 +227,8 @@ val ClassicBorderToken = BorderToken(
 /** Classic 间距令牌（值来自重构前 Dimens） */
 @Suppress("TopLevelPropertyNaming")
 val ClassicSpacingToken = SpacingToken(
-    none = 0.dp,
     xs = 4.dp,
     sm = 8.dp,
-    md = 12.dp,
     lg = 16.dp,
-    xl = 20.dp,
-    xxl = 24.dp,
     xxxl = 32.dp
 )

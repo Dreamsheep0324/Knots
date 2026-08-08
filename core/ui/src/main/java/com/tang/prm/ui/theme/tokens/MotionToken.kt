@@ -16,7 +16,6 @@ data class MotionToken(
     // ── 时长档位（ms） ──────────────────────────────────
     val durationInstant: Int,      // 150
     val durationFast: Int,         // 300
-    val durationMedium: Int,       // 500
     val durationSlow: Int,         // 800
     val durationXSlow: Int,        // 1200
     // ── 循环周期（ms） ──────────────────────────────────
@@ -39,10 +38,8 @@ data class MotionToken(
     val alphaFull: Float,
     // ── 预组合 AnimationSpec（替代散落的 tween(N)） ────
     val fast: DurationBasedAnimationSpec<Float>,
-    val medium: DurationBasedAnimationSpec<Float>,
     val slow: DurationBasedAnimationSpec<Float>,
-    val springDefault: FiniteAnimationSpec<Float>,
-    val springBouncy: FiniteAnimationSpec<Float>
+    val springDefault: FiniteAnimationSpec<Float>
 )
 
 val LocalMotionToken = staticCompositionLocalOf<MotionToken> {

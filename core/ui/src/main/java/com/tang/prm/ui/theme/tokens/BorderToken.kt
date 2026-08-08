@@ -21,6 +21,3 @@ data class BorderToken(
 val LocalBorderToken = staticCompositionLocalOf<BorderToken> {
     error("BorderToken 未提供")
 }
-
-/** 1dp 便捷引用（Classic thin 档位默认值） */
-val TokenBorderThin: Dp = 1.dp
