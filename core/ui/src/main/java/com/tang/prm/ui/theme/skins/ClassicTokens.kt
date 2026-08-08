@@ -50,7 +50,7 @@ import com.tang.prm.ui.theme.tokens.TypographyToken
 import com.tang.prm.ui.theme.tokens.tokenTween
 
 /**
- * Classic 皮肤：色值完全来自重构前的 Color.kt/Type.kt/Shapes.kt/AnimationTokens/Dimens。
+ * Classic 皮肤：色值完全来自重构前的 Color.kt/Type.kt/Shapes.kt/MotionToken/Dimens。
  *
  * 确保零视觉回归 — 切换到 Classic 皮肤后，所有界面与重构前完全一致。
  * 引用 Color.kt 顶层 val（SSOT），避免色值重复定义。
@@ -181,7 +181,7 @@ val ClassicTypographyToken = TypographyToken(
     weightBold = FontWeight.Bold
 )
 
-/** Classic 动效令牌（值来自重构前 AnimationTokens） */
+/** Classic 动效令牌（值收编自重构前 AnimationTokens，全部档位一一对应） */
 @Suppress("TopLevelPropertyNaming")
 val ClassicMotionToken = MotionToken(
     durationInstant = 150,

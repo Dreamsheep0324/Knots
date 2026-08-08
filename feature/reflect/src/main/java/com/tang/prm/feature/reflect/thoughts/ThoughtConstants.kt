@@ -13,10 +13,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.tang.prm.domain.model.Thought
 import com.tang.prm.domain.model.ThoughtType
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
 
 /**
  * 想法类型对应的颜色。使用 when 表达式获得枚举穷尽性检查。
@@ -34,7 +34,7 @@ internal fun ThoughtType.color(): Color = when (this) {
  */
 @Composable
 @ReadOnlyComposable
-internal fun ThoughtType.bgColor(): Color = color().copy(alpha = AnimationTokens.Alpha.faint) // Phase3-Skip: 非 Composable 扩展无法读 Token
+internal fun ThoughtType.bgColor(): Color = color().copy(alpha = LocalMotionToken.current.alphaFaint)
 
 /**
  * 想法类型对应的图标。

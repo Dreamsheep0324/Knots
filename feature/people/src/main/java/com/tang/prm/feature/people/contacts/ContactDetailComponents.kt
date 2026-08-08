@@ -56,7 +56,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.tang.prm.domain.model.Thought
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.domain.model.ThoughtType
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.DialogDefaults
@@ -97,6 +96,10 @@ enum class ContactDetailTab(
  *
  * 将颜色、背景色、图标、文案四张并行映射表合并为单一数据类，
  * 新增 ThoughtType 只需在此添加一个条目，消除漏改风险。
+ *
+ * [bg] 为背景**基色**（不透明）；淡化 alpha 由 Composable 调用方
+ * 通过 [LocalMotionToken.current.alphaFaint] 应用（顶层 map 非 Composable，
+ * 无法读取 CompositionLocal）。
  */
 internal data class ThoughtTypeStyle(
     val color: Color,
@@ -108,19 +111,19 @@ internal data class ThoughtTypeStyle(
 private val thoughtTypeStyles = mapOf(
     ThoughtType.FRIEND to ThoughtTypeStyle(
         color = SignalAmber,
-        bg = SignalAmber.copy(alpha = AnimationTokens.Alpha.faint), // Phase3-Skip: 非 Composable 上下文（顶层 map）
+        bg = SignalAmber,
         icon = Icons.Default.Group,
         label = "伙伴"
     ),
     ThoughtType.PLAN to ThoughtTypeStyle(
         color = SignalSky,
-        bg = SignalSky.copy(alpha = AnimationTokens.Alpha.faint), // Phase3-Skip: 非 Composable 上下文（顶层 map）
+        bg = SignalSky,
         icon = Icons.Default.TaskAlt,
         label = "计划"
     ),
     ThoughtType.MURMUR to ThoughtTypeStyle(
         color = SignalPurple,
-        bg = SignalPurple.copy(alpha = AnimationTokens.Alpha.faint), // Phase3-Skip: 非 Composable 上下文（顶层 map）
+        bg = SignalPurple,
         icon = Icons.Default.Lightbulb,
         label = "碎碎念"
     )
@@ -130,7 +133,7 @@ private val thoughtTypeStyles = mapOf(
 internal fun thoughtTypeStyleOf(type: ThoughtType): ThoughtTypeStyle =
     thoughtTypeStyles[type] ?: ThoughtTypeStyle(
         color = SignalAmber,
-        bg = SignalAmber.copy(alpha = AnimationTokens.Alpha.faint), // Phase3-Skip: 非 Composable 上下文
+        bg = SignalAmber,
         icon = Icons.Default.Lightbulb,
         label = "想法"
     )
@@ -246,7 +249,7 @@ private fun ThoughtDialogHeader(
     ) {
         Surface(
             shape = CircleShape,
-            color = style.bg,
+            color = style.bg.copy(alpha = motion.alphaFaint),
             modifier = Modifier.size(32.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {

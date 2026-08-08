@@ -10,10 +10,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.TapeGearColor
 import com.tang.prm.ui.theme.TapeGearDarkColor
 import com.tang.prm.ui.theme.TapeWindow
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -36,6 +36,8 @@ fun TapeReel(
     val tapeGearColor = TapeGearColor
     val tapeGearDarkColor = TapeGearDarkColor
     val tapeWindow = TapeWindow
+    // DrawScope 内无法读取 CompositionLocal，这里在 Composable 侧读取后捕获进 lambda
+    val alphaHalf = LocalMotionToken.current.alphaHalf
     Box(
         modifier = modifier
             .size(size)
@@ -64,7 +66,7 @@ fun TapeReel(
                         val ex = cx + cos(angle).toFloat() * outerR
                         val ey = cy + sin(angle).toFloat() * outerR
                         drawLine(
-                            color = color.copy(alpha = AnimationTokens.Alpha.half), // Phase3-Skip: DrawScope 内无法读 CompositionLocal
+                            color = color.copy(alpha = alphaHalf),
                             start = Offset(sx, sy),
                             end = Offset(ex, ey),
                             strokeWidth = 2.5f

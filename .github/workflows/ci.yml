@@ -61,7 +61,7 @@ jobs:
         # 避免与 token/skin/Type 等合法定义处冲突；detekt-baseline 豁免。
         run: |
           set -e
-          PATTERN='RoundedCornerShape\([0-9]|fontSize = [0-9]|fontWeight = FontWeight\.|shadowElevation = [0-9]|elevation = [0-9]|border\([0-9]|BorderStroke\([0-9]|\btween\([0-9]|AnimationTokens\.'
+          PATTERN='RoundedCornerShape\([0-9]|fontSize = [0-9]|fontWeight = FontWeight\.|shadowElevation = [0-9]|elevation = [0-9]|border\([0-9]|BorderStroke\([0-9]|\btween\([0-9]'
           violations=$( { grep -rnE "$PATTERN" app/src feature/*/src/main core/ui/src/main/java/com/tang/prm/ui/components core/ui/src/main/java/com/tang/prm/ui/animation 2>/dev/null || true; } | grep -vE 'Phase3-Custom|Phase3-Skip|Phase3-Rounded' | grep -v detekt-baseline || true )
           if [ -n "$violations" ]; then
             echo "❌ DesignToken 防回滑检查失败：新增了未标注的硬编码视觉值"
