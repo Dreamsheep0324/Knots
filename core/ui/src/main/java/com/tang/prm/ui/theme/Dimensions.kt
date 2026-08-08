@@ -21,21 +21,12 @@ object Dimens {
     // ── 内边距 ──────────────────────────────────────────────
     val paddingPage = 16.dp
     val paddingCard = 16.dp
-    val paddingSmall = 8.dp
-    val paddingXs = 4.dp
-    val paddingLg = 20.dp
-    val paddingXl = 24.dp
     val paddingXxl = 32.dp
     /** 设置列表项垂直内边距（SettingsEntryItem/ThemeEntryItem 等共用） */
     val paddingEntryVertical = 14.dp
 
     // ── 间距 ────────────────────────────────────────────────
-    val spacingXs = 4.dp
-    val spacingSm = 8.dp
-    val spacingItem = 10.dp
-    val spacingMd = 12.dp
     val spacingLg = 16.dp
-    val spacingXl = 20.dp
     val spacingXxl = 24.dp
     /** 设置列表项图标与文字之间的间距 */
     val spacingEntryGap = 14.dp
@@ -45,19 +36,11 @@ object Dimens {
     val cornerSmall = 8.dp
     val cornerMedium = 12.dp
     val cornerLarge = 16.dp
-    val cornerCard = 16.dp
     val cornerXl = 20.dp
     val cornerXxl = 24.dp
-    val cornerNav = 28.dp
-    /** 设置项图标背景圆角（SettingsEntryItem 等共用） */
-    val cornerEntryBg = 10.dp
 
     // ── 图标尺寸 ───────────────────────────────────────────
-    val iconXs = 12.dp
     val iconSmall = 16.dp
-    val iconMedium = 24.dp
-    val iconLarge = 32.dp
-    val iconXl = 36.dp
     val iconXxl = 64.dp
     /** 徽章背景圆形尺寸（FormSectionLabel 等图标圆背景） */
     val iconBadgeBg = 28.dp
@@ -80,14 +63,8 @@ object Dimens {
     /** 标题字号（屏幕/区块标题） */
     val fontSizeTitle = 16.sp
 
-    // ── 分隔线 ──────────────────────────────────────────────
-    /** 发丝级分隔线粗细（TerminalSectionHeader 等渐变线） */
-    val hairline = 0.5.dp
-
     // ── 头像尺寸 ───────────────────────────────────────────
-    val avatarSmall = 32.dp
     val avatarMedium = 48.dp
-    val avatarLarge = 64.dp
 
     // ── 阴影 ───────────────────────────────────────────────
     val elevationCard = 3.dp
@@ -96,7 +73,4 @@ object Dimens {
     val railWidth = 205.dp
     /** 平板模式下反思模块三界面（足迹/想法/收藏）以及相册界面的左右内边距 */
     val tabletContentHorizontalPadding = 48.dp
-
-    const val listPaneWeight = 0.4f
-    const val homeLeftWeight = 0.38f
 }
