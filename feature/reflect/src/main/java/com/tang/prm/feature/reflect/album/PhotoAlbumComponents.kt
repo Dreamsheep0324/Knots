@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -25,11 +24,15 @@ import androidx.compose.ui.window.DialogProperties
 import com.tang.prm.domain.model.AlbumPhoto
 import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.Contact
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.theme.*
 import com.tang.prm.domain.util.DateUtils
-import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 internal fun groupPhotosByDate(photos: List<AlbumPhoto>): List<PhotoGroup> {
     val grouped = photos.groupBy { DateUtils.formatYearMonthDayChineseFull(it.date) }
@@ -82,6 +85,8 @@ internal fun FilterTabsSection(
     viewMode: String,
     onViewModeChange: (String) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val tabs = listOf(
         "daily" to "每日",
         "event" to "事件",
@@ -92,14 +97,14 @@ internal fun FilterTabsSection(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp, 8.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)),
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)), // Phase3-Custom: 14dp 筛选栏圆角
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         tabs.forEach { (key, label) ->
             val selected = viewMode == key
             Surface(
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(10.dp),
+                shape = shapes.entryBg,
                 color = if (selected) SignalPurple else Color.Transparent,
                 onClick = { onViewModeChange(key) }
             ) {
@@ -109,9 +114,9 @@ internal fun FilterTabsSection(
                 ) {
                     Text(
                         text = label,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        fontWeight = if (selected) typography.weightSemiBold else typography.weightMedium,
                         color = if (selected) Color.White else TextGray,
-                        fontSize = 14.sp
+                        fontSize = 14.sp // Phase3-Custom: 14sp 非标准字号档位
                     )
                 }
             }
@@ -126,16 +131,20 @@ internal fun PhotoStatsSection(
     locationCount: Int,
     isTabletLayout: Boolean = false
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val elevations = LocalElevationToken.current
+    val spacing = LocalSpacingToken.current
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp, 16.dp, 16.dp, 8.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = shapes.lg,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, CardBorder),
-        shadowElevation = 3.dp
+        border = BorderStroke(borders.thin, CardBorder),
+        shadowElevation = elevations.card
     ) {
-        Column(modifier = Modifier.padding(Dimens.paddingCard)) {
+        Column(modifier = Modifier.padding(spacing.lg)) {
             PhotoStatsHeader(photoCount = photoCount)
             Spacer(modifier = Modifier.height(14.dp))
             if (isTabletLayout) {
@@ -157,6 +166,7 @@ internal fun PhotoStatsSection(
 
 @Composable
 private fun PhotoStatsHeader(photoCount: Int) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -165,7 +175,7 @@ private fun PhotoStatsHeader(photoCount: Int) {
         Text(
             text = "照片统计",
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
+            fontWeight = typography.weightBold
         )
         Text(
             text = "共 $photoCount 张",
@@ -256,9 +266,12 @@ internal fun PhotoStatCardItem(
     icon: ImageVector,
     color: Color
 ) {
+    val shapes = LocalShapeToken.current
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         color = color.copy(alpha = 0.06f)
     ) {
         Row(
@@ -268,7 +281,7 @@ internal fun PhotoStatCardItem(
             Box(
                 modifier = Modifier
                     .size(34.dp)
-                    .background(color.copy(alpha = AnimationTokens.Alpha.subtle), CircleShape),
+                    .background(color.copy(alpha = motion.alphaSubtle), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(17.dp))
@@ -283,7 +296,7 @@ internal fun PhotoStatCardItem(
                 Text(
                     text = value,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -314,9 +327,9 @@ internal fun PhotoFilterDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxHeight(fraction = 0.75f),
-                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp), // Phase3-Custom: 24dp 底部抽屉顶部圆角
                 color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 8.dp
+                shadowElevation = 8.dp // Phase3-Custom: 8dp 底部抽屉阴影
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
                     FilterDialogHeader(onDismiss = onDismiss)
@@ -346,6 +359,8 @@ private fun FilterDialogScrim(onDismiss: () -> Unit) {
 
 @Composable
 private fun FilterDialogHeader(onDismiss: () -> Unit) {
+    val typography = LocalTypographyToken.current
+    val spacing = LocalSpacingToken.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -356,20 +371,20 @@ private fun FilterDialogHeader(onDismiss: () -> Unit) {
             modifier = Modifier
                 .width(40.dp)
                 .height(4.dp)
-                .background(MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(2.dp))
+                .background(MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 抽屉把手圆角
         )
     }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.paddingPage),
+            .padding(horizontal = spacing.lg),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = "筛选照片",
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
+            fontWeight = typography.weightBold
         )
         TextButton(onClick = onDismiss) {
             Text(AppStrings.Reflect.Common.DONE)
@@ -458,13 +473,14 @@ private fun FilterContactSectionHeader() {
 
 @Composable
 private fun FilterAllContactsItem(selectedContactId: Long?, onContactSelect: (Long?) -> Unit) {
+    val shapes = LocalShapeToken.current
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(shapes.md)
             .clickable { onContactSelect(null) },
         color = if (selectedContactId == null) SignalPurple.copy(alpha = 0.1f) else Color.Transparent,
-        shape = RoundedCornerShape(12.dp)
+        shape = shapes.md
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -491,14 +507,15 @@ private fun FilterContactItem(
     onContactSelect: (Long?) -> Unit
 ) {
     val isSelected = selectedContactId == contact.id
+    val shapes = LocalShapeToken.current
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(shapes.md)
             .clickable { onContactSelect(contact.id) },
         color = if (isSelected) SignalPurple.copy(alpha = 0.1f) else MaterialTheme.colorScheme.surfaceVariant,
-        shape = RoundedCornerShape(12.dp)
+        shape = shapes.md
     ) {
         Row(
             modifier = Modifier.padding(12.dp),

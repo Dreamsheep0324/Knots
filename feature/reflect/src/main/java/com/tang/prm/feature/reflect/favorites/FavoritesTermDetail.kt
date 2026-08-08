@@ -2,7 +2,6 @@ package com.tang.prm.feature.reflect.favorites
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,12 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Favorite
 import com.tang.prm.domain.util.DateUtils
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun TermDetailPanel(
@@ -52,9 +53,11 @@ internal fun TermDetailPanel(
 
     val panelInteractionSource = remember { MutableInteractionSource() }
     val panelPressed by panelInteractionSource.collectIsPressedAsState()
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
     val panelScale by animateFloatAsState(
         targetValue = if (panelPressed) 0.98f else 1f,
-        animationSpec = tween(100),
+        animationSpec = tween(100), // Phase3-Custom: 100ms 无对应档位，保留
         label = "panelScale"
     )
 
@@ -63,8 +66,8 @@ internal fun TermDetailPanel(
             .fillMaxWidth()
             .scale(panelScale)
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
-            .border(BorderStroke(1.dp, TermDetailBorder), RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface, shapes.md)
+            .border(borders.thin, TermDetailBorder, shapes.md)
             .clickable(
                 interactionSource = panelInteractionSource,
                 indication = null,
@@ -110,14 +113,14 @@ private fun TermDetailEmptyState(modifier: Modifier) {
             Text(
                 "▸",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 20.sp,
+                fontSize = 20.sp, // Phase3-Custom: 20sp 终端空态大字号
                 color = TermComment.copy(alpha = 0.4f)
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 "选择一项收藏查看详情",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
+                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                 color = TermComment
             )
         }
@@ -127,6 +130,7 @@ private fun TermDetailEmptyState(modifier: Modifier) {
 // 顶部类型标题与源 ID
 @Composable
 private fun TermDetailHeader(favorite: Favorite) {
+    val typography = LocalTypographyToken.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
@@ -134,15 +138,15 @@ private fun TermDetailHeader(favorite: Favorite) {
         Text(
             "▸ ",
             fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+            fontWeight = typography.weightBold,
             color = TermText
         )
         Text(
             favorite.title,
             fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+            fontWeight = typography.weightBold,
             color = TermText,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -152,7 +156,7 @@ private fun TermDetailHeader(favorite: Favorite) {
         Text(
             "#${favorite.sourceId}",
             fontFamily = FontFamily.Monospace,
-            fontSize = 8.sp,
+            fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
             color = TermDim
         )
     }
@@ -165,6 +169,7 @@ private fun TermDetailMeta(
     relativeTime: String,
     fullDate: String
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
@@ -172,20 +177,20 @@ private fun TermDetailMeta(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(
                 modifier = Modifier
-                    .background(TermTagBg, RoundedCornerShape(2.dp))
+                    .background(TermTagBg, RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 终端徽章小圆角
                     .padding(horizontal = 5.dp, vertical = 1.dp)
             ) {
                 Text(
                     type.label,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 8.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
+                    fontWeight = typography.weightBold,
                     color = Color.White
                 )
             }
-            Text(type.source, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
+            Text(type.source, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted) // Phase3-Custom: 9sp 非标准字号档位
         }
-        Text(relativeTime, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
+        Text(relativeTime, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted) // Phase3-Custom: 9sp 非标准字号档位
     }
 
     Spacer(modifier = Modifier.height(4.dp))
@@ -194,8 +199,8 @@ private fun TermDetailMeta(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text("date:", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermComment)
-        Text(fullDate, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermText)
+        Text("date:", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermComment) // Phase3-Custom: 9sp 非标准字号档位
+        Text(fullDate, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermText) // Phase3-Custom: 9sp 非标准字号档位
     }
 }
 
@@ -210,11 +215,11 @@ private fun TermDetailDescription(description: String) {
     )
     Spacer(modifier = Modifier.height(3.dp))
     Row(modifier = Modifier.fillMaxWidth()) {
-        Text("↳ ", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermComment)
+        Text("↳ ", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermComment) // Phase3-Custom: 9sp 非标准字号档位
         Text(
             description,
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
             color = TermHighlight,
             lineHeight = 13.sp,
             maxLines = 2,
@@ -235,13 +240,13 @@ private fun TermDetailFooter(type: FavoriteType) {
         Text(
             "→ 查看原始${type.label}",
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
             color = TermMuted
         )
         Text(
             type.code,
             fontFamily = FontFamily.Monospace,
-            fontSize = 8.sp,
+            fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
             color = TermComment
         )
     }

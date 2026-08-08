@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
@@ -48,14 +47,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.Thought
 import com.tang.prm.domain.model.ThoughtType
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.components.AppDatePicker
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.components.ContactPickerConfig
@@ -148,6 +149,7 @@ internal fun ThoughtDialog(
 
 @Composable
 private fun ThoughtDialogTitle(thought: Thought?, selectedType: ThoughtType) {
+    val typography = LocalTypographyToken.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         val selectedStyle = selectedType.style()
         Surface(
@@ -167,13 +169,14 @@ private fun ThoughtDialogTitle(thought: Thought?, selectedType: ThoughtType) {
         Spacer(modifier = Modifier.width(10.dp))
         Text(
             if (thought == null) AppStrings.Reflect.Thoughts.ADD_TITLE else AppStrings.Reflect.Thoughts.EDIT_TITLE,
-            fontWeight = FontWeight.Bold
+            fontWeight = typography.weightBold
         )
     }
 }
 
 @Composable
 private fun ThoughtDialogContentField(content: String, onContentChange: (String) -> Unit) {
+    val shapes = LocalShapeToken.current
     OutlinedTextField(
         value = content,
         onValueChange = onContentChange,
@@ -181,12 +184,13 @@ private fun ThoughtDialogContentField(content: String, onContentChange: (String)
         modifier = Modifier.fillMaxWidth(),
         minLines = 3,
         maxLines = 6,
-        shape = RoundedCornerShape(12.dp)
+        shape = shapes.md
     )
 }
 
 @Composable
 private fun ThoughtTypeSelector(selectedType: ThoughtType, onTypeSelect: (ThoughtType) -> Unit) {
+    val motion = LocalMotionToken.current
     val typeSectionStyle = selectedType.style()
     FormSectionLabel(
         icon = typeSectionStyle.icon,
@@ -202,7 +206,7 @@ private fun ThoughtTypeSelector(selectedType: ThoughtType, onTypeSelect: (Though
             FilterChip(
                 selected = selectedType == type,
                 onClick = { onTypeSelect(type) },
-                label = { Text(typeStyle.label, fontSize = 12.sp) },
+                label = { Text(typeStyle.label, fontSize = 12.sp) }, // Phase3-Custom: 12sp 非标准字号档位
                 leadingIcon = {
                     Icon(
                         typeStyle.icon,
@@ -211,7 +215,7 @@ private fun ThoughtTypeSelector(selectedType: ThoughtType, onTypeSelect: (Though
                     )
                 },
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = typeStyle.color.copy(alpha = AnimationTokens.Alpha.subtle),
+                    selectedContainerColor = typeStyle.color.copy(alpha = motion.alphaSubtle),
                     selectedLabelColor = typeStyle.color,
                     selectedLeadingIconColor = typeStyle.color
                 )
@@ -226,6 +230,10 @@ private fun ThoughtContactSelector(
     onPickContact: () -> Unit,
     onClearContact: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     FormSectionLabel(
         icon = Icons.Default.Person,
         label = AppStrings.Reflect.Thoughts.CONTACT_LABEL,
@@ -234,11 +242,11 @@ private fun ThoughtContactSelector(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(shapes.md)
             .clickable { onPickContact() },
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf))
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -256,7 +264,7 @@ private fun ThoughtContactSelector(
                     Text(
                         selectedContact.name,
                         style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = typography.weightSemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -272,7 +280,7 @@ private fun ThoughtContactSelector(
                 Box(
                     modifier = Modifier
                         .size(36.dp)
-                        .background(SignalAmber.copy(alpha = AnimationTokens.Alpha.faint), CircleShape),
+                        .background(SignalAmber.copy(alpha = motion.alphaFaint), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Default.Person, contentDescription = null, tint = SignalAmber, modifier = Modifier.size(18.dp))
@@ -282,7 +290,7 @@ private fun ThoughtContactSelector(
                     AppStrings.Reflect.Thoughts.CONTACT_PICK,
                     style = MaterialTheme.typography.bodyMedium,
                     color = SignalAmber,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = typography.weightMedium
                 )
             }
         }
@@ -328,15 +336,18 @@ private fun ThoughtTodoDueDateSection(
     onPickDate: () -> Unit,
     onClearDate: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
     AnimatedVisibility(visible = isTodo) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(shapes.md)
                 .clickable { onPickDate() },
-            shape = RoundedCornerShape(12.dp),
+            shape = shapes.md,
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+            border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf))
         ) {
             Row(
                 modifier = Modifier.padding(12.dp),
@@ -353,7 +364,7 @@ private fun ThoughtTodoDueDateSection(
                     dueDate?.let {
                         "${AppStrings.Reflect.Thoughts.DUE_DATE_PREFIX} ${DateUtils.formatMonthDayChinese(it)}"
                     } ?: AppStrings.Reflect.Thoughts.DUE_DATE_SET,
-                    fontSize = 12.sp,
+                    fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
                     color = if (dueDate != null) SignalGreen else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (dueDate != null) {
@@ -393,22 +404,26 @@ private fun TogglePill(
     selectedColor: Color,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(shapes.md)
             .clickable { onToggle() },
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         color = if (selected) {
-            selectedColor.copy(alpha = AnimationTokens.Alpha.faint)
+            selectedColor.copy(alpha = motion.alphaFaint)
         } else {
             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
         },
         border = BorderStroke(
-            1.dp,
+            borders.thin,
             if (selected) {
-                selectedColor.copy(alpha = AnimationTokens.Alpha.subtle)
+                selectedColor.copy(alpha = motion.alphaSubtle)
             } else {
-                MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half)
+                MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf)
             }
         )
     ) {
@@ -426,8 +441,8 @@ private fun TogglePill(
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 if (selected) selectedLabel else unselectedLabel,
-                fontSize = 12.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+                fontWeight = if (selected) typography.weightSemiBold else typography.weightRegular,
                 color = if (selected) selectedColor else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

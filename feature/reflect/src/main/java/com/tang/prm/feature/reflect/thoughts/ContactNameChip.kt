@@ -15,7 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
 import com.tang.prm.ui.components.ContactAvatar
 
 /**
@@ -36,10 +37,12 @@ internal fun ContactNameChip(
     avatarSize: Int,
     modifier: Modifier = Modifier
 ) {
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
     Surface(
-        shape = RoundedCornerShape(100.dp),
+        shape = RoundedCornerShape(100.dp), // Phase3-Custom: 100dp 联系人胶囊
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half)),
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf)),
         modifier = modifier
     ) {
         Row(
@@ -50,7 +53,7 @@ internal fun ContactNameChip(
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 name,
-                fontSize = 12.sp,
+                fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

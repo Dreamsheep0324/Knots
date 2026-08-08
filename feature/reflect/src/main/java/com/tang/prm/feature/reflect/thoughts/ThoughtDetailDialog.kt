@@ -39,14 +39,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.Thought
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.theme.DialogDefaults
 import com.tang.prm.ui.theme.SignalCoral
 import com.tang.prm.ui.theme.SignalGreen
@@ -72,7 +72,7 @@ internal fun ThoughtDetailDialog(
         properties = DialogProperties(dismissOnClickOutside = false)
     ) {
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(20.dp), // Phase3-Custom: 20dp 详情对话框圆角
             color = DialogDefaults.containerColor,
             tonalElevation = 0.dp
         ) {
@@ -124,6 +124,8 @@ private fun ThoughtDetailHeader(
     isPrivate: Boolean,
     onDismiss: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -150,8 +152,8 @@ private fun ThoughtDetailHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 style.label,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 14.sp, // Phase3-Custom: 14sp 非标准字号档位
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Row(
@@ -161,7 +163,7 @@ private fun ThoughtDetailHeader(
                 Text(
                     DateUtils.formatRelativeTime(createdAt),
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
+                    fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (isPrivate) {
@@ -170,7 +172,7 @@ private fun ThoughtDetailHeader(
                         Icons.Default.Lock,
                         contentDescription = "私密",
                         modifier = Modifier.size(10.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
                     )
                 }
             }
@@ -190,6 +192,7 @@ private fun ThoughtDetailHeader(
 // 正文内容（可滚动）与待办状态
 @Composable
 private fun ThoughtDetailBody(thought: Thought) {
+    val motion = LocalMotionToken.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -201,7 +204,7 @@ private fun ThoughtDetailBody(thought: Thought) {
             thought.content,
             style = MaterialTheme.typography.bodyMedium,
             color = if (thought.isTodo && thought.isDone) {
-                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)
+                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
@@ -220,7 +223,7 @@ private fun ThoughtDetailBody(thought: Thought) {
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     if (thought.isDone) "已完成" else "待办中",
-                    fontSize = 12.sp,
+                    fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
                     color = if (thought.isDone) SignalGreen else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 thought.dueDate?.let { dueDate ->
@@ -228,7 +231,7 @@ private fun ThoughtDetailBody(thought: Thought) {
                     Text(
                         "· 截止 ${DateUtils.formatMonthDayChinese(dueDate)}",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
+                        fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                         color = SignalGreen
                     )
                 }
@@ -258,7 +261,7 @@ private fun ThoughtDetailActions(
         TextButton(onClick = onDelete) {
             Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(14.dp), tint = SignalCoral)
             Spacer(modifier = Modifier.width(3.dp))
-            Text(AppStrings.Reflect.Common.DELETE, color = SignalCoral, fontSize = 12.sp)
+            Text(AppStrings.Reflect.Common.DELETE, color = SignalCoral, fontSize = 12.sp) // Phase3-Custom: 12sp 非标准字号档位
         }
 
         Spacer(modifier = Modifier.width(4.dp))
@@ -266,7 +269,7 @@ private fun ThoughtDetailActions(
         TextButton(onClick = onEdit) {
             Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(14.dp), tint = typeColor)
             Spacer(modifier = Modifier.width(3.dp))
-            Text(AppStrings.Reflect.Common.EDIT, color = typeColor, fontSize = 12.sp)
+            Text(AppStrings.Reflect.Common.EDIT, color = typeColor, fontSize = 12.sp) // Phase3-Custom: 12sp 非标准字号档位
         }
     }
 }

@@ -21,12 +21,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.AlbumPhoto
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.TextGray
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun DailyPhotoView(
@@ -65,6 +65,7 @@ private fun DailyPhotoCard(
     isLast: Boolean = false,
     isTabletLayout: Boolean = false
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -102,31 +103,31 @@ private fun DailyPhotoCard(
                     Text(
                         text = group.groupTitle,
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = typography.weightBold,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 15.sp
+                        fontSize = 15.sp, // Phase3-Custom: 15sp 非标准字号档位
                     )
                     if (group.contacts.isNotEmpty()) {
                         Text(
                             text = group.contacts.mapNotNull { it.second }.joinToString("、"),
                             style = MaterialTheme.typography.bodySmall,
                             color = TextGray,
-                            fontSize = 12.sp,
+                            fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位,
                             modifier = Modifier.padding(top = 2.dp)
                         )
                     }
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(20.dp), // Phase3-Custom: 20dp 照片数徽章胶囊
                     color = SignalPurple.copy(alpha = 0.1f)
                 ) {
                     Text(
                         text = "${photos.size}",
                         style = MaterialTheme.typography.labelMedium,
                         color = SignalPurple,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
+                        fontWeight = typography.weightBold,
+                        fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                     )
                 }

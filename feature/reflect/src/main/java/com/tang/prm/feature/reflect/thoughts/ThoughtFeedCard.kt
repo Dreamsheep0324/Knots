@@ -37,12 +37,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Thought
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalCoral
@@ -110,6 +110,8 @@ private fun ThoughtCardHeader(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -132,8 +134,8 @@ private fun ThoughtCardHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 style.label,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             ThoughtCardMeta(createdAt, isPrivate, isTodo, dueDate)
@@ -143,7 +145,7 @@ private fun ThoughtCardHeader(
                 Icons.Default.Edit,
                 contentDescription = "编辑",
                 modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
             )
         }
         IconButton(onClick = onDelete, modifier = Modifier.size(28.dp)) {
@@ -151,7 +153,7 @@ private fun ThoughtCardHeader(
                 Icons.Default.Delete,
                 contentDescription = "删除",
                 modifier = Modifier.size(16.dp),
-                tint = SignalCoral.copy(alpha = AnimationTokens.Alpha.half)
+                tint = SignalCoral.copy(alpha = motion.alphaHalf)
             )
         }
     }
@@ -164,6 +166,7 @@ private fun ThoughtCardMeta(
     isTodo: Boolean,
     dueDate: Long?
 ) {
+    val motion = LocalMotionToken.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(top = 1.dp)
@@ -171,7 +174,7 @@ private fun ThoughtCardMeta(
         Text(
             DateUtils.formatRelativeTime(createdAt),
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp,
+            fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (isPrivate) {
@@ -187,7 +190,7 @@ private fun ThoughtCardMeta(
                 Icons.Default.Lock,
                 contentDescription = "私密",
                 modifier = Modifier.size(10.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
             )
         }
         if (isTodo) {
@@ -203,7 +206,7 @@ private fun ThoughtCardMeta(
                 Text(
                     "截止 ${DateUtils.formatMonthDayChinese(d)}",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
+                    fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                     color = SignalGreen
                 )
             }
@@ -217,13 +220,15 @@ private fun ThoughtCardContent(
     isTodo: Boolean,
     isDone: Boolean
 ) {
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     // 用 TextLayoutResult 检测实际截断，替代基于字符数的误判
     var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
         content,
         style = MaterialTheme.typography.bodyMedium,
         color = if (isTodo && isDone) {
-            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)
+            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
         } else {
             MaterialTheme.colorScheme.onSurface
         },
@@ -235,10 +240,10 @@ private fun ThoughtCardContent(
     if (layoutResult?.hasVisualOverflow == true) {
         Text(
             "查看详情",
-            fontSize = 11.sp,
+            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
             fontFamily = FontFamily.Monospace,
             color = SignalAmber,
-            fontWeight = FontWeight.Medium,
+            fontWeight = typography.weightMedium,
             modifier = Modifier.padding(top = 4.dp)
         )
     }
@@ -255,6 +260,8 @@ private fun ThoughtCardActions(
     onToggleFavorite: () -> Unit,
     onToggleTodo: () -> Unit
 ) {
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -290,14 +297,14 @@ private fun ThoughtCardActions(
         }
         Spacer(modifier = Modifier.weight(1f))
         Surface(
-            shape = RoundedCornerShape(6.dp),
-            color = SignalAmber.copy(alpha = AnimationTokens.Alpha.faint)
+            shape = RoundedCornerShape(6.dp), // Phase3-Custom: 6dp EXP 徽章小圆角
+            color = SignalAmber.copy(alpha = motion.alphaFaint)
         ) {
             Text(
                 "+$exp EXP",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
+                fontWeight = typography.weightSemiBold,
                 color = SignalAmber,
                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
             )

@@ -32,15 +32,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.EventType
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.CardBorder
-import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
@@ -50,6 +47,12 @@ import com.tang.prm.ui.theme.getGenericIcon
 import com.tang.prm.ui.theme.toComposeColor
 import com.tang.prm.domain.model.FootprintItem
 import com.tang.prm.domain.util.DateUtils
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun ListCard(
@@ -59,18 +62,22 @@ internal fun ListCard(
     onClick: () -> Unit = {}
 ) {
     val style = resolveEventTypeStyle(footprint.eventType, eventTypes)
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val elevations = LocalElevationToken.current
+    val spacing = LocalSpacingToken.current
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = shapes.lg,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, CardBorder),
-        shadowElevation = 3.dp,
+        border = BorderStroke(borders.thin, CardBorder),
+        shadowElevation = elevations.card,
         onClick = onClick
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(Dimens.paddingCard)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(spacing.lg)) {
             ListCardHeader(
                 footprint = footprint,
                 dayFormat = dayFormat,
@@ -96,7 +103,7 @@ private fun ListCardHeader(
         Box(
             modifier = Modifier
                 .size(50.dp)
-                .background(style.lightColor, RoundedCornerShape(14.dp)),
+                .background(style.lightColor, RoundedCornerShape(14.dp)), // Phase3-Custom: 14dp 事件图标圆角
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -116,26 +123,28 @@ private fun ListCardHeader(
 
 @Composable
 private fun ListCardTitleRow(footprint: FootprintItem, style: EventTypeStyle) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = footprint.eventTitle,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp, // Phase3-Custom: 16sp 非标准字号档位
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(20.dp), // Phase3-Custom: 20dp 类型徽章胶囊圆角
             color = style.lightColor
         ) {
             Text(
                 text = style.displayName,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+                fontWeight = typography.weightSemiBold,
                 color = style.accentColor
             )
         }
@@ -147,6 +156,7 @@ private fun ListCardTimeLocationRow(
     footprint: FootprintItem,
     dayFormat: (Long) -> String
 ) {
+    val motion = LocalMotionToken.current
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(
             Icons.Default.Schedule,
@@ -157,8 +167,8 @@ private fun ListCardTimeLocationRow(
         Text(
             text = dayFormat(footprint.date),
             fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp,
-            color = TextGray.copy(alpha = AnimationTokens.Alpha.visible)
+            fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+            color = TextGray.copy(alpha = motion.alphaVisible)
         )
 
         Icon(
@@ -169,7 +179,7 @@ private fun ListCardTimeLocationRow(
         )
         Text(
             text = footprint.location,
-            fontSize = 12.sp,
+            fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
             color = SignalSky,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -180,6 +190,7 @@ private fun ListCardTimeLocationRow(
 
 @Composable
 private fun ListCardMetaRow(footprint: FootprintItem) {
+    val motion = LocalMotionToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -191,7 +202,7 @@ private fun ListCardMetaRow(footprint: FootprintItem) {
                 FootprintMetaTag(
                     icon = weatherIconForFootprint(weather),
                     text = weather,
-                    bgColor = weatherColor.copy(alpha = AnimationTokens.Alpha.faint),
+                    bgColor = weatherColor.copy(alpha = motion.alphaFaint),
                     textColor = weatherColor
                 )
             }
@@ -201,7 +212,7 @@ private fun ListCardMetaRow(footprint: FootprintItem) {
                 FootprintMetaTag(
                     icon = eIcon,
                     text = emotion,
-                    bgColor = eColor.copy(alpha = AnimationTokens.Alpha.faint),
+                    bgColor = eColor.copy(alpha = motion.alphaFaint),
                     textColor = eColor
                 )
             }
@@ -232,16 +243,18 @@ internal fun FootprintMetaTag(
     bgColor: Color,
     textColor: Color
 ) {
-    Surface(shape = RoundedCornerShape(8.dp), color = bgColor) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
+    Surface(shape = shapes.sm, color = bgColor) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)) {
             Icon(icon, contentDescription = null, tint = textColor, modifier = Modifier.size(11.dp))
             Spacer(modifier = Modifier.width(3.dp))
             Text(
                 text = text,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                 color = textColor,
-                fontWeight = FontWeight.Medium,
+                fontWeight = typography.weightMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -259,6 +272,7 @@ internal data class EventTypeStyle(
 
 @Composable
 internal fun resolveEventTypeStyle(eventType: String, eventTypes: List<CustomType>): EventTypeStyle {
+    val motion = LocalMotionToken.current
     val customType = if (eventType.isNotBlank()) {
         eventTypes.find { it.key == eventType } ?: eventTypes.find { it.name == eventType }
     } else {
@@ -268,7 +282,7 @@ internal fun resolveEventTypeStyle(eventType: String, eventTypes: List<CustomTyp
         val baseColor = customType.color?.let { it.toComposeColor(SignalPurple) } ?: SignalPurple
         EventTypeStyle(
             accentColor = baseColor,
-            lightColor = baseColor.copy(alpha = AnimationTokens.Alpha.subtle),
+            lightColor = baseColor.copy(alpha = motion.alphaSubtle),
             icon = customType.icon?.let { getGenericIcon(it) } ?: Icons.Default.Event,
             displayName = customType.name
         )

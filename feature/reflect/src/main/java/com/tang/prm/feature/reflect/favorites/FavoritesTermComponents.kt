@@ -33,7 +33,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,15 +40,21 @@ import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.Favorite
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.animation.primitives.rememberBreathingPulse
-import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun TermStatusBar(totalItems: Int, isLive: Boolean = false) {
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
+    val spacing = LocalSpacingToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .border(BorderStroke(1.dp, TermBorder))
+            .border(borders.thin, TermBorder)
             .navigationBarsPadding()
             .padding(horizontal = 10.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
@@ -66,8 +71,8 @@ internal fun TermStatusBar(totalItems: Int, isLive: Boolean = false) {
                 Text(
                     "LIVE",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
+                    fontWeight = typography.weightBold,
                     color = SignalGreen,
                     letterSpacing = 1.sp
                 )
@@ -76,7 +81,7 @@ internal fun TermStatusBar(totalItems: Int, isLive: Boolean = false) {
             Text(
                 "UTF-8 · LF",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
+                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                 color = TermMuted
             )
         }
@@ -84,13 +89,13 @@ internal fun TermStatusBar(totalItems: Int, isLive: Boolean = false) {
             Text(
                 "${FavoriteType.entries.size} types",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
+                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                 color = TermMuted
             )
             Text(
                 "$totalItems items",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
+                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                 color = TermMuted
             )
         }
@@ -99,24 +104,26 @@ internal fun TermStatusBar(totalItems: Int, isLive: Boolean = false) {
 
 @Composable
 internal fun TermPathBar(segments: List<String>) {
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .border(BorderStroke(0.5.dp, TermBorder))
+            .border(borders.hairline, TermBorder)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         segments.forEachIndexed { index, seg ->
             if (index > 0) {
-                Text("/", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = TermDim)
+                Text("/", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = TermDim) // Phase3-Custom: 12sp 非标准字号档位
             }
             Text(
                 seg,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp,
-                fontWeight = if (index == segments.lastIndex) FontWeight.Bold else FontWeight.Normal,
+                fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+                fontWeight = if (index == segments.lastIndex) typography.weightBold else typography.weightRegular,
                 color = if (index == 0) TermMuted else TermText
             )
         }
@@ -129,6 +136,9 @@ internal fun TermFilterRow(
     selectedIndex: Int,
     onFilterClick: (Int) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
@@ -141,7 +151,7 @@ internal fun TermFilterRow(
             val filterPressed by filterInteractionSource.collectIsPressedAsState()
             val filterScale by animateFloatAsState(
                 targetValue = if (filterPressed) 0.95f else 1f,
-                animationSpec = tween(100),
+                animationSpec = tween(100), // Phase3-Custom: 100ms 无对应档位，保留
                 label = "filterScale"
             )
             Box(
@@ -149,11 +159,11 @@ internal fun TermFilterRow(
                     .scale(filterScale)
                     .background(
                         if (isSelected) TermTagBg else MaterialTheme.colorScheme.surface,
-                        RoundedCornerShape(8.dp)
+                        shapes.sm
                     )
                     .border(
-                        BorderStroke(0.5.dp, if (isSelected) TermTagBg else TermBorder),
-                        RoundedCornerShape(8.dp)
+                        BorderStroke(borders.hairline, if (isSelected) TermTagBg else TermBorder),
+                        shapes.sm
                     )
                     .clickable(
                         interactionSource = filterInteractionSource,
@@ -165,8 +175,8 @@ internal fun TermFilterRow(
                 Text(
                     filters[index],
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                    fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+                    fontWeight = if (isSelected) typography.weightBold else typography.weightMedium,
                     color = if (isSelected) Color.White else TermMuted
                 )
             }
@@ -180,16 +190,28 @@ internal fun TermCommentLine(text: String) {
         text,
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
         fontFamily = FontFamily.Monospace,
-        fontSize = 11.sp,
+        fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
         color = TermComment
     )
 }
 
 @Composable
 internal fun TermPromptLine(cmd: String) {
+    val typography = LocalTypographyToken.current
     Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) {
-        Text("$ ", fontFamily = FontFamily.Monospace, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TermText)
-        Text(cmd, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = TermText)
+        Text(
+            "$ ",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+            fontWeight = typography.weightBold,
+            color = TermText
+        )
+        Text(
+            cmd,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+            color = TermText
+        )
     }
 }
 
@@ -217,6 +239,8 @@ internal fun TermThickSeparator() {
 
 @Composable
 internal fun TermTableHeader() {
+    val typography = LocalTypographyToken.current
+    val spacing = LocalSpacingToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -226,8 +250,8 @@ internal fun TermTableHeader() {
         Text(
             AppStrings.Reflect.Favorites.HEADER_TYPE,
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
+            fontWeight = typography.weightBold,
             color = TermMuted
         )
         Spacer(modifier = Modifier.width(8.dp))
@@ -235,23 +259,23 @@ internal fun TermTableHeader() {
             AppStrings.Reflect.Favorites.HEADER_NAME,
             modifier = Modifier.weight(1f),
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
+            fontWeight = typography.weightBold,
             color = TermMuted
         )
         Text(
             AppStrings.Reflect.Favorites.HEADER_DATE,
             modifier = Modifier.width(44.dp),
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
+            fontWeight = typography.weightBold,
             color = TermMuted
         )
     }
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.paddingPage)
+            .padding(horizontal = spacing.lg)
             .height(0.5.dp)
             .background(TermTableBorder.copy(alpha = 0.6f))
     )
@@ -264,12 +288,15 @@ internal fun TermTableRow(
     isSelected: Boolean = false,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val spacing = LocalSpacingToken.current
     val type = FavoriteType.fromCode(favorite.sourceType)
     val rowInteractionSource = remember { MutableInteractionSource() }
     val rowPressed by rowInteractionSource.collectIsPressedAsState()
     val rowScale by animateFloatAsState(
         targetValue = if (rowPressed) 0.98f else 1f,
-        animationSpec = tween(80),
+        animationSpec = tween(80), // Phase3-Custom: 80ms 无对应档位，保留
         label = "rowScale"
     )
     val rowBg by animateColorAsState(
@@ -278,7 +305,7 @@ internal fun TermTableRow(
             rowPressed -> TermRowHover.copy(alpha = 0.7f)
             else -> MaterialTheme.colorScheme.surface
         },
-        animationSpec = tween(200),
+        animationSpec = tween(200), // Phase3-Custom: 200ms 无对应档位，保留
         label = "rowBg"
     )
     Row(
@@ -286,7 +313,7 @@ internal fun TermTableRow(
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 2.dp)
             .scale(rowScale)
-            .background(rowBg, RoundedCornerShape(8.dp))
+            .background(rowBg, shapes.sm)
             .clickable(
                 interactionSource = rowInteractionSource,
                 indication = null,
@@ -297,14 +324,14 @@ internal fun TermTableRow(
     ) {
         Box(
             modifier = Modifier
-                .background(if (isSelected) TermSelectedTagBg else TermTagBg, RoundedCornerShape(2.dp))
+                .background(if (isSelected) TermSelectedTagBg else TermTagBg, RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 终端徽章小圆角
                 .padding(horizontal = 6.dp, vertical = 2.dp)
         ) {
             Text(
                 type.label,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
+                fontWeight = typography.weightBold,
                 color = Color.White
             )
         }
@@ -313,8 +340,8 @@ internal fun TermTableRow(
             favorite.title,
             modifier = Modifier.weight(1f),
             fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+            fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+            fontWeight = if (isSelected) typography.weightBold else typography.weightMedium,
             color = if (isSelected) TermActiveTab else TermText,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -323,14 +350,14 @@ internal fun TermTableRow(
             dateFormat(favorite.createdAt),
             modifier = Modifier.width(44.dp),
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp,
+            fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
             color = if (isSelected) TermText else TermMuted
         )
     }
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.paddingPage)
+            .padding(horizontal = spacing.lg)
             .height(0.5.dp)
             .background(TermTableBorder.copy(alpha = 0.4f))
     )
@@ -342,15 +369,29 @@ internal fun TermKvRow(key: String, value: String) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(key, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermComment)
-        Text(value, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(key, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermComment) // Phase3-Custom: 10sp 非标准字号档位
+        Text(
+            value,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
+            color = TermText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
 @Composable
 internal fun TermStatItem(key: String, value: String) {
+    val typography = LocalTypographyToken.current
     Row {
-        Text(key, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermComment)
-        Text(value, fontFamily = FontFamily.Monospace, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = TermHighlight)
+        Text(key, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermComment) // Phase3-Custom: 10sp 非标准字号档位
+        Text(
+            value,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
+            fontWeight = typography.weightSemiBold,
+            color = TermHighlight
+        )
     }
 }

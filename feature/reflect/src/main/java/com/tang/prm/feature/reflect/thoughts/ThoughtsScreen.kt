@@ -44,7 +44,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,6 +52,7 @@ import com.tang.prm.domain.model.ThoughtType
 import com.tang.prm.ui.components.EmptyState
 import com.tang.prm.ui.components.IconGradientSectionHeader
 import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.theme.SignalAmber
 
 @Composable
@@ -62,6 +62,7 @@ fun ThoughtsScreen(
     viewModel: ThoughtsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val typography = LocalTypographyToken.current
     var detailThoughtId by rememberSaveable { mutableStateOf<Long?>(null) }
     val detailThought = detailThoughtId?.let { id -> uiState.data.allThoughtsMap[id] }
     // 删除前确认，避免误删不可恢复
@@ -84,7 +85,7 @@ fun ThoughtsScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             "想法",
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = typography.weightBold,
                             fontFamily = FontFamily.Monospace
                         )
                     }

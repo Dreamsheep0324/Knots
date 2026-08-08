@@ -28,13 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.AlbumPhoto
 import com.tang.prm.ui.components.ContactAvatar
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.TextGray
 import com.tang.prm.domain.util.DateUtils
@@ -142,6 +143,7 @@ private fun EventPhotoCardHeader(
     dateFormat: (Long) -> String,
     sourceColor: Color
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -155,9 +157,9 @@ private fun EventPhotoCardHeader(
                 Text(
                     text = group.groupTitle,
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 15.sp,
+                    fontSize = 15.sp, // Phase3-Custom: 15sp 非标准字号档位,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -177,7 +179,7 @@ private fun EventPhotoCardHeader(
                     text = dateFormat(group.date),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextGray,
-                    fontSize = 12.sp
+                    fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
                 )
                 group.location?.let {
                     Spacer(modifier = Modifier.width(4.dp))
@@ -191,7 +193,7 @@ private fun EventPhotoCardHeader(
                         text = it,
                         style = MaterialTheme.typography.bodySmall,
                         color = TextGray,
-                        fontSize = 12.sp,
+                        fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -200,15 +202,15 @@ private fun EventPhotoCardHeader(
         }
 
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(20.dp), // Phase3-Custom: 20dp 照片数徽章胶囊,
             color = sourceColor.copy(alpha = 0.15f)
         ) {
             Text(
                 text = "${photos.size}",
                 style = MaterialTheme.typography.labelMedium,
                 color = sourceColor,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
+                fontWeight = typography.weightBold,
+                fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
             )
         }
@@ -222,6 +224,9 @@ private fun EventPhotoGridSection(
     onPhotoClick: (Int) -> Unit,
     isTabletLayout: Boolean
 ) {
+    val motion = LocalMotionToken.current
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     // 使用统一的 PhotoGridLayout（take(4) 后 photos.size <= 4，自然无 "+N" 遮罩）
     PhotoGridLayout(
         photos = photos.take(4),
@@ -236,8 +241,8 @@ private fun EventPhotoGridSection(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(SignalPurple.copy(alpha = AnimationTokens.Alpha.faint))
+                .clip(shapes.sm)
+                .background(SignalPurple.copy(alpha = motion.alphaFaint))
                 .clickable { onPhotoClick(4) }
                 .padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.Center,
@@ -247,8 +252,8 @@ private fun EventPhotoGridSection(
                 text = "查看全部 ${photos.size} 张",
                 style = MaterialTheme.typography.bodySmall,
                 color = SignalPurple,
-                fontWeight = FontWeight.Medium,
-                fontSize = 13.sp
+                fontWeight = typography.weightMedium,
+                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
             )
         }
     }
@@ -272,7 +277,7 @@ private fun EventPhotoContactsRow(contacts: List<Pair<String?, String?>>) {
                     text = name,
                     style = MaterialTheme.typography.bodySmall,
                     color = TextGray,
-                    fontSize = 12.sp
+                    fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
                 )
             }
         }

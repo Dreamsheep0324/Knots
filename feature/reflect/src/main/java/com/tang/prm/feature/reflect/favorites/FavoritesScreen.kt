@@ -52,7 +52,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -62,6 +61,7 @@ import com.tang.prm.domain.model.Favorite
 import com.tang.prm.ui.theme.*
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.ui.animation.primitives.rememberBlinkingAlpha
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /** 终端光标闪烁周期（ms） */
 private const val CURSOR_BLINK_MS = 530
@@ -155,6 +155,7 @@ private fun FavoritesTopBar(
     onTabSelect: (Int) -> Unit,
     onBack: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
     Column {
         TopAppBar(
             title = {
@@ -169,8 +170,8 @@ private fun FavoritesTopBar(
                     Text(
                         AppStrings.Reflect.Favorites.TITLE,
                         fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
+                        fontWeight = typography.weightBold,
+                        fontSize = 20.sp, // Phase3-Custom: 20sp 标题字号
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -208,13 +209,13 @@ private fun FavoritesTopBar(
                     text = {
                         val tabColor by animateColorAsState(
                             targetValue = if (selectedTab == index) TermActiveTab else TermInactiveTab,
-                            animationSpec = tween(250),
+                            animationSpec = tween(250), // Phase3-Custom: 250ms 无对应档位，保留
                             label = "tabColor$index"
                         )
                         Text(
                             title,
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 12.sp,
+                            fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
                             color = tabColor
                         )
                     }
@@ -302,6 +303,7 @@ private fun FavoritesBottomBar(
     totalItems: Int,
     isLive: Boolean
 ) {
+    val typography = LocalTypographyToken.current
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -316,8 +318,8 @@ private fun FavoritesBottomBar(
             Text(
                 "$ ",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+                fontWeight = typography.weightBold,
                 color = TermText
             )
             Box(

@@ -19,13 +19,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.tang.prm.domain.model.AlbumPhoto
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 统一照片网格布局，消除 DailyPhotoGrid / EventPhotoGrid 85% 重复代码。
@@ -43,6 +43,7 @@ internal fun PhotoGridLayout(
     heights: PhotoGridHeights,
     overflowTextSize: TextUnit = 14.sp
 ) {
+    val typography = LocalTypographyToken.current
     val spacing = if (isTabletLayout) 8.dp else 4.dp
     val cornerRadius = if (isTabletLayout) 10.dp else 8.dp
     val remainingCount = (photos.size - 4).coerceAtLeast(0)
@@ -102,7 +103,7 @@ internal fun PhotoGridLayout(
                                 Text(
                                     text = "+$remainingCount",
                                     color = Color.White,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = typography.weightBold,
                                     fontSize = overflowTextSize
                                 )
                             }

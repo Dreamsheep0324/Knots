@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material.icons.filled.People
@@ -30,11 +29,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.theme.CardBorder
 import com.tang.prm.ui.theme.SignalAmber
@@ -44,6 +41,11 @@ import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.ui.theme.TextGray
 import com.tang.prm.domain.model.FootprintItem
 import com.tang.prm.domain.util.DateUtils
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun HeroCard(
@@ -54,12 +56,15 @@ internal fun HeroCard(
 ) {
     val dateFormat: (Long) -> String = { DateUtils.formatMonthDayChineseFull(it) }
     val style = resolveEventTypeStyle(footprint.eventType, eventTypes)
+    val borders = LocalBorderToken.current
+    val shapes = LocalShapeToken.current
+    val motion = LocalMotionToken.current
 
     AppCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        border = BorderStroke(1.dp, CardBorder),
+        border = BorderStroke(borders.thin, CardBorder),
         onClick = onClick
     ) {
         Row(
@@ -70,7 +75,7 @@ internal fun HeroCard(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .background(style.lightColor, RoundedCornerShape(12.dp)),
+                    .background(style.lightColor, shapes.md),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -94,6 +99,7 @@ internal fun HeroCard(
 
 @Composable
 private fun RowScope.HeroCardMainContent(footprint: FootprintItem, label: String) {
+    val typography = LocalTypographyToken.current
     Column(modifier = Modifier.weight(1f)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -108,8 +114,8 @@ private fun RowScope.HeroCardMainContent(footprint: FootprintItem, label: String
             Text(
                 text = label,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
+                fontWeight = typography.weightBold,
                 color = SignalGreen
             )
         }
@@ -118,8 +124,8 @@ private fun RowScope.HeroCardMainContent(footprint: FootprintItem, label: String
 
         Text(
             text = footprint.eventTitle,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp, // Phase3-Custom: 16sp 非标准字号档位
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -134,7 +140,7 @@ private fun RowScope.HeroCardMainContent(footprint: FootprintItem, label: String
             )
             Text(
                 text = footprint.location,
-                fontSize = 12.sp,
+                fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
                 color = SignalSky,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -148,12 +154,13 @@ private fun HeroCardDateColumn(
     footprint: FootprintItem,
     dateFormat: (Long) -> String
 ) {
+    val motion = LocalMotionToken.current
     Column(horizontalAlignment = Alignment.End) {
         Text(
             text = dateFormat(footprint.date),
             fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            color = TextGray.copy(alpha = AnimationTokens.Alpha.visible)
+            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+            color = TextGray.copy(alpha = motion.alphaVisible)
         )
         footprint.weather?.takeIf { it.isNotBlank() }?.let { weather ->
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -166,8 +173,8 @@ private fun HeroCardDateColumn(
                 Spacer(modifier = Modifier.width(2.dp))
                 Text(
                     text = weather,
-                    fontSize = 11.sp,
-                    color = TextGray.copy(alpha = AnimationTokens.Alpha.visible)
+                    fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+                    color = TextGray.copy(alpha = motion.alphaVisible)
                 )
             }
         }
@@ -222,12 +229,17 @@ private fun StatCard(
     iconBg: Color,
     iconTint: Color
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val elevations = LocalElevationToken.current
+    val motion = LocalMotionToken.current
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, CardBorder),
-        shadowElevation = 3.dp
+        border = BorderStroke(borders.thin, CardBorder),
+        shadowElevation = elevations.card
     ) {
         Column(
             modifier = Modifier.padding(vertical = 10.dp),
@@ -245,15 +257,15 @@ private fun StatCard(
             Text(
                 text = value,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp, // Phase3-Custom: 16sp 非标准字号档位
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = label,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 8.sp,
-                color = TextGray.copy(alpha = AnimationTokens.Alpha.visible),
+                fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
+                color = TextGray.copy(alpha = motion.alphaVisible),
                 letterSpacing = 0.5.sp
             )
         }

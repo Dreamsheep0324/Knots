@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -26,7 +25,8 @@ import coil.compose.AsyncImage
 import com.tang.prm.domain.model.AlbumPhoto
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.domain.util.DateUtils
-import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.theme.FavoriteGold
 
 /** 照片查看器手势缩放范围与平移阈值 */
@@ -107,9 +107,10 @@ private fun PhotoViewerInfoBar(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val spacing = LocalSpacingToken.current
     val currentIsFavorite = favoritePhotoIds.contains(currentPhoto.stableId)
     Row(
-        modifier = modifier.padding(Dimens.paddingCard),
+        modifier = modifier.padding(spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         IconButton(
@@ -196,6 +197,7 @@ private fun PhotoViewerPageInfo(
     totalPages: Int,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
     Column(modifier = modifier.padding(20.dp)) {
         if (photo.allContactNames.isNotEmpty()) {
             Row(
@@ -209,7 +211,7 @@ private fun PhotoViewerPageInfo(
                     text = photo.allContactNames.joinToString("、"),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.9f),
-                    fontWeight = FontWeight.Medium
+                    fontWeight = typography.weightMedium
                 )
             }
             Spacer(modifier = Modifier.height(6.dp))

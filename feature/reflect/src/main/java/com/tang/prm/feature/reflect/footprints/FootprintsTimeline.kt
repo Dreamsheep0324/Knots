@@ -28,12 +28,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.CardBorder
 import com.tang.prm.ui.theme.GridLine
 import com.tang.prm.ui.theme.SignalGreen
@@ -41,6 +39,11 @@ import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.ui.theme.TextGray
 import com.tang.prm.domain.model.FootprintItem
 import com.tang.prm.domain.util.DateUtils
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /** 时间轴三栏权重：左卡片 | 中线 | 右卡片 */
 private const val TIMELINE_SIDE_WEIGHT = 0.42f
@@ -90,6 +93,8 @@ internal fun LazyListScope.timelineItems(
 
 @Composable
 private fun MonthHeader(monthLabel: String) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     val gridLineColor = GridLine
     Box(
         modifier = Modifier
@@ -107,7 +112,7 @@ private fun MonthHeader(monthLabel: String) {
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = shapes.lg,
             color = SignalGreen
         ) {
             Text(
@@ -115,8 +120,8 @@ private fun MonthHeader(monthLabel: String) {
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 color = Color.White,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold
+                fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+                fontWeight = typography.weightBold
             )
         }
     }
@@ -215,11 +220,16 @@ private fun TimelineCard(
     displayName: String,
     onClick: () -> Unit = {}
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val elevations = LocalElevationToken.current
+    val motion = LocalMotionToken.current
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, CardBorder),
-        shadowElevation = 3.dp,
+        border = BorderStroke(borders.thin, CardBorder),
+        shadowElevation = elevations.card,
         onClick = onClick
     ) {
         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -227,7 +237,7 @@ private fun TimelineCard(
                 Box(
                     modifier = Modifier
                         .size(32.dp)
-                        .background(lightColor, RoundedCornerShape(10.dp)),
+                        .background(lightColor, RoundedCornerShape(10.dp)), // Phase3-Custom: 10dp 事件图标圆角
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -241,8 +251,8 @@ private fun TimelineCard(
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = footprint.eventTitle,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+                        fontWeight = typography.weightBold,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -251,8 +261,8 @@ private fun TimelineCard(
                         Text(
                             text = DateUtils.formatMonthDayChineseFull(footprint.date),
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 10.sp,
-                            color = TextGray.copy(alpha = AnimationTokens.Alpha.half)
+                            fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
+                            color = TextGray.copy(alpha = motion.alphaHalf)
                         )
                         Icon(
                             Icons.Default.Place,
@@ -262,7 +272,7 @@ private fun TimelineCard(
                         )
                         Text(
                             text = footprint.location,
-                            fontSize = 10.sp,
+                            fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                             color = SignalSky,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -277,15 +287,15 @@ private fun TimelineCard(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(6.dp), // Phase3-Custom: 6dp 类型徽章小圆角
                     color = lightColor
                 ) {
                     Text(
                         text = displayName,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
+                        fontWeight = typography.weightBold,
                         color = accentColor
                     )
                 }
@@ -295,7 +305,7 @@ private fun TimelineCard(
                     FootprintMetaTag(
                         icon = weatherIconForFootprint(weather),
                         text = weather,
-                        bgColor = weatherColor.copy(alpha = AnimationTokens.Alpha.faint),
+                        bgColor = weatherColor.copy(alpha = motion.alphaFaint),
                         textColor = weatherColor
                     )
                 }

@@ -58,14 +58,14 @@ internal fun LazyListScope.tabListItems(
                     Text(
                         "∅",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 28.sp,
+                        fontSize = 28.sp, // Phase3-Custom: 28sp 终端空态大字号
                         color = TermComment
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         "暂无收藏记录",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
+                        fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
                         color = TermComment
                     )
                 }

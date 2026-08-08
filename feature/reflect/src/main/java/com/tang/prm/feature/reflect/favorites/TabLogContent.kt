@@ -1,6 +1,5 @@
 package com.tang.prm.feature.reflect.favorites
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,6 +28,8 @@ import com.tang.prm.domain.model.Favorite
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.animation.primitives.rememberBreathingPulse
 import com.tang.prm.domain.util.DateUtils
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun TabLogContent(favorites: List<Favorite>) {
@@ -59,6 +59,7 @@ internal fun TabLogContent(favorites: List<Favorite>) {
 
 @Composable
 private fun LogHeader(favorites: List<Favorite>) {
+    val typography = LocalTypographyToken.current
     TermPathBar(segments = listOf("~", "var", "log", "favorites.log"))
     TermCommentLine("# 实时收藏操作日志")
     TermPromptLine("tail -f /var/log/favorites.log")
@@ -79,8 +80,14 @@ private fun LogHeader(favorites: List<Favorite>) {
                 .background(SignalGreen.copy(alpha = pulseAlpha))
         )
         // 只显示真实的 ADD 计数
-        Text("ADD: ", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = TermText)
-        Text("${favorites.size}", fontFamily = FontFamily.Monospace, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TermText)
+        Text("ADD: ", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = TermText) // Phase3-Custom: 11sp 非标准字号档位
+        Text(
+            "${favorites.size}",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+            fontWeight = typography.weightBold,
+            color = TermText
+        )
     }
 
     TermSeparator()
@@ -92,7 +99,7 @@ private fun LogDateHeader(date: String) {
         "── $date ──",
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
         fontFamily = FontFamily.Monospace,
-        fontSize = 10.sp,
+        fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
         color = TermComment,
         letterSpacing = 1.sp
     )
@@ -113,11 +120,13 @@ private fun LogEntry(time: String, fav: Favorite) {
 
 @Composable
 private fun LogEntryMainRow(time: String, fav: Favorite, type: FavoriteType) {
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             time,
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp,
+            fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
             color = TermComment,
             modifier = Modifier.width(32.dp)
         )
@@ -125,20 +134,20 @@ private fun LogEntryMainRow(time: String, fav: Favorite, type: FavoriteType) {
         Text(
             "ADD",
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
+            fontWeight = typography.weightBold,
             color = SignalGreen
         )
         Spacer(modifier = Modifier.width(4.dp))
         Box(
             modifier = Modifier
-                .border(BorderStroke(1.dp, TermMuted), RoundedCornerShape(1.dp))
+                .border(borders.thin, TermMuted, RoundedCornerShape(1.dp)) // Phase3-Custom: 1dp 终端徽章小圆角
                 .padding(horizontal = 3.dp, vertical = 0.dp)
         ) {
             Text(
                 type.shortCode,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 8.sp,
+                fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
                 color = TermMuted,
                 letterSpacing = 0.5.sp
             )
@@ -147,7 +156,7 @@ private fun LogEntryMainRow(time: String, fav: Favorite, type: FavoriteType) {
         Text(
             fav.title,
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp,
+            fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
             color = TermHighlight,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -157,7 +166,7 @@ private fun LogEntryMainRow(time: String, fav: Favorite, type: FavoriteType) {
         Text(
             "#${fav.sourceId}",
             fontFamily = FontFamily.Monospace,
-            fontSize = 8.sp,
+            fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
             color = TermDim
         )
     }
@@ -169,14 +178,14 @@ private fun LogEntrySubRow(type: FavoriteType, description: String?) {
         Text(
             "↳ 来自「${type.source}」",
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
             color = TermComment
         )
         description?.let { desc ->
             Text(
                 " · $desc",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                 color = TermComment,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -192,7 +201,7 @@ private fun LogFooter(totalCount: Int, dateCount: Int) {
         "-- 共 $totalCount 条记录 · $dateCount 个日期 --",
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
         fontFamily = FontFamily.Monospace,
-        fontSize = 10.sp,
+        fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
         color = TermComment
     )
 }

@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -24,6 +23,7 @@ import androidx.navigation.NavController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tang.prm.domain.model.AlbumPhoto
 import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.components.EmptyState
 import com.tang.prm.ui.theme.*
 
@@ -35,6 +35,7 @@ fun PhotoAlbumScreen(
     isTabletLayout: Boolean = false
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val typography = LocalTypographyToken.current
     var viewMode by rememberSaveable { mutableStateOf("daily") }
     var selectedPhotoIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var allPhotos by remember { mutableStateOf<List<AlbumPhoto>>(emptyList()) }
@@ -125,6 +126,7 @@ private fun PhotoAlbumTopBar(
     onShowFilter: () -> Unit,
     onClearFilters: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
     TopAppBar(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -138,8 +140,8 @@ private fun PhotoAlbumTopBar(
                 Text(
                     AppStrings.Reflect.Album.TITLE,
                     fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
+                    fontWeight = typography.weightBold,
+                    fontSize = 20.sp, // Phase3-Custom: 20sp 标题字号
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }

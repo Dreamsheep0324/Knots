@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -46,6 +45,7 @@ import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalElectric
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.TextGray
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun FootprintsScreen(
@@ -54,6 +54,7 @@ fun FootprintsScreen(
     viewModel: FootprintsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val typography = LocalTypographyToken.current
 
     Scaffold(
         topBar = {
@@ -70,8 +71,8 @@ fun FootprintsScreen(
                         Text(
                             "足迹",
                             fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
+                            fontWeight = typography.weightBold,
+                            fontSize = 20.sp, // Phase3-Custom: 20sp 标题字号
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }

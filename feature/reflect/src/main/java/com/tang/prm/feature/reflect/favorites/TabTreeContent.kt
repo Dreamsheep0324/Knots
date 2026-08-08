@@ -64,14 +64,14 @@ private fun TreeBarChart(typeCounts: Map<FavoriteType, Int>) {
             Text(
                 type.shortCode,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
+                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位,
                 color = TermMuted,
                 modifier = Modifier.width(32.dp)
             )
             Text(
                 bar,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位,
                 color = TermHighlight,
                 letterSpacing = (-1).sp
             )
@@ -79,7 +79,7 @@ private fun TreeBarChart(typeCounts: Map<FavoriteType, Int>) {
             Text(
                 "$count",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
+                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位,
                 color = TermComment
             )
         }
@@ -124,7 +124,7 @@ private fun TreeStructure(
     typeCounts: Map<FavoriteType, Int>
 ) {
     Column(modifier = Modifier.padding(horizontal = 12.dp)) {
-        Text("favorites/", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermText)
+        Text("favorites/", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermText) // Phase3-Custom: 10sp 非标准字号档位
 
         val typeEntries = typeCounts.entries.toList()
         typeEntries.forEachIndexed { index, (type, count) ->
@@ -133,11 +133,11 @@ private fun TreeStructure(
             val prefix = if (isLast) "    " else "│   "
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(connector, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermComment)
+                Text(connector, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermComment) // Phase3-Custom: 10sp 非标准字号档位
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("${type.label}/", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermText)
+                Text("${type.label}/", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermText) // Phase3-Custom: 10sp 非标准字号档位
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("($count)", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermComment)
+                Text("($count)", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermComment) // Phase3-Custom: 9sp 非标准字号档位
             }
 
             val typeFavorites = typeGroups[type] ?: emptyList()
@@ -146,12 +146,17 @@ private fun TreeStructure(
                 val isLastItem = itemIndex == showItems.size - 1 && count <= 2
                 val itemConnector = if (isLastItem) "└──" else "├──"
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("$prefix$itemConnector", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermComment)
+                    Text(
+                        "$prefix$itemConnector",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
+                        color = TermComment
+                    )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         fav.title,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
+                        fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                         color = TermHighlight,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -160,9 +165,19 @@ private fun TreeStructure(
             }
             if (count > 2) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${prefix}└──", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = TermComment)
+                    Text(
+                        "${prefix}└──",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
+                        color = TermComment
+                    )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("... +${count - 2}", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermComment)
+                    Text(
+                        "... +${count - 2}",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
+                        color = TermComment
+                    )
                 }
             }
         }

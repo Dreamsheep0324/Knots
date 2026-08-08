@@ -41,7 +41,7 @@ internal fun FilterTabRow(
                             append(option.label)
                             if (count != null) append(" $count")
                         },
-                        fontSize = 11.sp,
+                        fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
                         fontFamily = FontFamily.Monospace
                     )
                 },

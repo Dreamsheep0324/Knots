@@ -34,7 +34,7 @@ internal fun ThoughtType.color(): Color = when (this) {
  */
 @Composable
 @ReadOnlyComposable
-internal fun ThoughtType.bgColor(): Color = color().copy(alpha = AnimationTokens.Alpha.faint)
+internal fun ThoughtType.bgColor(): Color = color().copy(alpha = AnimationTokens.Alpha.faint) // Phase3-Skip: 非 Composable 扩展无法读 Token
 
 /**
  * 想法类型对应的图标。

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,14 +19,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.CardBorder
 import com.tang.prm.ui.theme.GridLine
 import com.tang.prm.ui.theme.SignalElectric
 import com.tang.prm.ui.theme.TextGray
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun YearTabs(
@@ -79,10 +80,14 @@ internal fun YearTabChip(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = shapes.xxl,
         color = if (selected) SignalElectric else MaterialTheme.colorScheme.surface,
-        border = if (selected) null else BorderStroke(1.dp, CardBorder),
+        border = if (selected) null else BorderStroke(borders.thin, CardBorder),
         onClick = onClick
     ) {
         Row(
@@ -93,18 +98,18 @@ internal fun YearTabChip(
             Text(
                 text = label,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+                fontWeight = if (selected) typography.weightBold else typography.weightMedium,
                 color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = "($count)",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
+                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                 color = if (selected) {
-                    Color.White.copy(alpha = AnimationTokens.Alpha.strong)
+                    Color.White.copy(alpha = motion.alphaStrong)
                 } else {
-                    TextGray.copy(alpha = AnimationTokens.Alpha.visible)
+                    TextGray.copy(alpha = motion.alphaVisible)
                 }
             )
         }

@@ -24,16 +24,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.usecase.GamificationState
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.theme.SignalAmber
 
 @Composable
 internal fun ThoughtLevelBanner(gamification: GamificationState?) {
+    val motion = LocalMotionToken.current
     AppCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -64,7 +65,7 @@ internal fun ThoughtLevelBanner(gamification: GamificationState?) {
         ) {
             Surface(
                 shape = CircleShape,
-                color = SignalAmber.copy(alpha = AnimationTokens.Alpha.faint),
+                color = SignalAmber.copy(alpha = motion.alphaFaint),
                 modifier = Modifier.size(44.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -90,19 +91,21 @@ internal fun ThoughtLevelBanner(gamification: GamificationState?) {
 
 @Composable
 private fun RowScope.LevelProgressBar(gamification: GamificationState) {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     Column(modifier = Modifier.weight(1f)) {
         Text(
             "Lv.${gamification.currentLevel}",
             fontFamily = FontFamily.Monospace,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+            fontWeight = typography.weightSemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
             "EXP ${gamification.currentExp}/${gamification.expForNextLevel}" +
                 " · 距离 Lv.${gamification.nextLevel} 还需 ${gamification.expToNextLevel} EXP",
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp,
+            fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp)
         )
@@ -117,15 +120,15 @@ private fun RowScope.LevelProgressBar(gamification: GamificationState) {
                 modifier = Modifier
                     .weight(1f)
                     .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp)),
+                    .clip(RoundedCornerShape(2.dp)), // Phase3-Custom: 2dp 进度条小圆角
                 color = SignalAmber,
-                trackColor = SignalAmber.copy(alpha = AnimationTokens.Alpha.faint),
+                trackColor = SignalAmber.copy(alpha = motion.alphaFaint),
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 "${(gamification.levelProgress * 100).toInt()}%",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -134,9 +137,11 @@ private fun RowScope.LevelProgressBar(gamification: GamificationState) {
 
 @Composable
 private fun LevelStatsRow(streak: Int) {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = SignalAmber.copy(alpha = AnimationTokens.Alpha.faint)
+        shape = RoundedCornerShape(10.dp), // Phase3-Custom: 10dp 等级徽章圆角
+        color = SignalAmber.copy(alpha = motion.alphaFaint)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -145,14 +150,14 @@ private fun LevelStatsRow(streak: Int) {
             Text(
                 "$streak",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp, // Phase3-Custom: 18sp 等级大字号
+                fontWeight = typography.weightBold,
                 color = SignalAmber
             )
             Text(
                 "STREAK",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 8.sp,
+                fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 0.5.sp
             )

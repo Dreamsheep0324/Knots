@@ -2,7 +2,6 @@ package com.tang.prm.feature.reflect.favorites
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,12 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Favorite
 import com.tang.prm.domain.util.DateUtils
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /*
  * 详情 Tab 内容（终端风格 cat favorites 视图）。
@@ -80,9 +81,11 @@ private fun FavoriteDetailCard(
 
     val cardInteractionSource = remember { MutableInteractionSource() }
     val cardPressed by cardInteractionSource.collectIsPressedAsState()
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
     val cardScale by animateFloatAsState(
         targetValue = if (cardPressed) 0.97f else 1f,
-        animationSpec = tween(100),
+        animationSpec = tween(100), // Phase3-Custom: 100ms 无对应档位，保留
         label = "cardScale"
     )
 
@@ -91,8 +94,8 @@ private fun FavoriteDetailCard(
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
             .scale(cardScale)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
-            .border(BorderStroke(0.5.dp, TermDetailBorder), RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface, shapes.md)
+            .border(borders.hairline, TermDetailBorder, shapes.md)
             .clickable(
                 interactionSource = cardInteractionSource,
                 indication = null,
@@ -123,6 +126,7 @@ private fun FavoriteCardTitleRow(
     favorite: Favorite,
     type: FavoriteType
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -131,14 +135,14 @@ private fun FavoriteCardTitleRow(
             modifier = Modifier
                 .width(3.dp)
                 .height(28.dp)
-                .background(type.borderColor, RoundedCornerShape(1.dp))
+                .background(type.borderColor, RoundedCornerShape(1.dp)) // Phase3-Custom: 1dp 色条小圆角
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             favorite.title,
             fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 11.sp, // Phase3-Custom: 11sp 非标准字号档位
+            fontWeight = typography.weightBold,
             color = TermText,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -147,14 +151,14 @@ private fun FavoriteCardTitleRow(
         Spacer(modifier = Modifier.width(6.dp))
         Box(
             modifier = Modifier
-                .background(TermTagBg, RoundedCornerShape(2.dp))
+                .background(TermTagBg, RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 终端徽章小圆角
                 .padding(horizontal = 5.dp, vertical = 1.dp)
         ) {
             Text(
                 type.label,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 7.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 7.sp, // Phase3-Custom: 7sp 非标准字号档位
+                fontWeight = typography.weightBold,
                 color = Color.White
             )
         }
@@ -175,9 +179,9 @@ private fun FavoriteCardMetaRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(shortDate, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
-        Text(source, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
-        Text(relativeTime, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted)
+        Text(shortDate, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted) // Phase3-Custom: 9sp 非标准字号档位
+        Text(source, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted) // Phase3-Custom: 9sp 非标准字号档位
+        Text(relativeTime, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TermMuted) // Phase3-Custom: 9sp 非标准字号档位
     }
 }
 
@@ -192,13 +196,13 @@ private fun FavoriteCardDescription(description: String) {
         Text(
             "↳ ",
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
             color = TermComment
         )
         Text(
             description,
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
             color = TermComment,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

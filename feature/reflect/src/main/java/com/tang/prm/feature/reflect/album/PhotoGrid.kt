@@ -58,7 +58,7 @@ private fun PhotoGridItem(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(10.dp)) // Phase3-Custom: 10dp 照片网格圆角
             .clickable(onClick = onClick)
     ) {
         AsyncImage(
@@ -72,7 +72,7 @@ private fun PhotoGridItem(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(4.dp),
-            shape = RoundedCornerShape(6.dp),
+            shape = RoundedCornerShape(6.dp), // Phase3-Custom: 6dp 照片卡圆角
             color = AlbumSourceKind.from(photo.sourceType).color.copy(alpha = 0.85f)
         ) {
             Icon(

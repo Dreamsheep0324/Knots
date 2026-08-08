@@ -20,13 +20,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.usecase.ContactThoughts
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.theme.SignalAmber
 
@@ -36,6 +36,8 @@ internal fun ContactStoriesRow(
     selectedContactId: Long?,
     onContactClick: (Long) -> Unit = {}
 ) {
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     LazyRow(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 16.dp),
@@ -54,7 +56,7 @@ internal fun ContactStoriesRow(
                     modifier = Modifier.size(48.dp),
                     border = BorderStroke(
                         width = if (isSelected) 2.5.dp else 2.dp,
-                        color = if (isSelected) SignalAmber else SignalAmber.copy(alpha = AnimationTokens.Alpha.subtle)
+                        color = if (isSelected) SignalAmber else SignalAmber.copy(alpha = motion.alphaSubtle)
                     )
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -68,8 +70,8 @@ internal fun ContactStoriesRow(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     ct.contact.name,
-                    fontSize = 10.sp,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                    fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
+                    fontWeight = if (isSelected) typography.weightSemiBold else typography.weightRegular,
                     color = if (isSelected) SignalAmber else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
