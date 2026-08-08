@@ -51,7 +51,6 @@ import com.tang.prm.ui.theme.resolveEventAccentColor
 import com.tang.prm.ui.theme.resolveEventIcon
 import com.tang.prm.ui.theme.TextGray
 import com.tang.prm.ui.theme.tokens.LocalBorderToken
-import com.tang.prm.ui.theme.tokens.LocalElevationToken
 import com.tang.prm.ui.theme.tokens.LocalShapeToken
 import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
@@ -81,8 +80,7 @@ fun EventInfoCard(
     ) {
         if (info == null) return@AnimatedVisibility
         val shapes = LocalShapeToken.current
-        val elevations = LocalElevationToken.current
-        val eventStyle = getEventTypeStyle(info.type)
+            val eventStyle = getEventTypeStyle(info.type)
         val typeColor = resolveEventAccentColor(info.type, info.customTypeName, eventTypes)
         val lightColor = eventStyle.lightColor
         val eventIcon = resolveEventIcon(info.type, info.customTypeName, info.title, eventTypes)
@@ -94,8 +92,7 @@ fun EventInfoCard(
             // Phase3-Custom: 22dp 非标准档位
             shape = RoundedCornerShape(22.dp), // Phase3-Custom: 22.dp 非标准圆角档位
             color = Color.White,
-            // Phase3-Rounded: 10dp→dialog(12dp) 就近映射
-            shadowElevation = elevations.dialog,
+            shadowElevation = 10.dp, // Phase3-Custom: 10dp 非标准阴影档位，保留原值
             tonalElevation = 0.dp
         ) {
             Row(modifier = Modifier.fillMaxWidth()) {

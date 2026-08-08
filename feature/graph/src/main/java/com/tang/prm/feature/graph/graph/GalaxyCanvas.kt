@@ -50,7 +50,6 @@ import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.tokens.LocalBorderToken
-import com.tang.prm.ui.theme.tokens.LocalElevationToken
 import com.tang.prm.ui.theme.tokens.LocalShapeToken
 import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import kotlin.math.cos
@@ -537,7 +536,6 @@ private fun GalaxyNodeComposable(
     val context = LocalContext.current
     val shapes = LocalShapeToken.current
     val typography = LocalTypographyToken.current
-    val elevations = LocalElevationToken.current
     val borders = LocalBorderToken.current
     val tierColor = Color(node.tier.colorValue)
     val selfGoldColor = GraphTokens.SelfGold
@@ -690,8 +688,8 @@ private fun GalaxyNodeComposable(
             modifier = Modifier
                 .fillMaxSize()
                 .shadow(
-                    // Phase3-Rounded: 10dp→dialog(12dp), 4dp→raised(6dp) 就近映射
-                    elevation = if (node.isSelf) elevations.dialog else elevations.raised,
+                    // Phase3-Custom: 节点阴影原值 10/4dp（非标准档位），保留零回归
+                    elevation = if (node.isSelf) 10.dp else 4.dp,
                     shape = shapes.full
                 )
                 .clip(shapes.full)

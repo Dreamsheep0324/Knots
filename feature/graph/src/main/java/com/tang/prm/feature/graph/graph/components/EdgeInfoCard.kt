@@ -41,7 +41,6 @@ import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.TextGray
 import com.tang.prm.ui.theme.tokens.LocalBorderToken
-import com.tang.prm.ui.theme.tokens.LocalElevationToken
 import com.tang.prm.ui.theme.tokens.LocalShapeToken
 import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.theme.toComposeColor
@@ -72,8 +71,7 @@ fun EdgeInfoCard(
         modifier = modifier
     ) {
         if (info == null) return@AnimatedVisibility
-        val elevations = LocalElevationToken.current
-        val typeColor = info.relationTypeColor.toComposeColor(SignalPurple)
+            val typeColor = info.relationTypeColor.toComposeColor(SignalPurple)
 
         Surface(
             modifier = Modifier
@@ -82,8 +80,7 @@ fun EdgeInfoCard(
             // Phase3-Custom: 22dp 非标准档位
             shape = RoundedCornerShape(22.dp), // Phase3-Custom: 22.dp 非标准圆角档位
             color = Color.White,
-            // Phase3-Rounded: 10dp→dialog(12dp) 就近映射
-            shadowElevation = elevations.dialog,
+            shadowElevation = 10.dp, // Phase3-Custom: 10dp 非标准阴影档位，保留原值
             tonalElevation = 0.dp
         ) {
             Row(modifier = Modifier.fillMaxWidth()) {

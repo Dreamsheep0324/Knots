@@ -54,7 +54,6 @@ import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.resolveEventIcon
 import com.tang.prm.ui.theme.resolveEventAccentColor
 import com.tang.prm.ui.theme.tokens.LocalBorderToken
-import com.tang.prm.ui.theme.tokens.LocalElevationToken
 import com.tang.prm.ui.theme.tokens.LocalShapeToken
 import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
@@ -471,7 +470,6 @@ private fun NodeComposable(
     val context = LocalContext.current
     val shapes = LocalShapeToken.current
     val typography = LocalTypographyToken.current
-    val elevations = LocalElevationToken.current
     val borders = LocalBorderToken.current
     val tierColor = Color(node.tier.colorValue)
     val selfGoldColor = GraphTokens.SelfGold
@@ -496,8 +494,8 @@ private fun NodeComposable(
     val borderColor = nodeColor
     // Phase3-Custom: 2.5dp 非标准档位（选中态边框），其余映射到 heavy/thick
     val borderWidth = if (node.isSelf) borders.heavy else if (isSelected) 2.5.dp else borders.thick
-    // Phase3-Rounded: 10dp→dialog(12dp), 4dp→raised(6dp) 就近映射
-    val elevation = if (isSelected) elevations.dialog else if (node.isSelf) elevations.nav else elevations.raised
+    // Phase3-Custom: 节点阴影原值 10/8/4dp（非标准档位），保留零回归
+    val elevation = if (isSelected) 10.dp else if (node.isSelf) 8.dp else 4.dp
 
     // 节点名称首字（用于 placeholder）
     val placeholderText = if (node.isSelf) "我" else node.name.firstOrNull()?.toString() ?: "?"
