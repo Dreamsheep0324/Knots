@@ -30,7 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
 import com.tang.prm.ui.animation.core.rememberPausableInfiniteFloatLoop
 
 private const val ANIM_BG_ALPHA_VISIBLE = 0.55f
@@ -105,9 +105,10 @@ private fun HolographicCardAnimations(
     config: HolographicConfig,
     onClose: () -> Unit
 ): HolographicAnimState {
+    val motion = LocalMotionToken.current
     val bgAlpha = animateFloatAsState(
         targetValue = if (visible && !dismissRequested) ANIM_BG_ALPHA_VISIBLE else 0f,
-        animationSpec = tween(400, easing = AnimationTokens.Easing.standard),
+        animationSpec = tween(400, easing = motion.easingStandard),
         label = "holo_bg"
     )
     val cardScale = animateFloatAsState(
@@ -121,9 +122,9 @@ private fun HolographicCardAnimations(
     val cardAlpha = animateFloatAsState(
         targetValue = if (visible && !dismissRequested) 1f else 0f,
         animationSpec = if (visible && !dismissRequested) {
-            tween(TWEEN_ALPHA_DURATION, delayMillis = TWEEN_ALPHA_DELAY, easing = AnimationTokens.Easing.standard)
+            tween(TWEEN_ALPHA_DURATION, delayMillis = TWEEN_ALPHA_DELAY, easing = motion.easingStandard)
         } else {
-            tween(TWEEN_SCALE_DURATION, easing = AnimationTokens.Easing.exit)
+            tween(TWEEN_SCALE_DURATION, easing = motion.easingExit)
         },
         finishedListener = {
             if (dismissRequested && it == 0f) onClose()
@@ -148,7 +149,7 @@ private fun HolographicCardAnimations(
     )
     val rotationY = animateFloatAsState(
         targetValue = if (isFlipped && config.enableFlip) 180f else 0f,
-        animationSpec = tween(config.flipDuration, easing = AnimationTokens.Easing.standard),
+        animationSpec = tween(config.flipDuration, easing = motion.easingStandard),
         label = "holo_flip"
     )
 
@@ -244,12 +245,13 @@ fun HolographicCardOverlay(
 
 @Composable
 private fun HolographicAnimationOffsets(config: HolographicConfig): HolographicOffsets {
+    val motion = LocalMotionToken.current
     val floatOffset = if (config.enableFloat) {
         rememberPausableInfiniteFloatLoop(
             initialValue = -config.floatRange.value,
             targetValue = config.floatRange.value,
             durationMillis = config.floatDuration,
-            easing = AnimationTokens.Easing.emphasis,
+            easing = motion.easingEmphasis,
             repeatMode = RepeatMode.Reverse,
             label = "holo_float"
         )
@@ -262,7 +264,7 @@ private fun HolographicAnimationOffsets(config: HolographicConfig): HolographicO
             initialValue = 0f,
             targetValue = 1f,
             durationMillis = config.scanDuration,
-            easing = AnimationTokens.Easing.linear,
+            easing = motion.easingLinear,
             repeatMode = RepeatMode.Restart,
             label = "holo_scan"
         )
@@ -275,7 +277,7 @@ private fun HolographicAnimationOffsets(config: HolographicConfig): HolographicO
             initialValue = -1f,
             targetValue = 2f,
             durationMillis = config.shimmerDuration,
-            easing = AnimationTokens.Easing.linear,
+            easing = motion.easingLinear,
             repeatMode = RepeatMode.Restart,
             label = "holo_shimmer"
         )

@@ -82,7 +82,7 @@ internal fun LazyListScope.channelItems(
  * - [withShimmer] = true：带径向渐变光晕 + shimmer 旋转点（频道卡场景）
  * - [withShimmer] = false：纯色圆 + 图标（快捷入口场景）
  *
- * 内圆背景统一用 [AnimationTokens.Alpha.subtle]（= 0.12f），与原两处实现一致，
+ * 内圆背景统一用 `motion.alphaSubtle`（= 0.12f，LocalMotionToken），与原两处实现一致，
  * JournalQuickAccess 侧无视觉差异；GlassChannelItem 侧保持原有 halo + shimmer 效果。
  *
  * 注意：参数命名为 [diameter] 而非 size，避免在 Canvas lambda 内遮蔽

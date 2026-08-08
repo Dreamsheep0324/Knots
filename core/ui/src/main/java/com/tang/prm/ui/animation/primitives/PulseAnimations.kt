@@ -5,15 +5,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
 import com.tang.prm.ui.animation.core.rememberPausableInfiniteFloatLoop
 
 @Composable
 fun rememberBreathingPulse(
-    minAlpha: Float = AnimationTokens.Alpha.dim,
-    maxAlpha: Float = AnimationTokens.Alpha.full,
-    cycleDuration: Int = AnimationTokens.Cycle.slow,
-    easing: androidx.compose.animation.core.Easing = AnimationTokens.Easing.emphasis
+    minAlpha: Float = LocalMotionToken.current.alphaDim,
+    maxAlpha: Float = LocalMotionToken.current.alphaFull,
+    cycleDuration: Int = LocalMotionToken.current.cycleSlow,
+    easing: androidx.compose.animation.core.Easing = LocalMotionToken.current.easingEmphasis
 ): State<Float> {
     return rememberPausableInfiniteFloatLoop(
         initialValue = minAlpha,
@@ -35,7 +35,7 @@ fun rememberBlinkingAlpha(
         initialValue = 0f,
         targetValue = totalCycle.toFloat(),
         durationMillis = totalCycle,
-        easing = AnimationTokens.Easing.linear,
+        easing = LocalMotionToken.current.easingLinear,
         repeatMode = RepeatMode.Restart,
         label = "BlinkingAlpha"
     )
@@ -51,13 +51,13 @@ fun rememberBlinkingAlpha(
 
 @Composable
 fun rememberFadePulse(
-    cycleDuration: Int = AnimationTokens.Cycle.normal
+    cycleDuration: Int = LocalMotionToken.current.cycleNormal
 ): State<Float> {
     return rememberPausableInfiniteFloatLoop(
         initialValue = 0f,
         targetValue = 1f,
         durationMillis = cycleDuration,
-        easing = AnimationTokens.Easing.emphasis,
+        easing = LocalMotionToken.current.easingEmphasis,
         repeatMode = RepeatMode.Reverse,
         label = "FadePulse"
     )

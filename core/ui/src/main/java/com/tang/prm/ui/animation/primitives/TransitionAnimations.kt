@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
 
 /**
  * 错落入场动画。
@@ -27,7 +27,7 @@ fun Modifier.staggeredAppear(
     index: Int,
     triggerKey: Any? = Unit,
     staggerMs: Int = 30,
-    durationMs: Int = AnimationTokens.Duration.fast
+    durationMs: Int = LocalMotionToken.current.durationFast
 ): Modifier {
     var visible by remember(triggerKey) { mutableIntStateOf(0) }
     LaunchedEffect(triggerKey) {
@@ -36,12 +36,12 @@ fun Modifier.staggeredAppear(
     }
     val alpha by animateFloatAsState(
         targetValue = if (visible == 1) 1f else 0f,
-        animationSpec = tween(durationMs, easing = AnimationTokens.Easing.standard),
+        animationSpec = tween(durationMs, easing = LocalMotionToken.current.easingStandard),
         label = "stagger_alpha_$index"
     )
     val offsetY by animateFloatAsState(
         targetValue = if (visible == 1) 0f else 12f,
-        animationSpec = tween(durationMs, easing = AnimationTokens.Easing.standard),
+        animationSpec = tween(durationMs, easing = LocalMotionToken.current.easingStandard),
         label = "stagger_offset_$index"
     )
     return this.graphicsLayer {

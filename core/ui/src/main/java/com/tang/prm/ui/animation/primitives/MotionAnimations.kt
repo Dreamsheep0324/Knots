@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
 import com.tang.prm.ui.animation.core.rememberIsResumed
 import com.tang.prm.ui.animation.core.rememberPausableInfiniteFloatLoop
 
@@ -67,13 +67,13 @@ fun rememberOrbitalRotations(
 @Composable
 fun rememberFloatingOffset(
     range: Dp = 4.dp,
-    cycleDuration: Int = AnimationTokens.Cycle.ambient
+    cycleDuration: Int = LocalMotionToken.current.cycleAmbient
 ): State<Dp> {
     val floatValue = rememberPausableInfiniteFloatLoop(
         initialValue = -1f,
         targetValue = 1f,
         durationMillis = cycleDuration,
-        easing = AnimationTokens.Easing.emphasis,
+        easing = LocalMotionToken.current.easingEmphasis,
         repeatMode = RepeatMode.Reverse,
         label = "FloatingOffset"
     )
@@ -85,7 +85,7 @@ fun rememberFloatingOffset(
 @Composable
 fun rememberContinuousRotation(
     speed: Float = 1f,
-    cycleDuration: Int = AnimationTokens.Cycle.slow,
+    cycleDuration: Int = LocalMotionToken.current.cycleSlow,
     direction: RotationDirection = RotationDirection.Clockwise
 ): State<Float> {
     val isResumed by rememberIsResumed()
@@ -108,13 +108,13 @@ fun rememberContinuousRotation(
 
 @Composable
 fun rememberScanLineOffset(
-    cycleDuration: Int = AnimationTokens.Cycle.slow
+    cycleDuration: Int = LocalMotionToken.current.cycleSlow
 ): State<Float> {
     return rememberPausableInfiniteFloatLoop(
         initialValue = 0f,
         targetValue = 1f,
         durationMillis = cycleDuration,
-        easing = AnimationTokens.Easing.linear,
+        easing = LocalMotionToken.current.easingLinear,
         repeatMode = RepeatMode.Restart,
         label = "ScanLineOffset"
     )
@@ -122,13 +122,13 @@ fun rememberScanLineOffset(
 
 @Composable
 fun rememberShimmerPhase(
-    cycleDuration: Int = AnimationTokens.Cycle.ambient
+    cycleDuration: Int = LocalMotionToken.current.cycleAmbient
 ): State<Float> {
     return rememberPausableInfiniteFloatLoop(
         initialValue = 0f,
         targetValue = 1f,
         durationMillis = cycleDuration,
-        easing = AnimationTokens.Easing.linear,
+        easing = LocalMotionToken.current.easingLinear,
         repeatMode = RepeatMode.Restart,
         label = "ShimmerPhase"
     )

@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
 
 @Composable
 fun rememberIsResumed(): State<Boolean> {
@@ -100,8 +101,8 @@ fun <T> rememberPausableInfiniteValue(
 fun rememberPausableInfiniteFloatLoop(
     initialValue: Float = 0f,
     targetValue: Float = 1f,
-    durationMillis: Int = AnimationTokens.Cycle.normal,
-    easing: androidx.compose.animation.core.Easing = AnimationTokens.Easing.linear,
+    durationMillis: Int = LocalMotionToken.current.cycleNormal,
+    easing: androidx.compose.animation.core.Easing = LocalMotionToken.current.easingLinear,
     repeatMode: RepeatMode = RepeatMode.Restart,
     key: Any? = Unit,
     label: String = "PausableInfiniteFloatLoop"
@@ -135,7 +136,7 @@ fun rememberBreathingFloatLoop(
     initialValue = initialValue,
     targetValue = targetValue,
     durationMillis = durationMillis,
-    easing = AnimationTokens.Easing.standard,
+    easing = LocalMotionToken.current.easingStandard,
     repeatMode = RepeatMode.Reverse,
     label = label
 )
