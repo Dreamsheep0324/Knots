@@ -26,12 +26,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun DeleteConfirmDialog(
@@ -75,6 +75,8 @@ fun AppConfirmDialog(
     onDismiss: () -> Unit,
     isDestructive: Boolean = false
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -83,7 +85,7 @@ fun AppConfirmDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp),
-            shape = RoundedCornerShape(Dimens.cornerXl),
+            shape = shapes.xxl,
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 0.dp,
             border = null
@@ -102,7 +104,7 @@ fun AppConfirmDialog(
                 Text(
                     title,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
@@ -140,7 +142,7 @@ private fun DialogIconBlock(
             .size(48.dp)
             .background(
                 if (isDestructive) MaterialTheme.colorScheme.error.copy(alpha = 0.1f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                RoundedCornerShape(14.dp)
+                RoundedCornerShape(14.dp) // Phase3-Custom: 14dp 对话框图标圆角
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -161,6 +163,8 @@ private fun DialogButtonRow(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -169,25 +173,25 @@ private fun DialogButtonRow(
         OutlinedButton(
             onClick = onDismiss,
             modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(Dimens.cornerMedium),
+            shape = shapes.button,
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
         ) {
-            Text(dismissLabel, fontWeight = FontWeight.Medium)
+            Text(dismissLabel, fontWeight = typography.weightMedium)
         }
 
         // 确认按钮
         Button(
             onClick = onConfirm,
             modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(Dimens.cornerMedium),
+            shape = shapes.button,
             colors = ButtonDefaults.buttonColors(
                 containerColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                 contentColor = Color.White
             )
         ) {
-            Text(confirmLabel, fontWeight = FontWeight.Medium)
+            Text(confirmLabel, fontWeight = typography.weightMedium)
         }
     }
 }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -19,11 +18,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 带标签的输入区卡片 — 标题 + OutlinedTextField + 可选保存按钮。
@@ -57,12 +58,15 @@ fun LabeledTextFieldSection(
     onPasswordToggle: (() -> Unit)? = null,
     label: String = title
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(shapes.lg)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+            .border(borders.thin, MaterialTheme.colorScheme.outline, shapes.lg)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -72,14 +76,14 @@ fun LabeledTextFieldSection(
                 title,
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Medium
+                fontWeight = typography.weightMedium
             )
 
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
                 label = { Text(label) },
-                placeholder = { Text(placeholder, fontSize = 12.sp) },
+                placeholder = { Text(placeholder, fontSize = 12.sp) }, // Phase3-Custom: 12sp 非标准字号档位
                 leadingIcon = if (leadingIcon != null) {
                     {
                         Icon(

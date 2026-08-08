@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
 import kotlin.random.Random
 
 /**
@@ -182,11 +182,12 @@ private fun AvatarAddSlot(label: String, onClick: () -> Unit) {
 
 @Composable
 private fun ThumbnailPhotoSlot(photoUri: String, onRemove: (() -> Unit)?, onClick: (() -> Unit)?) {
+    val shapes = LocalShapeToken.current
     Box(
         modifier = Modifier
             .size(80.dp)
-            .clip(RoundedCornerShape(Dimens.cornerSmall))
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(Dimens.cornerSmall))
+            .clip(shapes.xs)
+            .background(MaterialTheme.colorScheme.surfaceVariant, shapes.xs)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
     ) {
         AsyncImage(
@@ -195,7 +196,7 @@ private fun ThumbnailPhotoSlot(photoUri: String, onRemove: (() -> Unit)?, onClic
                 .crossfade(true)
                 .build(),
             contentDescription = "照片",
-            modifier = Modifier.size(80.dp).clip(RoundedCornerShape(Dimens.cornerSmall)),
+            modifier = Modifier.size(80.dp).clip(shapes.xs),
             contentScale = ContentScale.Crop
         )
         if (onRemove != null) {
@@ -212,11 +213,12 @@ private fun ThumbnailPhotoSlot(photoUri: String, onRemove: (() -> Unit)?, onClic
 
 @Composable
 private fun ThumbnailAddSlot(label: String, onClick: () -> Unit) {
+    val shapes = LocalShapeToken.current
     Box(
         modifier = Modifier
             .size(80.dp)
-            .clip(RoundedCornerShape(Dimens.cornerSmall))
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(Dimens.cornerSmall))
+            .clip(shapes.xs)
+            .background(MaterialTheme.colorScheme.surfaceVariant, shapes.xs)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -248,7 +250,7 @@ private fun PolaroidPhotoSlot(photoUri: String, onRemove: (() -> Unit)?, onClick
     ) {
         Column(
             modifier = Modifier
-                .clip(RoundedCornerShape(4.dp))
+                .clip(RoundedCornerShape(4.dp)) // Phase3-Custom: 4dp 拍立得小圆角
                 .background(MaterialTheme.colorScheme.surface)
                 .rotate(rotation),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -262,7 +264,7 @@ private fun PolaroidPhotoSlot(photoUri: String, onRemove: (() -> Unit)?, onClick
                 modifier = Modifier
                     .size(72.dp)
                     .padding(4.dp)
-                    .clip(RoundedCornerShape(2.dp)),
+                    .clip(RoundedCornerShape(2.dp)), // Phase3-Custom: 2dp 照片小圆角
                 contentScale = ContentScale.Crop
             )
             Box(
@@ -271,7 +273,7 @@ private fun PolaroidPhotoSlot(photoUri: String, onRemove: (() -> Unit)?, onClick
                     .height(3.dp)
                     .background(
                         MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
-                        RoundedCornerShape(1.dp)
+                        RoundedCornerShape(1.dp) // Phase3-Custom: 1dp 拍立得底部条圆角
                     )
             )
         }
@@ -292,7 +294,7 @@ private fun PolaroidAddSlot(label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(80.dp)
-            .clip(RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(4.dp)) // Phase3-Custom: 4dp 拍立得小圆角
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center

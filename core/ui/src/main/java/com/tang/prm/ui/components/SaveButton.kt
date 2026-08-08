@@ -8,9 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 紧凑型保存按钮 — 右对齐的文本按钮，与 [LabeledTextFieldSection] 配合使用。
@@ -29,6 +29,7 @@ fun SaveButton(
     modifier: Modifier = Modifier,
     label: String = "保存"
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End
@@ -37,8 +38,8 @@ fun SaveButton(
             label,
             color = if (enabled) MaterialTheme.colorScheme.primary
             else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-            fontWeight = FontWeight.Bold,
-            fontSize = 13.sp,
+            fontWeight = typography.weightBold,
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
             modifier = Modifier
                 .clickable(enabled = enabled) { onClick() }
                 .padding(horizontal = 12.dp, vertical = 4.dp)

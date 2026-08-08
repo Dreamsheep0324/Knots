@@ -19,13 +19,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.theme.DialogDefaults
-import com.tang.prm.ui.theme.Dimens
 
 /**
  * AppDatePicker 的按钮颜色配置。
@@ -61,18 +63,27 @@ fun SectionCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val elevations = LocalElevationToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.cornerLarge),
+        shape = shapes.lg,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        shadowElevation = Dimens.elevationCard
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline),
+        shadowElevation = elevations.card
     ) {
         Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = typography.weightBold
+                )
             }
             Spacer(modifier = Modifier.height(14.dp))
             content()
@@ -93,6 +104,9 @@ fun IconGradientSectionHeader(
     onActionClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
+    val motion = LocalMotionToken.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -110,8 +124,8 @@ fun IconGradientSectionHeader(
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             title,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+            fontWeight = typography.weightSemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.width(8.dp))
@@ -134,13 +148,13 @@ fun IconGradientSectionHeader(
                 contentAlignment = Alignment.Center
             ) {
                 Surface(
-                    shape = RoundedCornerShape(Dimens.cornerSmall),
-                    color = iconColor.copy(alpha = AnimationTokens.Alpha.faint)
+                    shape = shapes.sm,
+                    color = iconColor.copy(alpha = motion.alphaFaint)
                 ) {
                     Text(
                         action,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
+                        fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
                         color = iconColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
@@ -214,11 +228,12 @@ fun FormScreenScaffold(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     content: @Composable (PaddingValues) -> Unit
 ) {
+    val typography = LocalTypographyToken.current
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
+                title = { Text(title, fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.onSurface) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回", tint = MaterialTheme.colorScheme.onSurface)
@@ -226,7 +241,7 @@ fun FormScreenScaffold(
                 },
                 actions = {
                     TextButton(onClick = onSaveClick, enabled = saveEnabled) {
-                        Text("保存", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                        Text("保存", color = MaterialTheme.colorScheme.primary, fontWeight = typography.weightBold)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -243,17 +258,28 @@ fun DetailSection(
     accentColor: Color = MaterialTheme.colorScheme.primary,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.width(3.dp).height(18.dp).background(accentColor, RoundedCornerShape(2.dp)))
+                Box(
+                    modifier = Modifier.width(3.dp).height(18.dp)
+                        .background(accentColor, RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 色条小圆角
+                )
                 Spacer(modifier = Modifier.width(10.dp))
-                Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = typography.weightBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
             Spacer(modifier = Modifier.height(12.dp))
             HorizontalDivider(
                 modifier = Modifier.fillMaxWidth(),
-                thickness = Dimens.hairline,
+                thickness = borders.hairline,
                 color = MaterialTheme.colorScheme.surfaceVariant
             )
             Spacer(modifier = Modifier.height(10.dp))
@@ -271,18 +297,27 @@ fun DetailInfoRow(
     valueColor: Color = MaterialTheme.colorScheme.onSurface,
     maxLines: Int = 1
 ) {
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Box(modifier = Modifier.size(40.dp).background(iconColor.copy(alpha = AnimationTokens.Alpha.faint), CircleShape), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.size(40.dp).background(iconColor.copy(alpha = motion.alphaFaint), CircleShape), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(20.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp) // Phase3-Custom: 11sp 非标准字号档位
             Spacer(modifier = Modifier.height(2.dp))
-            Text(text = value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = maxLines, overflow = TextOverflow.Ellipsis, color = valueColor)
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = typography.weightSemiBold,
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis,
+                color = valueColor
+            )
         }
     }
 }

@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
 
 private const val BAR_COUNT = 4
 private const val TRACK_ALPHA = 0.1f
@@ -95,9 +95,10 @@ private fun DrawLinearProgress(progress: Float, color: Color, modifier: Modifier
 
 @Composable
 private fun DrawRadialProgress(progress: Float, color: Color, modifier: Modifier, strokeWidth: Float) {
+    val motion = LocalMotionToken.current
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
-        animationSpec = tween(AnimationTokens.Duration.dramatic),
+        animationSpec = tween(motion.durationXSlow),
         label = "signalProgressRadial"
     )
     Canvas(modifier) {
@@ -127,7 +128,7 @@ private fun DrawBarsProgress(value: Int, maxValue: Int, color: Color, modifier: 
                     .height((BAR_BASE_HEIGHT_DP + i * BAR_HEIGHT_STEP_DP).dp)
                     .background(
                         if (i < level) color.copy(alpha = BAR_ACTIVE_ALPHA) else color.copy(alpha = TRACK_ALPHA),
-                        RoundedCornerShape(1.dp)
+                        RoundedCornerShape(1.dp) // Phase3-Custom: 1dp 信号格小圆角
                     )
             )
         }

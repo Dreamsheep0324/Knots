@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
 
 @Composable
 fun EmptyState(
@@ -27,6 +28,7 @@ fun EmptyState(
     onAction: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val spacing = LocalSpacingToken.current
     Column(
         modifier = modifier.fillMaxSize().padding(Dimens.paddingXxl),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -46,7 +48,7 @@ fun EmptyState(
             textAlign = TextAlign.Center
         )
         if (description.isNotEmpty()) {
-            Spacer(Modifier.height(Dimens.spacingSm))
+            Spacer(Modifier.height(spacing.sm))
             Text(
                 description,
                 style = MaterialTheme.typography.bodyMedium,

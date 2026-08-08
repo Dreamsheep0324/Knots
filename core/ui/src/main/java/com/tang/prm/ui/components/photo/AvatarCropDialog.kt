@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -46,7 +45,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -56,7 +54,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /** AvatarCropDialog 专用常量 */
 private const val MIN_SCALE = 0.3f
@@ -76,6 +75,7 @@ fun AvatarCropDialog(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val shapes = LocalShapeToken.current
 
     val previewBitmap = remember(imagePath) {
         loadSampledBitmap(imagePath, 800)
@@ -106,7 +106,7 @@ fun AvatarCropDialog(
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-            shape = RoundedCornerShape(Dimens.cornerXxl),
+            shape = shapes.xxl,
             color = MaterialTheme.colorScheme.surface
         ) {
             Column(
@@ -166,10 +166,11 @@ fun AvatarCropDialog(
 /** 裁剪对话框标题区 */
 @Composable
 private fun CropDialogHeader() {
+    val typography = LocalTypographyToken.current
     Text(
         text = "裁剪头像",
         style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold,
+        fontWeight = typography.weightBold,
         color = MaterialTheme.colorScheme.onSurface
     )
     Spacer(modifier = Modifier.height(2.dp))
@@ -191,6 +192,7 @@ private fun CropCanvas(
     onScaleChange: (Float, Float, Float) -> Unit,
     onCanvasSizeChanged: (Float) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
     val bitmapWidth = imageBitmap.width
     val bitmapHeight = imageBitmap.height
 
@@ -198,7 +200,7 @@ private fun CropCanvas(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(Dimens.cornerLarge))
+            .clip(shapes.lg)
             .background(CROP_BG_COLOR)
     ) {
         Canvas(
@@ -258,6 +260,8 @@ private fun CropDialogButtons(
     onCancel: () -> Unit,
     onConfirm: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -265,23 +269,25 @@ private fun CropDialogButtons(
     ) {
         OutlinedButton(
             onClick = onReset,
-            shape = RoundedCornerShape(Dimens.cornerMedium)
+            shape = shapes.button
         ) {
             Text("重置")
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(
                 onClick = onCancel,
-                shape = RoundedCornerShape(Dimens.cornerMedium)
+                shape = shapes.button
             ) {
                 Text("取消")
             }
+            val typography = LocalTypographyToken.current
+            val shapes = LocalShapeToken.current
             Button(
                 onClick = onConfirm,
-                shape = RoundedCornerShape(Dimens.cornerMedium),
+                shape = shapes.button,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("确认", fontWeight = FontWeight.SemiBold)
+                Text("确认", fontWeight = typography.weightSemiBold)
             }
         }
     }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Warning
@@ -21,6 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 状态提示条 — 用于成功/失败/警告等终态反馈。
@@ -41,9 +42,11 @@ fun StatusTip(
     containerTint: Color = tint.copy(alpha = 0.12f),
     icon: ImageVector = if (tint == Color.Unspecified) Icons.Default.Warning else Icons.Default.Check
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         color = containerTint
     ) {
         Row(
@@ -57,7 +60,7 @@ fun StatusTip(
                 modifier = Modifier.size(16.dp)
             )
             Spacer(Modifier.width(8.dp))
-            Text(message, color = tint, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+            Text(message, color = tint, fontSize = 13.sp, fontWeight = typography.weightMedium) // Phase3-Custom: 13sp 非标准字号档位
         }
     }
 }

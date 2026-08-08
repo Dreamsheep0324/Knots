@@ -20,10 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
 
 /**
  * 简洁区块标题行：标题 + 可选操作按钮（SpaceBetween 布局）。
@@ -34,17 +36,19 @@ fun SectionHeader(
     modifier: Modifier = Modifier,
     action: @Composable (() -> Unit)? = null
 ) {
+    val typography = LocalTypographyToken.current
+    val spacing = LocalSpacingToken.current
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.paddingPage, vertical = Dimens.spacingSm),
+            .padding(horizontal = spacing.lg, vertical = spacing.sm),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium
+            fontWeight = typography.weightMedium
         )
         action?.invoke()
     }
@@ -52,7 +56,7 @@ fun SectionHeader(
 
 /**
  * 表单/详情区块标题：圆形图标背景 + 标签文本。
- * 图标背景使用 [AnimationTokens.Alpha.faint] 透明度。
+ * 图标背景使用 `motion.alphaFaint` 透明度（LocalMotionToken）。
  */
 @Composable
 fun FormSectionLabel(
@@ -61,15 +65,18 @@ fun FormSectionLabel(
     color: Color,
     modifier: Modifier = Modifier
 ) {
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
+    val spacing = LocalSpacingToken.current
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+        horizontalArrangement = Arrangement.spacedBy(spacing.sm)
     ) {
         Box(
             modifier = Modifier
                 .size(Dimens.iconBadgeBg)
-                .background(color.copy(alpha = AnimationTokens.Alpha.faint), CircleShape),
+                .background(color.copy(alpha = motion.alphaFaint), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(Dimens.iconBadge))
@@ -77,7 +84,7 @@ fun FormSectionLabel(
         Text(
             label,
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface
         )
     }
@@ -92,6 +99,9 @@ fun TerminalSectionHeader(
     title: String,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
+    val spacing = LocalSpacingToken.current
+    val borders = LocalBorderToken.current
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -99,15 +109,15 @@ fun TerminalSectionHeader(
         Text(
             text = title,
             fontFamily = FontFamily.Monospace,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(modifier = Modifier.width(Dimens.spacingSm))
+        Spacer(modifier = Modifier.width(spacing.sm))
         Box(
             modifier = Modifier
                 .weight(1f)
-                .height(Dimens.hairline)
+                .height(borders.hairline)
                 .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
         )
     }
@@ -122,11 +132,13 @@ fun SimpleSectionLabel(
     title: String,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
+    val spacing = LocalSpacingToken.current
     Text(
         title,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        fontWeight = FontWeight.Medium,
-        modifier = modifier.padding(vertical = Dimens.spacingSm)
+        fontWeight = typography.weightMedium,
+        modifier = modifier.padding(vertical = spacing.sm)
     )
 }

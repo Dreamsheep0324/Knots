@@ -2,7 +2,6 @@ package com.tang.prm.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -23,7 +22,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.TextGray
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
 
 @Composable
 fun SearchBar(
@@ -36,6 +37,8 @@ fun SearchBar(
 ) {
     val localFocusRequester = remember { FocusRequester() }
     val actualRequester = focusRequester ?: localFocusRequester
+    val motion = LocalMotionToken.current
+    val shapes = LocalShapeToken.current
 
     if (autoFocus) {
         LaunchedEffect(Unit) {
@@ -48,14 +51,14 @@ fun SearchBar(
         onQueryChange = onQueryChange,
         modifier = modifier,
         placeholder = placeholder,
-        shape = RoundedCornerShape(Dimens.cornerXxl),
+        shape = shapes.xxl,
         containerColor = MaterialTheme.colorScheme.surface,
         shadowElevation = Dimens.elevationCard,
         textFieldModifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 14.dp, vertical = 10.dp),
         focusRequester = actualRequester,
-        iconTint = TextGray.copy(alpha = AnimationTokens.Alpha.half),
+        iconTint = TextGray.copy(alpha = motion.alphaHalf),
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
         placeholderTextStyle = MaterialTheme.typography.bodyMedium,
         placeholderColor = TextGray.copy(alpha = 0.5f),
@@ -91,11 +94,12 @@ internal fun SearchTextFieldInternal(
     placeholderColor: Color,
     clearButton: (@Composable () -> Unit)?
 ) {
+    val borders = LocalBorderToken.current
     Surface(
         modifier = modifier,
         shape = shape,
         color = containerColor,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline),
         shadowElevation = shadowElevation
     ) {
         BasicTextField(

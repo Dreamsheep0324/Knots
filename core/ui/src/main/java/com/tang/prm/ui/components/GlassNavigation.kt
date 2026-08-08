@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
@@ -38,13 +37,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
 import com.tang.prm.ui.navigation.BottomNavItem
 import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 玻璃质感底部导航栏 — 手机模式使用。
@@ -56,6 +57,8 @@ fun GlassBottomBar(
     onNavigate: (Any) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
     val surfaceColor = MaterialTheme.colorScheme.surface
 
     val topLineBrush = remember(surfaceColor) {
@@ -79,10 +82,10 @@ fun GlassBottomBar(
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(Dimens.cornerNav),
+            shape = shapes.navRail,
             color = surfaceColor.copy(alpha = 0.95f),
-            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
-            shadowElevation = 32.dp,
+            border = BorderStroke(borders.medium, MaterialTheme.colorScheme.outline),
+            shadowElevation = 32.dp, // Phase3-Custom: 32dp 玻璃底部栏大阴影
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 Canvas(
@@ -129,6 +132,8 @@ fun GlassNavItem(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     val dotAlpha by animateFloatAsState(
         targetValue = if (selected) 1f else 0f,
         animationSpec = tween(200),
@@ -140,7 +145,7 @@ fun GlassNavItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.cornerLarge))
+            .clip(shapes.lg)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -182,15 +187,18 @@ fun GlassSideBar(
     modifier: Modifier = Modifier
 ) {
     val surfaceColor = MaterialTheme.colorScheme.surface
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
 
     Surface(
         modifier = modifier
             .width(Dimens.railWidth)
             .fillMaxHeight(),
-        shape = RoundedCornerShape(0.dp),
+        shape = shapes.none,
         color = surfaceColor.copy(alpha = 0.97f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
-        shadowElevation = 4.dp,
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
+        shadowElevation = 4.dp, // Phase3-Custom: 4dp 侧边栏阴影
     ) {
         Column(
             modifier = Modifier
@@ -228,6 +236,8 @@ private fun SideNavItem(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     val primaryColor = MaterialTheme.colorScheme.primary
     val bgColor = if (selected) primaryColor.copy(alpha = 0.12f) else Color.Transparent
     val iconTint = if (selected) primaryColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
@@ -236,7 +246,7 @@ private fun SideNavItem(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.cornerLarge))
+            .clip(shapes.lg)
             .background(bgColor)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -258,8 +268,8 @@ private fun SideNavItem(
 
             Text(
                 text = item.title,
-                fontSize = 18.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                fontSize = 18.sp, // Phase3-Custom: 18sp 非标准字号档位
+                fontWeight = if (selected) typography.weightSemiBold else typography.weightRegular,
                 color = textColor,
                 maxLines = 1
             )
@@ -272,12 +282,13 @@ private fun SideNavItem(
  */
 @Composable
 private fun SideNavSettingsItem(onClick: () -> Unit) {
+    val shapes = LocalShapeToken.current
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.cornerLarge))
+            .clip(shapes.lg)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -298,7 +309,7 @@ private fun SideNavSettingsItem(onClick: () -> Unit) {
 
             Text(
                 text = "设置",
-                fontSize = 18.sp,
+                fontSize = 18.sp, // Phase3-Custom: 18sp 非标准字号档位
                 color = onSurfaceVariant,
                 maxLines = 1
             )

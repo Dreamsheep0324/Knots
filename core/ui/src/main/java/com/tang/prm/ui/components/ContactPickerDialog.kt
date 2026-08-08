@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.People
@@ -17,11 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.theme.DialogDefaults
-import com.tang.prm.ui.theme.Dimens
 
 /**
  * ContactPickerDialog 的配置参数，封装标题、副标题、空态文案、多选开关与新建联系人回调。
@@ -48,13 +47,15 @@ fun ContactPickerDialog(
     onContactSelected: (com.tang.prm.domain.model.Contact) -> Unit,
     selectedContacts: List<com.tang.prm.domain.model.Contact> = emptyList()
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = DialogDefaults.containerColor,
-        shape = RoundedCornerShape(Dimens.cornerXl),
+        shape = shapes.xl,
         title = {
             Column {
-                Text(config.title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(config.title, fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.onSurface)
                 if (config.subtitle != null) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(config.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -95,13 +96,15 @@ private fun ContactPickerEmptyState(
     emptyText: String,
     onCreateContact: (() -> Unit)?
 ) {
+    val motion = LocalMotionToken.current
+    val shapes = LocalShapeToken.current
     Box(
         modifier = Modifier.fillMaxWidth().height(200.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
-                modifier = Modifier.size(56.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint), CircleShape),
+                modifier = Modifier.size(56.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaFaint), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.Default.People, contentDescription = null, tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f), modifier = Modifier.size(28.dp))
@@ -112,7 +115,7 @@ private fun ContactPickerEmptyState(
                 Spacer(modifier = Modifier.height(16.dp))
                 OutlinedButton(
                     onClick = { onCreateContact() },
-                    shape = RoundedCornerShape(Dimens.cornerMedium)
+                    shape = shapes.md
                 ) {
                     Icon(Icons.Default.People, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
@@ -130,12 +133,14 @@ private fun ContactPickerItem(
     multiSelect: Boolean,
     onClick: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).then(
+        modifier = Modifier.fillMaxWidth().clip(shapes.xl).then(
             if (multiSelect && isSelected) Modifier
             else Modifier.clickable { onClick() }
         ),
-        shape = RoundedCornerShape(14.dp),
+        shape = shapes.xl,
         color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.06f) else MaterialTheme.colorScheme.surfaceVariant
     ) {
         Row(
@@ -145,7 +150,12 @@ private fun ContactPickerItem(
             ContactAvatar(avatar = contact.avatar, name = contact.name, size = 42.dp)
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(contact.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    contact.name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = typography.weightMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 contact.nickname?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

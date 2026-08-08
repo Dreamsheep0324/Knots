@@ -18,12 +18,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun HoloDataCell(
@@ -34,16 +35,19 @@ fun HoloDataCell(
     labelColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     modifier: Modifier = Modifier
 ) {
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     Column(
         modifier = modifier
-            .background(tintColor.copy(alpha = 0.03f), RoundedCornerShape(3.dp))
-            .border(1.dp, tintColor.copy(alpha = AnimationTokens.Alpha.faint), RoundedCornerShape(3.dp))
+            .background(tintColor.copy(alpha = 0.03f), RoundedCornerShape(3.dp)) // Phase3-Custom: 3dp 数据格圆角
+            .border(borders.thin, tintColor.copy(alpha = motion.alphaFaint), RoundedCornerShape(3.dp)) // Phase3-Custom: 3dp 数据格圆角
             .padding(horizontal = 10.dp, vertical = 8.dp)
     ) {
         Text(
             label,
             fontFamily = FontFamily.Monospace,
-            fontSize = 8.sp,
+            fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
             color = labelColor,
             letterSpacing = 2.sp
         )
@@ -51,9 +55,9 @@ fun HoloDataCell(
         Text(
             value,
             fontFamily = FontFamily.Monospace,
-            fontSize = 13.sp,
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
             color = valueColor,
-            fontWeight = FontWeight.Medium,
+            fontWeight = typography.weightMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

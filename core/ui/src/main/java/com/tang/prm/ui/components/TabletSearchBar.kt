@@ -3,13 +3,14 @@ package com.tang.prm.ui.components
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 平板专用搜索栏。
@@ -35,14 +36,17 @@ fun TabletSearchBar(
     modifier: Modifier = Modifier,
     placeholder: String = "搜索"
 ) {
+    val shapes = LocalShapeToken.current
+    val elevations = LocalElevationToken.current
+    val typography = LocalTypographyToken.current
     SearchTextFieldInternal(
         query = query,
         onQueryChange = onQueryChange,
         modifier = modifier,
         placeholder = placeholder,
-        shape = RoundedCornerShape(Dimens.cornerMedium),
+        shape = shapes.button,
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        shadowElevation = 0.dp,
+        shadowElevation = elevations.none,
         textFieldModifier = Modifier
             .fillMaxWidth()
             .height(40.dp)
@@ -50,10 +54,10 @@ fun TabletSearchBar(
         focusRequester = null,
         iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
         textStyle = MaterialTheme.typography.bodyMedium.copy(
-            fontSize = 14.sp,
+            fontSize = 14.sp, // Phase3-Custom: 14sp 非标准字号档位
             color = MaterialTheme.colorScheme.onSurface
         ),
-        placeholderTextStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.sp),
+        placeholderTextStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.sp), // Phase3-Custom: 14sp 非标准字号档位
         placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
         clearButton = null
     )

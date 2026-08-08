@@ -2,7 +2,6 @@ package com.tang.prm.ui.navigation
 
 import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -30,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -60,6 +58,8 @@ import com.tang.prm.feature.subscription.navigation.subscriptionGraph
 import com.tang.prm.ui.components.GlassBottomBar
 import com.tang.prm.ui.components.GlassSideBar
 import com.tang.prm.ui.theme.DialogDefaults
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.domain.model.AppStrings
 
 @Composable
@@ -77,7 +77,8 @@ fun TangNavHost(
 
     var overlayVisible by remember { mutableStateOf(false) }
 
-    val transitions = remember(bottomRoutes) { navTransitions(bottomRoutes) }
+    val motion = LocalMotionToken.current
+    val transitions = remember(bottomRoutes, motion) { navTransitions(bottomRoutes, motion) }
 
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
@@ -101,11 +102,11 @@ fun TangNavHost(
             AnimatedVisibility(
                 visible = showBottomBar && !overlayVisible,
                 enter = expandHorizontally(
-                    animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
-                ) + fadeIn(tween(220)),
+                    animationSpec = tween(280, easing = motion.easingStandard) // Phase3-Custom: 280ms 无对应档位，保留
+                ) + fadeIn(tween(220, easing = motion.easingStandard)), // Phase3-Custom: 220ms 无对应档位，保留
                 exit = shrinkHorizontally(
-                    animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
-                ) + fadeOut(tween(180))
+                    animationSpec = tween(280, easing = motion.easingStandard) // Phase3-Custom: 280ms 无对应档位，保留
+                ) + fadeOut(tween(180, easing = motion.easingStandard)) // Phase3-Custom: 180ms 无对应档位，保留
             ) {
                 GlassSideBar(
                     items = bottomNavItems,
@@ -157,6 +158,7 @@ private fun UpdateCheckHost(
 ) {
     val uriHandler = LocalUriHandler.current
     val updateState by updateViewModel.updateState.collectAsStateWithLifecycle()
+    val typography = LocalTypographyToken.current
 
     LaunchedEffect(Unit) {
         val currentVersion = runCatching {
@@ -183,14 +185,14 @@ private fun UpdateCheckHost(
         title = {
             Text(
                 AppStrings.App.UpdateDialog.TITLE,
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp
+                fontWeight = typography.weightBold,
+                fontSize = 18.sp // Phase3-Custom: 18sp 标题字号
             )
         },
         text = {
             Text(
                 AppStrings.App.UpdateDialog.MESSAGE_TEMPLATE.format(hasUpdate.update.latestVersion),
-                fontSize = 14.sp,
+                fontSize = 14.sp, // Phase3-Custom: 14sp 非标准字号档位
                 lineHeight = 20.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -205,7 +207,7 @@ private fun UpdateCheckHost(
                     Log.w("TangNavHost", "打开更新链接失败: $url", e)
                 }
             }) {
-                Text(AppStrings.App.UpdateDialog.CONFIRM, fontWeight = FontWeight.SemiBold)
+                Text(AppStrings.App.UpdateDialog.CONFIRM, fontWeight = typography.weightSemiBold)
             }
         },
         dismissButton = {

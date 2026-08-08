@@ -64,7 +64,7 @@ fun TapeReel(
                         val ex = cx + cos(angle).toFloat() * outerR
                         val ey = cy + sin(angle).toFloat() * outerR
                         drawLine(
-                            color = color.copy(alpha = AnimationTokens.Alpha.half),
+                            color = color.copy(alpha = AnimationTokens.Alpha.half), // Phase3-Skip: DrawScope 内无法读 CompositionLocal
                             start = Offset(sx, sy),
                             end = Offset(ex, ey),
                             strokeWidth = 2.5f

@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -29,10 +28,12 @@ import androidx.compose.ui.window.Dialog
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.ui.theme.TextGray
 import com.tang.prm.ui.theme.DialogDefaults
-import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.getGenericIcon
 import com.tang.prm.ui.theme.toComposeColor
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 enum class TagSelectorMode { SINGLE, MULTI }
 
@@ -65,6 +66,7 @@ fun TagSelector(
     var internalShowAddDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var typeToDelete by remember { mutableStateOf<CustomType?>(null) }
+    val typography = LocalTypographyToken.current
 
     val isAddDialogVisible = showAddDialog || internalShowAddDialog
 
@@ -73,7 +75,7 @@ fun TagSelector(
             Text(
                 config.title,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -120,6 +122,8 @@ private fun TagChipList(
     onAddClick: () -> Unit,
     onDeleteRequest: (CustomType) -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     if (items.isEmpty() && !showAddButton) {
         Box(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -177,7 +181,7 @@ private fun TagChipList(
                         }
                     } else null,
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = itemColor.copy(alpha = AnimationTokens.Alpha.subtle),
+                        selectedContainerColor = itemColor.copy(alpha = motion.alphaSubtle),
                         selectedLabelColor = itemColor,
                         selectedLeadingIconColor = itemColor
                     ),
@@ -193,7 +197,7 @@ private fun TagChipList(
                 FilterChip(
                     selected = false,
                     onClick = onAddClick,
-                    label = { Text("新增", fontWeight = FontWeight.Medium) },
+                    label = { Text("新增", fontWeight = typography.weightMedium) },
                     leadingIcon = {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
                     },
@@ -203,7 +207,7 @@ private fun TagChipList(
                         iconColor = MaterialTheme.colorScheme.primary
                     ),
                     border = FilterChipDefaults.filterChipBorder(
-                        borderColor = MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half),
+                        borderColor = MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf),
                         enabled = true,
                         selected = false
                     )
@@ -278,6 +282,7 @@ private val AddTypeIconOptionsDefault = listOf(
     "Work", "School", "Home", "MusicNote", "ShoppingBag", "Pets"
 )
 
+@Suppress("LongMethod")
 @Composable
 fun AddTypeDialog(
     title: String,
@@ -285,22 +290,30 @@ fun AddTypeDialog(
     onConfirm: (String, String?, String?) -> Unit,
     showIconPicker: Boolean = false
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
+    val motion = LocalMotionToken.current
     var name by remember { mutableStateOf("") }
     var selectedColor by remember { mutableStateOf<String?>(null) }
     var selectedIcon by remember { mutableStateOf<String?>(null) }
     val iconOptions = if (showIconPicker) AddTypeIconOptionsWithPicker else AddTypeIconOptionsDefault
 
     Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(Dimens.cornerXxl), color = DialogDefaults.containerColor, tonalElevation = 0.dp) {
+        Surface(shape = shapes.xxl, color = DialogDefaults.containerColor, tonalElevation = 0.dp) {
             Column(modifier = Modifier.padding(24.dp)) {
-                Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = typography.weightBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 Spacer(modifier = Modifier.height(20.dp))
                 OutlinedTextField(
                     value = name, onValueChange = { name = it },
                     label = { Text("标签名称") }, singleLine = true,
-                    shape = RoundedCornerShape(Dimens.cornerMedium), modifier = Modifier.fillMaxWidth(),
+                    shape = shapes.button, modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary, unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half),
+                        focusedBorderColor = MaterialTheme.colorScheme.primary, unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf),
                         focusedContainerColor = DialogDefaults.containerColor, unfocusedContainerColor = DialogDefaults.containerColor
                     )
                 )
@@ -311,7 +324,7 @@ fun AddTypeDialog(
                         val previewColor = selectedColor?.let { colorHex ->
                             colorHex.toComposeColor(MaterialTheme.colorScheme.primary)
                         } ?: MaterialTheme.colorScheme.primary
-                        Surface(shape = RoundedCornerShape(Dimens.cornerSmall), color = previewColor.copy(alpha = AnimationTokens.Alpha.subtle)) {
+                        Surface(shape = shapes.xs, color = previewColor.copy(alpha = motion.alphaSubtle)) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -323,14 +336,24 @@ fun AddTypeDialog(
                                 } else if (selectedColor != null) {
                                     Box(modifier = Modifier.size(8.dp).background(previewColor, CircleShape))
                                 }
-                                Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = previewColor)
+                                Text(
+                                    name,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = typography.weightMedium,
+                                    color = previewColor
+                                )
                             }
                         }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
-                Text("选择颜色", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "选择颜色",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = typography.weightSemiBold
+                )
                 Spacer(modifier = Modifier.height(10.dp))
                 ColorPickerGrid(
                     options = AddTypeColorOptions,
@@ -340,7 +363,12 @@ fun AddTypeDialog(
 
                 if (showIconPicker) {
                     Spacer(modifier = Modifier.height(20.dp))
-                    Text("选择图标", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "选择图标",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = typography.weightSemiBold
+                    )
                     Spacer(modifier = Modifier.height(10.dp))
                     IconPickerGrid(
                         options = iconOptions,
@@ -356,9 +384,9 @@ fun AddTypeDialog(
                     Button(
                         onClick = { if (name.isNotBlank()) onConfirm(name, selectedColor, selectedIcon) },
                         enabled = name.isNotBlank(),
-                        shape = RoundedCornerShape(Dimens.cornerMedium),
+                        shape = shapes.button,
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
-                    ) { Text("添加", fontWeight = FontWeight.SemiBold) }
+                    ) { Text("添加", fontWeight = typography.weightSemiBold) }
                 }
             }
         }
@@ -371,12 +399,16 @@ private fun ColorPickerGrid(
     selected: String?,
     onSelect: (String?) -> Unit
 ) {
+    val borders = LocalBorderToken.current
     GridRow(items = options, columns = 6) { colorHex ->
         val isSelected = selected == colorHex
         val color = colorHex.toComposeColor(MaterialTheme.colorScheme.primary)
         Box(
             modifier = Modifier.size(36.dp).background(color, CircleShape)
-                .then(if (isSelected) Modifier.border(2.dp, Color.White, CircleShape).border(3.dp, color, CircleShape) else Modifier)
+                .then(
+                    if (isSelected) Modifier.border(borders.thick, Color.White, CircleShape).border(borders.heavy, color, CircleShape)
+                    else Modifier
+                )
                 .clickable { onSelect(if (selected == colorHex) null else colorHex) },
             contentAlignment = Alignment.Center
         ) {
@@ -391,15 +423,20 @@ private fun IconPickerGrid(
     selected: String?,
     onSelect: (String?) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val motion = LocalMotionToken.current
+    val borders = LocalBorderToken.current
     GridRow(items = options, columns = 6) { iconName ->
         val isSelected = selected == iconName
         val icon = getGenericIcon(iconName)
         if (icon != null) {
             Surface(
                 modifier = Modifier.size(40.dp),
-                shape = RoundedCornerShape(10.dp),
-                color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.subtle) else DialogDefaults.containerColor,
-                border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+                shape = shapes.entryBg,
+                color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaSubtle)
+                else DialogDefaults.containerColor,
+                border = if (isSelected) BorderStroke(borders.thick, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
+                else BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf))
             ) {
                 Box(modifier = Modifier.fillMaxSize().clickable { onSelect(if (selected == iconName) null else iconName) },
                     contentAlignment = Alignment.Center) {
@@ -416,28 +453,35 @@ fun DeleteTypeDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(Dimens.cornerXxl), color = DialogDefaults.containerColor, tonalElevation = 0.dp) {
+        Surface(shape = shapes.xxl, color = DialogDefaults.containerColor, tonalElevation = 0.dp) {
             Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(modifier = Modifier.size(56.dp).background(Color(0xFFFEE2E2), CircleShape), contentAlignment = Alignment.Center) {
                     Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = Color(0xFFEF4444), modifier = Modifier.size(28.dp))
                 }
                 Spacer(modifier = Modifier.height(16.dp))
-                Text("删除标签", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    "删除标签",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = typography.weightBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("确定要删除「$typeName」吗？删除后无法恢复。", style = MaterialTheme.typography.bodyMedium, color = TextGray, textAlign = TextAlign.Center)
                 Spacer(modifier = Modifier.height(24.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(
                         onClick = onDismiss, modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(Dimens.cornerMedium),
+                        shape = shapes.button,
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = TextGray)
                     ) { Text("取消") }
                     Button(
                         onClick = onConfirm, modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(Dimens.cornerMedium),
+                        shape = shapes.button,
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444))
-                    ) { Text("删除", fontWeight = FontWeight.SemiBold) }
+                    ) { Text("删除", fontWeight = typography.weightSemiBold) }
                 }
             }
         }
