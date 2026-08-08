@@ -114,7 +114,7 @@ internal fun IncomingSignalCard(
             typewriterDone = false
             // 淡入：330ms (原 11 步 × 30ms)
             // Phase3-Custom: 330ms 非标准时长档位（fast=300, medium=500）
-            textAlpha.animateTo(1f, tween(330, easing = LinearEasing))
+            textAlpha.animateTo(1f, tween(330, easing = LinearEasing)) // Phase3-Custom: 33ms 无对应档位，保留
             fullText.forEachIndexed { index, char ->
                 val baseDelay = 160L
                 val randomExtra = (0..120).random().toLong()
@@ -132,7 +132,7 @@ internal fun IncomingSignalCard(
             pausableDelay(5000) { isResumed }
             // 淡出：550ms (原 11 步 × 50ms)
             // Phase3-Custom: 550ms 非标准时长档位（fast=300, medium=500）
-            textAlpha.animateTo(0f, tween(550, easing = LinearEasing))
+            textAlpha.animateTo(0f, tween(550, easing = LinearEasing)) // Phase3-Custom: 55ms 无对应档位，保留
             pausableDelay(800) { isResumed }
         }
     }
@@ -152,7 +152,7 @@ internal fun IncomingSignalCard(
                     Text(
                         "信号接收中",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 9.sp,
+                        fontSize = 9.sp, // Phase3-Custom: 9.sp 非标准字号档位
                         fontWeight = typography.weightBold,
                         color = SignalGreen,
                         letterSpacing = 1.sp
@@ -170,7 +170,7 @@ internal fun IncomingSignalCard(
                     Text(
                         dateStr,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 9.sp,
+                        fontSize = 9.sp, // Phase3-Custom: 9.sp 非标准字号档位
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaVisible)
                     )
                 }
@@ -221,7 +221,7 @@ internal fun IncomingSignalCard(
                     displayedText,
                     fontFamily = PixelFontFamily,
                     // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
-                    fontSize = 13.sp,
+                    fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = textAlpha.value),
                     lineHeight = 20.sp,
                     modifier = Modifier
@@ -310,7 +310,7 @@ private fun StatGauge(value: Int, label: String, color: Color, icon: ImageVector
             Text(
                 label,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 8.sp,
+                fontSize = 8.sp, // Phase3-Custom: 8.sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 letterSpacing = 0.5.sp
             )

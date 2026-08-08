@@ -72,7 +72,7 @@ internal fun ConversationListPane(
                     Text(
                         text = "对话",
                         fontSize = ChatTabletDimens.TitleFontSize,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Black, // Phase3-Custom: Black 字重少数派
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
@@ -207,7 +207,7 @@ private fun TabletConversationRow(
                 // Phase3-Custom: 15sp 非标准字号档位（body=16, bodySmall=14）
                 Text(
                     text = conversation.contactName,
-                    fontSize = 15.sp,
+                    fontSize = 15.sp, // Phase3-Custom: 15.sp 非标准字号档位
                     fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,

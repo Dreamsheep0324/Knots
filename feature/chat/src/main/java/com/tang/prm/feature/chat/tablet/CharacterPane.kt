@@ -77,7 +77,7 @@ internal fun CharacterPane(
                     // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
                     Text(
                         "无角色信息",
-                        fontSize = 13.sp,
+                        fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -100,9 +100,10 @@ internal fun CharacterPane(
                         modifier = Modifier
                             .size(108.dp)
                             // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(RoundedCornerShape(6.dp)) // Phase3-Custom: 6.dp 非标准圆角档位
                             .background(MaterialTheme.colorScheme.surface)
-                            .border(borders.thin, intimacyColor.copy(alpha = 0.3f), RoundedCornerShape(6.dp)),
+                            .border(borders.thin, intimacyColor.copy(alpha = 0.3f), RoundedCornerShape(6.dp)), // Phase3-Custom: 6dp 非标准圆角档位
+                            // Phase3-Custom: 6.dp 非标准圆角档位
                         contentAlignment = Alignment.Center
                     ) {
                         if (contact.avatar != null) {
@@ -116,8 +117,8 @@ internal fun CharacterPane(
                             // Phase3-Custom: 40sp 非标准字号（h1=28sp 不够大）
                             Text(
                                 text = contact.name.firstOrNull()?.toString() ?: "?",
-                                fontSize = 40.sp,
-                                fontWeight = FontWeight.Black,
+                                fontSize = 40.sp, // Phase3-Custom: 40.sp 非标准字号档位
+                                fontWeight = FontWeight.Black, // Phase3-Custom: Black 字重少数派
                                 fontFamily = FontFamily.Serif,
                                 color = intimacyColor
                             )
@@ -130,7 +131,7 @@ internal fun CharacterPane(
                 Text(
                     text = contact.name,
                     fontSize = typography.h2.fontSize,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Black, // Phase3-Custom: Black 字重少数派
                     fontFamily = FontFamily.Serif,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -166,7 +167,7 @@ internal fun CharacterPane(
                     Row(
                         modifier = Modifier
                             // Phase3-Custom: 999dp 完全胶囊形状（替代 full 不能用，因为 Row 不是单元素）
-                            .background(intimacyColor.copy(alpha = 0.12f), RoundedCornerShape(999.dp))
+                            .background(intimacyColor.copy(alpha = 0.12f), RoundedCornerShape(999.dp)) // Phase3-Custom: 999.dp 非标准圆角档位
                             .padding(horizontal = 12.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -279,7 +280,7 @@ private fun CharacterStatRow(
         // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
         Text(
             text = label,
-            fontSize = 13.sp,
+            fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Row(verticalAlignment = Alignment.Bottom) {
@@ -316,7 +317,7 @@ private fun ContactInfoRow(icon: ImageVector, label: String, value: String) {
             modifier = Modifier
                 .size(28.dp)
                 // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp)),
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp)), // Phase3-Custom: 6.dp 非标准圆角档位
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -331,7 +332,7 @@ private fun ContactInfoRow(icon: ImageVector, label: String, value: String) {
             // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
             Text(
                 text = value,
-                fontSize = 13.sp,
+                fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = 1.dp)
             )

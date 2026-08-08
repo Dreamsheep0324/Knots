@@ -160,13 +160,32 @@ internal fun OrbitalCalendarCanvas(
     val weekEndColor = SignalCoral.copy(alpha = 0.9f)
 
     // Phase3-Custom: 8sp 非标准字号档位（label=10）
-    val dayTextStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 8.sp, fontWeight = typography.weightBold) }
+    val dayTextStyle = remember {
+        TextStyle(
+            fontFamily = FontFamily.Monospace,
+            fontSize = 8.sp, // Phase3-Custom: 8.sp 非标准字号档位
+            fontWeight = typography.weightBold
+        )
+    }
+    // Phase3-Custom: 8.sp 非标准字号档位
     // Phase3-Custom: 9sp 非标准字号档位（caption=11, label=10）
     val dayTodayStyle = remember {
-        TextStyle(fontFamily = FontFamily.Monospace, fontSize = 9.sp, fontWeight = typography.weightBold, color = Color.White)
+        TextStyle(
+            fontFamily = FontFamily.Monospace,
+            fontSize = 9.sp, // Phase3-Custom: 9.sp 非标准字号档位
+            fontWeight = typography.weightBold,
+            color = Color.White
+        )
     }
+
     // Phase3-Custom: 8sp 非标准字号档位（label=10）
-    val dayEventStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 8.sp, fontWeight = typography.weightBold) }
+    val dayEventStyle = remember {
+        TextStyle(
+            fontFamily = FontFamily.Monospace,
+            fontSize = 8.sp, // Phase3-Custom: 8.sp 非标准字号档位
+            fontWeight = typography.weightBold
+        )
+    }
     val centerDayStyle = remember {
         TextStyle(
             fontFamily = FontFamily.Monospace,
@@ -179,15 +198,28 @@ internal fun OrbitalCalendarCanvas(
     val baguaStyle = remember {
         TextStyle(
             fontFamily = FontFamily.Monospace,
-            fontSize = 7.sp,
+            fontSize = 7.sp, // Phase3-Custom: 7.sp 非标准字号档位
             fontWeight = typography.weightBold,
             color = SignalPurple.copy(alpha = 0.6f)
         )
     }
     // Phase3-Custom: 6sp 非标准字号档位（label=10）
-    val weekLabelStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 6.sp, fontWeight = typography.weightBold) }
+    val weekLabelStyle = remember {
+        TextStyle(
+            fontFamily = FontFamily.Monospace,
+            fontSize = 6.sp, // Phase3-Custom: 6.sp 非标准字号档位
+            fontWeight = typography.weightBold
+        )
+    }
+    // Phase3-Custom: 6.sp 非标准字号档位
     // Phase3-Custom: 6sp 非标准字号档位（label=10）
-    val weekEndLabelStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 6.sp, fontWeight = typography.weightBold) }
+    val weekEndLabelStyle = remember {
+        TextStyle(
+            fontFamily = FontFamily.Monospace,
+            fontSize = 6.sp, // Phase3-Custom: 6.sp 非标准字号档位
+            fontWeight = typography.weightBold
+        )
+    }
 
     // 将 draw 阶段不变的颜色列表提升到 remember，避免每帧创建新对象
     val gridColors = remember {

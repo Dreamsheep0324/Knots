@@ -71,7 +71,7 @@ internal fun ScriptHeader(event: Event, contact: Contact?, intimacyColor: Color)
                     contact?.relationship?.let { relationship ->
                         Surface(
                             // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(6.dp), // Phase3-Custom: 6.dp 非标准圆角档位
                             color = intimacyColor.copy(alpha = 0.1f)
                         ) {
                             Text(

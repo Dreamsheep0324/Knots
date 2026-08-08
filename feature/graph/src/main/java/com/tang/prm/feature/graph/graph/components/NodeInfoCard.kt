@@ -112,7 +112,7 @@ private fun NodeInfoHeader(
             modifier = Modifier
                 .size(width = 4.dp, height = 44.dp)
                 // Phase3-Custom: 2dp 非标准档位
-                .clip(RoundedCornerShape(2.dp))
+                .clip(RoundedCornerShape(2.dp)) // Phase3-Custom: 2.dp 非标准圆角档位
                 .background(Color(info.tier.colorValue))
         )
         Spacer(modifier = Modifier.width(12.dp))
@@ -232,7 +232,7 @@ private fun NodeInfoActions(onNavigateDetail: () -> Unit) {
         Text(
             text = "查看联系人详情",
             // Phase3-Custom: 13sp 非标准档位
-            fontSize = 13.sp,
+            fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
             fontWeight = typography.weightMedium,
             color = SignalPurple,
             modifier = Modifier.weight(1f)
@@ -256,7 +256,7 @@ private fun NeighborRow(rel: NeighborRelation) {
             modifier = Modifier
                 .size(width = 3.dp, height = 12.dp)
                 // Phase3-Custom: 1.5dp 非标准档位
-                .clip(RoundedCornerShape(1.5.dp))
+                .clip(RoundedCornerShape(1.5.dp)) // Phase3-Custom: 1.5.dp 非标准圆角档位
                 .background(rel.relationTypeColor.toComposeColor(SignalPurple))
         )
         Spacer(modifier = Modifier.width(8.dp))

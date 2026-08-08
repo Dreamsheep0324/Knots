@@ -76,7 +76,7 @@ internal fun JournalStatsOverview(
                 Text(
                     text = "数据一览",
                     // Phase3-Custom: 15sp 非标准字号档位（body=16, bodySmall=14）
-                    fontSize = 15.sp,
+                    fontSize = 15.sp, // Phase3-Custom: 15.sp 非标准字号档位
                     fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -99,7 +99,7 @@ internal fun JournalStatsOverview(
                             .width(3.dp)
                             .height(28.dp)
                             // Phase3-Custom: 2dp 非标准圆角档位（none=0）
-                            .clip(RoundedCornerShape(2.dp))
+                            .clip(RoundedCornerShape(2.dp)) // Phase3-Custom: 2.dp 非标准圆角档位
                             .background(stat.color)
                     )
 
@@ -119,7 +119,7 @@ internal fun JournalStatsOverview(
                     Text(
                         text = stat.label,
                         // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
-                        fontSize = 13.sp,
+                        fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.width(44.dp)
                     )

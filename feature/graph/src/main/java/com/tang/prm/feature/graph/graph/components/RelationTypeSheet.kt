@@ -77,7 +77,7 @@ fun RelationTypeSheet(
                 Text(
                     text = "${state.sourceName} → ${state.targetName}",
                     // Phase3-Custom: 13sp 非标准档位
-                    fontSize = 13.sp,
+                    fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
                     color = TextGray
                 )
             }
@@ -120,9 +120,9 @@ private fun RelationTypeOption(
         modifier = Modifier
             .fillMaxWidth()
             // Phase3-Custom: 10dp 非标准档位（sm=8, md=12）
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(10.dp)) // Phase3-Custom: 10.dp 非标准圆角档位
             .background(bgColor)
-            .border(1.dp, borderColor, RoundedCornerShape(10.dp))
+            .border(1.dp, borderColor, RoundedCornerShape(10.dp)) // Phase3-Custom: 1.dp 非标准边框档位
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -137,7 +137,7 @@ private fun RelationTypeOption(
             Text(
                 text = type.icon ?: type.name.take(1),
                 // Phase3-Custom: 13sp 非标准档位
-                fontSize = 13.sp,
+                fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
                 fontWeight = typography.weightBold,
                 color = color
             )

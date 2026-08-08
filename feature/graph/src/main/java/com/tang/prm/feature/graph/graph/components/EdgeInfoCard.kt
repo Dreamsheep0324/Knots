@@ -80,7 +80,7 @@ fun EdgeInfoCard(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             // Phase3-Custom: 22dp 非标准档位
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(22.dp), // Phase3-Custom: 22.dp 非标准圆角档位
             color = Color.White,
             // Phase3-Rounded: 10dp→dialog(12dp) 就近映射
             shadowElevation = elevations.dialog,
@@ -148,7 +148,7 @@ private fun RelationChainVisualization(
             Row(
                 modifier = Modifier
                     // Phase3-Custom: percentage
-                    .clip(RoundedCornerShape(50))
+                    .clip(RoundedCornerShape(50)) // Phase3-Custom: 50 非标准圆角档位
                     .background(typeColor.copy(alpha = 0.1f))
                     .padding(horizontal = 10.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -222,7 +222,7 @@ private fun EdgeNoteSection(label: String?) {
             Text(
                 text = label,
                 // Phase3-Custom: 13sp 非标准档位
-                fontSize = 13.sp,
+                fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
                 lineHeight = 19.sp,
                 maxLines = 2,
@@ -289,7 +289,7 @@ private fun EdgeActionButton(
     Row(
         modifier = Modifier
             // Phase3-Custom: percentage
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(50)) // Phase3-Custom: 50 非标准圆角档位
             .background(backgroundColor)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),

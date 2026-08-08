@@ -92,7 +92,7 @@ fun EventInfoCard(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             // Phase3-Custom: 22dp 非标准档位
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(22.dp), // Phase3-Custom: 22.dp 非标准圆角档位
             color = Color.White,
             // Phase3-Rounded: 10dp→dialog(12dp) 就近映射
             shadowElevation = elevations.dialog,
@@ -235,7 +235,7 @@ private fun EventDescriptionSection(description: String?) {
         Text(
             text = description,
             // Phase3-Custom: 13sp 非标准档位
-            fontSize = 13.sp,
+            fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -280,7 +280,7 @@ private fun EventPhotoGrid(photos: List<String>) {
                 Text(
                     text = "+${photos.size - MAX_PHOTOS}",
                     // Phase3-Custom: 13sp 非标准档位
-                    fontSize = 13.sp,
+                    fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
                     fontWeight = typography.weightSemiBold,
                     color = TextGray
                 )
@@ -334,9 +334,9 @@ private fun EventInfoActions(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp)
             // Phase3-Custom: percentage
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(50)) // Phase3-Custom: 50 非标准圆角档位
             .background(Color.White)
-            .border(borders.thin, typeColor.copy(alpha = 0.4f), RoundedCornerShape(50))
+            .border(borders.thin, typeColor.copy(alpha = 0.4f), RoundedCornerShape(50)) // Phase3-Custom: 50 非标准圆角档位
             .clickable(onClick = onNavigateDetail)
             .padding(vertical = 11.dp),
         contentAlignment = Alignment.Center
@@ -372,7 +372,7 @@ private fun TypeCapsule(
     Row(
         modifier = Modifier
             // Phase3-Custom: percentage
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(50)) // Phase3-Custom: 50 非标准圆角档位
             .background(color.copy(alpha = 0.1f))
             .padding(horizontal = 7.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -424,7 +424,7 @@ private fun ParticipantChip(name: String) {
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
         modifier = Modifier
             // Phase3-Custom: percentage
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(50)) // Phase3-Custom: 50 非标准圆角档位
             .background(GraphTokens.CardSurface)
             .padding(horizontal = 9.dp, vertical = 4.dp),
         maxLines = 1,

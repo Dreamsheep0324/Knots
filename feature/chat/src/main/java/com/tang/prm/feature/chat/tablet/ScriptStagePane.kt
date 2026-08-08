@@ -92,8 +92,8 @@ internal fun ScriptStagePane(
                         // Phase3-Custom: 36sp 非标准字号（h1=28sp 不够大）
                         Text(
                             text = event.title ?: "与${contact?.name ?: "对方"}的对话",
-                            fontSize = 36.sp,
-                            fontWeight = FontWeight.Black,
+                            fontSize = 36.sp, // Phase3-Custom: 36.sp 非标准字号档位
+                            fontWeight = FontWeight.Black, // Phase3-Custom: Black 字重少数派
                             fontFamily = FontFamily.Serif,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(top = 6.dp)

@@ -89,7 +89,11 @@ internal fun DialogueInputCard(
         Column(modifier = Modifier.padding(Dimens.paddingCard)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Phase3-Custom: 2dp 装饰条非标准圆角档位（hairline=0.5, thin=1）
-                Box(modifier = Modifier.width(3.dp).height(16.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp)))
+                Box(
+                    modifier = Modifier.width(3.dp).height(16.dp)
+                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
+                )
+                // Phase3-Custom: 2.dp 非标准圆角档位
                 Spacer(modifier = Modifier.width(8.dp))
                 Icon(
                     Icons.Default.TheaterComedy,
@@ -161,7 +165,7 @@ internal fun DialogueInputCard(
                     Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
-                    Text("${contactName}说了", fontSize = 13.sp)
+                    Text("${contactName}说了", fontSize = 13.sp) // Phase3-Custom: 13.sp 非标准字号档位
                 }
 
                 Button(
@@ -174,7 +178,7 @@ internal fun DialogueInputCard(
                     Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
-                    Text("我说了", fontSize = 13.sp, color = Color.White)
+                    Text("我说了", fontSize = 13.sp, color = Color.White) // Phase3-Custom: 13.sp 非标准字号档位
                 }
             }
         }

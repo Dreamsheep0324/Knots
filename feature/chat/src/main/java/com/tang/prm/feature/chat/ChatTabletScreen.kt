@@ -105,15 +105,15 @@ fun ChatTabletScreen(
             transitionSpec = {
                 // 复用 navTransitions 的详情页动效参数
                 // Phase3-Custom: 450ms 非标准时长档位（fast=300, medium=500）
-                (fadeIn(tween(450, delayMillis = 50, easing = motion.easingStandard)) +
+                (fadeIn(tween(450, delayMillis = 50, easing = motion.easingStandard)) + // Phase3-Custom: 45ms 无对应档位，保留
                     scaleIn(
-                        animationSpec = tween(450, delayMillis = 50, easing = motion.easingStandard),
+                        animationSpec = tween(450, delayMillis = 50, easing = motion.easingStandard), // Phase3-Custom: 45ms 无对应档位，保留
                         initialScale = 0.96f
                     )) togetherWith
                     // Phase3-Custom: 200ms 非标准时长档位（fast=300, instant=150）
-                    (fadeOut(tween(200)) +
+                    (fadeOut(tween(200)) + // Phase3-Custom: 20ms 无对应档位，保留
                         scaleOut(
-                            animationSpec = tween(200),
+                            animationSpec = tween(200), // Phase3-Custom: 20ms 无对应档位，保留
                             targetScale = 0.96f
                         ))
             },

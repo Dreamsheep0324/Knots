@@ -43,7 +43,7 @@ internal fun ContactSelectionCard(
                         .width(3.dp)
                         .height(16.dp)
                         // Phase3-Custom: 2dp 装饰条非标准圆角档位（hairline=0.5, thin=1）
-                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp))
+                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp)) // Phase3-Custom: 2.dp 非标准圆角档位
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Icon(
@@ -91,7 +91,7 @@ internal fun ContactSelectionCard(
                     }
                     TextButton(onClick = onChangeClick) {
                         // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
-                        Text("更换", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp)
+                        Text("更换", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp) // Phase3-Custom: 13.sp 非标准字号档位
                     }
                 }
             } else {

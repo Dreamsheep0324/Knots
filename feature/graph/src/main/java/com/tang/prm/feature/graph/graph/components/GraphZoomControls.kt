@@ -41,7 +41,7 @@ fun GraphZoomControls(
         modifier = modifier,
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
         // Phase3-Custom: 4dp 非标准档位（card=3, raised=6）
-        shadowElevation = 4.dp,
+        shadowElevation = 4.dp, // Phase3-Custom: 4.dp 非标准阴影档位
         shape = shapes.full
     ) {
         Column(

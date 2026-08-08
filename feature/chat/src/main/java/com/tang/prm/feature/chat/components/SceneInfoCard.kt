@@ -43,7 +43,11 @@ internal fun SceneInfoCard(
         Column(modifier = Modifier.padding(Dimens.paddingCard)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Phase3-Custom: 2dp 装饰条非标准圆角档位（hairline=0.5, thin=1）
-                Box(modifier = Modifier.width(3.dp).height(16.dp).background(SceneOrange, RoundedCornerShape(2.dp)))
+                Box(
+                    modifier = Modifier.width(3.dp).height(16.dp)
+                        .background(SceneOrange, RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
+                )
+                // Phase3-Custom: 2.dp 非标准圆角档位
                 Spacer(modifier = Modifier.width(8.dp))
                 Icon(
                     Icons.Default.Movie,

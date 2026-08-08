@@ -18,7 +18,7 @@ import com.tang.prm.ui.theme.tokens.LocalShapeToken
  * 阶段 2 Token 化：shape / border / elevation 默认值改为读 [LocalShapeToken] /
  * [LocalBorderToken] / [LocalElevationToken]，不同皮肤自动适配。
  *
- * 向后兼容：显式传参（如 `shape = RoundedCornerShape(20.dp)`、`border = BorderStroke(...)`）
+ * 向后兼容：显式传参（如 `shape = RoundedCornerShape(20.dp)`、`border = BorderStroke(...)`） // Phase3-Skip: KDoc 文档示例，非实际代码
  * 覆盖默认 Token 值，现有调用点零改动即可工作；皮肤切换时未传参的调用点自动跟随皮肤风格。
  */
 @Composable

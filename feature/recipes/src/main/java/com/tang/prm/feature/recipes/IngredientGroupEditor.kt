@@ -132,7 +132,12 @@ private fun IngredientEditorRow(
             onValueChange = { onUpdate(ingredient.copy(name = it)) },
             modifier = Modifier.weight(1.4f),
             placeholder = {
-                Text("名称", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
+                Text(
+                    "名称",
+                    fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                )
+
                 // Phase3-Custom: 13sp 非标准字号档位
             },
             singleLine = true,
@@ -145,7 +150,11 @@ private fun IngredientEditorRow(
             onValueChange = { onUpdate(ingredient.copy(amount = it)) },
             modifier = Modifier.weight(0.8f),
             placeholder = {
-                Text("用量", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
+                Text(
+                    "用量",
+                    fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                )
                 // Phase3-Custom: 13sp 非标准字号档位
             },
             singleLine = true,
@@ -159,7 +168,11 @@ private fun IngredientEditorRow(
             onValueChange = { onUpdate(ingredient.copy(unit = it)) },
             modifier = Modifier.weight(0.6f),
             placeholder = {
-                Text("单位", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
+                Text(
+                    "单位",
+                    fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                )
                 // Phase3-Custom: 13sp 非标准字号档位
             },
             singleLine = true,

@@ -39,7 +39,7 @@ internal fun FullscreenCardOverlay(
                 rarity = rarity,
                 waveformType = waveformType,
                 onFlip = onFlip,
-                shadowElevation = 20f
+                shadowElevation = 20f, // Phase3-Custom: 20f 浮点阴影档位
             )
         },
         backContent = {
@@ -48,7 +48,7 @@ internal fun FullscreenCardOverlay(
                 rarity = rarity,
                 onContactClick = onContactClick,
                 onRemove = onRemove,
-                shadowElevation = 20f
+                shadowElevation = 20f, // Phase3-Custom: 20f 浮点阴影档位
             )
         }
     )

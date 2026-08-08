@@ -136,7 +136,7 @@ fun GlassNavItem(
     val shapes = LocalShapeToken.current
     val dotAlpha by animateFloatAsState(
         targetValue = if (selected) 1f else 0f,
-        animationSpec = tween(200),
+        animationSpec = tween(200), // Phase3-Custom: 200ms 无对应档位，保留
         label = "nav_dot_alpha"
     )
     val primaryColor = MaterialTheme.colorScheme.primary

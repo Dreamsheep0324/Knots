@@ -537,7 +537,7 @@ internal fun DrawScope.drawEdgeLabelIfHighlighted(
         style = androidx.compose.ui.text.TextStyle(
             color = GraphTokens.EdgeLabelText,
             fontSize = Dimens.fontSizeCaption,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium // Phase3-Custom: Medium 字重少数派
         )
     )
     val textWidth = textResult.size.width.toFloat()

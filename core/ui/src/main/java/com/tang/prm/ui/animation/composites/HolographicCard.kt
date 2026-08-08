@@ -108,7 +108,7 @@ private fun HolographicCardAnimations(
     val motion = LocalMotionToken.current
     val bgAlpha = animateFloatAsState(
         targetValue = if (visible && !dismissRequested) ANIM_BG_ALPHA_VISIBLE else 0f,
-        animationSpec = tween(400, easing = motion.easingStandard),
+        animationSpec = tween(400, easing = motion.easingStandard), // Phase3-Custom: 400ms 无对应档位，保留
         label = "holo_bg"
     )
     val cardScale = animateFloatAsState(

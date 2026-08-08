@@ -117,7 +117,7 @@ private fun EventToggleChip(
         Text(
             text = "事件",
             // Phase3-Custom: 13sp 非标准档位
-            fontSize = 13.sp,
+            fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
             fontWeight = if (showEventNodes) typography.weightSemiBold else typography.weightRegular,
             color = if (showEventNodes) SignalPurple else TextGray
         )
@@ -148,7 +148,7 @@ private fun FilterChip(
         Text(
             text = label,
             // Phase3-Custom: 13sp 非标准档位
-            fontSize = 13.sp,
+            fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
             fontWeight = if (selected) typography.weightSemiBold else typography.weightRegular,
             color = if (selected) color else TextGray
         )
@@ -181,7 +181,7 @@ private fun GraphChipContainer(
         modifier = Modifier
             .clip(shapes.full)
             .background(bg)
-            .border(1.dp, border, shapes.full)
+            .border(1.dp, border, shapes.full) // Phase3-Custom: 1.dp 非标准边框档位
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

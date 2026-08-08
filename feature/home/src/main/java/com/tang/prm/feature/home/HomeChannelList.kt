@@ -195,7 +195,7 @@ private fun GlassChannelItem(
 
     // Q-12 修复：AppCard 支持 onClick 参数，内部用 Surface.clickable 统一 ripple 语义；
     // U-9 修复：mergeDescendants 合并卡片内多个 Text 为单一语义节点，读屏一次播报完整信息
-    // P1-6 修复：shadowElevation = 0.dp，滑动时避免 10 张卡片的 software layer 阴影渲染开销
+    // P1-6 修复：shadowElevation = 0.dp，滑动时避免 10 张卡片的 software layer 阴影渲染开销 // Phase3-Custom: 0.dp 非标准阴影档位
     AppCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -233,7 +233,7 @@ private fun GlassChannelItem(
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
                         // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(6.dp), // Phase3-Custom: 6.dp 非标准圆角档位
                         color = channel.color.copy(alpha = 0.1f)
                     ) {
                         Text(

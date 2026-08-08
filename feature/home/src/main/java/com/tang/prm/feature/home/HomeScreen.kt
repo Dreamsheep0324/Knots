@@ -177,7 +177,7 @@ private fun HomeLoadingSkeleton() {
                 .fillMaxWidth()
                 .height(28.dp)
                 // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(6.dp)) // Phase3-Custom: 6.dp 非标准圆角档位
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         )
         // 信号卡占位
@@ -330,7 +330,7 @@ private fun HomeTopBar(
                         timeStr,
                         fontFamily = FontFamily.Monospace,
                         // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
-                        fontSize = 13.sp,
+                        fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = typography.weightMedium
                     )

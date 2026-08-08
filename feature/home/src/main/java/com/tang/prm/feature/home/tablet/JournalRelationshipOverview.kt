@@ -73,7 +73,7 @@ internal fun JournalRelationshipOverview(
                 Text(
                     text = "关系概览",
                     // Phase3-Custom: 15sp 非标准字号档位（body=16, bodySmall=14）
-                    fontSize = 15.sp,
+                    fontSize = 15.sp, // Phase3-Custom: 15.sp 非标准字号档位
                     fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -93,7 +93,7 @@ internal fun JournalRelationshipOverview(
                     Text(
                         text = tier.label,
                         // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
-                        fontSize = 13.sp,
+                        fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.width(36.dp)
                     )
@@ -102,7 +102,7 @@ internal fun JournalRelationshipOverview(
                             .weight(1f)
                             .height(20.dp)
                             // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(RoundedCornerShape(6.dp)) // Phase3-Custom: 6.dp 非标准圆角档位
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
                     ) {
                         val progress = if (maxCount > 0) tier.count.toFloat() / maxCount else 0f
@@ -111,7 +111,7 @@ internal fun JournalRelationshipOverview(
                                 .fillMaxHeight()
                                 .fillMaxWidth(progress)
                                 // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(RoundedCornerShape(6.dp)) // Phase3-Custom: 6.dp 非标准圆角档位
                                 .background(
                                     Brush.horizontalGradient(
                                         colors = listOf(
@@ -145,7 +145,7 @@ internal fun JournalRelationshipOverview(
             Text(
                 text = "${totalContactCount}位伙伴",
                 // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
-                fontSize = 13.sp,
+                fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center

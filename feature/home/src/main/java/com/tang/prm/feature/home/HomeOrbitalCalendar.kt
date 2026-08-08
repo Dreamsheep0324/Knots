@@ -40,6 +40,7 @@ import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import java.util.Calendar
 import java.util.Locale
 
+@Suppress("LongMethod")
 @Composable
 internal fun OrbitalCalendar(
     anniversaries: List<Anniversary>,
@@ -95,7 +96,13 @@ internal fun OrbitalCalendar(
                         ) {
                             Box(modifier = Modifier.size(4.dp).clip(shapes.full).background(SignalElectric))
                             // Phase3-Custom: 9sp 非标准字号档位（caption=11, label=10）
-                            Text("${data.todayEvents.size}项今日", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = SignalElectric)
+                            Text(
+                                "${data.todayEvents.size}项今日",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 9.sp, // Phase3-Custom: 9.sp 非标准字号档位
+                                color = SignalElectric
+                            )
+                            // Phase3-Custom: 9.sp 非标准字号档位
                         }
                     }
                 }
