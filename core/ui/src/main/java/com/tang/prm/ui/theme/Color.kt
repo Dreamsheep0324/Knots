@@ -39,17 +39,11 @@ val DarkDivider = Color(0xFF21262D)
 val DarkError = Color(0xFFFF7B72)
 
 // ── 文本/背景语义色（兼容 getter，读 LocalSemanticColors） ─────────
-val OnBackground: Color
-    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.onBackground
-
 val OnSurface: Color
     @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.onSurface
 
 val TextGray: Color
     @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.textGray
-
-val LightGray: Color
-    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.lightGray
 
 val Divider: Color
     @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.divider
@@ -80,8 +74,6 @@ val SemanticPurpleBg: Color
     @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.semanticPurpleBg
 val SemanticCoralBg: Color
     @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.semanticCoralBg
-val SemanticCoralText: Color
-    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.semanticCoralText
 val SemanticGreenBg: Color
     @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.semanticGreenBg
 val SemanticIndigoBg: Color
@@ -164,18 +156,8 @@ val DarkIntimacyColors = IntimacyColors(
 val LocalIntimacyColors = staticCompositionLocalOf { LightIntimacyColors }
 
 /**
- * 亲密度 Compose Color 扩展 — 派生自 [com.tang.prm.domain.model.IntimacyTier.colorValue]（浅色）
- * 与 [com.tang.prm.domain.model.IntimacyTier.darkColorValue]（深色），通过 [LocalIntimacyColors]
+ * 根据亲密度分数便捷获取 Compose Color — 读 [LocalIntimacyColors] 并按分数映射档位，
  * 自动适配明暗模式。
- *
- * 与 [com.tang.prm.ui.theme.IntimacyTier.icon] 同位 — 均为 UI 层对 domain 类的扩展。
- * 取代 :feature:chat 原顶层 `getIntimacyColor(score)`，避免深色模式下错用浅色色值。
- */
-val IntimacyTier.uiColor: Color
-    @Composable @ReadOnlyComposable get() = LocalIntimacyColors.current.forTier(this)
-
-/**
- * 根据亲密度分数便捷获取 Compose Color — 内部委托 [IntimacyTier.uiColor]。
  * 取代 :feature:chat 原顶层 `getIntimacyColor(score: Int)`。
  */
 @Composable

@@ -12,8 +12,11 @@ import com.tang.prm.ui.theme.IntimacyColors
  * - [lightScheme] / [darkScheme]：Material3 ColorScheme
  * - [semanticsLight] / [semanticsDark]：语义色（文本/状态/语义背景/磁带 UI）
  * - [intimacyLight] / [intimacyDark]：亲密度色板
- * - 品牌信号色（SignalCoral 等）：跨皮肤可差异化
- * - [chartPalette]：图表调色板
+ *
+ * 品牌信号色（SignalCoral/SignalGreen 等）与图表调色板不在本令牌内——
+ * 它们明暗通用、跨皮肤一致，SSOT 是 [com.tang.prm.ui.theme] 包下 Color.kt 的顶层 val
+ * （feature 层直接引用，如 [com.tang.prm.ui.theme.SignalGreen]）。
+ * 阶段 4 若需 Gallery 皮肤差异化信号色，再按真实需求扩展本令牌。
  *
  * 明暗切换由 [com.tang.prm.ui.theme.TangTheme] 根据 darkTheme 选择 semantics/intimacy，
  * ColorScheme 也由 TangTheme 选择 light/dark。
@@ -24,24 +27,7 @@ data class ColorToken(
     val semanticsLight: SemanticColors,
     val semanticsDark: SemanticColors,
     val intimacyLight: IntimacyColors,
-    val intimacyDark: IntimacyColors,
-    // ── 品牌信号色（跨皮肤可差异化） ───────────────────
-    val signalCoral: Color,
-    val signalSky: Color,
-    val signalAmber: Color,
-    val signalGreen: Color,
-    val signalPurple: Color,
-    val signalGold: Color,
-    val signalElectric: Color,
-    val favoriteGold: Color,
-    val anniversaryBirthday: Color,
-    val anniversaryDate: Color,
-    val anniversaryHoliday: Color,
-    val insightPink: Color,
-    val deleteRed: Color,
-    val sceneOrange: Color,
-    // ── 图表调色板 ─────────────────────────────────────
-    val chartPalette: List<Color>
+    val intimacyDark: IntimacyColors
 )
 
 /**
@@ -54,10 +40,8 @@ data class ColorToken(
  */
 data class SemanticColors(
     // 文本/背景
-    val onBackground: Color,
     val onSurface: Color,
     val textGray: Color,
-    val lightGray: Color,
     val divider: Color,
     val cardBorder: Color,
     val gridLine: Color,
@@ -71,7 +55,6 @@ data class SemanticColors(
     val semanticBlueBg: Color,
     val semanticPurpleBg: Color,
     val semanticCoralBg: Color,
-    val semanticCoralText: Color,
     val semanticGreenBg: Color,
     val semanticIndigoBg: Color,
     // 磁带/卡带 UI

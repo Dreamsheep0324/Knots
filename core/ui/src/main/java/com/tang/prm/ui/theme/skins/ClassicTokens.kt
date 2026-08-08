@@ -16,9 +16,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tang.prm.ui.theme.AnniversaryBirthday
-import com.tang.prm.ui.theme.AnniversaryDate
-import com.tang.prm.ui.theme.AnniversaryHoliday
 import com.tang.prm.ui.theme.DarkBackground
 import com.tang.prm.ui.theme.DarkDivider
 import com.tang.prm.ui.theme.DarkError
@@ -35,25 +32,13 @@ import com.tang.prm.ui.theme.DarkSecondary
 import com.tang.prm.ui.theme.DarkSurface
 import com.tang.prm.ui.theme.DarkSurfaceVariant
 import com.tang.prm.ui.theme.DarkTextGray
-import com.tang.prm.ui.theme.DeleteRed
 import com.tang.prm.ui.theme.Error
-import com.tang.prm.ui.theme.FavoriteGold
-import com.tang.prm.ui.theme.InsightPink
 import com.tang.prm.ui.theme.LightIntimacyColors
 import com.tang.prm.ui.theme.OnPrimary
 import com.tang.prm.ui.theme.OnSecondary
 import com.tang.prm.ui.theme.OutlineVariantLight
 import com.tang.prm.ui.theme.Primary
-import com.tang.prm.ui.theme.SceneOrange
 import com.tang.prm.ui.theme.Secondary
-import com.tang.prm.ui.theme.SignalAmber
-import com.tang.prm.ui.theme.SignalCoral
-import com.tang.prm.ui.theme.SignalElectric
-import com.tang.prm.ui.theme.SignalGold
-import com.tang.prm.ui.theme.SignalGreen
-import com.tang.prm.ui.theme.SignalPurple
-import com.tang.prm.ui.theme.SignalSky
-import com.tang.prm.ui.theme.SubscriptionChartPalette
 import com.tang.prm.ui.theme.tokens.BorderToken
 import com.tang.prm.ui.theme.tokens.ColorToken
 import com.tang.prm.ui.theme.tokens.ElevationToken
@@ -113,10 +98,8 @@ val ClassicColorToken = ColorToken(
         onError = DarkOnPrimary
     ),
     semanticsLight = SemanticColors(
-        onBackground = Color(0xFF212121),
         onSurface = Color(0xFF212121),
         textGray = Color(0xFF757575),
-        lightGray = Color(0xFFE0E0E0),
         divider = Color(0xFFEEEEEE),
         cardBorder = Color(0xFFD8DEE6),
         gridLine = Color(0xFFE5E5E7),
@@ -128,7 +111,6 @@ val ClassicColorToken = ColorToken(
         semanticBlueBg = Color(0xFFDBEAFE),
         semanticPurpleBg = Color(0xFFEDE9FE),
         semanticCoralBg = Color(0xFFFEE2E2),
-        semanticCoralText = Color(0xFFDC2626),
         semanticGreenBg = Color(0xFFD1FAE5),
         semanticIndigoBg = Color(0xFFEEF2FF),
         tapeWindow = Color(0xFFD1D5DB),
@@ -136,10 +118,8 @@ val ClassicColorToken = ColorToken(
         tapeGearDarkColor = Color(0xFF6B7280)
     ),
     semanticsDark = SemanticColors(
-        onBackground = DarkOnBackground,
         onSurface = DarkOnSurface,
         textGray = DarkTextGray,
-        lightGray = DarkOutline,
         divider = DarkDivider,
         cardBorder = DarkOutline,
         gridLine = DarkOutline,
@@ -151,7 +131,6 @@ val ClassicColorToken = ColorToken(
         semanticBlueBg = Color(0xFF1A2E4A),
         semanticPurpleBg = Color(0xFF2A1E4A),
         semanticCoralBg = Color(0xFF3A1A1A),
-        semanticCoralText = Color(0xFFF87171),
         semanticGreenBg = Color(0xFF1A3A2E),
         semanticIndigoBg = Color(0xFF1A2340),
         tapeWindow = Color(0xFF30363D),
@@ -159,22 +138,7 @@ val ClassicColorToken = ColorToken(
         tapeGearDarkColor = Color(0xFF6E7681)
     ),
     intimacyLight = LightIntimacyColors,
-    intimacyDark = DarkIntimacyColors,
-    signalCoral = SignalCoral,
-    signalSky = SignalSky,
-    signalAmber = SignalAmber,
-    signalGreen = SignalGreen,
-    signalPurple = SignalPurple,
-    signalGold = SignalGold,
-    signalElectric = SignalElectric,
-    favoriteGold = FavoriteGold,
-    anniversaryBirthday = AnniversaryBirthday,
-    anniversaryDate = AnniversaryDate,
-    anniversaryHoliday = AnniversaryHoliday,
-    insightPink = InsightPink,
-    deleteRed = DeleteRed,
-    sceneOrange = SceneOrange,
-    chartPalette = SubscriptionChartPalette
+    intimacyDark = DarkIntimacyColors
 )
 
 /** Classic 形状令牌（圆角档位，值来自重构前 Dimens.corner*） */
