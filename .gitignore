@@ -82,6 +82,9 @@ app/release/
 # IDE tools
 .superpowers/
 
+# Reasonix local tool data
+.reasonix/
+
 # Project docs (local only, not for GitHub)
 docs/
 
