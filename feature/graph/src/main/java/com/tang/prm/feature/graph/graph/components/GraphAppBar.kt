@@ -5,7 +5,6 @@ package com.tang.prm.feature.graph.graph.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
@@ -24,13 +23,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tang.prm.feature.graph.graph.GraphViewMode
 import com.tang.prm.ui.components.SegmentedOption
 import com.tang.prm.ui.components.SegmentedToggleButton
 import com.tang.prm.ui.theme.OnSurface
 import com.tang.prm.ui.theme.SignalPurple
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 图谱顶部栏。
@@ -57,11 +57,13 @@ fun GraphAppBar(
     onResetLayout: () -> Unit,
     onToggleEditMode: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     TopAppBar(
         title = {
             Text(
                 "图谱",
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -100,7 +102,7 @@ fun GraphAppBar(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .background(bg, CircleShape),
+                        .background(bg, shapes.full),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(

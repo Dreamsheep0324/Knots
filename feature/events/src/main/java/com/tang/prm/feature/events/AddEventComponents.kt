@@ -46,7 +46,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,13 +53,17 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.CustomType
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.InsightPink
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.getEmotionIcon
 import com.tang.prm.ui.theme.getWeatherIcon
 import com.tang.prm.ui.theme.toComposeColor
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun WeatherSelector(
@@ -68,6 +71,7 @@ internal fun WeatherSelector(
     selectedItem: String,
     onSelect: (String) -> Unit
 ) {
+    val typography = LocalTypographyToken.current
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
             Icon(
@@ -81,7 +85,7 @@ internal fun WeatherSelector(
                 text = "今天天气",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold
+                fontWeight = typography.weightBold
             )
         }
         Spacer(modifier = Modifier.height(12.dp))
@@ -106,21 +110,23 @@ private fun WeatherSelectorItem(
     isSelected: Boolean,
     onSelect: (String) -> Unit
 ) {
+    val motion = LocalMotionToken.current
+    val shapes = LocalShapeToken.current
     val itemColor = item.color?.let { it.toComposeColor(SignalAmber) } ?: SignalAmber
     val icon = getWeatherIcon(item.name)
     val animatedSize by animateDpAsState(
         targetValue = if (isSelected) 56.dp else 48.dp,
-        animationSpec = tween(200),
+        animationSpec = tween(200), // Phase3-Custom: 200ms 非标准档位
         label = "weatherSize"
     )
     val animatedBorderWidth by animateDpAsState(
         targetValue = if (isSelected) 2.5.dp else 0.dp,
-        animationSpec = tween(200),
+        animationSpec = tween(200), // Phase3-Custom: 200ms 非标准档位
         label = "weatherBorder"
     )
     val animatedIconSize by animateDpAsState(
         targetValue = if (isSelected) 26.dp else 22.dp,
-        animationSpec = tween(200),
+        animationSpec = tween(200), // Phase3-Custom: 200ms 非标准档位
         label = "weatherIcon"
     )
     Column(
@@ -136,7 +142,7 @@ private fun WeatherSelectorItem(
             if (isSelected) {
                 Canvas(modifier = Modifier.size(64.dp)) {
                     drawRoundRect(
-                        color = itemColor.copy(alpha = AnimationTokens.Alpha.faint),
+                        color = itemColor.copy(alpha = motion.alphaFaint),
                         cornerRadius = CornerRadius(20.dp.toPx())
                     )
                 }
@@ -146,7 +152,7 @@ private fun WeatherSelectorItem(
                 itemColor = itemColor,
                 animatedSize = animatedSize,
                 animatedBorderWidth = animatedBorderWidth,
-                shape = RoundedCornerShape(16.dp)
+                shape = shapes.card
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     if (icon != null) {
@@ -175,6 +181,9 @@ internal fun EmotionSelector(
     selectedItem: String,
     onSelect: (String) -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
+    val shapes = LocalShapeToken.current
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
             Icon(
@@ -188,7 +197,7 @@ internal fun EmotionSelector(
                 text = "此刻心情",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold
+                fontWeight = typography.weightBold
             )
         }
         Spacer(modifier = Modifier.height(12.dp))
@@ -202,7 +211,7 @@ internal fun EmotionSelector(
                 val icon = getEmotionIcon(item.name)
                 val animatedSize by animateDpAsState(
                     targetValue = if (isSelected) 50.dp else 44.dp,
-                    animationSpec = tween(200),
+                    animationSpec = tween(200), // Phase3-Custom: 200ms 非标准档位
                     label = "emotionSize"
                 )
                 Column(
@@ -217,7 +226,7 @@ internal fun EmotionSelector(
                     Box(contentAlignment = Alignment.Center) {
                         if (isSelected) {
                             Canvas(modifier = Modifier.size(58.dp)) {
-                                drawCircle(color = itemColor.copy(alpha = AnimationTokens.Alpha.faint))
+                                drawCircle(color = itemColor.copy(alpha = motion.alphaFaint))
                             }
                         }
                         SelectorItemSurface(
@@ -225,7 +234,7 @@ internal fun EmotionSelector(
                             itemColor = itemColor,
                             animatedSize = animatedSize,
                             animatedBorderWidth = if (isSelected) 2.dp else 0.dp,
-                            shape = CircleShape
+                            shape = shapes.full
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 if (icon != null) {
@@ -263,15 +272,17 @@ private fun SelectorItemSurface(
     shape: androidx.compose.ui.graphics.Shape,
     content: @Composable () -> Unit
 ) {
+    val motion = LocalMotionToken.current
+    val borders = LocalBorderToken.current
     val itemBgColor = if (isSelected) {
-        itemColor.copy(alpha = AnimationTokens.Alpha.subtle)
+        itemColor.copy(alpha = motion.alphaSubtle)
     } else {
         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     }
     val itemBorder = if (isSelected) {
-        BorderStroke(animatedBorderWidth, itemColor.copy(alpha = AnimationTokens.Alpha.half))
+        BorderStroke(animatedBorderWidth, itemColor.copy(alpha = motion.alphaHalf))
     } else {
-        BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+        BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf))
     }
     Surface(
         modifier = Modifier.size(animatedSize),
@@ -288,11 +299,12 @@ private fun SelectorItemSurface(
  */
 @Composable
 private fun SelectorItemLabel(text: String, isSelected: Boolean, itemColor: Color) {
+    val typography = LocalTypographyToken.current
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
         color = if (isSelected) itemColor else MaterialTheme.colorScheme.onSurfaceVariant,
-        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+        fontWeight = if (isSelected) typography.weightBold else typography.weightRegular,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
@@ -305,14 +317,17 @@ internal fun LinedPaperField(
     placeholder: String,
     minLines: Int = 3
 ) {
+    val motion = LocalMotionToken.current
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
     val surfaceVariantColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-    val outlineColor = MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half)
+    val outlineColor = MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(shapes.entryBg)
             .background(surfaceVariantColor)
-            .border(1.dp, outlineColor, RoundedCornerShape(10.dp))
+            .border(borders.thin, outlineColor, shapes.entryBg)
     ) {
         Canvas(modifier = Modifier.matchParentSize().padding(start = 24.dp, top = 10.dp, end = 6.dp)) {
             val lineSpacingPx = 26.dp.toPx()
@@ -353,13 +368,15 @@ internal fun PolaroidContact(contact: Contact, onRemove: () -> Unit) {
         rotation = if (contact.id % 2 == 0L) -1.5f else 1.5f,
         modifier = Modifier.width(72.dp)
     ) {
+        val shapes = LocalShapeToken.current
+        val typography = LocalTypographyToken.current
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(5.dp)) {
             Box(modifier = Modifier.size(50.dp)) {
                 AvatarOrInitial(
                     avatarUrl = contact.avatar,
                     name = contact.name,
                     modifier = Modifier.size(50.dp),
-                    shape = RoundedCornerShape(4.dp),
+                    shape = shapes.xs,
                     initialColor = MaterialTheme.colorScheme.primary
                 )
                 IconButton(
@@ -385,7 +402,7 @@ internal fun PolaroidContact(contact: Contact, onRemove: () -> Unit) {
                 maxLines = 1,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
-                fontSize = 10.sp
+                fontSize = Dimens.fontSizeMicro
             )
         }
     }
@@ -393,13 +410,17 @@ internal fun PolaroidContact(contact: Contact, onRemove: () -> Unit) {
 
 @Composable
 internal fun PolaroidAddButton(onClick: () -> Unit) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = Modifier.width(72.dp).clickable(onClick = onClick),
-        shape = RoundedCornerShape(8.dp),
+        shape = shapes.sm,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
         border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half)
+            borders.thin,
+            MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf)
         )
     ) {
         Column(
@@ -421,7 +442,7 @@ internal fun PolaroidAddButton(onClick: () -> Unit) {
                 text = "添加",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 10.sp
+                fontSize = Dimens.fontSizeMicro
             )
         }
     }
@@ -435,7 +456,7 @@ internal fun EditablePolaroidPhoto(photoUri: String, rotation: Float, onRemove: 
                 AsyncImage(
                     model = photoUri,
                     contentDescription = null,
-                    modifier = Modifier.size(80.dp).clip(RoundedCornerShape(3.dp)),
+                    modifier = Modifier.size(80.dp).clip(RoundedCornerShape(3.dp)), // Phase3-Custom: 3dp 非标准档位
                     contentScale = ContentScale.Crop
                 )
                 IconButton(

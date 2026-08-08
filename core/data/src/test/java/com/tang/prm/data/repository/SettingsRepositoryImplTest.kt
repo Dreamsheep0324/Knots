@@ -1,6 +1,7 @@
 package com.tang.prm.data.repository
 
 import com.google.common.truth.Truth.assertThat
+import com.tang.prm.domain.model.AppearanceSkin
 import com.tang.prm.domain.model.ThemeMode
 import org.junit.jupiter.api.Test
 
@@ -9,6 +10,11 @@ class SettingsRepositoryImplTest {
     @Test
     fun keyThemeMode_hasCorrectName() {
         assertThat(SettingsRepositoryImpl.KEY_THEME_MODE.name).isEqualTo("theme_mode")
+    }
+
+    @Test
+    fun keyAppearanceSkin_hasCorrectName() {
+        assertThat(SettingsRepositoryImpl.KEY_APPEARANCE_SKIN.name).isEqualTo("appearance_skin")
     }
 
     @Test
@@ -34,5 +40,11 @@ class SettingsRepositoryImplTest {
     @Test
     fun themeMode_enumHasExpectedValues() {
         assertThat(ThemeMode.entries).containsExactly(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.SYSTEM).inOrder()
+    }
+
+    @Test
+    fun appearanceSkin_enumHasExpectedValues() {
+        assertThat(AppearanceSkin.entries)
+            .containsExactly(AppearanceSkin.CLASSIC, AppearanceSkin.GALLERY).inOrder()
     }
 }

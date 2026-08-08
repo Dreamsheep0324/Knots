@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -40,6 +39,10 @@ import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.animation.primitives.staggeredAppear
 import com.tang.prm.ui.theme.*
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import java.util.Locale
 
 /**
@@ -137,16 +140,18 @@ internal fun FilterChipItem(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
+        shape = shapes.xl,
         color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
     ) {
         Text(
             text = label,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
             style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+            fontWeight = if (isSelected) typography.weightSemiBold else typography.weightRegular,
             color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -237,6 +242,8 @@ internal fun ContactsList(
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
+    val typography = LocalTypographyToken.current
+    val elevations = LocalElevationToken.current
     var dragIndex by remember { mutableIntStateOf(-1) }
     var dragOffsetY by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
@@ -271,13 +278,13 @@ internal fun ContactsList(
                             )
                             Text(
                                 "拖拽调整顺序",
-                                fontSize = 13.sp,
+                                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                                 color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = typography.weightMedium
                             )
                         }
                         TextButton(onClick = onToggleReorder) {
-                            Text("完成", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                            Text("完成", color = MaterialTheme.colorScheme.primary, fontWeight = typography.weightBold)
                         }
                     }
                 }
@@ -286,7 +293,7 @@ internal fun ContactsList(
             itemsIndexed(contacts, key = { _, contact -> contact.id }) { index, contact ->
                 val isDragging = index == dragIndex
                 val elevation by animateDpAsState(
-                    targetValue = if (isDragging) 12.dp else 3.dp,
+                    targetValue = if (isDragging) elevations.dialog else elevations.card,
                     label = "elevate_${contact.id}"
                 )
                 val scale by animateFloatAsState(
@@ -367,6 +374,7 @@ internal fun ContactGridCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
     AppCard(
         onClick = onClick,
         modifier = modifier.fillMaxWidth()
@@ -388,8 +396,8 @@ internal fun ContactGridCard(
             Text(
                 text = contact.name,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp,
+                fontWeight = typography.weightSemiBold,
+                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -408,18 +416,21 @@ internal fun ContactListCard(
     contact: Contact,
     onClick: () -> Unit,
     isReorderMode: Boolean = false,
-    elevation: Dp = 3.dp,
+    elevation: Dp = LocalElevationToken.current.card,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     val intimacyColor = getIntimacyColor(contact.intimacyScore)
     val intimacyLevel = getContactListIntimacyLevel(contact.intimacyScore)
 
     Surface(
         onClick = if (isReorderMode) ({}) else onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = shapes.card,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, CardBorder),
+        border = BorderStroke(borders.thin, CardBorder),
         shadowElevation = elevation
     ) {
         Row(
@@ -430,19 +441,13 @@ internal fun ContactListCard(
         ) {
             if (isReorderMode) {
                 Icon(
-                    Icons.Default.DragHandle,
-                    contentDescription = "拖拽",
-                    tint = MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.size(20.dp)
+                    Icons.Default.DragHandle, contentDescription = "拖拽",
+                    tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
             }
 
-            ContactAvatar(
-                avatar = contact.avatar,
-                name = contact.name,
-                size = 48.dp
-            )
+            ContactAvatar(avatar = contact.avatar, name = contact.name, size = 48.dp)
 
             Spacer(modifier = Modifier.width(14.dp))
 
@@ -454,24 +459,23 @@ internal fun ContactListCard(
                     Text(
                         text = contact.name,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
+                        fontWeight = typography.weightBold,
+                        fontSize = 15.sp, // Phase3-Custom: 15sp 非标准字号档位
+                        color = MaterialTheme.colorScheme.onSurface, maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     contact.relationship?.let { relationship ->
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(6.dp), // Phase3-Custom: 6dp 非标准圆角档位
                             color = intimacyColor.copy(alpha = 0.1f)
                         ) {
                             Text(
                                 text = relationship,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = intimacyColor,
-                                fontWeight = FontWeight.Medium,
+                                fontWeight = typography.weightMedium,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                fontSize = 10.sp
+                                fontSize = Dimens.fontSizeMicro
                             )
                         }
                     }
@@ -479,34 +483,22 @@ internal fun ContactListCard(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     IntimacyProgressBar(
-                        score = contact.intimacyScore,
-                        fillBrush = SolidColor(intimacyColor),
-                        modifier = Modifier.width(64.dp),
-                        height = 4.dp,
-                        cornerRadius = 2.dp
+                        score = contact.intimacyScore, fillBrush = SolidColor(intimacyColor),
+                        modifier = Modifier.width(64.dp), height = 4.dp, cornerRadius = 2.dp
                     )
                     Text(
                         text = "$intimacyLevel ${contact.intimacyScore}",
                         style = MaterialTheme.typography.labelSmall,
                         color = intimacyColor,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Medium
+                        fontSize = Dimens.fontSizeMicro, fontWeight = typography.weightMedium
                     )
                 }
             }
 
             if (!isReorderMode) {
-                Icon(
-                    Icons.Default.ChevronRight,
-                    contentDescription = null,
-                    tint = Color(0xFFD1D5DB),
-                    modifier = Modifier.size(18.dp)
-                )
+                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFFD1D5DB), modifier = Modifier.size(18.dp))
             }
         }
     }

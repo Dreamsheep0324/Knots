@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
@@ -27,10 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Anniversary
 import com.tang.prm.domain.model.AnniversaryType
 import com.tang.prm.domain.model.AppStrings
@@ -38,9 +35,14 @@ import com.tang.prm.ui.theme.AnniversaryBirthday
 import com.tang.prm.ui.theme.AnniversaryDate
 import com.tang.prm.ui.theme.AnniversaryHoliday
 import com.tang.prm.ui.theme.CardBorder
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.getAnniversaryIcon
 import com.tang.prm.ui.theme.getAnniversaryIconBackground
 import com.tang.prm.ui.theme.getAnniversaryIconTint
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.domain.util.DateUtils
 
 internal fun getTypeColor(type: AnniversaryType): Color {
@@ -57,6 +59,10 @@ internal fun AnniversaryCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val elevations = LocalElevationToken.current
+    val borders = LocalBorderToken.current
     val daysInfo = remember(anniversary.id, anniversary.date, anniversary.isRepeat, anniversary.type) {
         anniversary.computeDaysInfo()
     }
@@ -68,10 +74,10 @@ internal fun AnniversaryCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = shapes.lg,
         color = if (isToday) AnniversaryDate.copy(alpha = 0.1f) else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, CardBorder),
-        shadowElevation = 3.dp
+        border = BorderStroke(borders.thin, CardBorder),
+        shadowElevation = elevations.card
     ) {
         Row(
             modifier = Modifier
@@ -82,7 +88,7 @@ internal fun AnniversaryCard(
             Box(
                 modifier = Modifier
                     .size(46.dp)
-                    .clip(CircleShape)
+                    .clip(shapes.full)
                     .background(getAnniversaryIconBackground(iconName)),
                 contentAlignment = Alignment.Center
             ) {
@@ -105,14 +111,14 @@ internal fun AnniversaryCard(
                     Text(
                         text = anniversary.name,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = typography.weightBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(6.dp), // Phase3-Custom: 6dp 非标准圆角档位
                         color = typeColor.copy(alpha = 0.1f)
                     ) {
                         Text(
@@ -120,7 +126,7 @@ internal fun AnniversaryCard(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             style = MaterialTheme.typography.labelSmall,
                             color = typeColor,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = typography.weightSemiBold
                         )
                     }
                 }
@@ -170,7 +176,7 @@ internal fun AnniversaryCard(
             ) {
                 if (isToday) {
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = shapes.entryBg,
                         color = AnniversaryDate,
                         modifier = Modifier.width(80.dp)
                     ) {
@@ -182,14 +188,14 @@ internal fun AnniversaryCard(
                                 text = AppStrings.Remember.Card.TODAY_BADGE,
                                 style = MaterialTheme.typography.labelLarge,
                                 color = Color.White,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = typography.weightBold
                             )
                         }
                     }
                 } else {
                     // B-3 修复：一次性已过期纪念日也显示"倒数"标签（滚动到次年）
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = shapes.entryBg,
                         color = when {
                             daysInfo.daysUntil <= 7 -> AnniversaryBirthday
                             daysInfo.daysUntil <= 30 -> AnniversaryHoliday
@@ -209,20 +215,20 @@ internal fun AnniversaryCard(
                                     text = AppStrings.Remember.Card.COUNTDOWN,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color.White.copy(alpha = 0.85f),
-                                    fontSize = 11.sp
+                                    fontSize = Dimens.fontSizeCaption
                                 )
                                 Text(
                                     text = "${daysInfo.daysUntil}",
                                     style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = typography.weightBold,
                                     color = Color.White,
-                                    fontSize = 16.sp
+                                    fontSize = Dimens.fontSizeTitle
                                 )
                                 Text(
                                     text = AppStrings.Remember.Card.DAY_UNIT,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color.White.copy(alpha = 0.85f),
-                                    fontSize = 11.sp
+                                    fontSize = Dimens.fontSizeCaption
                                 )
                             }
                         }
@@ -230,7 +236,7 @@ internal fun AnniversaryCard(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
+                    shape = shapes.entryBg,
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.width(80.dp)
                 ) {
@@ -246,20 +252,20 @@ internal fun AnniversaryCard(
                                 text = AppStrings.Remember.Card.DAYS_PASSED,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 11.sp
+                                fontSize = Dimens.fontSizeCaption
                             )
                             Text(
                                 text = "${daysInfo.daysPassed}",
                                 style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = typography.weightSemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                fontSize = 16.sp
+                                fontSize = Dimens.fontSizeTitle
                             )
                             Text(
                                 text = AppStrings.Remember.Card.DAY_UNIT,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 11.sp
+                                fontSize = Dimens.fontSizeCaption
                             )
                         }
                     }

@@ -5,17 +5,25 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.util.Log
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.tang.prm.domain.model.AppearanceSkin
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalColorToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
+import com.tang.prm.ui.theme.tokens.SemanticColors
 
 private const val TAG = "TangTheme"
 
@@ -30,54 +38,35 @@ private fun Context.findActivity(): Activity? = when (this) {
     else -> null
 }
 
-private val LightColorScheme = lightColorScheme(
-    primary = Primary,
-    onPrimary = OnPrimary,
-    primaryContainer = Color(0xFFEEEEEE),
-    onPrimaryContainer = Color(0xFF212121),
-    secondary = Secondary,
-    onSecondary = OnSecondary,
-    secondaryContainer = Color(0xFFEEEEEE),
-    onSecondaryContainer = Color(0xFF212121),
-    background = Background,
-    onBackground = Color(0xFF212121),
-    surface = Surface,
-    onSurface = Color(0xFF212121),
-    surfaceVariant = Color(0xFFF1F5F9),
-    onSurfaceVariant = Color(0xFF64748B),
-    outline = Color(0xFFD8DEE6),
-    outlineVariant = OutlineVariantLight,
-    error = Error,
-    onError = OnPrimary
-)
+/**
+ * 语义色 CompositionLocal（兼容现有 Color.kt getter）。
+ *
+ * 阶段 3 完成后，Color.kt 的兼容 getter 全部迁移到 LocalColorToken.current，
+ * 此 LocalSemanticColors 可合并到 LocalColorToken。
+ */
+val LocalSemanticColors = staticCompositionLocalOf<SemanticColors> {
+    error("SemanticColors 未提供，请在 TangTheme 内包装")
+}
 
-private val DarkColorScheme = darkColorScheme(
-    primary = DarkPrimary,
-    onPrimary = DarkOnPrimary,
-    primaryContainer = DarkSurfaceVariant,
-    onPrimaryContainer = DarkOnSurface,
-    secondary = DarkSecondary,
-    onSecondary = DarkOnSecondary,
-    secondaryContainer = DarkSurfaceVariant,
-    onSecondaryContainer = DarkOnSurface,
-    background = DarkBackground,
-    onBackground = DarkOnBackground,
-    surface = DarkSurface,
-    onSurface = DarkOnSurface,
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = DarkOnSurfaceVariant,
-    outline = DarkOutline,
-    outlineVariant = DarkOutlineVariant,
-    error = DarkError,
-    onError = DarkOnPrimary
-)
-
+/**
+ * 应用根主题。
+ *
+ * 根据 [darkTheme]（明暗）和 [skin]（皮肤）组合注入 7 维度 DesignToken。
+ *
+ * @param darkTheme 是否深色模式
+ * @param skin UI 外观皮肤（默认 CLASSIC）
+ * @param content 子内容
+ */
 @Composable
 fun TangTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    skin: AppearanceSkin = AppearanceSkin.CLASSIC,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val token = skin.toDesignToken()
+    val colorScheme = if (darkTheme) token.colors.darkScheme else token.colors.lightScheme
+    val semantics = if (darkTheme) token.colors.semanticsDark else token.colors.semanticsLight
+    val intimacyColors = if (darkTheme) token.colors.intimacyDark else token.colors.intimacyLight
     val view = LocalView.current
 
     if (!view.isInEditMode) {
@@ -96,12 +85,22 @@ fun TangTheme(
         }
     }
 
-    val intimacyColors = if (darkTheme) DarkIntimacyColors else LightIntimacyColors
-
-    CompositionLocalProvider(LocalIntimacyColors provides intimacyColors) {
+    CompositionLocalProvider(
+        // 7 维度 Token
+        LocalColorToken provides token.colors,
+        LocalShapeToken provides token.shapes,
+        LocalTypographyToken provides token.typography,
+        LocalMotionToken provides token.motion,
+        LocalElevationToken provides token.elevation,
+        LocalBorderToken provides token.borders,
+        LocalSpacingToken provides token.spacing,
+        // 颜色子维度（兼容现有 LocalIntimacyColors / LocalSemanticColors）
+        LocalSemanticColors provides semantics,
+        LocalIntimacyColors provides intimacyColors
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = Typography,
+            typography = token.typography.toMaterialTypography(),
             shapes = TangShapes,
             content = content
         )

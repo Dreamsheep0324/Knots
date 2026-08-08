@@ -53,6 +53,10 @@ import com.tang.prm.ui.navigation.DivinationRoute
 import com.tang.prm.ui.navigation.ExternalOmenRoute
 import com.tang.prm.ui.navigation.MeihuaResultRoute
 import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun MeihuaMethodScreen(
@@ -63,6 +67,10 @@ fun MeihuaMethodScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showNumberDialog by remember { mutableStateOf(false) }
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val spacing = LocalSpacingToken.current
+    val typography = LocalTypographyToken.current
 
     Column(
         modifier = Modifier
@@ -90,7 +98,7 @@ fun MeihuaMethodScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = Dimens.paddingPage)
+                .padding(horizontal = spacing.lg)
         ) {
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -100,7 +108,7 @@ fun MeihuaMethodScreen(
             ) {
                 Text(
                     text = "☯",
-                    fontSize = 130.sp,
+                    fontSize = 130.sp, // Phase3-Custom: 130sp Hero 大字号
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                 )
             }
@@ -109,8 +117,8 @@ fun MeihuaMethodScreen(
 
             Text(
                 text = "选择起卦方式",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Light,
+                fontSize = 20.sp, // Phase3-Custom: 20sp 标题非标准档位
+                fontWeight = FontWeight.Light, // Phase3-Custom: Light 字重少数派
                 letterSpacing = 4.sp,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.fillMaxWidth(),
@@ -228,18 +236,18 @@ fun MeihuaMethodScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                shape = shapes.button,
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = MaterialTheme.colorScheme.onSurface,
                     contentColor = MaterialTheme.colorScheme.surface
                 ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
+                border = BorderStroke(borders.thin, MaterialTheme.colorScheme.onSurface)
             ) {
                 Text(
                     text = "下一步 →",
                     fontFamily = FontFamily.Monospace,
                     fontSize = Dimens.fontSizeBody,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = typography.weightMedium
                 )
             }
 

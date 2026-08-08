@@ -20,7 +20,6 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,6 +32,7 @@ import com.tang.prm.ui.theme.SignalElectric
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -153,18 +153,41 @@ internal fun OrbitalCalendarCanvas(
     }
 
     val textMeasurer = rememberTextMeasurer()
+    val typography = LocalTypographyToken.current
     val weekLabels = remember { listOf("日", "一", "二", "三", "四", "五", "六") }
     val darkText = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
     val weekDayColor = SignalElectric.copy(alpha = 0.9f)
     val weekEndColor = SignalCoral.copy(alpha = 0.9f)
 
-    val dayTextStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 8.sp, fontWeight = FontWeight.Bold) }
-    val dayTodayStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White) }
-    val dayEventStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 8.sp, fontWeight = FontWeight.Bold) }
-    val centerDayStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = SignalElectric) }
-    val baguaStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 7.sp, fontWeight = FontWeight.Bold, color = SignalPurple.copy(alpha = 0.6f)) }
-    val weekLabelStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 6.sp, fontWeight = FontWeight.Bold) }
-    val weekEndLabelStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 6.sp, fontWeight = FontWeight.Bold) }
+    // Phase3-Custom: 8sp 非标准字号档位（label=10）
+    val dayTextStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 8.sp, fontWeight = typography.weightBold) }
+    // Phase3-Custom: 9sp 非标准字号档位（caption=11, label=10）
+    val dayTodayStyle = remember {
+        TextStyle(fontFamily = FontFamily.Monospace, fontSize = 9.sp, fontWeight = typography.weightBold, color = Color.White)
+    }
+    // Phase3-Custom: 8sp 非标准字号档位（label=10）
+    val dayEventStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 8.sp, fontWeight = typography.weightBold) }
+    val centerDayStyle = remember {
+        TextStyle(
+            fontFamily = FontFamily.Monospace,
+            fontSize = typography.h4.fontSize,
+            fontWeight = typography.weightBold,
+            color = SignalElectric
+        )
+    }
+    // Phase3-Custom: 7sp 非标准字号档位（label=10）
+    val baguaStyle = remember {
+        TextStyle(
+            fontFamily = FontFamily.Monospace,
+            fontSize = 7.sp,
+            fontWeight = typography.weightBold,
+            color = SignalPurple.copy(alpha = 0.6f)
+        )
+    }
+    // Phase3-Custom: 6sp 非标准字号档位（label=10）
+    val weekLabelStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 6.sp, fontWeight = typography.weightBold) }
+    // Phase3-Custom: 6sp 非标准字号档位（label=10）
+    val weekEndLabelStyle = remember { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 6.sp, fontWeight = typography.weightBold) }
 
     // 将 draw 阶段不变的颜色列表提升到 remember，避免每帧创建新对象
     val gridColors = remember {

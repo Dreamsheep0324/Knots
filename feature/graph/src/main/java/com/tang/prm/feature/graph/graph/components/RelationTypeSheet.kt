@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -32,14 +31,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.feature.graph.graph.RelationSheetState
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.OnSurface
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.TextGray
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.theme.toComposeColor
 
 /**
@@ -61,19 +62,21 @@ fun RelationTypeSheet(
 ) {
     if (state !is RelationSheetState.SelectType) return
 
+    val typography = LocalTypographyToken.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Column {
                 Text(
                     text = "选择关系类型",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
+                    fontWeight = typography.weightBold,
+                    fontSize = typography.h4.fontSize,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "${state.sourceName} → ${state.targetName}",
+                    // Phase3-Custom: 13sp 非标准档位
                     fontSize = 13.sp,
                     color = TextGray
                 )
@@ -108,12 +111,15 @@ private fun RelationTypeOption(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val color = type.color.toComposeColor(SignalPurple)
     val borderColor = if (selected) color else MaterialTheme.colorScheme.outlineVariant
     val bgColor = if (selected) color.copy(alpha = 0.10f) else Color.Transparent
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            // Phase3-Custom: 10dp 非标准档位（sm=8, md=12）
             .clip(RoundedCornerShape(10.dp))
             .background(bgColor)
             .border(1.dp, borderColor, RoundedCornerShape(10.dp))
@@ -124,22 +130,23 @@ private fun RelationTypeOption(
         Box(
             modifier = Modifier
                 .size(28.dp)
-                .clip(CircleShape)
+                .clip(shapes.full)
                 .background(color.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = type.icon ?: type.name.take(1),
+                // Phase3-Custom: 13sp 非标准档位
                 fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 color = color
             )
         }
         Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = type.name,
-            fontSize = 14.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            fontSize = Dimens.fontSizeBody,
+            fontWeight = if (selected) typography.weightSemiBold else typography.weightRegular,
             color = OnSurface
         )
         Spacer(modifier = Modifier.weight(1f))

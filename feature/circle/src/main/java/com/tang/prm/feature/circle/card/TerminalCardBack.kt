@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -33,7 +32,6 @@ import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.domain.model.Contact
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.primitives.rememberScanLineOffset
 import com.tang.prm.ui.components.HoloCornerMarks
 import com.tang.prm.ui.components.HoloDataCell
@@ -42,6 +40,9 @@ import com.tang.prm.ui.components.HoloScanLineTexture
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.LocalIntimacyColors
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.feature.circle.TerminalTextMuted
 import java.util.Locale
 
@@ -53,21 +54,22 @@ internal fun TerminalCardBackV2(
     onRemove: () -> Unit,
     shadowElevation: Float = 12f
 ) {
+    val borders = LocalBorderToken.current
     val rarityColor = LocalIntimacyColors.current.forTier(rarity)
     val cardWidth = 340.dp
     val cardHeight = 476.dp
 
     val scanLineOffset by rememberScanLineOffset(
-        cycleDuration = 4000
+        cycleDuration = 4000 // Phase3-Custom: 4000ms 无对应档位
     )
 
     Surface(
         modifier = Modifier
             .width(cardWidth)
             .height(cardHeight),
-        shape = RoundedCornerShape(2.dp),
+        shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.5.dp, rarityColor.copy(alpha = 0.25f)),
+        border = BorderStroke(borders.medium, rarityColor.copy(alpha = 0.25f)),
         shadowElevation = shadowElevation.dp
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -121,6 +123,8 @@ private fun TerminalCardBackHeader(
     contact: Contact,
     rarityColor: Color
 ) {
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -129,21 +133,21 @@ private fun TerminalCardBackHeader(
         Text(
             "PERSONNEL FILE",
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp,
+            fontSize = Dimens.fontSizeMicro,
             color = rarityColor.copy(alpha = 0.7f),
-            fontWeight = FontWeight.Bold,
+            fontWeight = typography.weightBold,
             letterSpacing = 3.sp
         )
         Box(
             modifier = Modifier
-                .background(rarityColor.copy(alpha = 0.05f), RoundedCornerShape(2.dp))
-                .border(1.dp, rarityColor.copy(alpha = 0.1f), RoundedCornerShape(2.dp))
+                .background(rarityColor.copy(alpha = 0.05f), RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
+                .border(borders.thin, rarityColor.copy(alpha = 0.1f), RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
                 .padding(horizontal = 8.dp, vertical = 2.dp)
         ) {
             Text(
                 "ID:${String.format(Locale.US, "%04d", contact.id)}",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                 color = TerminalTextMuted
             )
         }
@@ -156,22 +160,23 @@ private fun TerminalCardBackNameRow(
     rarity: IntimacyTier,
     rarityColor: Color
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
             contact.name,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp, // Phase3-Custom: 20sp 非标准字号档位
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface,
             letterSpacing = 2.sp
         )
         Text(
             rarity.label,
             fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = Dimens.fontSizeCaption,
+            fontWeight = typography.weightBold,
             color = rarityColor
         )
     }
@@ -235,10 +240,11 @@ private fun TerminalCardBackIntimacyBar(
     contact: Contact,
     rarityColor: Color
 ) {
+    val borders = LocalBorderToken.current
     Text(
         "INTIMACY LEVEL",
         fontFamily = FontFamily.Monospace,
-        fontSize = 8.sp,
+        fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
         color = TerminalTextMuted,
         letterSpacing = 2.sp
     )
@@ -247,8 +253,8 @@ private fun TerminalCardBackIntimacyBar(
         modifier = Modifier
             .fillMaxWidth()
             .height(6.dp)
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(1.dp))
-            .border(1.dp, rarityColor.copy(alpha = 0.06f), RoundedCornerShape(1.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(1.dp)) // Phase3-Custom: 1dp 非标准圆角档位
+            .border(borders.thin, rarityColor.copy(alpha = 0.06f), RoundedCornerShape(1.dp)) // Phase3-Custom: 1dp 非标准圆角档位
     ) {
         Box(
             modifier = Modifier
@@ -256,7 +262,7 @@ private fun TerminalCardBackIntimacyBar(
                 .fillMaxWidth((contact.intimacyScore.toFloat() / 100f).coerceIn(0f, 1f))
                 .background(
                     Brush.horizontalGradient(listOf(rarityColor, rarityColor.copy(alpha = 0.4f))),
-                    RoundedCornerShape(1.dp)
+                    RoundedCornerShape(1.dp) // Phase3-Custom: 1dp 非标准圆角档位
                 )
         )
     }
@@ -264,7 +270,7 @@ private fun TerminalCardBackIntimacyBar(
     Text(
         "${contact.intimacyScore}%",
         fontFamily = FontFamily.Monospace,
-        fontSize = 11.sp,
+        fontSize = Dimens.fontSizeCaption,
         color = rarityColor,
         textAlign = TextAlign.End,
         modifier = Modifier.fillMaxWidth()
@@ -276,25 +282,26 @@ private fun TerminalCardBackProfile(
     contact: Contact,
     rarityColor: Color
 ) {
+    val borders = LocalBorderToken.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(rarityColor.copy(alpha = 0.02f), RoundedCornerShape(3.dp))
-            .border(1.dp, rarityColor.copy(alpha = 0.06f), RoundedCornerShape(3.dp))
+            .background(rarityColor.copy(alpha = 0.02f), RoundedCornerShape(3.dp)) // Phase3-Custom: 3dp 非标准圆角档位
+            .border(borders.thin, rarityColor.copy(alpha = 0.06f), RoundedCornerShape(3.dp)) // Phase3-Custom: 3dp 非标准圆角档位
             .padding(10.dp)
     ) {
         Column {
             Text(
                 "PROFILE",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 8.sp,
+                fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
                 color = TerminalTextMuted,
                 letterSpacing = 2.sp
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 contact.notes ?: AppStrings.Circle.Card.NO_NOTES,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 17.sp,
                 maxLines = 4,
@@ -310,6 +317,9 @@ private fun TerminalCardBackActions(
     onContactClick: () -> Unit,
     onRemove: () -> Unit
 ) {
+    val motion = LocalMotionToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -319,15 +329,15 @@ private fun TerminalCardBackActions(
     ) {
         Surface(
             onClick = onContactClick,
-            shape = RoundedCornerShape(3.dp),
-            color = rarityColor.copy(alpha = AnimationTokens.Alpha.faint),
-            border = BorderStroke(1.dp, rarityColor.copy(alpha = 0.25f))
+            shape = RoundedCornerShape(3.dp), // Phase3-Custom: 3dp 非标准圆角档位
+            color = rarityColor.copy(alpha = motion.alphaFaint),
+            border = BorderStroke(borders.thin, rarityColor.copy(alpha = 0.25f))
         ) {
             Text(
                 AppStrings.Circle.Card.VIEW_PROFILE,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = Dimens.fontSizeCaption,
+                fontWeight = typography.weightBold,
                 color = rarityColor,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 letterSpacing = 1.sp
@@ -335,15 +345,15 @@ private fun TerminalCardBackActions(
         }
         Surface(
             onClick = onRemove,
-            shape = RoundedCornerShape(3.dp),
+            shape = RoundedCornerShape(3.dp), // Phase3-Custom: 3dp 非标准圆角档位
             color = Color.Transparent,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline)
         ) {
             Text(
                 AppStrings.Circle.Card.REMOVE,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = Dimens.fontSizeCaption,
+                fontWeight = typography.weightBold,
                 color = TerminalTextMuted,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 letterSpacing = 1.sp

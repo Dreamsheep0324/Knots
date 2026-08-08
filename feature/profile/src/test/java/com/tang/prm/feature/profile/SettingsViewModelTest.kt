@@ -2,6 +2,7 @@ package com.tang.prm.feature.profile
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import com.tang.prm.domain.model.AppearanceSkin
 import com.tang.prm.domain.model.ThemeMode
 import com.tang.prm.domain.repository.DegradationReason
 import com.tang.prm.domain.repository.EncryptionStatusProvider
@@ -48,9 +49,11 @@ class SettingsViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
 
         every { settingsRepository.themeMode } returns flowOf(ThemeMode.SYSTEM)
+        every { settingsRepository.appearanceSkin } returns flowOf(AppearanceSkin.CLASSIC)
         every { settingsRepository.tabletModeEnabled } returns flowOf(false)
         every { settingsRepository.homeOrbitalMode } returns flowOf(HomeOrbitalMode.ORBITAL)
         coEvery { settingsRepository.setThemeMode(any()) } returns Unit
+        coEvery { settingsRepository.setAppearanceSkin(any()) } returns Unit
         coEvery { settingsRepository.setTabletModeEnabled(any()) } returns Unit
         coEvery { settingsRepository.setHomeOrbitalMode(any()) } returns Unit
 
@@ -73,6 +76,19 @@ class SettingsViewModelTest {
     fun setThemeModeCallsRepository() = runTest {
         viewModel.setThemeMode(ThemeMode.DARK)
         coVerify { settingsRepository.setThemeMode(ThemeMode.DARK) }
+    }
+
+    @Test
+    fun appearanceSkinReflectsRepository() = runTest {
+        viewModel.appearanceSkin.test {
+            assertThat(awaitItem()).isEqualTo(AppearanceSkin.CLASSIC)
+        }
+    }
+
+    @Test
+    fun setAppearanceSkinCallsRepository() = runTest {
+        viewModel.setAppearanceSkin(AppearanceSkin.GALLERY)
+        coVerify { settingsRepository.setAppearanceSkin(AppearanceSkin.GALLERY) }
     }
 
     @Test

@@ -31,13 +31,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.tang.prm.domain.model.PersonRelation
 import com.tang.prm.ui.components.contactInitial
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 方案 B · 极简行式：单行关系条目（精装版）。
@@ -62,6 +63,7 @@ fun PersonRelationRow(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
     val label = relation.resolveLabel(typeName)
     val displayName = relation.resolveDisplayName()
     val accentColor = typeColor ?: MaterialTheme.colorScheme.outline
@@ -94,7 +96,7 @@ fun PersonRelationRow(
             Text(
                 text = displayName,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -163,6 +165,7 @@ private fun PersonRelationAvatar(
     name: String,
     borderColor: Color
 ) {
+    val borders = LocalBorderToken.current
     val initial = contactInitial(name)
     val fallbackBg = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
     val ringColor = borderColor.copy(alpha = 0.55f)
@@ -178,7 +181,7 @@ private fun PersonRelationAvatar(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(CircleShape)
-                    .border(1.5.dp, ringColor, CircleShape),
+                    .border(borders.medium, ringColor, CircleShape),
                 contentScale = ContentScale.Crop,
                 loading = { AvatarFallback(initial, fallbackBg) },
                 error = { AvatarFallback(initial, fallbackBg) }
@@ -190,7 +193,7 @@ private fun PersonRelationAvatar(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(CircleShape)
-                    .border(1.5.dp, ringColor, CircleShape)
+                    .border(borders.medium, ringColor, CircleShape)
             )
         }
     }
@@ -202,6 +205,7 @@ private fun AvatarFallback(
     background: Color,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
     Box(
         modifier = modifier.fillMaxSize().background(background),
         contentAlignment = Alignment.Center
@@ -210,7 +214,7 @@ private fun AvatarFallback(
             text = initial,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.Medium
+            fontWeight = typography.weightMedium
         )
     }
 }

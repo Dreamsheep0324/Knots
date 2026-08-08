@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CloudSync
@@ -42,14 +41,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * WebDavConfigPanel 的不可变状态字段集合。
@@ -100,12 +100,14 @@ internal fun WebDavConfigPanel(
     state: WebDavConfigPanelState,
     actions: WebDavConfigPanelActions
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.cornerCard))
+            .clip(shapes.card)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(Dimens.cornerCard))
+            .border(borders.thin, MaterialTheme.colorScheme.outline, shapes.card)
     ) {
         ConfigPanelHeader(
             expanded = state.expanded,
@@ -128,6 +130,7 @@ private fun ConfigPanelHeader(
     onToggle: () -> Unit,
     serverUrl: String
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -138,7 +141,7 @@ private fun ConfigPanelHeader(
         Text(
             "服务器配置",
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = typography.weightSemiBold,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f)
         )
@@ -200,18 +203,19 @@ private fun TrustAllCertificatesToggle(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("信任所有证书", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text("信任所有证书", style = MaterialTheme.typography.bodyMedium, fontWeight = typography.weightMedium)
             Text(
                 "自建服务器证书不受信任时开启",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 11.sp
+                fontSize = Dimens.fontSizeCaption
             )
         }
         Switch(
@@ -234,11 +238,12 @@ private fun TestConnectionButton(
     isConnected: Boolean,
     serverUrl: String
 ) {
+    val shapes = LocalShapeToken.current
     Button(
         onClick = onTestConnection,
         enabled = !isTesting && serverUrl.isNotBlank(),
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         colors = ButtonDefaults.buttonColors(
             containerColor = if (isConnected) SignalGreen else MaterialTheme.colorScheme.primary,
             disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
@@ -262,10 +267,11 @@ private fun TestConnectionButton(
 
 @Composable
 private fun SaveConfigButton(onSave: () -> Unit) {
+    val shapes = LocalShapeToken.current
     Button(
         onClick = onSave,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.tertiary,
             contentColor = MaterialTheme.colorScheme.onTertiary
@@ -288,11 +294,12 @@ private fun CompactConfigField(
     passwordVisible: Boolean = false,
     onPasswordToggle: (() -> Unit)? = null
 ) {
+    val shapes = LocalShapeToken.current
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label, fontSize = 12.sp) },
-        placeholder = { Text(placeholder, fontSize = 12.sp) },
+        label = { Text(label, fontSize = Dimens.fontSizeSubtitle) },
+        placeholder = { Text(placeholder, fontSize = Dimens.fontSizeSubtitle) },
         leadingIcon = {
             Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         },
@@ -310,7 +317,7 @@ private fun CompactConfigField(
         visualTransformation = if (isPassword && !passwordVisible) PasswordVisualTransformation() else VisualTransformation.None,
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        shape = RoundedCornerShape(10.dp),
+        shape = shapes.entryBg,
         colors = OutlinedTextFieldDefaults.colors(
             unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
             focusedBorderColor = MaterialTheme.colorScheme.primary,

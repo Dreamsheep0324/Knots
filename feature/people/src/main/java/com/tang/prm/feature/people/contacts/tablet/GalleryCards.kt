@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Cake
@@ -31,7 +30,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,11 +41,15 @@ import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.feature.people.contacts.accentColor
 import com.tang.prm.feature.people.contacts.direction
 import com.tang.prm.feature.people.contacts.resolveEventCustomType
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.getEventTypeStyle
 import com.tang.prm.ui.theme.getGenericIcon
 import com.tang.prm.ui.theme.toComposeColor
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun GalleryEventCard(
@@ -56,6 +58,9 @@ internal fun GalleryEventCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     val customType = resolveEventCustomType(event, eventTypes)
     val accentColor = customType?.color?.let { it.toComposeColor(SignalPurple) }
         ?: getEventTypeStyle(event.type).accentColor
@@ -63,9 +68,9 @@ internal fun GalleryEventCard(
     Surface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline),
         tonalElevation = 0.dp
     ) {
         Column {
@@ -94,8 +99,8 @@ internal fun GalleryEventCard(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = event.title,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = Dimens.fontSizeBody,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -103,7 +108,7 @@ internal fun GalleryEventCard(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "${DateUtils.formatMonthDay(event.time)} · ${event.location ?: "—"}",
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -118,14 +123,17 @@ internal fun GalleryConversationCard(
     conversation: Event,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 12.dp),
-        shape = RoundedCornerShape(10.dp),
+        shape = shapes.entryBg,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
         tonalElevation = 0.dp
     ) {
         Row(
@@ -136,7 +144,7 @@ internal fun GalleryConversationCard(
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(shapes.chip)
                     .background(SignalPurple.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -150,8 +158,8 @@ internal fun GalleryConversationCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = conversation.title,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = Dimens.fontSizeBody,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -163,15 +171,15 @@ internal fun GalleryConversationCard(
                 ) {
                     Text(
                         text = DateUtils.formatRelativeTime(conversation.time),
-                        fontSize = 11.sp,
+                        fontSize = Dimens.fontSizeCaption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     conversation.emotion?.takeIf { it.isNotBlank() }?.let {
                         Text(
                             text = it,
-                            fontSize = 11.sp,
+                            fontSize = Dimens.fontSizeCaption,
                             color = SignalPurple,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = typography.weightMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -184,14 +192,17 @@ internal fun GalleryConversationCard(
 
 @Composable
 internal fun GalleryNoteCard(date: String, content: String, onClick: () -> Unit) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 14.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         color = SignalAmber.copy(alpha = 0.06f),
-        border = BorderStroke(1.dp, SignalAmber.copy(alpha = 0.2f)),
+        border = BorderStroke(borders.thin, SignalAmber.copy(alpha = 0.2f)),
         tonalElevation = 0.dp
     ) {
         Column(
@@ -199,15 +210,15 @@ internal fun GalleryNoteCard(date: String, content: String, onClick: () -> Unit)
         ) {
             Text(
                 text = date,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = SignalAmber,
                 letterSpacing = 1.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = typography.weightSemiBold,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
             Text(
                 text = content,
-                fontSize = 14.sp,
+                fontSize = Dimens.fontSizeBody,
                 color = MaterialTheme.colorScheme.onSurface,
                 lineHeight = 22.sp,
                 fontStyle = FontStyle.Italic,
@@ -223,15 +234,18 @@ internal fun GalleryAnniversaryCard(
     anniversary: Anniversary,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     val accentColor = anniversary.type.accentColor
     Surface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 12.dp),
-        shape = RoundedCornerShape(10.dp),
+        shape = shapes.entryBg,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
         tonalElevation = 0.dp
     ) {
         Row(
@@ -242,7 +256,7 @@ internal fun GalleryAnniversaryCard(
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(shapes.chip)
                     .background(accentColor.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -256,8 +270,8 @@ internal fun GalleryAnniversaryCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = anniversary.name,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = Dimens.fontSizeBody,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -269,7 +283,7 @@ internal fun GalleryAnniversaryCard(
                 ) {
                     Text(
                         text = DateUtils.formatMonthDay(anniversary.date),
-                        fontSize = 11.sp,
+                        fontSize = Dimens.fontSizeCaption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (anniversary.isRepeat) {
@@ -285,11 +299,11 @@ internal fun GalleryAnniversaryCard(
             // 类型徽章
             Text(
                 text = anniversary.type.displayName,
-                fontSize = 10.sp,
+                fontSize = Dimens.fontSizeMicro,
                 color = accentColor,
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(shapes.xs)
                     .background(accentColor.copy(alpha = 0.1f))
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             )
@@ -302,6 +316,9 @@ internal fun GalleryGiftCard(
     gift: Gift,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     val direction = gift.direction()
     val directionColor = direction.color
     val directionIcon = direction.icon
@@ -312,9 +329,9 @@ internal fun GalleryGiftCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 12.dp),
-        shape = RoundedCornerShape(10.dp),
+        shape = shapes.entryBg,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
         tonalElevation = 0.dp
     ) {
         Row(
@@ -325,7 +342,7 @@ internal fun GalleryGiftCard(
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(shapes.chip)
                     .background(SignalAmber.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -339,8 +356,8 @@ internal fun GalleryGiftCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = gift.giftName,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = Dimens.fontSizeBody,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -352,13 +369,13 @@ internal fun GalleryGiftCard(
                 ) {
                     Text(
                         text = DateUtils.formatMonthDay(gift.date),
-                        fontSize = 11.sp,
+                        fontSize = Dimens.fontSizeCaption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     gift.occasion?.takeIf { it.isNotBlank() }?.let {
                         Text(
                             text = it,
-                            fontSize = 11.sp,
+                            fontSize = Dimens.fontSizeCaption,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -375,9 +392,9 @@ internal fun GalleryGiftCard(
                     Icon(directionIcon, contentDescription = null, tint = directionColor, modifier = Modifier.size(12.dp))
                     Text(
                         text = directionLabel,
-                        fontSize = 10.sp,
+                        fontSize = Dimens.fontSizeMicro,
                         color = directionColor,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = typography.weightBold
                     )
                 }
             }
@@ -395,7 +412,7 @@ internal fun GalleryEmptyHint(text: String) {
     ) {
         Text(
             text = text,
-            fontSize = 13.sp,
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             fontStyle = FontStyle.Italic
         )

@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
@@ -29,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Anniversary
@@ -38,6 +35,8 @@ import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalElectric
 import com.tang.prm.ui.theme.TextGray
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import java.util.Calendar
 import java.util.Locale
 
@@ -58,6 +57,9 @@ internal fun OrbitalCalendar(
     var displayMonth by remember { mutableStateOf(todayMonth) }
     var displayYear by remember { mutableStateOf(todayYear) }
 
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+
     val data = rememberOrbitalCalendarData(
         displayMonth = displayMonth,
         displayYear = displayYear,
@@ -76,17 +78,23 @@ internal fun OrbitalCalendar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("轨道罗盘", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        "轨道罗盘",
+                        fontSize = Dimens.fontSizeBody,
+                        fontWeight = typography.weightBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                     Spacer(modifier = Modifier.width(8.dp))
                     if (data.isCurrentMonth && data.todayEvents.isNotEmpty()) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(3.dp),
                             modifier = Modifier
-                                .background(SignalElectric.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
+                                .background(SignalElectric.copy(alpha = 0.15f), shapes.xs)
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
-                            Box(modifier = Modifier.size(4.dp).clip(CircleShape).background(SignalElectric))
+                            Box(modifier = Modifier.size(4.dp).clip(shapes.full).background(SignalElectric))
+                            // Phase3-Custom: 9sp 非标准字号档位（caption=11, label=10）
                             Text("${data.todayEvents.size}项今日", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = SignalElectric)
                         }
                     }
@@ -101,7 +109,7 @@ internal fun OrbitalCalendar(
                         Icon(Icons.Default.ChevronLeft, contentDescription = "上月", tint = TextGray, modifier = Modifier.size(16.dp))
                     }
                     Text("${displayYear}.${String.format(Locale.US, "%02d", displayMonth + 1)}",
-                        fontFamily = FontFamily.Monospace, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
+                        fontFamily = FontFamily.Monospace, fontSize = Dimens.fontSizeSubtitle, fontWeight = typography.weightMedium, color = MaterialTheme.colorScheme.onSurface)
                     IconButton(onClick = {
                         val c = Calendar.getInstance().apply { set(displayYear, displayMonth, 1); add(Calendar.MONTH, 1) }
                         displayMonth = c.get(Calendar.MONTH); displayYear = c.get(Calendar.YEAR)

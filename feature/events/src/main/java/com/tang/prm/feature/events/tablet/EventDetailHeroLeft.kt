@@ -49,7 +49,10 @@ import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.feature.events.resolveEventAccentColor
 import com.tang.prm.feature.events.typeDisplayName
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.getEmotionIcon
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -198,8 +201,8 @@ private fun HeroBottomContent(
 
         Text(
             text = event.title,
-            fontSize = 30.sp,
-            fontWeight = FontWeight.ExtraBold,
+            fontSize = 30.sp, // Phase3-Custom: 30sp 非标准字号档位（Hero 大标题）
+            fontWeight = FontWeight.ExtraBold, // Phase3-Custom: ExtraBold 非标准字重档位
             color = Color.White,
             lineHeight = 38.sp
         )
@@ -209,7 +212,7 @@ private fun HeroBottomContent(
                 Spacer(modifier = Modifier.height(14.dp))
                 Text(
                     text = desc,
-                    fontSize = 15.sp,
+                    fontSize = 15.sp, // Phase3-Custom: 15sp 非标准字号档位
                     color = Color.White.copy(alpha = 0.88f),
                     lineHeight = 26.sp,
                     maxLines = 4,
@@ -255,6 +258,7 @@ private fun HeroPhotoThumbnails(
     pagerState: PagerState,
     coroutineScope: CoroutineScope
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -266,15 +270,16 @@ private fun HeroPhotoThumbnails(
         ) {
             items(photos.size, key = { photos[it] }) { index ->
                 val isSelected = pagerState.currentPage == index
+                val shapes = LocalShapeToken.current
                 Box(
                     modifier = Modifier
                         .size(56.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(shapes.entryBg)
                         .background(Color.White.copy(alpha = 0.15f))
                         .border(
-                            width = if (isSelected) 2.dp else 0.dp,
+                            width = if (isSelected) 2.dp else 0.dp, // Phase3-Custom: 2dp 非标准边框档位（动态条件）
                             color = Color.White,
-                            shape = RoundedCornerShape(10.dp)
+                            shape = shapes.entryBg
                         )
                         .clickable {
                             coroutineScope.launch {
@@ -303,8 +308,8 @@ private fun HeroPhotoThumbnails(
             Text(
                 text = "${pagerState.currentPage + 1}/${photos.size}",
                 color = Color.White.copy(alpha = 0.7f),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold
+                fontSize = Dimens.fontSizeSubtitle,
+                fontWeight = typography.weightSemiBold
             )
         }
     }
@@ -319,7 +324,7 @@ private fun HeroIconButton(
     Box(
         modifier = Modifier
             .size(44.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(14.dp)) // Phase3-Custom: 14dp 非标准圆角档位
             .background(Color.White.copy(alpha = 0.15f))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
@@ -330,9 +335,10 @@ private fun HeroIconButton(
 
 @Composable
 private fun HeroTypeBadge(event: Event, accentColor: Color) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(22.dp)) // Phase3-Custom: 22dp 非标准圆角档位
             .background(Color.White.copy(alpha = 0.2f))
             .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -346,8 +352,8 @@ private fun HeroTypeBadge(event: Event, accentColor: Color) {
         Text(
             text = event.typeDisplayName,
             color = Color.White,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold
+            fontSize = Dimens.fontSizeBody,
+            fontWeight = typography.weightSemiBold
         )
     }
 }
@@ -356,7 +362,7 @@ private fun HeroTypeBadge(event: Event, accentColor: Color) {
 private fun HeroEmotionBadge(emotion: String) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(22.dp)) // Phase3-Custom: 22dp 非标准圆角档位
             .background(Color.White.copy(alpha = 0.12f))
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -369,13 +375,14 @@ private fun HeroEmotionBadge(emotion: String) {
         Text(
             text = emotion,
             color = Color.White.copy(alpha = 0.9f),
-            fontSize = 13.sp
+            fontSize = 13.sp // Phase3-Custom: 13sp 非标准字号档位
         )
     }
 }
 
 @Composable
 private fun HeroTimeItem(icon: ImageVector, text: String) {
+    val shapes = LocalShapeToken.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -383,7 +390,7 @@ private fun HeroTimeItem(icon: ImageVector, text: String) {
         Box(
             modifier = Modifier
                 .size(28.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(shapes.sm)
                 .background(Color.White.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center
         ) {
@@ -392,7 +399,7 @@ private fun HeroTimeItem(icon: ImageVector, text: String) {
         Text(
             text = text,
             color = Color.White.copy(alpha = 0.8f),
-            fontSize = 13.sp,
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

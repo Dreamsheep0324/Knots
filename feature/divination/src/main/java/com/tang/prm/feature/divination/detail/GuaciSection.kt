@@ -8,20 +8,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.feature.divination.components.positionName
 import com.tang.prm.ui.components.TerminalSectionHeader
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 动爻信息（具名 DTO）。
@@ -45,13 +46,16 @@ internal fun GuaciSection(
     changingYaos: List<ChangingYaoInfo>
 ) {
     if (description.isNotEmpty() || guaciMeaning.isNotEmpty() || hexagramMeaning.isNotEmpty()) {
+        val shapes = LocalShapeToken.current
+        val borders = LocalBorderToken.current
+        val typography = LocalTypographyToken.current
         Spacer(modifier = Modifier.height(20.dp))
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(8.dp),
+            shape = shapes.sm,
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-            border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+            border = BorderStroke(borders.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 TerminalSectionHeader("卦辞")
@@ -84,7 +88,7 @@ internal fun GuaciSection(
                         text = "核心象义",
                         fontFamily = FontFamily.Monospace,
                         fontSize = Dimens.fontSizeCaption,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = typography.weightBold,
                         color = SignalGreen
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -103,7 +107,7 @@ internal fun GuaciSection(
                         text = "动爻提示",
                         fontFamily = FontFamily.Monospace,
                         fontSize = Dimens.fontSizeCaption,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = typography.weightBold,
                         color = SignalGreen
                     )
                     Spacer(modifier = Modifier.height(4.dp))

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -22,18 +21,22 @@ import com.tang.prm.feature.divination.components.positionName
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalCoral
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
 
 @Composable
 internal fun YaoDetailTable(yaos: List<MeihuaYaoDetail>, data: MeihuaData) {
     val onSurface = MaterialTheme.colorScheme.onSurface
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
     val outline = MaterialTheme.colorScheme.outline
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = shapes.sm,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, outline.copy(alpha = 0.3f))
+        border = BorderStroke(borders.thin, outline.copy(alpha = 0.3f))
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(

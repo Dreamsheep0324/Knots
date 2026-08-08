@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tang.prm.domain.repository.DegradationReason
 import com.tang.prm.domain.repository.EncryptionStatusProvider
+import com.tang.prm.domain.model.AppearanceSkin
 import com.tang.prm.domain.model.HomeOrbitalMode
 import com.tang.prm.domain.repository.SettingsRepository
 import com.tang.prm.domain.model.ThemeMode
@@ -17,7 +18,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * 设置 ViewModel — 仅负责外观相关设置（主题、平板模式、首页力导向图）。
+ * 设置 ViewModel — 仅负责外观相关设置（主题、皮肤、平板模式、首页力导向图）。
  *
  * AI 配置已迁移至 [AiConfigViewModel]，加密状态由 [EncryptionStatusProvider] 响应式提供。
  * 该类不再注入 AiRepository，避免职责过载。
@@ -48,6 +49,14 @@ class SettingsViewModel @Inject constructor(
 
     fun setThemeMode(mode: ThemeMode) {
         launchWithErrorHandling { settingsRepository.setThemeMode(mode) }
+    }
+
+    /** UI 外观皮肤（与明暗模式正交） */
+    val appearanceSkin: StateFlow<AppearanceSkin> = settingsRepository.appearanceSkin
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppearanceSkin.CLASSIC)
+
+    fun setAppearanceSkin(skin: AppearanceSkin) {
+        launchWithErrorHandling { settingsRepository.setAppearanceSkin(skin) }
     }
 
     val tabletModeEnabled: StateFlow<Boolean> = settingsRepository.tabletModeEnabled

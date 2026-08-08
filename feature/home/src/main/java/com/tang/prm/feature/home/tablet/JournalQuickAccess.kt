@@ -15,21 +15,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.feature.home.ChannelDef
 import com.tang.prm.feature.home.ChannelIcon
 import com.tang.prm.ui.components.AppCard
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalAmber
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 快捷入口：2 列网格的频道导航卡片。
@@ -40,18 +41,22 @@ internal fun JournalQuickAccess(
     onChannelClick: (Any) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     AppCard(modifier = modifier) {
         Column(
             modifier = Modifier.fillMaxSize().padding(20.dp)
         ) {
             // 标题
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(SignalAmber))
+                Box(modifier = Modifier.size(8.dp).clip(shapes.full).background(SignalAmber))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "快捷入口",
+                    // Phase3-Custom: 15sp 非标准字号档位（body=16, bodySmall=14）
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -71,12 +76,12 @@ internal fun JournalQuickAccess(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(shapes.md)
                                 .background(channel.color.copy(alpha = 0.06f))
                                 .border(
-                                    width = 1.dp,
+                                    width = borders.thin,
                                     color = channel.color.copy(alpha = 0.1f),
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = shapes.md
                                 )
                                 .clickable { onChannelClick(channel.route) }
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -88,8 +93,8 @@ internal fun JournalQuickAccess(
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = channel.name,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
+                                fontSize = Dimens.fontSizeSubtitle,
+                                fontWeight = typography.weightMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }

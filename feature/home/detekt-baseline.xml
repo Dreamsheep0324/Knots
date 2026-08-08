@@ -12,10 +12,13 @@
     <ID>LongMethod:HomeChannelList.kt$@Composable private fun GlassChannelItem( channel: ChannelDef, signalStrength: Int, onClick: () -&gt; Unit )</ID>
     <ID>LongMethod:HomeSignalCard.kt$@Composable internal fun IncomingSignalCard( dateStr: String, // C-2 修复：用 HomeStats 替代 5 个独立 count 参数，与 HomeStatDef 配合消除配置重复 stats: HomeStats )</ID>
     <ID>LongMethod:JournalDecorCard.kt$@Composable internal fun JournalDecorCard( modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:JournalDateBanner.kt$@Composable internal fun JournalDateBanner( greeting: String, pendingTodoCount: Int, upcomingAnniversaryCount: Int, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:JournalPhotoCard.kt$@Composable internal fun JournalPhotoCard( photoPath: String?, onPhotoPathChange: (String?) -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:JournalRelationshipOverview.kt$@Composable internal fun JournalRelationshipOverview( tierDistribution: Map&lt;IntimacyTier, Int&gt;, totalContactCount: Int, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:JournalStatsOverview.kt$@Composable internal fun JournalStatsOverview( stats: HomeStats, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:JournalTimelineCard.kt$@Composable internal fun JournalTimelineCard( recentEvents: List&lt;Event&gt;, upcomingAnniversaries: List&lt;Anniversary&gt;, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:OrbitalCalendarCanvas.kt$@Composable internal fun OrbitalCalendarCanvas( data: OrbitalCalendarData, todayDay: Int, modifier: Modifier = Modifier.fillMaxWidth().height(242.dp) )</ID>
+    <ID>LongMethod:OrbitalCalendarInfo.kt$@Composable internal fun OrbitalCalendarEventList( isCurrentMonth: Boolean, todayEvents: List&lt;String&gt;, upcomingEvents: List&lt;Pair&lt;String, String&gt;&gt;, nextEventCountdown: Pair&lt;String, Pair&lt;Int, Int&gt;&gt;? )</ID>
     <ID>MaxLineLength:HomeOrbitalCalendar.kt$fontFamily = FontFamily.Monospace</ID>
     <ID>MaxLineLength:HomeSignalCard.kt$Text("信号接收中", fontFamily = FontFamily.Monospace, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = SignalGreen, letterSpacing = 1.sp)</ID>
     <ID>MaxLineLength:HomeSignalCard.kt$Text(dateStr, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible))</ID>

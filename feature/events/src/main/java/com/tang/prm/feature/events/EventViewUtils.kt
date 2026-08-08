@@ -26,17 +26,14 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.model.EventType
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalElectric
@@ -46,6 +43,11 @@ import com.tang.prm.ui.theme.getEmotionColor
 import com.tang.prm.ui.theme.getEventTypeStyle
 import com.tang.prm.ui.theme.getWeatherColor
 import com.tang.prm.ui.theme.toComposeColor
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import java.util.Calendar
 
 /**
@@ -186,7 +188,7 @@ internal fun AvatarOrInitial(
     name: String,
     modifier: Modifier = Modifier,
     shape: Shape = CircleShape,
-    bgColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint),
+    bgColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = LocalMotionToken.current.alphaFaint),
     initialColor: Color = MaterialTheme.colorScheme.primary,
     initialFontSize: TextUnit = TextUnit.Unspecified
 ) {
@@ -202,10 +204,11 @@ internal fun AvatarOrInitial(
                 contentScale = ContentScale.Crop
             )
         } else {
+            val typography = LocalTypographyToken.current
             Text(
                 text = name.firstOrNull()?.toString() ?: "?",
                 color = initialColor,
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 fontSize = initialFontSize
             )
         }
@@ -231,14 +234,14 @@ internal fun AvatarOrInitial(
 internal fun PolaroidCard(
     rotation: Float,
     modifier: Modifier = Modifier,
-    shadowElevation: Dp = 3.dp,
+    shadowElevation: Dp = LocalElevationToken.current.card,
     content: @Composable () -> Unit
 ) {
     Surface(
         modifier = modifier.rotate(rotation),
-        shape = RoundedCornerShape(8.dp),
+        shape = LocalShapeToken.current.sm,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(LocalBorderToken.current.thin, MaterialTheme.colorScheme.outline),
         shadowElevation = shadowElevation
     ) {
         content()
@@ -333,7 +336,7 @@ private data class FilterChipStyleConfig(
 private fun resolveFilterChipStyle(style: FilterChipStyle): FilterChipStyleConfig {
     val isCompact = style == FilterChipStyle.Compact
     return FilterChipStyleConfig(
-        shape = if (isCompact) RoundedCornerShape(20.dp) else RoundedCornerShape(22.dp),
+        shape = if (isCompact) RoundedCornerShape(20.dp) else RoundedCornerShape(22.dp), // Phase3-Skip: 非 Composable
         horizontalPadding = if (isCompact) 14.dp else 18.dp,
         verticalPadding = if (isCompact) 5.dp else 8.dp,
         isCompact = isCompact
@@ -348,6 +351,7 @@ private fun FilterChipItem(
     onClick: () -> Unit,
     chipStyle: FilterChipStyleConfig
 ) {
+    val typography = LocalTypographyToken.current
     Surface(
         onClick = onClick,
         shape = chipStyle.shape,
@@ -361,7 +365,7 @@ private fun FilterChipItem(
                     vertical = chipStyle.verticalPadding
                 ),
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                fontWeight = if (isSelected) typography.weightSemiBold else typography.weightRegular,
                 color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
@@ -384,9 +388,9 @@ private fun FilterChipItem(
                 Text(
                     text = text,
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                    fontWeight = if (isSelected) typography.weightSemiBold else typography.weightRegular,
                     color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 14.sp
+                    fontSize = Dimens.fontSizeBody
                 )
             }
         }

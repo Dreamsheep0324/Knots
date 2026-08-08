@@ -17,13 +17,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.theme.*
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import java.util.Locale
 
 
@@ -47,8 +49,10 @@ internal fun TerminalStatsPanel(
     val highIntimacy = contacts.count { it.intimacyScore >= 70 }
 
     val panelColor = SignalPurple
+    val motion = LocalMotionToken.current
+    val borders = LocalBorderToken.current
     val statusAlpha by rememberBreathingPulse(
-        minAlpha = 0.4f, maxAlpha = 1f, cycleDuration = 1200
+        minAlpha = 0.4f, maxAlpha = 1f, cycleDuration = motion.cycleSlow
     )
 
     Column(
@@ -58,10 +62,10 @@ internal fun TerminalStatsPanel(
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(2.dp),
+            shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
             color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, panelColor.copy(alpha = 0.5f)),
-            shadowElevation = 2.dp
+            border = BorderStroke(borders.thin, panelColor.copy(alpha = 0.5f)),
+            shadowElevation = 2.dp // Phase3-Custom: 2dp 非标准阴影档位
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(12.dp)) {
@@ -97,6 +101,7 @@ private data class TierCounts(
 
 @Composable
 private fun TerminalStatsHeaderRow(panelColor: Color, statusAlpha: Float) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -105,9 +110,9 @@ private fun TerminalStatsHeaderRow(panelColor: Color, statusAlpha: Float) {
         Text(
             "[SYS_STAT]",
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
             color = panelColor.copy(alpha = 0.6f),
-            fontWeight = FontWeight.Bold
+            fontWeight = typography.weightBold
         )
         Box(
             modifier = Modifier
@@ -125,7 +130,7 @@ private fun TerminalStatsHeaderRow(panelColor: Color, statusAlpha: Float) {
         Text(
             "RUN",
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
             color = panelColor
         )
     }
@@ -133,6 +138,7 @@ private fun TerminalStatsHeaderRow(panelColor: Color, statusAlpha: Float) {
 
 @Composable
 private fun TerminalStatsChart(tierCounts: TierCounts, panelColor: Color) {
+    val borders = LocalBorderToken.current
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
     val labelPaint = remember(labelColor) {
         android.graphics.Paint().apply {
@@ -147,8 +153,8 @@ private fun TerminalStatsChart(tierCounts: TierCounts, panelColor: Color) {
         modifier = Modifier
             .fillMaxWidth()
             .height(120.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(2.dp))
-            .border(1.dp, panelColor.copy(alpha = 0.3f), RoundedCornerShape(2.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
+            .border(borders.thin, panelColor.copy(alpha = 0.3f), RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
             .padding(horizontal = 10.dp, vertical = 8.dp)
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -273,16 +279,19 @@ private fun TerminalStatCard(
     accentColor: Color,
     modifier: Modifier = Modifier
 ) {
+    val motion = LocalMotionToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     val statusAlpha by rememberBreathingPulse(
-        minAlpha = 0.4f, maxAlpha = 1f, cycleDuration = 1200
+        minAlpha = 0.4f, maxAlpha = 1f, cycleDuration = motion.cycleSlow
     )
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(2.dp),
+        shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.5f)),
-        shadowElevation = 2.dp
+        border = BorderStroke(borders.thin, accentColor.copy(alpha = 0.5f)),
+        shadowElevation = 2.dp // Phase3-Custom: 2dp 非标准阴影档位
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -298,9 +307,9 @@ private fun TerminalStatCard(
                     Text(
                         "[STAT_$index]",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 8.sp,
+                        fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
                         color = TerminalTextMuted,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = typography.weightBold
                     )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -315,7 +324,7 @@ private fun TerminalStatCard(
                         Text(
                             "OK",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 8.sp,
+                            fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
                             color = accentColor
                         )
                     }
@@ -326,7 +335,7 @@ private fun TerminalStatCard(
                 Text(
                     label,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 9.sp,
+                    fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                     color = TerminalTextDim
                 )
 
@@ -335,8 +344,8 @@ private fun TerminalStatCard(
                 Text(
                     value,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp, // Phase3-Custom: 20sp 非标准字号档位
+                    fontWeight = typography.weightBold,
                     color = accentColor
                 )
             }

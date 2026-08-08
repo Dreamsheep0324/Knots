@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.*
@@ -38,7 +37,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.tang.prm.domain.model.AppStrings
@@ -47,8 +45,11 @@ import com.tang.prm.domain.model.GiftType
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.components.FormSectionLabel
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.*
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.domain.util.DateUtils
 
 @Composable
@@ -57,6 +58,10 @@ internal fun ContactSelectionCard(
     isSent: Boolean,
     onSelectClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             FormSectionLabel(icon = Icons.Default.Person, label = AppStrings.Gift.Form.CONTACT_LABEL, color = MaterialTheme.colorScheme.primary)
@@ -64,11 +69,11 @@ internal fun ContactSelectionCard(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(shapes.md)
                     .clickable(onClick = onSelectClick),
-                shape = RoundedCornerShape(12.dp),
+                shape = shapes.md,
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+                border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf))
             ) {
                 Row(
                     modifier = Modifier.padding(14.dp),
@@ -86,7 +91,7 @@ internal fun ContactSelectionCard(
                             Text(
                                 text = selectedContact.name,
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = typography.weightBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -94,19 +99,29 @@ internal fun ContactSelectionCard(
                         Box(
                             modifier = Modifier
                                 .size(44.dp)
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint), CircleShape),
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaFaint), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(Icons.Default.PersonAdd, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text(AppStrings.Gift.Form.CONTACT_PICKER_TITLE, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
+                            Text(
+                                AppStrings.Gift.Form.CONTACT_PICKER_TITLE,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = typography.weightMedium
+                            )
                             Text(AppStrings.Gift.Form.CONTACT_HINT, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Spacer(modifier = Modifier.weight(1f))
-                    Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half), modifier = Modifier.size(20.dp))
+                    Icon(
+                        Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf),
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }
@@ -150,11 +165,19 @@ internal fun DirectionButton(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     Surface(
-        modifier = modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick),
+        modifier = modifier.clip(shapes.md).clickable(onClick = onClick),
         color = if (isSelected) color.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        shape = RoundedCornerShape(12.dp),
-        border = if (isSelected) BorderStroke(1.5.dp, color.copy(alpha = AnimationTokens.Alpha.half)) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+        shape = shapes.md,
+        border = if (isSelected) {
+            BorderStroke(borders.medium, color.copy(alpha = motion.alphaHalf))
+        } else {
+            BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf))
+        }
     ) {
         Row(
             modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp),
@@ -163,13 +186,20 @@ internal fun DirectionButton(
         ) {
             Icon(icon, contentDescription = null, tint = if (isSelected) color else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text(label, color = if (isSelected) color else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                label,
+                color = if (isSelected) color else MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = if (isSelected) typography.weightBold else typography.weightMedium,
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }
 
 @Composable
 internal fun GiftNameCard(giftName: String, onNameChange: (String) -> Unit, focusRequester: FocusRequester? = null) {
+    val shapes = LocalShapeToken.current
+    val motion = LocalMotionToken.current
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             FormSectionLabel(icon = Icons.Default.CardGiftcard, label = AppStrings.Gift.Form.NAME_LABEL, color = SignalCoral)
@@ -178,12 +208,17 @@ internal fun GiftNameCard(giftName: String, onNameChange: (String) -> Unit, focu
                 value = giftName,
                 onValueChange = onNameChange,
                 modifier = Modifier.fillMaxWidth().then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
-                placeholder = { Text(AppStrings.Gift.Form.NAME_PLACEHOLDER, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
+                placeholder = {
+                    Text(
+                        AppStrings.Gift.Form.NAME_PLACEHOLDER,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
+                    )
+                },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = shapes.md,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.visible),
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half),
+                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaVisible),
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf),
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
                 )
@@ -194,6 +229,10 @@ internal fun GiftNameCard(giftName: String, onNameChange: (String) -> Unit, focu
 
 @Composable
 internal fun GiftTypeCard(selectedType: GiftType, onTypeSelect: (GiftType) -> Unit) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             FormSectionLabel(icon = Icons.Default.Category, label = AppStrings.Gift.Form.CATEGORY_LABEL, color = SignalPurple)
@@ -203,10 +242,14 @@ internal fun GiftTypeCard(selectedType: GiftType, onTypeSelect: (GiftType) -> Un
                     val isSelected = selectedType == type
                     val style = type.toStyle()
                     Surface(
-                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { onTypeSelect(type) },
+                        modifier = Modifier.clip(shapes.entryBg).clickable { onTypeSelect(type) },
                         color = if (isSelected) style.color.copy(alpha = 0.1f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        shape = RoundedCornerShape(10.dp),
-                        border = if (isSelected) BorderStroke(1.5.dp, style.color.copy(alpha = AnimationTokens.Alpha.half)) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+                        shape = shapes.entryBg,
+                        border = if (isSelected) {
+                            BorderStroke(borders.medium, style.color.copy(alpha = motion.alphaHalf))
+                        } else {
+                            BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf))
+                        }
                     ) {
                         Column(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -223,7 +266,7 @@ internal fun GiftTypeCard(selectedType: GiftType, onTypeSelect: (GiftType) -> Un
                                 text = type.displayName,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (isSelected) style.color else MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                fontWeight = if (isSelected) typography.weightBold else typography.weightRegular
                             )
                         }
                     }
@@ -235,6 +278,10 @@ internal fun GiftTypeCard(selectedType: GiftType, onTypeSelect: (GiftType) -> Un
 
 @Composable
 internal fun DateSelectionCard(selectedDate: Long, onClick: () -> Unit) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             FormSectionLabel(icon = Icons.Default.CalendarToday, label = AppStrings.Gift.Form.DATE_LABEL, color = MaterialTheme.colorScheme.primary)
@@ -242,11 +289,11 @@ internal fun DateSelectionCard(selectedDate: Long, onClick: () -> Unit) {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(shapes.md)
                     .clickable(onClick = onClick),
-                shape = RoundedCornerShape(12.dp),
+                shape = shapes.md,
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+                border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
@@ -255,7 +302,7 @@ internal fun DateSelectionCard(selectedDate: Long, onClick: () -> Unit) {
                     Box(
                         modifier = Modifier
                             .size(36.dp)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint), CircleShape),
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaFaint), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(Icons.Default.CalendarToday, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
@@ -266,11 +313,16 @@ internal fun DateSelectionCard(selectedDate: Long, onClick: () -> Unit) {
                         Text(
                             text = DateUtils.formatYearMonthDayChineseFull(selectedDate),
                             style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = typography.weightMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                    Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half), modifier = Modifier.size(20.dp))
+                    Icon(
+                        Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf),
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }
@@ -279,6 +331,8 @@ internal fun DateSelectionCard(selectedDate: Long, onClick: () -> Unit) {
 
 @Composable
 internal fun OccasionFieldCard(occasion: String, onOccasionChange: (String) -> Unit) {
+    val shapes = LocalShapeToken.current
+    val motion = LocalMotionToken.current
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             FormSectionLabel(icon = Icons.Default.Event, label = AppStrings.Gift.Form.OCCASION_LABEL, color = SignalAmber)
@@ -287,13 +341,18 @@ internal fun OccasionFieldCard(occasion: String, onOccasionChange: (String) -> U
                 value = occasion,
                 onValueChange = onOccasionChange,
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(AppStrings.Gift.Form.OCCASION_PLACEHOLDER, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
+                placeholder = {
+                    Text(
+                        AppStrings.Gift.Form.OCCASION_PLACEHOLDER,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
+                    )
+                },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = shapes.md,
                 leadingIcon = { Icon(Icons.Default.Event, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) },
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.visible),
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half),
+                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaVisible),
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf),
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
                 )
@@ -304,6 +363,8 @@ internal fun OccasionFieldCard(occasion: String, onOccasionChange: (String) -> U
 
 @Composable
 internal fun DescriptionFieldCard(description: String, onDescriptionChange: (String) -> Unit) {
+    val shapes = LocalShapeToken.current
+    val motion = LocalMotionToken.current
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             FormSectionLabel(icon = Icons.Default.EditNote, label = AppStrings.Gift.Form.NOTES_LABEL, color = TextSlate)
@@ -312,12 +373,17 @@ internal fun DescriptionFieldCard(description: String, onDescriptionChange: (Str
                 value = description,
                 onValueChange = onDescriptionChange,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
-                placeholder = { Text(AppStrings.Gift.Form.NOTES_PLACEHOLDER, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
+                placeholder = {
+                    Text(
+                        AppStrings.Gift.Form.NOTES_PLACEHOLDER,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
+                    )
+                },
                 maxLines = 4,
-                shape = RoundedCornerShape(12.dp),
+                shape = shapes.md,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.visible),
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half),
+                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaVisible),
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf),
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
                 )
@@ -332,6 +398,9 @@ internal fun PhotoSelectionCard(
     onAddPhoto: () -> Unit,
     onRemovePhoto: (Int) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             FormSectionLabel(icon = Icons.Default.AddPhotoAlternate, label = AppStrings.Gift.Form.PHOTOS_LABEL, color = SignalSky)
@@ -342,7 +411,7 @@ internal fun PhotoSelectionCard(
                         Box(
                             modifier = Modifier
                                 .size(80.dp)
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(shapes.sm)
                                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                         ) {
                             AsyncImage(
@@ -370,11 +439,11 @@ internal fun PhotoSelectionCard(
                         Surface(
                             modifier = Modifier
                                 .size(80.dp)
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(shapes.sm)
                                 .clickable(onClick = onAddPhoto),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+                            shape = shapes.sm,
+                            border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf))
                         ) {
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Icon(Icons.Default.Add, contentDescription = AppStrings.Gift.Form.PHOTO_ADD, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
@@ -387,11 +456,11 @@ internal fun PhotoSelectionCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(80.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(shapes.md)
                         .clickable(onClick = onAddPhoto),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+                    shape = shapes.md,
+                    border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf))
                 ) {
                     Row(
                         modifier = Modifier.fillMaxSize(),

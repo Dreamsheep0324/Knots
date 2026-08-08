@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material3.Icon
@@ -27,13 +26,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.feature.graph.graph.RelationFilter
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.TextGray
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.theme.toComposeColor
 
 /**
@@ -101,6 +101,7 @@ private fun EventToggleChip(
     showEventNodes: Boolean,
     onClick: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
     GraphChipContainer(
         selected = showEventNodes,
         color = if (showEventNodes) SignalPurple else TextGray,
@@ -115,8 +116,9 @@ private fun EventToggleChip(
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = "事件",
+            // Phase3-Custom: 13sp 非标准档位
             fontSize = 13.sp,
-            fontWeight = if (showEventNodes) FontWeight.SemiBold else FontWeight.Normal,
+            fontWeight = if (showEventNodes) typography.weightSemiBold else typography.weightRegular,
             color = if (showEventNodes) SignalPurple else TextGray
         )
     }
@@ -129,6 +131,8 @@ private fun FilterChip(
     color: Color,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     GraphChipContainer(
         selected = selected,
         color = color,
@@ -137,14 +141,15 @@ private fun FilterChip(
         Box(
             modifier = Modifier
                 .size(8.dp)
-                .clip(RoundedCornerShape(50))
+                .clip(shapes.full)
                 .background(color)
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = label,
+            // Phase3-Custom: 13sp 非标准档位
             fontSize = 13.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            fontWeight = if (selected) typography.weightSemiBold else typography.weightRegular,
             color = if (selected) color else TextGray
         )
     }
@@ -169,13 +174,14 @@ private fun GraphChipContainer(
     onClick: () -> Unit,
     content: @Composable RowScope.() -> Unit
 ) {
+    val shapes = LocalShapeToken.current
     val bg = if (selected) color.copy(alpha = 0.18f) else Color.Transparent
     val border = if (selected) color else MaterialTheme.colorScheme.outlineVariant
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(shapes.full)
             .background(bg)
-            .border(1.dp, border, RoundedCornerShape(50))
+            .border(1.dp, border, shapes.full)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

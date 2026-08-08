@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,7 +39,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -50,7 +47,12 @@ import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.tang.prm.domain.model.IntimacyTier
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalPurple
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -533,6 +535,10 @@ private fun GalaxyNodeComposable(
     onClick: () -> Unit
 ) {
     val context = LocalContext.current
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val elevations = LocalElevationToken.current
+    val borders = LocalBorderToken.current
     val tierColor = Color(node.tier.colorValue)
     val selfGoldColor = GraphTokens.SelfGold
     val placeholderText = if (node.isSelf) "我" else node.name.firstOrNull()?.toString() ?: "·"
@@ -575,7 +581,7 @@ private fun GalaxyNodeComposable(
                                 Color.Transparent
                             )
                         ),
-                        shape = CircleShape
+                        shape = shapes.full
                     )
             )
         }
@@ -591,9 +597,9 @@ private fun GalaxyNodeComposable(
                         this.alpha = animations.pulseAlpha.value
                     }
                     .border(
-                        width = 2.dp,
+                        width = borders.thick,
                         color = selfGoldColor,
-                        shape = CircleShape
+                        shape = shapes.full
                     )
             )
         }
@@ -651,7 +657,7 @@ private fun GalaxyNodeComposable(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(6.dp)
-                    .clip(CircleShape)
+                    .clip(shapes.full)
                     .background(
                         Brush.radialGradient(
                             colors = listOf(
@@ -668,7 +674,7 @@ private fun GalaxyNodeComposable(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(4.dp)
-                    .clip(CircleShape)
+                    .clip(shapes.full)
                     .background(
                         Brush.radialGradient(
                             colors = listOf(
@@ -684,21 +690,23 @@ private fun GalaxyNodeComposable(
             modifier = Modifier
                 .fillMaxSize()
                 .shadow(
-                    elevation = if (node.isSelf) 10.dp else 4.dp,
-                    shape = CircleShape
+                    // Phase3-Rounded: 10dp→dialog(12dp), 4dp→raised(6dp) 就近映射
+                    elevation = if (node.isSelf) elevations.dialog else elevations.raised,
+                    shape = shapes.full
                 )
-                .clip(CircleShape)
+                .clip(shapes.full)
                 .background(tierColor.copy(alpha = 0.9f))
                 // 节点边框双层：外层柔光（更宽、半透明）+ 内层实色
                 .border(
-                    width = (if (node.isSelf) 3.dp else 2.dp) + 1.dp,
+                    // Phase3-Custom: width 是 (heavy/thick) + 1dp 叠加表达式，1dp 为设计偏移保留
+                    width = (if (node.isSelf) borders.heavy else borders.thick) + 1.dp,
                     color = (if (node.isSelf) selfGoldColor else tierColor).copy(alpha = 0.35f),
-                    shape = CircleShape
+                    shape = shapes.full
                 )
                 .border(
-                    width = if (node.isSelf) 3.dp else 2.dp,
+                    width = if (node.isSelf) borders.heavy else borders.thick,
                     color = if (node.isSelf) selfGoldColor else tierColor,
-                    shape = CircleShape
+                    shape = shapes.full
                 )
         ) {
             SubcomposeAsyncImage(
@@ -718,7 +726,7 @@ private fun GalaxyNodeComposable(
                             text = placeholderText,
                             color = Color.White,
                             fontSize = (radiusDp.value * 0.9f).sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = typography.weightSemiBold
                         )
                     }
                 },
@@ -731,7 +739,7 @@ private fun GalaxyNodeComposable(
                             text = placeholderText,
                             color = Color.White,
                             fontSize = (radiusDp.value * 0.9f).sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = typography.weightSemiBold
                         )
                     }
                 }
@@ -742,7 +750,7 @@ private fun GalaxyNodeComposable(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(1.5.dp)
-                    .border(0.5.dp, Color.White.copy(alpha = 0.4f), CircleShape)
+                    .border(borders.hairline, Color.White.copy(alpha = 0.4f), shapes.full)
             )
         }
     }
@@ -759,6 +767,9 @@ private fun GalaxyLegend(
     onTierClick: (IntimacyTier) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     val tiers = listOf(
         IntimacyTier.FAMILY to "至亲",
         IntimacyTier.CLOSE to "密友",
@@ -768,7 +779,7 @@ private fun GalaxyLegend(
     )
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(shapes.xl)
             .background(Color.White.copy(alpha = 0.92f))
             .padding(horizontal = 14.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -783,18 +794,18 @@ private fun GalaxyLegend(
                 Box(
                     modifier = Modifier
                         .size(8.dp)
-                        .clip(CircleShape)
+                        .clip(shapes.full)
                         .background(tierOrbitColor(tier))
                         .then(
-                            if (isSelected) Modifier.border(1.5.dp, Color.Black, CircleShape)
+                            if (isSelected) Modifier.border(borders.medium, Color.Black, shapes.full)
                             else Modifier
                         )
                 )
                 Text(
                     text = label,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     color = if (isSelected) GraphTokens.LegendTextSelected else GraphTokens.LegendTextUnselected,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                    fontWeight = if (isSelected) typography.weightBold else typography.weightMedium,
                     modifier = Modifier.padding(start = 4.dp)
                 )
             }

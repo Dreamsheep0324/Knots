@@ -1,4 +1,4 @@
-﻿package com.tang.prm.feature.home.tablet
+package com.tang.prm.feature.home.tablet
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -17,12 +16,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.unit.dp
 import com.tang.prm.ui.animation.core.rememberPausableInfiniteFloatLoop
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -36,6 +35,7 @@ import kotlin.math.sin
 internal fun JournalDecorCard(
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
     val phase1 by rememberPausableInfiniteFloatLoop(
         targetValue = 1f,
         durationMillis = 8000,
@@ -63,7 +63,7 @@ internal fun JournalDecorCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(16.dp)),
+                .clip(shapes.lg),
             contentAlignment = Alignment.Center
         ) {
             // 底部微渐变

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -23,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,7 +35,11 @@ import com.tang.prm.domain.util.parseListField
 import com.tang.prm.feature.people.contacts.components.PersonRelationRow
 import com.tang.prm.feature.people.contacts.components.PersonRelationRowMode
 import com.tang.prm.feature.people.contacts.components.PersonRelationTypeInfo
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.toComposeColor
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 // ═══════════════════════════════════════════════════════════════
 // 三栏内容区 — 档案 / 时光 / 心绪
@@ -257,6 +259,7 @@ internal fun hasAny(vararg values: String?): Boolean = values.any { !it.isNullOr
 
 @Composable
 internal fun GallerySectionTitle(title: String) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -272,8 +275,8 @@ internal fun GallerySectionTitle(title: String) {
         )
         Text(
             text = title,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             letterSpacing = 3.sp
         )
@@ -288,13 +291,16 @@ internal fun GallerySectionTitle(title: String) {
 
 @Composable
 internal fun GalleryInfoCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 16.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline),
         tonalElevation = 0.dp
     ) {
         Column(
@@ -303,10 +309,10 @@ internal fun GalleryInfoCard(title: String, content: @Composable ColumnScope.() 
         ) {
             Text(
                 text = title,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 letterSpacing = 2.sp,
-                fontWeight = FontWeight.Medium,
+                fontWeight = typography.weightMedium,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
             content()
@@ -316,6 +322,7 @@ internal fun GalleryInfoCard(title: String, content: @Composable ColumnScope.() 
 
 @Composable
 internal fun GalleryInfoRow(key: String, value: String?, maxLines: Int = 1) {
+    val typography = LocalTypographyToken.current
     if (value.isNullOrBlank()) return
     Row(
         modifier = Modifier
@@ -326,14 +333,14 @@ internal fun GalleryInfoRow(key: String, value: String?, maxLines: Int = 1) {
     ) {
         Text(
             text = key,
-            fontSize = 14.sp,
+            fontSize = Dimens.fontSizeBody,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp)
         )
         Text(
             text = value,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontSize = Dimens.fontSizeBody,
+            fontWeight = typography.weightSemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,

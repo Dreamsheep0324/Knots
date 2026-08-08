@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.CloudDone
@@ -27,32 +25,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tang.prm.domain.model.WebDavConfig
 import com.tang.prm.feature.profile.ConnectionState
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 连接状态 Hero 区 — 显示当前 WebDAV 连接状态、服务器地址与错误信息。
  */
 @Composable
 internal fun ConnectionHeroSection(state: ConnectionState, config: WebDavConfig) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     val hero = ConnectionHeroStyle.from(state)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(hero.backgroundGradient), RoundedCornerShape(20.dp))
-            .border(1.dp, hero.tint.copy(alpha = 0.2f), RoundedCornerShape(20.dp))
+            .background(Brush.verticalGradient(hero.backgroundGradient), shapes.xl)
+            .border(borders.thin, hero.tint.copy(alpha = 0.2f), shapes.xl)
             .padding(horizontal = 20.dp, vertical = 24.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
                     .size(52.dp)
-                    .background(hero.tint.copy(alpha = 0.15f), CircleShape),
+                    .background(hero.tint.copy(alpha = 0.15f), shapes.full),
                 contentAlignment = Alignment.Center
             ) {
                 if (state is ConnectionState.Testing) {
@@ -63,7 +66,7 @@ internal fun ConnectionHeroSection(state: ConnectionState, config: WebDavConfig)
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(hero.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = hero.tint)
+                Text(hero.label, style = MaterialTheme.typography.titleMedium, fontWeight = typography.weightBold, color = hero.tint)
                 if (state is ConnectionState.Success && config.serverUrl.isNotBlank()) {
                     Text(
                         config.serverUrl.removeSuffix("/").takeLast(30),

@@ -1,4 +1,4 @@
-﻿package com.tang.prm.feature.home
+package com.tang.prm.feature.home
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
@@ -31,7 +30,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -39,9 +37,13 @@ import androidx.compose.ui.unit.sp
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.SignalProgress
 import com.tang.prm.ui.components.SignalProgressStyle
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.primitives.rememberBreathingPulse
 import com.tang.prm.ui.animation.primitives.rememberShimmerPhase
+import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -101,6 +103,8 @@ internal fun ChannelIcon(
     breathAlpha: Float = 1f,
     shimmerPhase: Float = 0f
 ) {
+    val shapes = LocalShapeToken.current
+    val motion = LocalMotionToken.current
     val iconSize = (diameter.value * 0.52f).dp
     val textIconSize = (diameter.value * 0.48f).sp
     // N-8 修复：outerSize 仅 withShimmer 时 +10dp 预留 halo/shimmer 空间；
@@ -118,14 +122,14 @@ internal fun ChannelIcon(
                                 channel.color.copy(alpha = 0.05f)
                             )
                         ),
-                        CircleShape
+                        shapes.full
                     )
             )
         }
         Box(
             modifier = Modifier
                 .size(diameter)
-                .background(channel.color.copy(alpha = AnimationTokens.Alpha.subtle), CircleShape),
+                .background(channel.color.copy(alpha = motion.alphaSubtle), shapes.full),
             contentAlignment = Alignment.Center
         ) {
             if (channel.textIcon != null) {
@@ -179,6 +183,9 @@ private fun GlassChannelItem(
     signalStrength: Int,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val elevations = LocalElevationToken.current
+    val typography = LocalTypographyToken.current
     val breathAlpha by rememberBreathingPulse(
         minAlpha = 0.5f,
         maxAlpha = 0.9f,
@@ -195,7 +202,7 @@ private fun GlassChannelItem(
             .semantics(mergeDescendants = true) {
                 contentDescription = "${channel.name}，信号强度 ${signalStrength}，${channel.desc}"
             },
-        shadowElevation = 0.dp,
+        shadowElevation = elevations.none,
         onClick = onClick
     ) {
         // Q-15 修复：主函数只做组合，图标 / 进度条 / 格条分别委托独立 Composable
@@ -219,20 +226,21 @@ private fun GlassChannelItem(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         channel.name,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontSize = Dimens.fontSizeTitle,
+                        fontWeight = typography.weightSemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
+                        // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
                         shape = RoundedCornerShape(6.dp),
                         color = channel.color.copy(alpha = 0.1f)
                     ) {
                         Text(
                             signalStrength.toString(),
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = Dimens.fontSizeCaption,
+                            fontWeight = typography.weightBold,
                             color = channel.color,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                         )
@@ -241,7 +249,7 @@ private fun GlassChannelItem(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     channel.desc,
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -258,7 +266,7 @@ private fun GlassChannelItem(
                 modifier = Modifier
                     // U-5 修复：ChevronRight 容器从 32dp 缩为 24dp，与整体卡片视觉比例更协调
                     .size(24.dp)
-                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.06f), CircleShape),
+                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.06f), shapes.full),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

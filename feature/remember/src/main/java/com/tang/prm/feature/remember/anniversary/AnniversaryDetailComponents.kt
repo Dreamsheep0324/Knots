@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.CalendarToday
@@ -29,12 +27,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Anniversary
 import com.tang.prm.domain.model.AppStrings
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.theme.CardBorder
@@ -46,10 +42,20 @@ import com.tang.prm.ui.theme.TextGray
 import com.tang.prm.ui.theme.getAnniversaryIcon
 import com.tang.prm.ui.theme.getAnniversaryIconBackground
 import com.tang.prm.ui.theme.getAnniversaryIconTint
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.domain.util.DateUtils
 
 @Composable
 internal fun AnniversaryHeader(anniversary: Anniversary) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val elevations = LocalElevationToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
     val daysInfo = remember(anniversary.id, anniversary.date, anniversary.isRepeat, anniversary.type) {
         anniversary.computeDaysInfo()
     }
@@ -57,10 +63,10 @@ internal fun AnniversaryHeader(anniversary: Anniversary) {
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = shapes.xxl,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, CardBorder),
-        shadowElevation = 3.dp
+        border = BorderStroke(borders.thin, CardBorder),
+        shadowElevation = elevations.card
     ) {
         Column(
             modifier = Modifier.padding(24.dp),
@@ -69,7 +75,7 @@ internal fun AnniversaryHeader(anniversary: Anniversary) {
             Box(
                 modifier = Modifier
                     .size(96.dp)
-                    .clip(CircleShape)
+                    .clip(shapes.full)
                     .background(getAnniversaryIconBackground(iconName)),
                 contentAlignment = Alignment.Center
             ) {
@@ -86,22 +92,22 @@ internal fun AnniversaryHeader(anniversary: Anniversary) {
             Text(
                 text = anniversary.name,
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = SignalAmber.copy(alpha = AnimationTokens.Alpha.faint)
+                shape = shapes.xl,
+                color = SignalAmber.copy(alpha = motion.alphaFaint)
             ) {
                 Text(
                     text = anniversary.type.displayName,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     style = MaterialTheme.typography.labelLarge,
                     color = SignalAmber,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = typography.weightBold
                 )
             }
 
@@ -112,7 +118,7 @@ internal fun AnniversaryHeader(anniversary: Anniversary) {
                     .fillMaxWidth()
                     .background(
                         color = if (daysInfo.isPast) MaterialTheme.colorScheme.outline.copy(alpha = 0.15f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = shapes.lg
                     )
                     .padding(vertical = 24.dp, horizontal = 20.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
@@ -131,7 +137,7 @@ internal fun AnniversaryHeader(anniversary: Anniversary) {
                     Text(
                         text = "${daysInfo.daysPassed}",
                         style = MaterialTheme.typography.displayMedium,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = typography.weightBold,
                         color = if (daysInfo.isPast) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -163,7 +169,7 @@ internal fun AnniversaryHeader(anniversary: Anniversary) {
                     Text(
                         text = "${daysInfo.daysUntil}",
                         style = MaterialTheme.typography.displayMedium,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = typography.weightBold,
                         color = SignalAmber
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -184,6 +190,8 @@ internal fun ContactCard(
     contactAvatar: String?,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     AppCard(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -191,7 +199,7 @@ internal fun ContactCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick),
-            shape = RoundedCornerShape(20.dp)
+            shape = shapes.xl
         ) {
             Row(
                 modifier = Modifier.padding(Dimens.paddingCard),
@@ -210,7 +218,7 @@ internal fun ContactCard(
                     Text(
                         text = contactName,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = typography.weightBold
                     )
                 }
 
@@ -226,6 +234,8 @@ internal fun ContactCard(
 
 @Composable
 internal fun DateInfoSection(anniversary: Anniversary) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     AppCard(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -234,7 +244,7 @@ internal fun DateInfoSection(anniversary: Anniversary) {
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(CircleShape)
+                        .clip(shapes.full)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
@@ -255,7 +265,7 @@ internal fun DateInfoSection(anniversary: Anniversary) {
                     Text(
                         text = DateUtils.formatYearMonthDayChineseFull(anniversary.date),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = typography.weightBold
                     )
                 }
             }
@@ -266,7 +276,7 @@ internal fun DateInfoSection(anniversary: Anniversary) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
-                            .clip(CircleShape)
+                            .clip(shapes.full)
                             .background(MaterialTheme.colorScheme.surfaceVariant),
                         contentAlignment = Alignment.Center
                     ) {
@@ -287,7 +297,7 @@ internal fun DateInfoSection(anniversary: Anniversary) {
                         Text(
                             text = AppStrings.Remember.Detail.REPEAT_VALUE,
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = typography.weightBold,
                             color = SignalGreen
                         )
                     }
@@ -299,6 +309,7 @@ internal fun DateInfoSection(anniversary: Anniversary) {
 
 @Composable
 internal fun RemarksSection(remarks: String) {
+    val shapes = LocalShapeToken.current
     AppCard(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -307,7 +318,7 @@ internal fun RemarksSection(remarks: String) {
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(CircleShape)
+                        .clip(shapes.full)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
@@ -329,14 +340,14 @@ internal fun RemarksSection(remarks: String) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(12.dp)
+                shape = shapes.md
             ) {
                 Text(
                     text = remarks,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(Dimens.paddingCard),
-                    lineHeight = 24.sp
+                    lineHeight = 24.sp // Phase3-Custom: 24sp 非标准字号档位（行高）
                 )
             }
         }

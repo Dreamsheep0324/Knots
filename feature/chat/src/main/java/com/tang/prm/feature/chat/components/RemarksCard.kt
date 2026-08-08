@@ -9,17 +9,20 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SceneOrange
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun RemarksCard(
     remarks: String,
     onRemarksChange: (String) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     AppCard(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -29,6 +32,7 @@ internal fun RemarksCard(
                     modifier = Modifier
                         .width(3.dp)
                         .height(16.dp)
+                        // Phase3-Custom: 2dp 装饰条非标准圆角档位（hairline=0.5, thin=1）
                         .background(SceneOrange, RoundedCornerShape(2.dp))
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -42,7 +46,7 @@ internal fun RemarksCard(
                 Text(
                     "备注",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -55,7 +59,7 @@ internal fun RemarksCard(
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text("给这次对话添加一些备注...", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 minLines = 3,
-                shape = RoundedCornerShape(12.dp),
+                shape = shapes.md,
                 colors = OutlinedTextFieldDefaults.colors(
                     unfocusedBorderColor = MaterialTheme.colorScheme.surfaceVariant,
                     focusedBorderColor = SceneOrange.copy(alpha = 0.3f)

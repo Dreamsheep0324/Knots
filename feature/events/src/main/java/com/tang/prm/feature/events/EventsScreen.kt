@@ -3,10 +3,9 @@ package com.tang.prm.feature.events
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
@@ -16,7 +15,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -29,7 +27,6 @@ import com.tang.prm.feature.events.calendar.CalendarStatsRow
 import com.tang.prm.feature.events.calendar.CalendarWeekdays
 import com.tang.prm.feature.events.eventlist.DateGroupedEventList
 import com.tang.prm.feature.events.eventlist.SelectedDateEventsSection
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.primitives.staggeredAppear
 import com.tang.prm.ui.components.SearchBar
 import com.tang.prm.ui.components.SegmentedOption
@@ -38,6 +35,9 @@ import com.tang.prm.ui.common.SearchState
 import com.tang.prm.ui.navigation.AddEventRoute
 import com.tang.prm.ui.navigation.EventDetailRoute
 import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -119,9 +119,10 @@ private fun EventsTopBar(
 ) {
     TopAppBar(
         title = {
+            val typography = LocalTypographyToken.current
             Text(
                 "事件",
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -198,12 +199,15 @@ private fun EventsPhoneContent(
 
 @Composable
 private fun EventsPhoneEmptyState(onCreateEvent: () -> Unit) {
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 modifier = Modifier
                     .size(100.dp)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint), CircleShape),
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaFaint), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -218,7 +222,7 @@ private fun EventsPhoneEmptyState(onCreateEvent: () -> Unit) {
                 "还没有事件",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold
+                fontWeight = typography.weightBold
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -230,11 +234,11 @@ private fun EventsPhoneEmptyState(onCreateEvent: () -> Unit) {
             Button(
                 onClick = onCreateEvent,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                shape = RoundedCornerShape(12.dp)
+                shape = shapes.button
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("新建事件", fontWeight = FontWeight.SemiBold)
+                Text("新建事件", fontWeight = typography.weightSemiBold)
             }
         }
     }
@@ -246,16 +250,18 @@ private fun EventsListContent(
     eventTypes: List<CustomType>,
     onEventClick: (Event) -> Unit
 ) {
+    val appearKey = remember { Any() }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        items(events, key = { it.id }) { event ->
+        itemsIndexed(events, key = { _, event -> event.id }) { index, event ->
             EventCard(
                 event = event,
                 eventTypes = eventTypes,
-                onClick = { onEventClick(event) }
+                onClick = { onEventClick(event) },
+                modifier = Modifier.staggeredAppear(index = minOf(index, 15), triggerKey = appearKey)
             )
         }
         item { Spacer(modifier = Modifier.height(100.dp).navigationBarsPadding()) }
@@ -340,6 +346,7 @@ private fun TabletCalendarRightPanel(
     appearKey: Any,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
     Column(
         modifier = modifier
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.3f))
@@ -367,7 +374,7 @@ private fun TabletCalendarRightPanel(
             Text(
                 text = "事件列表",
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
@@ -391,6 +398,9 @@ private fun TabletCalendarRightPanel(
 
 @Composable
 private fun TabletRightPanelEmptyState(onCreateEvent: () -> Unit) {
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -399,7 +409,7 @@ private fun TabletRightPanelEmptyState(onCreateEvent: () -> Unit) {
             Icon(
                 Icons.Default.Event,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaVisible),
                 modifier = Modifier.size(40.dp)
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -412,11 +422,11 @@ private fun TabletRightPanelEmptyState(onCreateEvent: () -> Unit) {
             Button(
                 onClick = onCreateEvent,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                shape = RoundedCornerShape(12.dp)
+                shape = shapes.button
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("新建事件", fontWeight = FontWeight.SemiBold)
+                Text("新建事件", fontWeight = typography.weightSemiBold)
             }
         }
     }

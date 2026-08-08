@@ -3,7 +3,6 @@
 package com.tang.prm.feature.chat
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,6 +46,9 @@ import com.tang.prm.feature.chat.tablet.ScriptStagePane
 import com.tang.prm.ui.components.DeleteConfirmDialog
 import com.tang.prm.ui.navigation.AddChatRoute
 import com.tang.prm.ui.navigation.EditChatRoute
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import kotlinx.coroutines.flow.collectLatest
 
 // ═══════════════════════════════════════════════════════════════
@@ -66,6 +66,9 @@ fun ChatTabletScreen(
     navController: NavController,
     viewModel: ChatViewModel = hiltViewModel()
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchState by viewModel.searchState.collectAsStateWithLifecycle()
     val searchQuery = searchState.query
@@ -101,11 +104,13 @@ fun ChatTabletScreen(
             targetState = currentId,
             transitionSpec = {
                 // 复用 navTransitions 的详情页动效参数
-                (fadeIn(tween(450, delayMillis = 50, easing = FastOutSlowInEasing)) +
+                // Phase3-Custom: 450ms 非标准时长档位（fast=300, medium=500）
+                (fadeIn(tween(450, delayMillis = 50, easing = motion.easingStandard)) +
                     scaleIn(
-                        animationSpec = tween(450, delayMillis = 50, easing = FastOutSlowInEasing),
+                        animationSpec = tween(450, delayMillis = 50, easing = motion.easingStandard),
                         initialScale = 0.96f
                     )) togetherWith
+                    // Phase3-Custom: 200ms 非标准时长档位（fast=300, instant=150）
                     (fadeOut(tween(200)) +
                         scaleOut(
                             animationSpec = tween(200),
@@ -179,7 +184,7 @@ fun ChatTabletScreen(
                         Box(
                             modifier = Modifier
                                 .size(120.dp)
-                                .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+                                .background(MaterialTheme.colorScheme.surfaceVariant, shapes.full),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -193,7 +198,7 @@ fun ChatTabletScreen(
                         Text(
                             "选择对话查看剧本",
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = typography.weightBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(8.dp))

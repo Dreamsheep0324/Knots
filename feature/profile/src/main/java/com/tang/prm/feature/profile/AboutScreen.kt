@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -49,19 +48,22 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun AboutScreen(
     navController: NavController,
     updateViewModel: UpdateViewModel = hiltViewModel()
 ) {
+    val typography = LocalTypographyToken.current
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -84,7 +86,7 @@ fun AboutScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("关于", fontWeight = FontWeight.Bold) },
+                title = { Text("关于", fontWeight = typography.weightBold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -135,7 +137,7 @@ private fun AboutScreenContent(
         Spacer(Modifier.height(32.dp))
         Text(
             "Made with ❤️",
-            fontSize = 12.sp,
+            fontSize = Dimens.fontSizeSubtitle,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
             textAlign = TextAlign.Center
         )
@@ -217,10 +219,12 @@ private suspend fun handleUpdateState(
 
 @Composable
 private fun AppInfoHeader(versionName: String, versionCode: Int) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Box(
         modifier = Modifier
             .size(80.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(shapes.xl)
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
         contentAlignment = Alignment.Center
     ) {
@@ -234,22 +238,22 @@ private fun AppInfoHeader(versionName: String, versionCode: Int) {
 
     Text(
         "结绳",
-        fontSize = 24.sp,
-        fontWeight = FontWeight.Bold,
+        fontSize = typography.h2.fontSize,
+        fontWeight = typography.weightBold,
         color = MaterialTheme.colorScheme.onSurface
     )
 
     Text(
         "v$versionName ($versionCode)",
-        fontSize = 13.sp,
+        fontSize = 13.sp, // Phase3-Custom: 版本号非标准字号 13sp
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
     Text(
         "用心记录每一段关系",
-        fontSize = 14.sp,
+        fontSize = Dimens.fontSizeBody,
         color = MaterialTheme.colorScheme.primary,
-        fontWeight = FontWeight.Medium
+        fontWeight = typography.weightMedium
     )
 }
 
@@ -259,6 +263,8 @@ private fun UpdateCheckCard(
     isCheckingUpdate: Boolean,
     onCheckUpdate: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     AboutCard {
         Row(
             modifier = Modifier
@@ -272,7 +278,7 @@ private fun UpdateCheckCard(
                     .size(36.dp)
                     .background(
                         MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                        RoundedCornerShape(10.dp)
+                        shapes.entryBg
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -298,7 +304,7 @@ private fun UpdateCheckCard(
                 Text(
                     "检查更新",
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = typography.weightSemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(2.dp))
@@ -306,7 +312,7 @@ private fun UpdateCheckCard(
                     "当前版本 v$versionName",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp
+                    fontSize = Dimens.fontSizeSubtitle
                 )
             }
 

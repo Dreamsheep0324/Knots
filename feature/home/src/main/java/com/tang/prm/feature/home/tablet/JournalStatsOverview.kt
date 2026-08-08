@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +25,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.usecase.HomeStats
@@ -35,6 +33,8 @@ import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.SignalProgress
 import com.tang.prm.ui.components.SignalProgressStyle
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 统计项：标签 / 数量 / 颜色 / 图标 / 最大值。
@@ -57,6 +57,8 @@ internal fun JournalStatsOverview(
     modifier: Modifier = Modifier
 ) {
     // C-2 修复：用 HomeStatDef.entries 构造显示列表，label/color/icon/max 全部来自单一来源
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val statItems = remember(stats) {
         HomeStatDef.entries.map { def ->
             StatItem(def.label, def.statProvider(stats), def.color, def.icon, def.max)
@@ -69,12 +71,13 @@ internal fun JournalStatsOverview(
         ) {
             // 标题
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(SignalSky))
+                Box(modifier = Modifier.size(8.dp).clip(shapes.full).background(SignalSky))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "数据一览",
+                    // Phase3-Custom: 15sp 非标准字号档位（body=16, bodySmall=14）
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -87,7 +90,7 @@ internal fun JournalStatsOverview(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp)),
+                        .clip(shapes.sm),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // 左侧彩色竖线
@@ -95,6 +98,7 @@ internal fun JournalStatsOverview(
                         modifier = Modifier
                             .width(3.dp)
                             .height(28.dp)
+                            // Phase3-Custom: 2dp 非标准圆角档位（none=0）
                             .clip(RoundedCornerShape(2.dp))
                             .background(stat.color)
                     )
@@ -114,6 +118,7 @@ internal fun JournalStatsOverview(
                     // 标签
                     Text(
                         text = stat.label,
+                        // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.width(44.dp)
@@ -122,8 +127,8 @@ internal fun JournalStatsOverview(
                     // 数字
                     Text(
                         text = stat.count.toString(),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = typography.h3.fontSize,
+                        fontWeight = typography.weightBold,
                         fontFamily = FontFamily.Monospace,
                         color = MaterialTheme.colorScheme.onSurface
                     )

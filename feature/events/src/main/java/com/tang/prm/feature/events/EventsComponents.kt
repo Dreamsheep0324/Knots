@@ -34,14 +34,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.model.EventType
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SemanticIndigoBg
@@ -52,6 +50,9 @@ import com.tang.prm.ui.theme.getEventTypeStyle
 import com.tang.prm.ui.theme.getGenericIcon
 import com.tang.prm.ui.theme.getWeatherIcon
 import com.tang.prm.ui.theme.toComposeColor
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.domain.util.DateUtils
 import java.util.Calendar
 
@@ -69,13 +70,14 @@ private data class EventCardVisual(
  */
 @Composable
 private fun resolveEventCardVisual(event: Event, eventTypes: List<CustomType>): EventCardVisual {
+    val motion = LocalMotionToken.current
     val customType = resolveEventCustomType(event, eventTypes)
     return if (customType != null) {
         val baseColor = customType.color?.let { it.toComposeColor(SignalPurple) } ?: SignalPurple
         val icon = customType.icon?.let { getGenericIcon(it) } ?: Icons.Default.Event
         EventCardVisual(
             accentColor = baseColor,
-            lightColor = baseColor.copy(alpha = AnimationTokens.Alpha.subtle),
+            lightColor = baseColor.copy(alpha = motion.alphaSubtle),
             icon = icon
         )
     } else {
@@ -117,7 +119,7 @@ private fun EventCardHeader(event: Event, visual: EventCardVisual) {
         Box(
             modifier = Modifier
                 .size(50.dp)
-                .background(visual.lightColor, RoundedCornerShape(14.dp)),
+                .background(visual.lightColor, RoundedCornerShape(14.dp)), // Phase3-Custom: 14dp 非标准圆角档位
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -137,6 +139,8 @@ private fun EventCardHeader(event: Event, visual: EventCardVisual) {
 
 @Composable
 private fun EventCardTitleRow(event: Event, visual: EventCardVisual) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -144,21 +148,21 @@ private fun EventCardTitleRow(event: Event, visual: EventCardVisual) {
         Text(
             text = event.title,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
         if (event.type != EventType.OTHER || event.customTypeName != null) {
-            Surface(shape = RoundedCornerShape(20.dp), color = visual.lightColor) {
+            Surface(shape = shapes.xl, color = visual.lightColor) {
                 Text(
                     text = event.typeDisplayName,
                     modifier = Modifier.padding(10.dp, 4.dp),
                     style = MaterialTheme.typography.labelSmall,
                     color = visual.accentColor,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 11.sp
+                    fontWeight = typography.weightSemiBold,
+                    fontSize = Dimens.fontSizeCaption
                 )
             }
         }
@@ -167,6 +171,7 @@ private fun EventCardTitleRow(event: Event, visual: EventCardVisual) {
 
 @Composable
 private fun EventCardTimeLocationRow(event: Event) {
+    val motion = LocalMotionToken.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -174,14 +179,14 @@ private fun EventCardTimeLocationRow(event: Event) {
         Icon(
             imageVector = Icons.Default.Schedule,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaVisible),
             modifier = Modifier.size(13.dp)
         )
         Text(
             text = DateUtils.formatRelativeTime(event.time),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 12.sp
+            fontSize = Dimens.fontSizeSubtitle
         )
 
         event.location?.let { location ->
@@ -196,7 +201,7 @@ private fun EventCardTimeLocationRow(event: Event) {
                 text = location,
                 style = MaterialTheme.typography.bodySmall,
                 color = SignalSky,
-                fontSize = 12.sp,
+                fontSize = Dimens.fontSizeSubtitle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false)
@@ -224,6 +229,7 @@ private fun EventCardDescription(description: String?) {
 
 @Composable
 private fun EventCardMetadataRow(event: Event) {
+    val motion = LocalMotionToken.current
     val hasMetadata = event.photos.isNotEmpty() ||
         event.weather != null ||
         event.emotion != null
@@ -247,7 +253,7 @@ private fun EventCardMetadataRow(event: Event) {
                 MetaTag(
                     icon = wIcon,
                     text = weather,
-                    bgColor = wColor.copy(alpha = AnimationTokens.Alpha.faint),
+                    bgColor = wColor.copy(alpha = motion.alphaFaint),
                     textColor = wColor
                 )
             }
@@ -260,7 +266,7 @@ private fun EventCardMetadataRow(event: Event) {
                 MetaTag(
                     icon = eIcon,
                     text = emotion,
-                    bgColor = eColor.copy(alpha = AnimationTokens.Alpha.faint),
+                    bgColor = eColor.copy(alpha = motion.alphaFaint),
                     textColor = eColor
                 )
             }
@@ -270,7 +276,9 @@ private fun EventCardMetadataRow(event: Event) {
 
 @Composable
 internal fun MetaTag(icon: ImageVector?, text: String, bgColor: Color, textColor: Color) {
-    Surface(shape = RoundedCornerShape(10.dp), color = bgColor) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    Surface(shape = shapes.entryBg, color = bgColor) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -288,8 +296,8 @@ internal fun MetaTag(icon: ImageVector?, text: String, bgColor: Color, textColor
                 text = text,
                 style = MaterialTheme.typography.labelSmall,
                 color = textColor,
-                fontWeight = FontWeight.Medium,
-                fontSize = 11.sp,
+                fontWeight = typography.weightMedium,
+                fontSize = Dimens.fontSizeCaption,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -303,6 +311,8 @@ internal fun EventsTimelineView(
     onEventClick: (Event) -> Unit
 ) {
     val eventsByDate = remember(events) { groupEventsByDate(events) }
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -320,7 +330,7 @@ internal fun EventsTimelineView(
                     Text(
                         text = DateUtils.formatMonthDayWeekday(cal.timeInMillis),
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = typography.weightBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.weight(1f))
@@ -328,7 +338,7 @@ internal fun EventsTimelineView(
                         text = "${dateEvents.size}件事",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                            alpha = AnimationTokens.Alpha.visible
+                            alpha = motion.alphaVisible
                         )
                     )
                 }
@@ -394,6 +404,7 @@ private fun TimelineEventCard(
     onEventClick: (Event) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
     AppCard(
         modifier = modifier
             .padding(bottom = if (isLast) 0.dp else 8.dp)
@@ -403,7 +414,7 @@ private fun TimelineEventCard(
             Text(
                 text = event.title,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -436,7 +447,7 @@ private fun TimelineMetaTime(event: Event) {
             text = DateUtils.formatRelativeTime(event.time),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-            fontSize = 11.sp
+            fontSize = Dimens.fontSizeCaption
         )
     }
 }
@@ -461,7 +472,7 @@ private fun TimelineMetaLocation(event: Event) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.width(80.dp),
-                fontSize = 11.sp
+                fontSize = Dimens.fontSizeCaption
             )
         }
     }
@@ -484,7 +495,7 @@ private fun TimelineMetaPhotos(event: Event) {
                 text = "${event.photos.size}张",
                 style = MaterialTheme.typography.labelSmall,
                 color = SignalPurple,
-                fontSize = 11.sp
+                fontSize = Dimens.fontSizeCaption
             )
         }
     }

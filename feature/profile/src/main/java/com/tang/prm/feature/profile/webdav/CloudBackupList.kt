@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
@@ -27,17 +26,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.CloudBackupVersion
 import com.tang.prm.domain.util.FileSizeUtils
 import com.tang.prm.ui.theme.AnniversaryHoliday
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun CloudBackupHeader(onRefresh: () -> Unit) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -46,7 +48,7 @@ internal fun CloudBackupHeader(onRefresh: () -> Unit) {
         Text(
             "云端备份",
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = typography.weightSemiBold,
             color = MaterialTheme.colorScheme.primary
         )
         IconButton(onClick = onRefresh, modifier = Modifier.size(32.dp)) {
@@ -82,7 +84,7 @@ internal fun CloudEmptyState() {
             "点击上方「上传」创建第一份备份",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
-            fontSize = 12.sp
+            fontSize = Dimens.fontSizeSubtitle
         )
     }
 }
@@ -94,23 +96,26 @@ internal fun CloudBackupItem(
     onDelete: () -> Unit,
     isRestoring: Boolean
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(14.dp)) // Phase3-Custom: 云端备份项非标准圆角 14dp
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+            .border(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f), RoundedCornerShape(14.dp)) // Phase3-Custom: 同上
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.size(10.dp).background(AnniversaryHoliday.copy(alpha = 0.6f), CircleShape))
+        Box(modifier = Modifier.size(10.dp).background(AnniversaryHoliday.copy(alpha = 0.6f), shapes.full))
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     version.displayName,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = typography.weightSemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -118,15 +123,15 @@ internal fun CloudBackupItem(
                     Spacer(modifier = Modifier.width(6.dp))
                     Box(
                         modifier = Modifier
-                            .background(SignalSky.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
+                            .background(SignalSky.copy(alpha = 0.15f), shapes.xs)
                             .padding(horizontal = 5.dp, vertical = 1.dp)
                     ) {
                         Text(
                             "增量",
                             style = MaterialTheme.typography.labelSmall,
                             color = SignalSky,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontSize = Dimens.fontSizeMicro,
+                            fontWeight = typography.weightSemiBold
                         )
                     }
                 }
@@ -144,7 +149,7 @@ internal fun CloudBackupItem(
                 info,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 11.sp
+                fontSize = Dimens.fontSizeCaption
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {

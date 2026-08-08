@@ -32,20 +32,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.AppStrings
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.core.rememberPausableInfiniteFloatLoop
 import com.tang.prm.ui.animation.primitives.rememberScanLineOffset
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.components.ContactRelationshipBadge
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.LocalIntimacyColors
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.feature.circle.TerminalCardHeader
 import com.tang.prm.feature.circle.TerminalCornerBrackets
 import com.tang.prm.feature.circle.TerminalScanLineOverlay
@@ -64,6 +65,8 @@ internal fun TerminalCardFrontV2(
     onFlip: () -> Unit,
     shadowElevation: Float = 12f
 ) {
+    val motion = LocalMotionToken.current
+    val borders = LocalBorderToken.current
     val rarityColor = LocalIntimacyColors.current.forTier(rarity)
     val cardWidth = 340.dp
     val cardHeight = 476.dp
@@ -71,20 +74,20 @@ internal fun TerminalCardFrontV2(
     val floatOffset by rememberPausableInfiniteFloatLoop(
         initialValue = -2f,
         targetValue = 2f,
-        durationMillis = AnimationTokens.Cycle.slow,
-        easing = AnimationTokens.Easing.emphasis,
+        durationMillis = motion.cycleSlow,
+        easing = motion.easingEmphasis,
         repeatMode = RepeatMode.Reverse,
         label = "floatOffset"
     )
 
     val scanLineOffset by rememberScanLineOffset(
-        cycleDuration = AnimationTokens.Cycle.slow
+        cycleDuration = motion.cycleSlow
     )
 
     val wavePhaseState = rememberInfiniteTransition(label = "wave").animateFloat(
         initialValue = 0f,
         targetValue = TAU,
-        animationSpec = infiniteRepeatable(tween(3000, easing = LinearEasing)),
+        animationSpec = infiniteRepeatable(tween(3000, easing = LinearEasing)), // Phase3-Custom: 3000ms 无对应档位
         label = "phase"
     )
 
@@ -100,9 +103,9 @@ internal fun TerminalCardFrontV2(
                 .width(cardWidth)
                 .height(cardHeight)
                 .clickable { onFlip() },
-            shape = RoundedCornerShape(2.dp),
+            shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
             color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(2.dp, rarityColor.copy(alpha = 0.5f)),
+            border = BorderStroke(borders.thick, rarityColor.copy(alpha = 0.5f)),
             shadowElevation = shadowElevation.dp
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
@@ -125,7 +128,7 @@ internal fun TerminalCardFrontV2(
                     Text(
                         AppStrings.Circle.Card.WAVEFORM_MONITOR_LABEL,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 8.sp,
+                        fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
                         color = TerminalTextMuted,
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = TextAlign.Center
@@ -153,6 +156,8 @@ private fun TerminalCardAvatarSection(
     rarity: IntimacyTier,
     rarityColor: androidx.compose.ui.graphics.Color
 ) {
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -161,8 +166,8 @@ private fun TerminalCardAvatarSection(
         Box(
             modifier = Modifier
                 .size(64.dp)
-                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(2.dp))
-                .border(1.5.dp, rarityColor.copy(alpha = 0.4f), RoundedCornerShape(2.dp)),
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
+                .border(borders.medium, rarityColor.copy(alpha = 0.4f), RoundedCornerShape(2.dp)), // Phase3-Custom: 2dp 非标准圆角档位
             contentAlignment = Alignment.Center
         ) {
             ContactAvatar(contact.avatar, contact.name, 52.dp)
@@ -175,9 +180,8 @@ private fun TerminalCardAvatarSection(
             Text(
                 contact.name,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                fontSize = 18.sp, // Phase3-Custom: 18sp 非标准字号档位
+                fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.onSurface
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -192,7 +196,7 @@ private fun TerminalCardAvatarSection(
                 repeat(5) { index ->
                     Text(
                         if (index < starCount) "★" else "☆",
-                        fontSize = 10.sp,
+                        fontSize = Dimens.fontSizeMicro,
                         color = if (index < starCount) rarityColor else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
                     )
                 }
@@ -204,29 +208,27 @@ private fun TerminalCardAvatarSection(
                 Text(
                     AppStrings.Circle.Card.INTIMACY,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 9.sp,
+                    fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                     color = TerminalTextMuted
                 )
                 Box(
                     modifier = Modifier
                         .width(100.dp)
                         .height(8.dp)
-                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(1.dp))
-                        .border(0.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(1.dp))
+                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(1.dp)) // Phase3-Custom: 1dp 非标准圆角档位
+                        .border(borders.hairline, MaterialTheme.colorScheme.outline, RoundedCornerShape(1.dp)) // Phase3-Custom: 1dp 非标准圆角档位
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxHeight()
                             .fillMaxWidth((contact.intimacyScore.toFloat() / 100f).coerceIn(0f, 1f))
-                            .background(rarityColor.copy(alpha = 0.8f), RoundedCornerShape(1.dp))
+                            .background(rarityColor.copy(alpha = 0.8f), RoundedCornerShape(1.dp)) // Phase3-Custom: 1dp 非标准圆角档位
                     )
                 }
                 Text(
                     "${contact.intimacyScore}%",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    color = rarityColor,
-                    fontWeight = FontWeight.Bold
+                    fontFamily = FontFamily.Monospace, fontSize = Dimens.fontSizeMicro,
+                    color = rarityColor, fontWeight = typography.weightBold
                 )
             }
         }
@@ -285,13 +287,13 @@ private fun TerminalCardFooter(
         Text(
             "${AppStrings.Circle.Card.RELATION_LABEL}: ${contact.relationship ?: AppStrings.Circle.Card.UNKNOWN}",
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
             color = TerminalTextDim
         )
         Text(
             "${AppStrings.Circle.Card.RECENT_LABEL}: $recentText",
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
             color = TerminalTextDim
         )
     }

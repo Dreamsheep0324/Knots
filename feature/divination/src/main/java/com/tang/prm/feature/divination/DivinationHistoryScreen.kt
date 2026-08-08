@@ -4,7 +4,6 @@ package com.tang.prm.feature.divination
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -42,7 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -50,6 +48,9 @@ import androidx.navigation.NavController
 import com.tang.prm.domain.divination.model.DivinationRecord
 import com.tang.prm.feature.divination.detail.RecordDetailScreen
 import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun DivinationHistoryScreen(
@@ -59,6 +60,9 @@ fun DivinationHistoryScreen(
     val records by viewModel.records.collectAsStateWithLifecycle()
     var selectedRecord by remember { mutableStateOf<DivinationRecord?>(null) }
     var lastRecord by remember { mutableStateOf<DivinationRecord?>(null) }
+    val motion = LocalMotionToken.current
+    val spacing = LocalSpacingToken.current
+    val typography = LocalTypographyToken.current
 
     LaunchedEffect(selectedRecord) {
         if (selectedRecord != null) {
@@ -78,7 +82,7 @@ fun DivinationHistoryScreen(
                         text = "占卜记录",
                         fontFamily = FontFamily.Monospace,
                         fontSize = Dimens.fontSizeTitle,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = typography.weightMedium
                     )
                 },
                 navigationIcon = {
@@ -109,7 +113,7 @@ fun DivinationHistoryScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = Dimens.paddingPage),
+                        .padding(horizontal = spacing.lg),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -131,7 +135,7 @@ fun DivinationHistoryScreen(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = Dimens.paddingPage),
+                        .padding(horizontal = spacing.lg),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(vertical = 12.dp)
                 ) {
@@ -148,14 +152,14 @@ fun DivinationHistoryScreen(
 
         AnimatedVisibility(
             visible = selectedRecord != null,
-            enter = fadeIn(tween(450, delayMillis = 50, easing = FastOutSlowInEasing)) +
+            enter = fadeIn(tween(motion.durationSlow, delayMillis = 50, easing = motion.easingStandard)) +
                 scaleIn(
-                    animationSpec = tween(450, delayMillis = 50, easing = FastOutSlowInEasing),
+                    animationSpec = tween(motion.durationSlow, delayMillis = 50, easing = motion.easingStandard),
                     initialScale = 0.96f
                 ),
-            exit = fadeOut(tween(200)) +
+            exit = fadeOut(tween(motion.durationFast)) +
                 scaleOut(
-                    animationSpec = tween(200),
+                    animationSpec = tween(motion.durationFast),
                     targetScale = 0.96f
                 )
         ) {

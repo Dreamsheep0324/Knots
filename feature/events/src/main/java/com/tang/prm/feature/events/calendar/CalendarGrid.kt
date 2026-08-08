@@ -28,16 +28,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.feature.events.EventsViewModel
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import java.util.Calendar
 
 /**
@@ -64,6 +65,8 @@ internal fun CalendarHeader(
     onNext: () -> Unit,
     onToday: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     val monthStart = remember(monthOffset) {
         EventsViewModel.getMonthRange(monthOffset).first
     }
@@ -76,7 +79,7 @@ internal fun CalendarHeader(
         Text(
             text = DateUtils.formatYearMonthChinese(monthStart),
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface
         )
         Row(
@@ -86,14 +89,14 @@ internal fun CalendarHeader(
             CalendarNavButton(icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft, onClick = onPrevious)
             Surface(
                 onClick = onToday,
-                shape = RoundedCornerShape(10.dp),
+                shape = shapes.entryBg,
                 color = MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Text(
                     text = "今天",
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp),
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = typography.weightSemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -107,10 +110,11 @@ private fun CalendarNavButton(
     icon: ImageVector,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
     Box(
         modifier = Modifier
             .size(36.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(shapes.entryBg)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
@@ -126,16 +130,18 @@ private fun CalendarNavButton(
 
 @Composable
 internal fun CalendarWeekdays() {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
         weekdays.forEach { day ->
             Text(
                 text = day,
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible),
+                fontWeight = typography.weightSemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaVisible),
                 textAlign = TextAlign.Center,
-                fontSize = 13.sp
+                fontSize = 13.sp // Phase3-Custom: 13sp 非标准字号档位
             )
         }
     }
@@ -287,6 +293,7 @@ private fun CalendarDayCell(
     onDateSelected: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
     val bgColor = when {
         cell.isToday -> SignalGreen
         cell.isSelected -> SignalGreen.copy(alpha = 0.12f)
@@ -302,7 +309,7 @@ private fun CalendarDayCell(
     Box(
         modifier = modifier
             .padding(3.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(14.dp)) // Phase3-Custom: 14dp 非标准圆角档位
             .background(bgColor)
             .clickable(enabled = cell.isCurrentMonth) { onDateSelected(cell.timestamp) },
         contentAlignment = Alignment.Center
@@ -314,9 +321,9 @@ private fun CalendarDayCell(
             Text(
                 text = cell.day.toString(),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = if (cell.isToday || cell.isSelected) FontWeight.Bold else FontWeight.Normal,
+                fontWeight = if (cell.isToday || cell.isSelected) typography.weightBold else typography.weightRegular,
                 color = textColor,
-                fontSize = 17.sp
+                fontSize = 17.sp // Phase3-Custom: 17sp 非标准字号档位
             )
             if (cell.hasEvents) {
                 Spacer(modifier = Modifier.height(4.dp))

@@ -24,7 +24,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,6 +46,7 @@ import com.tang.prm.feature.profile.webdav.isBannerSuccess
 import com.tang.prm.ui.components.AppConfirmDialog
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * WebDAV 同步入口 — 组合 [webdav] 子目录下的组件，仅负责状态管理与事件分发。
@@ -66,6 +66,7 @@ fun WebDavSyncScreen(
     navController: NavController,
     viewModel: WebDavSyncViewModel = hiltViewModel()
 ) {
+    val typography = LocalTypographyToken.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val config = uiState.data.config
     val cloudVersions = uiState.data.cloudVersions
@@ -129,7 +130,7 @@ fun WebDavSyncScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("WebDAV 同步", fontWeight = FontWeight.Bold) },
+                title = { Text("WebDAV 同步", fontWeight = typography.weightBold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")

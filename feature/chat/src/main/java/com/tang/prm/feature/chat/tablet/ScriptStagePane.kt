@@ -40,8 +40,13 @@ import androidx.compose.ui.unit.sp
 import com.tang.prm.feature.chat.ChatDetailUiState
 import com.tang.prm.feature.chat.components.DialogueBubble
 import com.tang.prm.feature.chat.components.EventMetaTags
+import com.tang.prm.feature.chat.components.defaultDialogueBubbleStyle
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.FavoriteGold
 import com.tang.prm.ui.theme.intimacyColorFor
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 中央栏：剧本舞台 — 展示对话详情与对话气泡
@@ -54,6 +59,8 @@ internal fun ScriptStagePane(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.background
@@ -77,11 +84,12 @@ internal fun ScriptStagePane(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "CONVERSATION · 对话剧本",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = Dimens.fontSizeCaption,
+                            fontWeight = typography.weightBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             letterSpacing = 4.sp
                         )
+                        // Phase3-Custom: 36sp 非标准字号（h1=28sp 不够大）
                         Text(
                             text = event.title ?: "与${contact?.name ?: "对方"}的对话",
                             fontSize = 36.sp,
@@ -97,7 +105,7 @@ internal fun ScriptStagePane(
                             iconSize = 14.dp,
                             spacing = 4.dp,
                             tagSpacing = 16.dp,
-                            fontSize = 12.sp
+                            fontSize = Dimens.fontSizeSubtitle
                         )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -141,19 +149,20 @@ internal fun ScriptStagePane(
                                 avatar = if (line.isMe) null else contact?.avatar,
                                 content = line.content,
                                 imageUri = line.imageUri,
-                                accentColor = intimacyColor,
-                                bubbleShape = tabletBubbleShape(line.isMe),
-                                bubbleColor = MaterialTheme.colorScheme.surfaceVariant,
-                                speakerLabelColor = if (line.isMe) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                } else {
-                                    intimacyColor
-                                },
-                                contentFontSize = ChatTabletDimens.BubbleContentFontSize,
-                                imageMaxHeight = ChatTabletDimens.BubbleImageHeight,
-                                useFixedImageHeight = true,
-                                avatarSize = ChatTabletDimens.BubbleAvatarSize,
-                                spacing = 12.dp
+                                style = defaultDialogueBubbleStyle(isMe = line.isMe, accentColor = intimacyColor).copy(
+                                    bubbleShape = tabletBubbleShape(line.isMe),
+                                    bubbleColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    speakerLabelColor = if (line.isMe) {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    } else {
+                                        intimacyColor
+                                    },
+                                    contentFontSize = ChatTabletDimens.BubbleContentFontSize,
+                                    imageMaxHeight = ChatTabletDimens.BubbleImageHeight,
+                                    useFixedImageHeight = true,
+                                    avatarSize = ChatTabletDimens.BubbleAvatarSize,
+                                    spacing = 12.dp
+                                )
                             )
                         }
                     }
@@ -165,7 +174,7 @@ internal fun ScriptStagePane(
                 event.remarks?.takeIf { it.isNotBlank() }?.let { remarks ->
                     Surface(
                         modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = shapes.entryBg,
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         tonalElevation = 0.dp
                     ) {
@@ -179,16 +188,17 @@ internal fun ScriptStagePane(
                                 Spacer(Modifier.width(8.dp))
                                 Text(
                                     text = "备注",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontSize = Dimens.fontSizeSubtitle,
+                                    fontWeight = typography.weightBold,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     letterSpacing = 2.sp
                                 )
                             }
                             Text(
                                 text = remarks,
-                                fontSize = 14.sp,
+                                fontSize = Dimens.fontSizeBody,
                                 color = MaterialTheme.colorScheme.onSurface,
+                                // Phase3-Custom: 22sp 非标准行高
                                 lineHeight = 22.sp,
                                 modifier = Modifier.padding(top = 6.dp)
                             )
@@ -217,11 +227,13 @@ internal fun ActionButton(
     onClick: () -> Unit,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
     Box(
         modifier = Modifier
             .size(ChatTabletDimens.ActionButtonSize)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface, shapes.md)
+            .border(borders.thin, MaterialTheme.colorScheme.outlineVariant, shapes.md)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -234,6 +246,7 @@ internal fun ActionButton(
     }
 }
 
+// Phase3-Custom: 平板非对称气泡形状（14dp 主圆角 + 4dp 指向角）
 private fun tabletBubbleShape(isMe: Boolean): RoundedCornerShape =
     if (isMe) {
         RoundedCornerShape(

@@ -10,8 +10,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.IntimacyTier
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.toComposeColor
 
 /**
@@ -536,7 +536,7 @@ internal fun DrawScope.drawEdgeLabelIfHighlighted(
         text = AnnotatedString(label),
         style = androidx.compose.ui.text.TextStyle(
             color = GraphTokens.EdgeLabelText,
-            fontSize = 11.sp,
+            fontSize = Dimens.fontSizeCaption,
             fontWeight = FontWeight.Medium
         )
     )

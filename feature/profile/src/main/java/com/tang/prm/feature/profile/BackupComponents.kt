@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material3.Icon
@@ -19,11 +18,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tang.prm.domain.model.BackupFileInfo
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.domain.util.FileSizeUtils
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun BackupFileItem(
@@ -32,13 +33,16 @@ internal fun BackupFileItem(
     onRestore: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
+    val shape = shapes.md
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
             .border(
-                width = 1.dp,
+                width = borders.thin,
                 color = MaterialTheme.colorScheme.outlineVariant,
                 shape = shape
             )
@@ -51,7 +55,7 @@ internal fun BackupFileItem(
             Text(
                 DateUtils.formatDateTimeHyphen(fileInfo.timestamp),
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
+                fontWeight = typography.weightMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(Modifier.size(2.dp))

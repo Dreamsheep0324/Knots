@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.PhotoCamera
@@ -30,12 +28,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.photo.PhotoPickerConfig
 import com.tang.prm.ui.components.photo.rememberPhotoPickerLauncher
+import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
 import java.io.File
 
 /**
@@ -51,6 +51,8 @@ internal fun JournalPhotoCard(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
 
     val launcher = rememberPhotoPickerLauncher(
         config = PhotoPickerConfig(maxCount = 1, prefix = "home_photo")
@@ -66,7 +68,7 @@ internal fun JournalPhotoCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(16.dp)),
+                .clip(shapes.lg),
             contentAlignment = Alignment.Center
         ) {
             val currentPath = photoPath
@@ -86,7 +88,7 @@ internal fun JournalPhotoCard(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(4.dp))
+                            .clip(shapes.xs)
                             // 硬编码颜色修复：用 surfaceVariant 替代 Color(0xFFF5F5F5)，跟随主题
                             .background(MaterialTheme.colorScheme.surfaceVariant)
                             .clickable { launcher.launch() }
@@ -109,7 +111,7 @@ internal fun JournalPhotoCard(
                                 .align(Alignment.TopEnd)
                                 .padding(6.dp)
                                 .size(24.dp)
-                                .clip(CircleShape)
+                                .clip(shapes.full)
                                 // 硬编码颜色修复：用 onSurface 替代 Color.Black，跟随主题（深色模式自动反色）
                                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)),
                             contentAlignment = Alignment.Center
@@ -141,14 +143,14 @@ internal fun JournalPhotoCard(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(4.dp))
+                            .clip(shapes.xs)
                             // 硬编码颜色修复：用 surfaceVariant 替代 Color(0xFFF8F8F8)
                             .background(MaterialTheme.colorScheme.surfaceVariant)
                             .border(
-                                width = 1.dp,
+                                width = borders.thin,
                                 // 硬编码颜色修复：用 outlineVariant 替代 Color(0xFFE8E8E8)
                                 color = MaterialTheme.colorScheme.outlineVariant,
-                                shape = RoundedCornerShape(4.dp)
+                                shape = shapes.xs
                             )
                             .clickable { launcher.launch() }
                             .semantics(mergeDescendants = true) {
@@ -170,7 +172,7 @@ internal fun JournalPhotoCard(
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = "点击添加照片",
-                                fontSize = 12.sp,
+                                fontSize = Dimens.fontSizeSubtitle,
                                 // 硬编码颜色修复：用 onSurfaceVariant 替代 Color(0xFFBBBBBB)
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

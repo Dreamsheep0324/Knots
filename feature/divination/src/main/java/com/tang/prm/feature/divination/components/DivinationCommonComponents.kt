@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -34,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,6 +41,9 @@ import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalCoral
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import java.io.File
 import java.io.FileOutputStream
 import com.tang.prm.engine.divination.model.LiuyaoData
@@ -108,19 +109,20 @@ internal fun positionName(position: Int): String = when (position) {
  */
 @Composable
 internal fun RelationTag(relation: String) {
+    val shapes = LocalShapeToken.current
     val (bgColor, textColor) = when {
         relation.contains("生体") || relation.contains("比和") -> Pair(SignalGreen.copy(alpha = 0.15f), SignalGreen)
         relation.contains("克体") || relation.contains("泄体") -> Pair(SignalCoral.copy(alpha = 0.15f), SignalCoral)
         else -> Pair(SignalAmber.copy(alpha = 0.15f), SignalAmber)
     }
     Surface(
-        shape = RoundedCornerShape(4.dp),
+        shape = shapes.xs,
         color = bgColor
     ) {
         Text(
             text = relation,
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
             color = textColor,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
         )
@@ -132,15 +134,17 @@ internal fun RelationTag(relation: String) {
  */
 @Composable
 internal fun InfoTag(text: String, color: Color) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Surface(
-        shape = RoundedCornerShape(4.dp),
+        shape = shapes.xs,
         color = color.copy(alpha = 0.12f)
     ) {
         Text(
             text = text,
             fontFamily = FontFamily.Monospace,
             fontSize = Dimens.fontSizeMicro,
-            fontWeight = FontWeight.Medium,
+            fontWeight = typography.weightMedium,
             color = color,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )
@@ -176,11 +180,12 @@ internal fun InfoRow(label: String, value: String) {
 /** 表格表头单元格。 */
 @Composable
 internal fun RowScope.TableHeaderCell(text: String, weight: Float) {
+    val typography = LocalTypographyToken.current
     Text(
         text = text,
         fontFamily = FontFamily.Monospace,
-        fontSize = 9.sp,
-        fontWeight = FontWeight.Bold,
+        fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
+        fontWeight = typography.weightBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.weight(weight),
         textAlign = TextAlign.Center
@@ -234,6 +239,8 @@ internal fun ResultBottomBar(
     onReset: () -> Unit,
     onShare: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -243,12 +250,12 @@ internal fun ResultBottomBar(
             modifier = Modifier
                 .weight(1f)
                 .height(44.dp),
-            shape = RoundedCornerShape(10.dp),
+            shape = shapes.entryBg,
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onSurface
             ),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            border = androidx.compose.foundation.BorderStroke(borders.thin, MaterialTheme.colorScheme.outline)
         ) {
             Text(
                 text = "← 重新起卦",
@@ -262,12 +269,12 @@ internal fun ResultBottomBar(
             modifier = Modifier
                 .weight(1f)
                 .height(44.dp),
-            shape = RoundedCornerShape(10.dp),
+            shape = shapes.entryBg,
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = MaterialTheme.colorScheme.onSurface,
                 contentColor = MaterialTheme.colorScheme.surface
             ),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
+            border = androidx.compose.foundation.BorderStroke(borders.thin, MaterialTheme.colorScheme.onSurface)
         ) {
             Text(
                 text = "分享 →",
@@ -317,12 +324,15 @@ internal fun MethodCard(
 ) {
     val borderColor = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
     val contentColor = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
 
     Surface(
         modifier = modifier.clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
+        shape = shapes.card,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.5.dp, borderColor)
+        border = BorderStroke(borders.medium, borderColor)
     ) {
         Column(
             modifier = Modifier
@@ -334,8 +344,8 @@ internal fun MethodCard(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = name,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp, // Phase3-Custom: 15sp 非标准字号档位
+                fontWeight = typography.weightSemiBold,
                 color = contentColor
             )
             Spacer(modifier = Modifier.height(4.dp))

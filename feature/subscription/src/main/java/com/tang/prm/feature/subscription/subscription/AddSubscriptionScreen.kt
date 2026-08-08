@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
@@ -41,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -49,7 +47,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.SubscriptionCycle
 import com.tang.prm.domain.util.DateUtils
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.AppDatePicker
 import com.tang.prm.ui.components.DiscardEditDialog
@@ -64,6 +61,9 @@ import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.ui.theme.TextSlate
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -73,6 +73,9 @@ fun AddSubscriptionScreen(
     onSaved: () -> Unit,
     viewModel: AddSubscriptionViewModel = hiltViewModel()
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showExitDialog by remember { mutableStateOf(false) }
     var showStartDatePicker by remember { mutableStateOf(false) }
@@ -128,9 +131,14 @@ fun AddSubscriptionScreen(
                         value = uiState.name,
                         onValueChange = viewModel::updateName,
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(AppStrings.Subscription.Form.NAME_PLACEHOLDER, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
+                        placeholder = {
+                            Text(
+                                AppStrings.Subscription.Form.NAME_PLACEHOLDER,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
+                            )
+                        },
                         singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = shapes.md,
                         colors = textFieldColors()
                     )
                 }
@@ -173,19 +181,24 @@ fun AddSubscriptionScreen(
                         value = uiState.price,
                         onValueChange = viewModel::updatePrice,
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(AppStrings.Subscription.Form.PRICE_PLACEHOLDER, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
+                        placeholder = {
+                            Text(
+                                AppStrings.Subscription.Form.PRICE_PLACEHOLDER,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
+                            )
+                        },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         leadingIcon = {
                             Text(
                                 formatCurrencySymbol(uiState.currency),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = typography.weightBold,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(start = 12.dp)
                             )
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = shapes.md,
                         colors = textFieldColors()
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -216,7 +229,7 @@ fun AddSubscriptionScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(shapes.md)
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
                             .clickable { showStartDatePicker = true }
                             .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -226,7 +239,7 @@ fun AddSubscriptionScreen(
                         Column {
                             Text(AppStrings.Subscription.Form.START_DATE_LABEL, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(modifier = Modifier.height(2.dp))
-                            Text(formatTimestamp(uiState.startDate), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            Text(formatTimestamp(uiState.startDate), style = MaterialTheme.typography.bodyMedium, fontWeight = typography.weightMedium)
                         }
                         Text(AppStrings.Subscription.Form.PICK_HINT, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                     }
@@ -242,7 +255,7 @@ fun AddSubscriptionScreen(
                         Column {
                             Text(AppStrings.Subscription.Form.NEXT_BILLING_LABEL, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(modifier = Modifier.height(2.dp))
-                            Text(formatTimestamp(uiState.nextBillingDate), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            Text(formatTimestamp(uiState.nextBillingDate), style = MaterialTheme.typography.bodyMedium, fontWeight = typography.weightMedium)
                         }
                         Text(AppStrings.Subscription.Form.AUTO_CALCULATED, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
                     }
@@ -260,9 +273,9 @@ fun AddSubscriptionScreen(
                         value = uiState.notes,
                         onValueChange = viewModel::updateNotes,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
-                        placeholder = { Text(AppStrings.Subscription.Form.NOTES_PLACEHOLDER, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
+                        placeholder = { Text(AppStrings.Subscription.Form.NOTES_PLACEHOLDER, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)) },
                         maxLines = 5,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = shapes.md,
                         colors = textFieldColors()
                     )
                 }
@@ -290,12 +303,15 @@ private fun SubscriptionFormSection(
 }
 
 @Composable
-private fun textFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.visible),
-    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half),
-    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-)
+private fun textFieldColors(): androidx.compose.material3.TextFieldColors {
+    val motion = LocalMotionToken.current
+    return OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaVisible),
+        unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf),
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+    )
+}
 
 private fun formatTimestamp(timestamp: Long): String {
     if (timestamp <= 0L) return "—"

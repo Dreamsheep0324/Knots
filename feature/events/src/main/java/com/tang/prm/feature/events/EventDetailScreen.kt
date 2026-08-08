@@ -12,7 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,6 +19,7 @@ import androidx.navigation.NavController
 import com.tang.prm.ui.components.DeleteConfirmDialog
 import com.tang.prm.ui.navigation.ContactDetailRoute
 import com.tang.prm.ui.navigation.EditEventRoute
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun EventDetailScreen(
@@ -27,6 +27,7 @@ fun EventDetailScreen(
     navController: NavController,
     viewModel: EventDetailViewModel = hiltViewModel()
 ) {
+    val typography = LocalTypographyToken.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var selectedPhotoIndex by remember { mutableStateOf<Int?>(null) }
     var showRemarkDialog by remember { mutableStateOf(false) }
@@ -72,7 +73,7 @@ fun EventDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("事件详情", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
+                title = { Text("事件详情", fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.onSurface) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回", tint = MaterialTheme.colorScheme.onSurface)

@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -35,11 +34,13 @@ import com.tang.prm.ui.components.HoloCornerMarks
 import com.tang.prm.ui.components.HoloDataCell
 import com.tang.prm.ui.components.HoloScanLine
 import com.tang.prm.ui.components.HoloScanLineTexture
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.primitives.rememberScanLineOffset
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.LocalIntimacyColors
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.feature.people.contacts.IntimacyProgressBar
 import com.tang.prm.feature.people.contacts.formattedId
 
@@ -51,21 +52,23 @@ internal fun ContactCardBack(
     onClose: () -> Unit,
     shadowElevation: Float = 12f
 ) {
+    val motion = LocalMotionToken.current
+    val borders = LocalBorderToken.current
     val rarityColor = LocalIntimacyColors.current.forTier(rarity)
     val cardWidth = 340.dp
     val cardHeight = 476.dp
 
     val scanLineOffset by rememberScanLineOffset(
-        cycleDuration = AnimationTokens.Cycle.slow
+        cycleDuration = motion.cycleSlow
     )
 
     Surface(
         modifier = Modifier
             .width(cardWidth)
             .height(cardHeight),
-        shape = RoundedCornerShape(2.dp),
+        shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.5.dp, rarityColor.copy(alpha = 0.25f)),
+        border = BorderStroke(borders.medium, rarityColor.copy(alpha = 0.25f)),
         shadowElevation = shadowElevation.dp
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -104,6 +107,8 @@ private fun CardBackHeader(
     contact: Contact,
     rarityColor: Color
 ) {
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -112,21 +117,21 @@ private fun CardBackHeader(
         Text(
             "PERSONNEL FILE",
             fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp,
+            fontSize = Dimens.fontSizeMicro,
             color = rarityColor.copy(alpha = 0.7f),
-            fontWeight = FontWeight.Bold,
+            fontWeight = typography.weightBold,
             letterSpacing = 3.sp
         )
         Box(
             modifier = Modifier
-                .background(rarityColor.copy(alpha = 0.05f), RoundedCornerShape(2.dp))
-                .border(1.dp, rarityColor.copy(alpha = 0.1f), RoundedCornerShape(2.dp))
+                .background(rarityColor.copy(alpha = 0.05f), RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
+                .border(borders.thin, rarityColor.copy(alpha = 0.1f), RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
                 .padding(horizontal = 8.dp, vertical = 2.dp)
         ) {
             Text(
                 "ID:${contact.formattedId}",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -140,22 +145,23 @@ private fun CardBackIdentity(
     rarity: IntimacyTier,
     rarityColor: Color
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
             contact.name,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp, // Phase3-Custom: 20sp 非标准字号档位
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface,
             letterSpacing = 2.sp
         )
         Text(
             rarity.cardRarity,
             fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = Dimens.fontSizeCaption,
+            fontWeight = typography.weightBold,
             color = rarityColor
         )
     }
@@ -215,10 +221,11 @@ private fun CardBackIdentity(
 /** 亲密度区：标题 + 渐变进度条 + 百分比 */
 @Composable
 private fun CardBackIntimacy(contact: Contact, rarityColor: Color) {
+    val borders = LocalBorderToken.current
     Text(
         "INTIMACY LEVEL",
         fontFamily = FontFamily.Monospace,
-        fontSize = 8.sp,
+        fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         letterSpacing = 2.sp
     )
@@ -229,13 +236,13 @@ private fun CardBackIntimacy(contact: Contact, rarityColor: Color) {
         modifier = Modifier.fillMaxWidth(),
         height = 6.dp,
         cornerRadius = 1.dp,
-        border = BorderStroke(1.dp, rarityColor.copy(alpha = 0.06f))
+        border = BorderStroke(borders.thin, rarityColor.copy(alpha = 0.06f))
     )
     Spacer(Modifier.height(4.dp))
     Text(
         "${contact.intimacyScore}%",
         fontFamily = FontFamily.Monospace,
-        fontSize = 11.sp,
+        fontSize = Dimens.fontSizeCaption,
         color = rarityColor,
         textAlign = TextAlign.End,
         modifier = Modifier.fillMaxWidth()
@@ -245,25 +252,26 @@ private fun CardBackIntimacy(contact: Contact, rarityColor: Color) {
 /** 备注档案区：PROFILE 标题 + 备注/暂无信息文案 */
 @Composable
 private fun CardBackProfile(contact: Contact, rarityColor: Color) {
+    val borders = LocalBorderToken.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(rarityColor.copy(alpha = 0.02f), RoundedCornerShape(3.dp))
-            .border(1.dp, rarityColor.copy(alpha = 0.06f), RoundedCornerShape(3.dp))
+            .background(rarityColor.copy(alpha = 0.02f), RoundedCornerShape(3.dp)) // Phase3-Custom: 3dp 非标准圆角档位
+            .border(borders.thin, rarityColor.copy(alpha = 0.06f), RoundedCornerShape(3.dp)) // Phase3-Custom: 3dp 非标准圆角档位
             .padding(10.dp)
     ) {
         Column {
             Text(
                 "PROFILE",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 8.sp,
+                fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 2.sp
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 contact.notes ?: "暂无备注信息",
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 17.sp,
                 maxLines = 4,
@@ -280,6 +288,9 @@ private fun CardBackActions(
     onContactClick: () -> Unit,
     onClose: () -> Unit
 ) {
+    val motion = LocalMotionToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -289,15 +300,15 @@ private fun CardBackActions(
     ) {
         Surface(
             onClick = onContactClick,
-            shape = RoundedCornerShape(3.dp),
-            color = rarityColor.copy(alpha = AnimationTokens.Alpha.faint),
-            border = BorderStroke(1.dp, rarityColor.copy(alpha = 0.25f))
+            shape = RoundedCornerShape(3.dp), // Phase3-Custom: 3dp 非标准圆角档位
+            color = rarityColor.copy(alpha = motion.alphaFaint),
+            border = BorderStroke(borders.thin, rarityColor.copy(alpha = 0.25f))
         ) {
             Text(
                 "查看档案",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = Dimens.fontSizeCaption,
+                fontWeight = typography.weightBold,
                 color = rarityColor,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 letterSpacing = 1.sp
@@ -305,15 +316,15 @@ private fun CardBackActions(
         }
         Surface(
             onClick = onClose,
-            shape = RoundedCornerShape(3.dp),
+            shape = RoundedCornerShape(3.dp), // Phase3-Custom: 3dp 非标准圆角档位
             color = Color.Transparent,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline)
         ) {
             Text(
                 "关闭",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = Dimens.fontSizeCaption,
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 letterSpacing = 1.sp

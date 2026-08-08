@@ -51,14 +51,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.tang.prm.domain.model.Thought
-import com.tang.prm.domain.model.ThoughtType
 import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.domain.model.ThoughtType
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.DialogDefaults
 import com.tang.prm.ui.theme.SectionAccentColors
@@ -67,6 +66,10 @@ import com.tang.prm.ui.theme.SignalCoral
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.domain.util.DateUtils
 
 /**
@@ -105,19 +108,19 @@ internal data class ThoughtTypeStyle(
 private val thoughtTypeStyles = mapOf(
     ThoughtType.FRIEND to ThoughtTypeStyle(
         color = SignalAmber,
-        bg = SignalAmber.copy(alpha = AnimationTokens.Alpha.faint),
+        bg = SignalAmber.copy(alpha = AnimationTokens.Alpha.faint), // Phase3-Skip: 非 Composable 上下文（顶层 map）
         icon = Icons.Default.Group,
         label = "伙伴"
     ),
     ThoughtType.PLAN to ThoughtTypeStyle(
         color = SignalSky,
-        bg = SignalSky.copy(alpha = AnimationTokens.Alpha.faint),
+        bg = SignalSky.copy(alpha = AnimationTokens.Alpha.faint), // Phase3-Skip: 非 Composable 上下文（顶层 map）
         icon = Icons.Default.TaskAlt,
         label = "计划"
     ),
     ThoughtType.MURMUR to ThoughtTypeStyle(
         color = SignalPurple,
-        bg = SignalPurple.copy(alpha = AnimationTokens.Alpha.faint),
+        bg = SignalPurple.copy(alpha = AnimationTokens.Alpha.faint), // Phase3-Skip: 非 Composable 上下文（顶层 map）
         icon = Icons.Default.Lightbulb,
         label = "碎碎念"
     )
@@ -127,7 +130,7 @@ private val thoughtTypeStyles = mapOf(
 internal fun thoughtTypeStyleOf(type: ThoughtType): ThoughtTypeStyle =
     thoughtTypeStyles[type] ?: ThoughtTypeStyle(
         color = SignalAmber,
-        bg = SignalAmber.copy(alpha = AnimationTokens.Alpha.faint),
+        bg = SignalAmber.copy(alpha = AnimationTokens.Alpha.faint), // Phase3-Skip: 非 Composable 上下文
         icon = Icons.Default.Lightbulb,
         label = "想法"
     )
@@ -185,10 +188,11 @@ internal fun ContactThoughtDetailDialog(
     onDelete: () -> Unit
 ) {
     val style = thoughtTypeStyleOf(thought.type)
+    val shapes = LocalShapeToken.current
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = shapes.xl,
             color = DialogDefaults.containerColor,
             tonalElevation = 0.dp
         ) {
@@ -232,6 +236,8 @@ private fun ThoughtDialogHeader(
     style: ThoughtTypeStyle,
     onDismiss: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -258,8 +264,8 @@ private fun ThoughtDialogHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 style.label,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = Dimens.fontSizeBody,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Row(
@@ -269,7 +275,7 @@ private fun ThoughtDialogHeader(
                 Text(
                     DateUtils.formatRelativeTime(thought.createdAt),
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
+                    fontSize = Dimens.fontSizeMicro,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (thought.isPrivate) {
@@ -278,7 +284,7 @@ private fun ThoughtDialogHeader(
                         Icons.Default.Lock,
                         contentDescription = "私密",
                         modifier = Modifier.size(10.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
                     )
                 }
             }
@@ -298,6 +304,7 @@ private fun ThoughtDialogHeader(
 /** 对话框内容区：正文 + 待办状态 */
 @Composable
 private fun ThoughtDialogContent(thought: Thought) {
+    val motion = LocalMotionToken.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -309,7 +316,7 @@ private fun ThoughtDialogContent(thought: Thought) {
             thought.content,
             style = MaterialTheme.typography.bodyMedium,
             color = if (thought.isTodo && thought.isDone) {
-                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)
+                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
@@ -328,7 +335,7 @@ private fun ThoughtDialogContent(thought: Thought) {
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     if (thought.isDone) "已完成" else "待办中",
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     color = if (thought.isDone) SignalGreen else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 thought.dueDate?.let { dueDate ->
@@ -336,7 +343,7 @@ private fun ThoughtDialogContent(thought: Thought) {
                     Text(
                         "· 截止 ${DateUtils.formatMonthDayChinese(dueDate)}",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
+                        fontSize = Dimens.fontSizeMicro,
                         color = SignalGreen
                     )
                 }
@@ -356,6 +363,8 @@ private fun ThoughtDialogActions(
     onToggleTodo: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -384,9 +393,9 @@ private fun ThoughtDialogActions(
 
         if (contactName != null) {
             Surface(
-                shape = RoundedCornerShape(100.dp),
+                shape = RoundedCornerShape(100.dp), // Phase3-Custom: 100dp 胶囊圆角档位
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+                border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf))
             ) {
                 Row(
                     modifier = Modifier.padding(start = 6.dp, end = 10.dp, top = 5.dp, bottom = 5.dp),
@@ -396,7 +405,7 @@ private fun ThoughtDialogActions(
                     Spacer(modifier = Modifier.width(5.dp))
                     Text(
                         contactName,
-                        fontSize = 12.sp,
+                        fontSize = Dimens.fontSizeSubtitle,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -410,7 +419,7 @@ private fun ThoughtDialogActions(
         TextButton(onClick = onDelete) {
             Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(14.dp), tint = SignalCoral)
             Spacer(modifier = Modifier.width(3.dp))
-            Text("删除", color = SignalCoral, fontSize = 12.sp)
+            Text("删除", color = SignalCoral, fontSize = Dimens.fontSizeSubtitle)
         }
     }
 }
@@ -421,6 +430,8 @@ internal fun TabSection(
     onTabSelected: (ContactDetailTab) -> Unit,
     tabs: List<ContactDetailTab> = ContactDetailTab.entries
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     val selectedIndex = tabs.indexOf(selectedTab)
     val scrollState = rememberLazyListState()
     LaunchedEffect(selectedIndex) {
@@ -443,7 +454,7 @@ internal fun TabSection(
 
                 Surface(
                     onClick = { onTabSelected(tab) },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = shapes.button,
                     color = if (isSelected) selectedColor.copy(alpha = 0.1f) else Color.Transparent
                 ) {
                     Row(
@@ -461,8 +472,8 @@ internal fun TabSection(
                             text = tab.title,
                             style = MaterialTheme.typography.labelLarge,
                             color = if (isSelected) selectedColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            fontSize = 13.sp
+                            fontWeight = if (isSelected) typography.weightBold else typography.weightRegular,
+                            fontSize = 13.sp // Phase3-Custom: 13sp 非标准字号档位
                         )
                     }
                 }

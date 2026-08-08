@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -46,20 +44,21 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.model.SubscriptionCycle
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.FormSectionLabel
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.ui.theme.SubscriptionChartPalette
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import java.util.Calendar
 
 data class SubscriptionStatsUiState(
@@ -83,12 +82,13 @@ fun SubscriptionStatsScreen(
     onBack: () -> Unit,
     viewModel: SubscriptionStatsViewModel = hiltViewModel()
 ) {
+    val typography = LocalTypographyToken.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(AppStrings.Subscription.Stats.TITLE, fontWeight = FontWeight.Bold) },
+                title = { Text(AppStrings.Subscription.Stats.TITLE, fontWeight = typography.weightBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = AppStrings.Subscription.Stats.BACK, modifier = Modifier.size(22.dp))
@@ -122,11 +122,12 @@ fun SubscriptionStatsScreen(
 // ── 年度预估卡片 ──
 @Composable
 private fun YearlyProjectionCard(state: SubscriptionStatsUiState) {
+    val typography = LocalTypographyToken.current
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             FormSectionLabel(icon = Icons.Default.TrendingUp, label = AppStrings.Subscription.Stats.YEARLY_PROJECTION, color = SignalGreen)
             Spacer(modifier = Modifier.height(16.dp))
-            Text("¥${formatPriceValue(state.yearlyProjection)}", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontFamily = FontFamily.Monospace)
+            Text("¥${formatPriceValue(state.yearlyProjection)}", style = MaterialTheme.typography.displaySmall, fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.primary, fontFamily = FontFamily.Monospace)
             Spacer(modifier = Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 ProjectionSubItem(AppStrings.Subscription.Stats.MONTHLY_AVERAGE, "¥${formatPriceValue(state.monthlyAverage)}")
@@ -138,9 +139,10 @@ private fun YearlyProjectionCard(state: SubscriptionStatsUiState) {
 
 @Composable
 private fun ProjectionSubItem(label: String, value: String) {
+    val typography = LocalTypographyToken.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = typography.weightSemiBold, fontFamily = FontFamily.Monospace)
     }
 }
 
@@ -160,13 +162,16 @@ private fun KeyMetricsGrid(state: SubscriptionStatsUiState) {
 
 @Composable
 private fun MetricCard(modifier: Modifier = Modifier, icon: ImageVector, title: String, value: String, color: Color) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     AppCard(modifier = modifier) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(modifier = Modifier.size(32.dp).background(color.copy(alpha = AnimationTokens.Alpha.faint), CircleShape), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.size(32.dp).background(color.copy(alpha = motion.alphaFaint), shapes.full), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
             }
             Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = color, fontFamily = FontFamily.Monospace)
+            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = typography.weightBold, color = color, fontFamily = FontFamily.Monospace)
         }
     }
 }
@@ -176,14 +181,17 @@ private val categoryColors = SubscriptionChartPalette
 
 @Composable
 private fun CategoryBreakdownCard(state: SubscriptionStatsUiState) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(28.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint)), contentAlignment = Alignment.Center) {
-                    Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                Box(modifier = Modifier.size(28.dp).clip(shapes.full).background(MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaFaint)), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.size(10.dp).clip(shapes.full).background(MaterialTheme.colorScheme.primary))
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(AppStrings.Subscription.Stats.CATEGORY_RATIO, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(AppStrings.Subscription.Stats.CATEGORY_RATIO, style = MaterialTheme.typography.titleSmall, fontWeight = typography.weightBold)
             }
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -240,7 +248,7 @@ private fun CategoryBreakdownCard(state: SubscriptionStatsUiState) {
 
                         // 中心文字
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("¥${formatPriceValue(totalAmount)}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontFamily = FontFamily.Monospace)
+                            Text("¥${formatPriceValue(totalAmount)}", style = MaterialTheme.typography.titleMedium, fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.primary, fontFamily = FontFamily.Monospace)
                             Text(AppStrings.Subscription.Stats.YEARLY_TOTAL, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -256,14 +264,14 @@ private fun CategoryBreakdownCard(state: SubscriptionStatsUiState) {
 
                     // 分类标题行
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(color))
+                        Box(modifier = Modifier.size(10.dp).clip(shapes.full).background(color))
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text(category, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                        Text(category, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = typography.weightBold)
                         Text(AppStrings.Subscription.Stats.ITEM_COUNT_TEMPLATE.format(subs.size), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("${"%.1f".format(percentage)}%", style = MaterialTheme.typography.labelMedium, color = color, fontWeight = FontWeight.Bold)
+                        Text("${"%.1f".format(percentage)}%", style = MaterialTheme.typography.labelMedium, color = color, fontWeight = typography.weightBold)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("¥${formatPriceValue(amount)}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
+                        Text("¥${formatPriceValue(amount)}", style = MaterialTheme.typography.bodyMedium, fontWeight = typography.weightSemiBold, fontFamily = FontFamily.Monospace)
                     }
 
                     // 该分类下的订阅列表
@@ -274,13 +282,13 @@ private fun CategoryBreakdownCard(state: SubscriptionStatsUiState) {
                                 modifier = Modifier.fillMaxWidth().padding(start = 20.dp, top = 2.dp, bottom = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(modifier = Modifier.size(3.dp).clip(CircleShape).background(color.copy(alpha = 0.5f)))
+                                Box(modifier = Modifier.size(3.dp).clip(shapes.full).background(color.copy(alpha = 0.5f)))
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(sub.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(
                                     "¥${formatPriceValue(sub.price)}/${sub.cycle.displayName}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Medium,
+                                    fontWeight = typography.weightMedium,
                                     fontFamily = FontFamily.Monospace,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -302,6 +310,9 @@ private fun CategoryBreakdownCard(state: SubscriptionStatsUiState) {
 private fun BillingCalendarCard(state: SubscriptionStatsUiState) {
     if (state.activeSubscriptions.isEmpty()) return
 
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     val now = Calendar.getInstance()
     val currentYear = now.get(Calendar.YEAR)
     val currentMonth = now.get(Calendar.MONTH)
@@ -345,20 +356,20 @@ private fun BillingCalendarCard(state: SubscriptionStatsUiState) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
             // 标题行
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(28.dp).clip(CircleShape).background(SignalAmber.copy(alpha = AnimationTokens.Alpha.faint)), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.size(28.dp).clip(shapes.full).background(SignalAmber.copy(alpha = motion.alphaFaint)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = SignalAmber, modifier = Modifier.size(14.dp))
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(AppStrings.Subscription.Stats.BILLING_CALENDAR, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(AppStrings.Subscription.Stats.BILLING_CALENDAR, style = MaterialTheme.typography.titleSmall, fontWeight = typography.weightBold)
                 Spacer(modifier = Modifier.weight(1f))
-                Surface(shape = RoundedCornerShape(8.dp), color = SignalAmber.copy(alpha = AnimationTokens.Alpha.faint)) {
-                    Text(AppStrings.Subscription.Stats.BILLING_COUNT_TEMPLATE.format(monthLabel, monthBillingTotal), modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall, color = SignalAmber, fontWeight = FontWeight.Bold)
+                Surface(shape = shapes.sm, color = SignalAmber.copy(alpha = motion.alphaFaint)) {
+                    Text(AppStrings.Subscription.Stats.BILLING_COUNT_TEMPLATE.format(monthLabel, monthBillingTotal), modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall, color = SignalAmber, fontWeight = typography.weightBold)
                 }
             }
             Spacer(modifier = Modifier.height(14.dp))
 
             // 月份标题
-            Text(AppStrings.Subscription.Stats.MONTH_YEAR_TEMPLATE.format(currentYear, monthLabel), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+            Text(AppStrings.Subscription.Stats.MONTH_YEAR_TEMPLATE.format(currentYear, monthLabel), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = typography.weightSemiBold)
             Spacer(modifier = Modifier.height(8.dp))
 
             // 星期标题行
@@ -366,7 +377,7 @@ private fun BillingCalendarCard(state: SubscriptionStatsUiState) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 weekLabels.forEach { label ->
                     Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
+                        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = typography.weightMedium)
                     }
                 }
             }
@@ -391,12 +402,12 @@ private fun BillingCalendarCard(state: SubscriptionStatsUiState) {
                                     Box(
                                         modifier = Modifier
                                             .size(if (isToday) 28.dp else 24.dp)
-                                            .clip(CircleShape)
+                                            .clip(shapes.full)
                                             .background(
                                                 when {
                                                     isToday && hasBilling -> MaterialTheme.colorScheme.primary
-                                                    isToday -> MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint)
-                                                    hasBilling -> SignalAmber.copy(alpha = AnimationTokens.Alpha.faint)
+                                                    isToday -> MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaFaint)
+                                                    hasBilling -> SignalAmber.copy(alpha = motion.alphaFaint)
                                                     else -> Color.Transparent
                                                 }
                                             ),
@@ -405,7 +416,7 @@ private fun BillingCalendarCard(state: SubscriptionStatsUiState) {
                                         Text(
                                             "$day",
                                             style = MaterialTheme.typography.bodySmall,
-                                            fontWeight = if (isToday || hasBilling) FontWeight.Bold else FontWeight.Normal,
+                                            fontWeight = if (isToday || hasBilling) typography.weightBold else typography.weightRegular,
                                             color = when {
                                                 isToday && hasBilling -> Color.White
                                                 isToday -> MaterialTheme.colorScheme.primary
@@ -419,10 +430,10 @@ private fun BillingCalendarCard(state: SubscriptionStatsUiState) {
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                             billings.take(3).forEach { (_, color) ->
-                                                Box(modifier = Modifier.size(4.dp).clip(CircleShape).background(color))
+                                                Box(modifier = Modifier.size(4.dp).clip(shapes.full).background(color))
                                             }
                                             if (billings.size > 3) {
-                                                Box(modifier = Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)))
+                                                Box(modifier = Modifier.size(4.dp).clip(shapes.full).background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)))
                                             }
                                         }
                                     } else {
@@ -441,11 +452,11 @@ private fun BillingCalendarCard(state: SubscriptionStatsUiState) {
             if (billingDays.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                    Box(modifier = Modifier.size(8.dp).clip(shapes.full).background(MaterialTheme.colorScheme.primary))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(AppStrings.Subscription.Stats.TODAY, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.width(16.dp))
-                    Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(SignalAmber.copy(alpha = AnimationTokens.Alpha.faint)))
+                    Box(modifier = Modifier.size(8.dp).clip(shapes.full).background(SignalAmber.copy(alpha = motion.alphaFaint)))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(AppStrings.Subscription.Stats.BILLING_DAY, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

@@ -24,10 +24,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalCoral
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 // ═══════════════════════════════════════════════════════════════
 // 顶部栏
@@ -39,6 +41,8 @@ internal fun GalleryTopBar(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -55,7 +59,7 @@ internal fun GalleryTopBar(
                     .size(44.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                    .border(borders.thin, MaterialTheme.colorScheme.outline, CircleShape)
                     .clickable(onClick = onBack),
                 contentAlignment = Alignment.Center
             ) {
@@ -68,9 +72,9 @@ internal fun GalleryTopBar(
             }
             Text(
                 text = "人物档案",
-                fontSize = 16.sp,
+                fontSize = Dimens.fontSizeTitle,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 letterSpacing = 1.sp
             )
         }
@@ -81,7 +85,7 @@ internal fun GalleryTopBar(
                     .size(40.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                    .border(borders.thin, MaterialTheme.colorScheme.outline, CircleShape)
                     .clickable(onClick = onEdit),
                 contentAlignment = Alignment.Center
             ) {
@@ -97,7 +101,7 @@ internal fun GalleryTopBar(
                     .size(40.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, SignalCoral.copy(alpha = 0.3f), CircleShape)
+                    .border(borders.thin, SignalCoral.copy(alpha = 0.3f), CircleShape)
                     .clickable(onClick = onDelete),
                 contentAlignment = Alignment.Center
             ) {

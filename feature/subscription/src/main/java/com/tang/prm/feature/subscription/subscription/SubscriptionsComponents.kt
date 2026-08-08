@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -23,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tang.prm.domain.model.AppStrings
@@ -40,6 +37,8 @@ import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalCoral
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SubscriptionChartPalette
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun StatsSummaryCard(
@@ -50,6 +49,7 @@ fun StatsSummaryCard(
     onViewStats: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
     AppCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -60,14 +60,14 @@ fun StatsSummaryCard(
                 Text(
                     AppStrings.Subscription.Summary.TITLE,
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     AppStrings.Subscription.Summary.VIEW_STATS,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = typography.weightSemiBold,
                     modifier = Modifier.clickable(onClick = onViewStats)
                 )
             }
@@ -108,6 +108,7 @@ private fun StatItem(
     valueColor: Color = MaterialTheme.colorScheme.onSurface,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
     Column(modifier = modifier, horizontalAlignment = Alignment.Start) {
         Text(
             text = label,
@@ -118,7 +119,7 @@ private fun StatItem(
         Text(
             text = value,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
+            fontWeight = typography.weightBold,
             color = valueColor,
             fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
         )
@@ -131,6 +132,7 @@ fun FilterTabs(
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
     val tabs = listOf(
         AppStrings.Subscription.Tabs.ALL,
         AppStrings.Subscription.Tabs.ACTIVE,
@@ -145,7 +147,7 @@ fun FilterTabs(
             val isSelected = selectedTab == index
             Surface(
                 onClick = { onTabSelected(index) },
-                shape = RoundedCornerShape(20.dp),
+                shape = shapes.xl,
                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Text(
@@ -166,6 +168,8 @@ fun CategoryGroupCard(
     onItemClick: (Subscription) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val categoryMonthlyTotal = subscriptions.sumOf { it.monthlyEquivalent() }
     val dotColor = getCategoryColor(category)
 
@@ -182,14 +186,14 @@ fun CategoryGroupCard(
                     Box(
                         modifier = Modifier
                             .size(8.dp)
-                            .clip(CircleShape)
+                            .clip(shapes.full)
                             .background(dotColor)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = category,
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = typography.weightBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -227,6 +231,8 @@ fun SubscriptionRowItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -237,14 +243,14 @@ fun SubscriptionRowItem(
         Box(
             modifier = Modifier
                 .size(36.dp)
-                .clip(CircleShape)
+                .clip(shapes.full)
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = subscription.name.take(1),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.primary
             )
         }
@@ -255,7 +261,7 @@ fun SubscriptionRowItem(
             Text(
                 text = subscription.name,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = typography.weightSemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onSurface
@@ -279,11 +285,13 @@ fun CountdownBadge(
     subscription: Subscription,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val status = subscription.computedStatus()
     if (status == SubscriptionStatus.EXPIRED) {
         Surface(
             modifier = modifier,
-            shape = RoundedCornerShape(10.dp),
+            shape = shapes.entryBg,
             color = MaterialTheme.colorScheme.surfaceVariant
         ) {
             Text(
@@ -291,13 +299,13 @@ fun CountdownBadge(
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = typography.weightSemiBold
             )
         }
     } else if (status == SubscriptionStatus.CANCELLED) {
         Surface(
             modifier = modifier,
-            shape = RoundedCornerShape(10.dp),
+            shape = shapes.entryBg,
             color = MaterialTheme.colorScheme.surfaceVariant
         ) {
             Text(
@@ -305,7 +313,7 @@ fun CountdownBadge(
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = typography.weightSemiBold
             )
         }
     } else {
@@ -317,7 +325,7 @@ fun CountdownBadge(
         }
         Surface(
             modifier = modifier,
-            shape = RoundedCornerShape(10.dp),
+            shape = shapes.entryBg,
             color = bgColor
         ) {
             Text(
@@ -325,7 +333,7 @@ fun CountdownBadge(
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color = textColor,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = typography.weightSemiBold
             )
         }
     }

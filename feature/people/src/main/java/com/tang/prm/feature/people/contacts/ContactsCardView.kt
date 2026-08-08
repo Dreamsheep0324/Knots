@@ -1,7 +1,6 @@
 ﻿package com.tang.prm.feature.people.contacts
 
 import androidx.compose.ui.graphics.SolidColor
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.primitives.rememberBreathingPulse
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -31,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,8 +39,13 @@ import com.tang.prm.ui.components.CardCornerBrackets
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.components.ContactRelationshipBadge
 import com.tang.prm.ui.components.BadgeTextStyle
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.LocalIntimacyColors
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun ContactsCardView(
@@ -71,6 +74,10 @@ private fun ContactMiniCard(
     contact: Contact,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     val rarity = IntimacyTier.of(contact.intimacyScore)
     val rarityColor = LocalIntimacyColors.current.forTier(rarity)
 
@@ -81,10 +88,10 @@ private fun ContactMiniCard(
 
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(4.dp),
+        shape = shapes.xs,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.5.dp, rarityColor.copy(alpha = AnimationTokens.Alpha.half)),
-        shadowElevation = 4.dp,
+        border = BorderStroke(borders.medium, rarityColor.copy(alpha = motion.alphaHalf)),
+        shadowElevation = 4.dp, // Phase3-Custom: 4dp 非标准阴影档位（card=3, raised=6）
         modifier = Modifier.fillMaxWidth()
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -105,15 +112,15 @@ private fun ContactMiniCard(
                         Text(
                             "[${contact.formattedId}]",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 9.sp,
+                            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = typography.weightBold
                         )
                         Text(
                             contact.name,
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+                            fontWeight = typography.weightBold,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -123,9 +130,9 @@ private fun ContactMiniCard(
                     Text(
                         "${contact.intimacyScore}%",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
+                        fontSize = Dimens.fontSizeCaption,
                         color = rarityColor,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = typography.weightBold
                     )
                 }
 
@@ -139,8 +146,8 @@ private fun ContactMiniCard(
                     Box(
                         modifier = Modifier
                             .size(44.dp)
-                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(2.dp))
-                            .border(1.dp, rarityColor.copy(alpha = 0.4f), RoundedCornerShape(2.dp)),
+                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
+                            .border(borders.thin, rarityColor.copy(alpha = 0.4f), RoundedCornerShape(2.dp)), // Phase3-Custom: 2dp 非标准圆角档位
                         contentAlignment = Alignment.Center
                     ) {
                         ContactAvatar(contact.avatar, contact.name, 36.dp)
@@ -152,11 +159,11 @@ private fun ContactMiniCard(
                     ) {
                         IntimacyProgressBar(
                             score = contact.intimacyScore,
-                            fillBrush = SolidColor(rarityColor.copy(alpha = AnimationTokens.Alpha.strong)),
+                            fillBrush = SolidColor(rarityColor.copy(alpha = motion.alphaStrong)),
                             modifier = Modifier.fillMaxWidth(),
                             height = 6.dp,
                             cornerRadius = 1.dp,
-                            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline)
+                            border = BorderStroke(borders.hairline, MaterialTheme.colorScheme.outline)
                         )
 
                         Row(
@@ -182,7 +189,7 @@ private fun ContactMiniCard(
                                 Text(
                                     "在线",
                                     fontFamily = FontFamily.Monospace,
-                                    fontSize = 8.sp,
+                                    fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
                                     color = SignalGreen
                                 )
                             }
@@ -190,9 +197,9 @@ private fun ContactMiniCard(
                             Text(
                                 "[${rarity.cardRarity}]",
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 9.sp,
+                                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                                 color = rarityColor,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = typography.weightBold
                             )
                         }
                     }

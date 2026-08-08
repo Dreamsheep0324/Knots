@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -19,12 +18,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.ui.components.AddTypeDialog
 import com.tang.prm.ui.theme.DialogDefaults
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 添加/编辑人物关系 Dialog。
@@ -54,6 +54,8 @@ fun PersonRelationDialog(
     initial: PersonRelationDraft? = null,
     ownerId: Long = 0L
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     var isExternal by remember { mutableStateOf(initial?.isExternal ?: false) }
     var selectedContact by remember { mutableStateOf(initial?.selectedContact) }
     var externalName by remember { mutableStateOf(initial?.externalName ?: "") }
@@ -99,7 +101,7 @@ fun PersonRelationDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = DialogDefaults.containerColor,
-        shape = RoundedCornerShape(20.dp),
+        shape = shapes.xl,
         title = { DialogTitle(initial) },
         text = {
             PersonRelationDialogContent(
@@ -146,7 +148,7 @@ fun PersonRelationDialog(
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
-                Text("保存关系", fontWeight = FontWeight.SemiBold)
+                Text("保存关系", fontWeight = typography.weightSemiBold)
             }
         },
         dismissButton = {
@@ -160,11 +162,12 @@ fun PersonRelationDialog(
 /** Dialog 标题区：主标题 + 副标题。 */
 @Composable
 private fun DialogTitle(initial: PersonRelationDraft?) {
+    val typography = LocalTypographyToken.current
     Column {
         Text(
             if (initial == null) "添加人物关系" else "编辑人物关系",
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = typography.weightSemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(4.dp))
@@ -236,11 +239,13 @@ private fun TargetSection(
     onContactPickerClick: () -> Unit,
     onExternalChange: (Boolean) -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     Text(
         "对方是谁",
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontWeight = FontWeight.Medium
+        fontWeight = typography.weightMedium
     )
     Spacer(Modifier.height(8.dp))
     SegmentedToggle(isExternal = isExternal, onChange = onExternalChange)
@@ -251,7 +256,7 @@ private fun TargetSection(
         if (isExternal) "姓名" else "选择联系人",
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontWeight = FontWeight.Medium
+        fontWeight = typography.weightMedium
     )
     Spacer(Modifier.height(6.dp))
     if (isExternal) {
@@ -260,7 +265,7 @@ private fun TargetSection(
             onValueChange = onExternalNameChange,
             placeholder = { Text("请输入对方姓名") },
             singleLine = true,
-            shape = RoundedCornerShape(12.dp),
+            shape = shapes.md,
             modifier = Modifier.fillMaxWidth(),
             colors = outlinedTextFieldColors()
         )
@@ -279,11 +284,13 @@ private fun RelationTypeSection(
     onCustomLabelChange: (String) -> Unit,
     onAddType: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     Text(
         "关系类型",
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontWeight = FontWeight.Medium
+        fontWeight = typography.weightMedium
     )
     Spacer(Modifier.height(8.dp))
     RelationTypeChips(
@@ -305,7 +312,7 @@ private fun RelationTypeSection(
         onValueChange = onCustomLabelChange,
         placeholder = { Text("如：朋友的妻子") },
         singleLine = true,
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         modifier = Modifier.fillMaxWidth(),
         colors = outlinedTextFieldColors()
     )
@@ -314,11 +321,13 @@ private fun RelationTypeSection(
 /** "备注" 区块。 */
 @Composable
 private fun NoteSection(note: String, onNoteChange: (String) -> Unit) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     Text(
         "备注（可选）",
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontWeight = FontWeight.Medium
+        fontWeight = typography.weightMedium
     )
     Spacer(Modifier.height(6.dp))
     OutlinedTextField(
@@ -326,7 +335,7 @@ private fun NoteSection(note: String, onNoteChange: (String) -> Unit) {
         onValueChange = onNoteChange,
         placeholder = { Text("补充信息") },
         singleLine = true,
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         modifier = Modifier.fillMaxWidth(),
         colors = outlinedTextFieldColors()
     )

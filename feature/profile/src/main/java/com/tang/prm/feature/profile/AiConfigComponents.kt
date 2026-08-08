@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ButtonDefaults
@@ -29,13 +27,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.deepseekModels
 import com.tang.prm.ui.components.LabeledTextFieldSection
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SceneOrange
 import com.tang.prm.ui.theme.Success
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * API 密钥输入区 — 复用共享 [LabeledTextFieldSection]，附加密码可见性切换。
@@ -89,12 +90,15 @@ internal fun ModelSelectionSection(
     aiModel: String,
     onModelSelected: (String) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(shapes.card)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+            .border(borders.thin, MaterialTheme.colorScheme.outline, shapes.card)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -104,7 +108,7 @@ internal fun ModelSelectionSection(
                 "模型选择",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Medium
+                fontWeight = typography.weightMedium
             )
 
             deepseekModels.forEach { option ->
@@ -112,7 +116,7 @@ internal fun ModelSelectionSection(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(shapes.md)
                         .background(
                             if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.06f) else Color.Transparent
                         )
@@ -125,7 +129,7 @@ internal fun ModelSelectionSection(
                             .size(22.dp)
                             .background(
                                 if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                                CircleShape
+                                shapes.full
                             ),
                         contentAlignment = Alignment.Center
                     ) {
@@ -146,7 +150,7 @@ internal fun ModelSelectionSection(
                             Text(
                                 option.name,
                                 style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = typography.weightSemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             val tag = option.tag
@@ -154,9 +158,9 @@ internal fun ModelSelectionSection(
                                 Spacer(Modifier.width(6.dp))
                                 Text(
                                     tag,
-                                    fontSize = 9.sp,
+                                    fontSize = 9.sp, // Phase3-Custom: 标签徽章非标准字号 9sp
                                     fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = typography.weightBold,
                                     color = when (tag) {
                                         "推荐" -> Success
                                         else -> SceneOrange
@@ -167,7 +171,7 @@ internal fun ModelSelectionSection(
                                                 "推荐" -> Success.copy(alpha = 0.1f)
                                                 else -> SceneOrange.copy(alpha = 0.1f)
                                             },
-                                            RoundedCornerShape(4.dp)
+                                            shapes.xs
                                         )
                                         .padding(horizontal = 4.dp, vertical = 1.dp)
                                 )
@@ -177,7 +181,7 @@ internal fun ModelSelectionSection(
                             option.description,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 11.sp
+                            fontSize = Dimens.fontSizeCaption
                         )
                     }
                 }
@@ -192,10 +196,13 @@ internal fun TestConnectionSection(
     apiKey: String,
     onTest: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     OutlinedButton(
         onClick = onTest,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         enabled = testState !is TestConnectionState.Testing && apiKey.isNotBlank(),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
@@ -203,7 +210,12 @@ internal fun TestConnectionSection(
             disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (testState !is TestConnectionState.Testing && apiKey.isNotBlank()) 0.5f else 0.2f))
+        border = BorderStroke(
+            borders.thin,
+            MaterialTheme.colorScheme.primary.copy(
+                alpha = if (testState !is TestConnectionState.Testing && apiKey.isNotBlank()) 0.5f else 0.2f
+            )
+        )
     ) {
         Text(
             text = when (testState) {
@@ -211,8 +223,8 @@ internal fun TestConnectionSection(
                 else -> "测试连接"
             },
             fontFamily = FontFamily.Monospace,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold
+            fontSize = 13.sp, // Phase3-Custom: 测试按钮非标准字号 13sp
+            fontWeight = typography.weightBold
         )
     }
 
@@ -222,7 +234,7 @@ internal fun TestConnectionSection(
             Text(
                 text = "✓ ${testState.message}",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = Success
             )
         }
@@ -231,7 +243,7 @@ internal fun TestConnectionSection(
             Text(
                 text = "✗ ${testState.message}",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = MaterialTheme.colorScheme.error
             )
         }
@@ -244,8 +256,8 @@ internal fun TestConnectionSection(
         "提示：API密钥可在 platform.deepseek.com 申请，费用按token计费，单次解读约¥0.003",
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
+        fontSize = Dimens.fontSizeCaption,
+        lineHeight = 16.sp, // Phase3-Custom: 提示文本行高非标准 16sp
         modifier = Modifier.padding(horizontal = 4.dp)
     )
 }

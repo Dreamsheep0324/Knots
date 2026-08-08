@@ -39,7 +39,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,13 +47,16 @@ import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.feature.events.AvatarOrInitial
 import com.tang.prm.feature.events.resolveWeatherColor
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.FavoriteGold
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.ui.theme.getWeatherIcon
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 平板事件详情 - 右侧信息侧栏（44%）。
@@ -102,6 +104,7 @@ internal fun TabletInfoRight(
  */
 @Composable
 private fun InfoSidebarHeader(event: Event) {
+    val typography = LocalTypographyToken.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -109,14 +112,14 @@ private fun InfoSidebarHeader(event: Event) {
     ) {
         Text(
             text = "事件详情",
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = typography.h4.fontSize,
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = "${DateUtils.formatRelativeTime(event.createdAt)}创建",
-            fontSize = 13.sp,
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -266,6 +269,9 @@ private fun InfoSection(
     count: String? = null,
     content: @Composable () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
+    val shapes = LocalShapeToken.current
     Column {
         Row(
             modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
@@ -276,23 +282,23 @@ private fun InfoSection(
                 modifier = Modifier
                     .width(3.dp)
                     .height(16.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
                     .background(barColor)
             )
             Text(
                 text = label,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = Dimens.fontSizeSubtitle,
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.5.sp
             )
             if (count != null) {
                 Text(
                     text = count,
-                    fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible),
+                    fontSize = Dimens.fontSizeCaption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaVisible),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(shapes.entryBg)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .padding(horizontal = 8.dp, vertical = 2.dp)
                 )
@@ -304,10 +310,12 @@ private fun InfoSection(
 
 @Composable
 private fun TimeCard(event: Event) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(shapes.card)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(16.dp, 18.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -316,7 +324,7 @@ private fun TimeCard(event: Event) {
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(shapes.md)
                 .background(SignalGreen),
             contentAlignment = Alignment.Center
         ) {
@@ -325,8 +333,8 @@ private fun TimeCard(event: Event) {
         Column {
             Text(
                 text = DateUtils.formatDateTime(event.time),
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp, // Phase3-Custom: 15sp 非标准字号档位
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(3.dp))
@@ -336,7 +344,7 @@ private fun TimeCard(event: Event) {
             ) {
                 Text(
                     text = DateUtils.formatRelativeTime(event.time),
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 event.endTime?.let { endTime ->
@@ -344,7 +352,7 @@ private fun TimeCard(event: Event) {
                         Dot()
                         Text(
                             text = "持续 ${DateUtils.formatDuration(event.time, endTime)}",
-                            fontSize = 12.sp,
+                            fontSize = Dimens.fontSizeSubtitle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -373,9 +381,11 @@ private fun InfoGridItem(
     iconTint: Color = MaterialTheme.colorScheme.onSurface,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(14.dp)) // Phase3-Custom: 14dp 非标准圆角档位
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(14.dp, 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -384,7 +394,7 @@ private fun InfoGridItem(
         Box(
             modifier = Modifier
                 .size(34.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(shapes.entryBg)
                 .background(iconBg),
             contentAlignment = Alignment.Center
         ) {
@@ -393,15 +403,15 @@ private fun InfoGridItem(
         Column {
             Text(
                 text = text,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = Dimens.fontSizeBody,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = subText,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -410,6 +420,7 @@ private fun InfoGridItem(
 
 @Composable
 private fun ParticipantAvatarItem(participant: Contact, onClick: () -> Unit) {
+    val motion = LocalMotionToken.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.width(52.dp).clickable(onClick = onClick)
@@ -418,14 +429,14 @@ private fun ParticipantAvatarItem(participant: Contact, onClick: () -> Unit) {
             avatarUrl = participant.avatar,
             name = participant.name,
             modifier = Modifier.size(46.dp),
-            bgColor = SignalPurple.copy(alpha = AnimationTokens.Alpha.faint),
+            bgColor = SignalPurple.copy(alpha = motion.alphaFaint),
             initialColor = SignalPurple,
-            initialFontSize = 17.sp
+            initialFontSize = 17.sp // Phase3-Custom: 17sp 非标准字号档位
         )
         Spacer(modifier = Modifier.height(5.dp))
         Text(
             text = participant.name,
-            fontSize = 11.sp,
+            fontSize = Dimens.fontSizeCaption,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -435,10 +446,12 @@ private fun ParticipantAvatarItem(participant: Contact, onClick: () -> Unit) {
 
 @Composable
 private fun RemarkCard(remarks: String, onEdit: () -> Unit) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(shapes.card)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
             .padding(20.dp, 22.dp)
     ) {
@@ -450,8 +463,8 @@ private fun RemarkCard(remarks: String, onEdit: () -> Unit) {
                 Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = SignalAmber, modifier = Modifier.size(14.dp))
                 Text(
                     text = "感悟",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = Dimens.fontSizeSubtitle,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.5.sp
                 )
@@ -459,7 +472,7 @@ private fun RemarkCard(remarks: String, onEdit: () -> Unit) {
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = remarks,
-                fontSize = 15.sp,
+                fontSize = 15.sp, // Phase3-Custom: 15sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurface,
                 lineHeight = 26.sp,
                 fontStyle = FontStyle.Italic
@@ -478,8 +491,8 @@ private fun RemarkCard(remarks: String, onEdit: () -> Unit) {
                 )
                 Text(
                     text = "编辑感悟",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = Dimens.fontSizeSubtitle,
+                    fontWeight = typography.weightSemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -489,10 +502,12 @@ private fun RemarkCard(remarks: String, onEdit: () -> Unit) {
 
 @Composable
 private fun AddRemarkCard(onAdd: () -> Unit) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(shapes.card)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onAdd)
             .padding(20.dp, 22.dp),
@@ -510,8 +525,8 @@ private fun AddRemarkCard(onAdd: () -> Unit) {
             )
             Text(
                 text = "添加感悟",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = Dimens.fontSizeBody,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -525,9 +540,11 @@ private fun InteractionButtonItem(
     onClick: () -> Unit,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Column(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(shapes.md)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -536,9 +553,9 @@ private fun InteractionButtonItem(
         Spacer(modifier = Modifier.height(5.dp))
         Text(
             text = label,
-            fontSize = 12.sp,
+            fontSize = Dimens.fontSizeSubtitle,
             color = tint,
-            fontWeight = if (tint == FavoriteGold) FontWeight.SemiBold else FontWeight.Normal
+            fontWeight = if (tint == FavoriteGold) typography.weightSemiBold else typography.weightRegular
         )
     }
 }

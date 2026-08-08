@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -57,8 +56,13 @@ import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.animation.primitives.staggeredAppear
 import com.tang.prm.ui.components.TabletSearchBar
 import com.tang.prm.ui.navigation.AddAnniversaryRoute
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.ui.theme.getAnniversaryIcon
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import java.time.Instant
 import java.time.ZoneId
 
@@ -145,6 +149,9 @@ private fun GalleryTopBar(
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val elevations = LocalElevationToken.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -157,16 +164,16 @@ private fun GalleryTopBar(
         Column {
             Text(
                 text = AppStrings.Remember.Screen.TITLE,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Black,
+                fontSize = typography.h1.fontSize,
+                fontWeight = FontWeight.Black, // Phase3-Custom: Black 不在字重档位内
                 color = MaterialTheme.colorScheme.onSurface,
                 letterSpacing = (-0.5).sp
             )
             Text(
                 text = AppStrings.Remember.Tablet.STATS_TEMPLATE.format(totalCount, upcomingCount, pastCount),
-                fontSize = 13.sp,
+                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Medium,
+                fontWeight = typography.weightMedium,
                 modifier = Modifier.padding(top = 2.dp)
             )
         }
@@ -187,12 +194,12 @@ private fun GalleryTopBar(
                 modifier = Modifier
                     .size(40.dp)
                     .shadow(
-                        elevation = 3.dp,
-                        shape = RoundedCornerShape(12.dp),
+                        elevation = elevations.card,
+                        shape = shapes.md,
                         ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
                         spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
                     )
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(shapes.md)
                     .background(MaterialTheme.colorScheme.primary)
                     .clickable(onClick = onAddClick),
                 contentAlignment = Alignment.Center
@@ -242,6 +249,9 @@ private fun UpcomingHeroCard(
     anniversary: Anniversary,
     typeColor: Color
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     val daysInfo = remember(anniversary.id, anniversary.date, anniversary.isRepeat, anniversary.type) {
         anniversary.computeDaysInfo()
     }
@@ -252,10 +262,10 @@ private fun UpcomingHeroCard(
     Surface(
         modifier = Modifier
             .fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = shapes.xl,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, typeColor.copy(alpha = 0.2f)),
-        shadowElevation = 4.dp,
+        border = BorderStroke(borders.thin, typeColor.copy(alpha = 0.2f)),
+        shadowElevation = 4.dp, // Phase3-Custom: 4dp 非标准阴影档位
         tonalElevation = 0.dp
     ) {
         Row(
@@ -277,7 +287,7 @@ private fun UpcomingHeroCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = shapes.sm,
                         color = typeColor.copy(alpha = 0.12f)
                     ) {
                         Row(
@@ -293,26 +303,26 @@ private fun UpcomingHeroCard(
                             )
                             Text(
                                 text = anniversary.type.displayName,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontSize = Dimens.fontSizeSubtitle,
+                                fontWeight = typography.weightBold,
                                 color = typeColor
                             )
                         }
                     }
                     Text(
                         text = AppStrings.Remember.Tablet.NEXT_BADGE,
-                        fontSize = 11.sp,
+                        fontSize = Dimens.fontSizeCaption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         letterSpacing = 2.sp,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = typography.weightMedium
                     )
                 }
 
                 // 名称
                 Text(
                     text = anniversary.name,
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.Black,
+                    fontSize = 32.sp, // Phase3-Custom: 32sp 非标准字号档位（Hero 大标题）
+                    fontWeight = FontWeight.Black, // Phase3-Custom: Black 不在字重档位内
                     fontFamily = FontFamily.Serif,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
@@ -337,14 +347,14 @@ private fun UpcomingHeroCard(
                             )
                             Text(
                                 text = name,
-                                fontSize = 13.sp,
+                                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Box(
                             modifier = Modifier
                                 .size(3.dp)
-                                .clip(CircleShape)
+                                .clip(shapes.full)
                                 .background(MaterialTheme.colorScheme.outline)
                         )
                     }
@@ -354,7 +364,7 @@ private fun UpcomingHeroCard(
                         } else {
                             AppStrings.Remember.Tablet.DATE_TEMPLATE.format(date.monthValue, date.dayOfMonth)
                         },
-                        fontSize = 13.sp,
+                        fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -376,9 +386,9 @@ private fun UpcomingHeroCard(
             ) {
                 Text(
                     text = AppStrings.Remember.Tablet.COUNTDOWN_LABEL,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     letterSpacing = 4.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(
@@ -387,23 +397,23 @@ private fun UpcomingHeroCard(
                 ) {
                     Text(
                         text = if (daysInfo.daysUntil == 0) "0" else "${daysInfo.daysUntil}",
-                        fontSize = 120.sp,
-                        fontWeight = FontWeight.Black,
+                        fontSize = 120.sp, // Phase3-Custom: 120sp 非标准字号档位（Hero 大数字）
+                        fontWeight = FontWeight.Black, // Phase3-Custom: Black 不在字重档位内
                         fontFamily = FontFamily.Serif,
                         color = typeColor,
-                        lineHeight = 100.sp
+                        lineHeight = 100.sp // Phase3-Custom: 100sp 非标准字号档位（行高）
                     )
                     Text(
                         text = AppStrings.Remember.Detail.DAY_UNIT,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = 22.sp, // Phase3-Custom: 22sp 非标准字号档位
+                        fontWeight = typography.weightBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
                 }
                 Text(
                     text = if (daysInfo.daysUntil == 0) AppStrings.Remember.Tablet.TODAY else AppStrings.Remember.Tablet.UPCOMING_SUFFIX,
-                    fontSize = 13.sp,
+                    fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -413,11 +423,13 @@ private fun UpcomingHeroCard(
 
 @Composable
 private fun EmptyHeroCard() {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = shapes.xl,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Box(
             modifier = Modifier
@@ -435,12 +447,12 @@ private fun EmptyHeroCard() {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = AppStrings.Remember.Tablet.EMPTY_HERO_TITLE,
-                    fontSize = 14.sp,
+                    fontSize = Dimens.fontSizeBody,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = AppStrings.Remember.Tablet.EMPTY_HERO_HINT,
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     color = MaterialTheme.colorScheme.outline,
                     modifier = Modifier.padding(top = 2.dp)
                 )
@@ -509,6 +521,9 @@ private fun TimelineMonthColumn(
     isCurrent: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     val monthName = remember(month) {
         java.time.Month.of(month).getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.ENGLISH).uppercase()
     }
@@ -518,10 +533,10 @@ private fun TimelineMonthColumn(
 
     Surface(
         modifier = modifier.height(220.dp),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(14.dp), // Phase3-Custom: 14dp 非标准圆角档位
         color = if (isCurrent) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
         border = BorderStroke(
-            width = if (isCurrent) 2.dp else 1.dp,
+            width = if (isCurrent) borders.thick else borders.thin,
             color = if (isCurrent) MaterialTheme.colorScheme.primary else if (hasEvents) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
         )
     ) {
@@ -539,25 +554,25 @@ private fun TimelineMonthColumn(
                 Column {
                     Text(
                         text = monthName,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Black,
+                        fontSize = typography.h4.fontSize,
+                        fontWeight = FontWeight.Black, // Phase3-Custom: Black 不在字重档位内
                         fontFamily = FontFamily.Serif,
                         color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = AppStrings.Remember.Tablet.MONTH_LABEL_TEMPLATE.format(month),
-                        fontSize = 11.sp,
+                        fontSize = Dimens.fontSizeCaption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Surface(
-                    shape = CircleShape,
+                    shape = shapes.full,
                     color = if (hasEvents) accentColor.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     Text(
                         text = "${anniversaries.size}",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = Dimens.fontSizeSubtitle,
+                        fontWeight = typography.weightBold,
                         color = if (hasEvents) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                     )
@@ -595,12 +610,12 @@ private fun TimelineMonthColumn(
                             Box(
                                 modifier = Modifier
                                     .size(6.dp)
-                                    .clip(CircleShape)
+                                    .clip(shapes.full)
                                     .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                             )
                             Text(
                                 text = AppStrings.Remember.Tablet.NO_EVENT,
-                                fontSize = 11.sp,
+                                fontSize = Dimens.fontSizeCaption,
                                 fontStyle = FontStyle.Italic,
                                 color = MaterialTheme.colorScheme.outline
                             )
@@ -616,7 +631,7 @@ private fun TimelineMonthColumn(
                         if (anniversaries.size > 3) {
                             Text(
                                 text = AppStrings.Remember.Tablet.MORE_TEMPLATE.format(anniversaries.size - 3),
-                                fontSize = 11.sp,
+                                fontSize = Dimens.fontSizeCaption,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(start = 4.dp, top = 2.dp)
                             )
@@ -632,6 +647,8 @@ private fun TimelineMonthColumn(
 private fun TimelineEventChip(
     anniversary: Anniversary
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val date = remember(anniversary.date) {
         Instant.ofEpochMilli(anniversary.date).atZone(ZoneId.systemDefault()).toLocalDate()
     }
@@ -640,7 +657,7 @@ private fun TimelineEventChip(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(shapes.sm)
             .padding(vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -650,14 +667,14 @@ private fun TimelineEventChip(
             modifier = Modifier
                 .width(3.dp)
                 .height(28.dp)
-                .clip(RoundedCornerShape(2.dp))
+                .clip(RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位（色条末端）
                 .background(typeColor)
         )
         // 日期
         Text(
             text = AppStrings.Remember.Tablet.DAY_LABEL_TEMPLATE.format(date.dayOfMonth),
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+            fontWeight = typography.weightBold,
             fontFamily = FontFamily.Serif,
             color = typeColor
         )
@@ -667,8 +684,8 @@ private fun TimelineEventChip(
                 append(anniversary.type.displayName)
                 anniversary.contactName?.let { if (it.isNotBlank()) append(" · $it") }
             },
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+            fontWeight = typography.weightMedium,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -729,6 +746,8 @@ private fun TypeColumn(
     anniversaries: List<Anniversary>,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val typeColor = getTypeColor(type)
     val typeIcon = when (type) {
         AnniversaryType.BIRTHDAY -> Icons.Default.Cake
@@ -748,7 +767,7 @@ private fun TypeColumn(
             Box(
                 modifier = Modifier
                     .size(32.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(shapes.sm)
                     .background(typeColor.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -761,19 +780,19 @@ private fun TypeColumn(
             }
             Text(
                 text = type.displayName,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = Dimens.fontSizeTitle,
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(Modifier.weight(1f))
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = shapes.sm,
                 color = MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Text(
                     text = "${anniversaries.size}",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = Dimens.fontSizeSubtitle,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                 )
@@ -790,7 +809,7 @@ private fun TypeColumn(
         if (anniversaries.isEmpty()) {
             Text(
                 text = AppStrings.Remember.Tablet.EMPTY_TYPE_TEMPLATE.format(type.displayName),
-                fontSize = 12.sp,
+                fontSize = Dimens.fontSizeSubtitle,
                 fontStyle = FontStyle.Italic,
                 color = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.padding(16.dp)
@@ -813,6 +832,9 @@ private fun TypeCard(
     anniversary: Anniversary,
     typeColor: Color
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     val daysInfo = remember(anniversary.id, anniversary.date, anniversary.isRepeat, anniversary.type) {
         anniversary.computeDaysInfo()
     }
@@ -824,9 +846,9 @@ private fun TypeCard(
     Surface(
         modifier = Modifier
             .fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.md,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
     ) {
         Row(
             modifier = Modifier
@@ -842,15 +864,15 @@ private fun TypeCard(
             ) {
                 Text(
                     text = "${date.dayOfMonth}",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Black,
+                    fontSize = typography.h2.fontSize,
+                    fontWeight = FontWeight.Black, // Phase3-Custom: Black 不在字重档位内
                     fontFamily = FontFamily.Serif,
                     color = typeColor,
-                    lineHeight = 24.sp
+                    lineHeight = 24.sp // Phase3-Custom: 24sp 非标准字号档位（行高）
                 )
                 Text(
                     text = AppStrings.Remember.Tablet.MONTH_LABEL_TEMPLATE.format(date.monthValue),
-                    fontSize = 10.sp,
+                    fontSize = Dimens.fontSizeMicro,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp)
                 )
@@ -863,8 +885,8 @@ private fun TypeCard(
             ) {
                 Text(
                     text = anniversary.name,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = Dimens.fontSizeBody,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -882,7 +904,7 @@ private fun TypeCard(
                         )
                         Text(
                             text = name,
-                            fontSize = 11.sp,
+                            fontSize = Dimens.fontSizeCaption,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -890,7 +912,7 @@ private fun TypeCard(
                         Box(
                             modifier = Modifier
                                 .size(2.dp)
-                                .clip(CircleShape)
+                                .clip(shapes.full)
                                 .background(MaterialTheme.colorScheme.outline)
                         )
                     }
@@ -900,7 +922,7 @@ private fun TypeCard(
                         } else {
                             AppStrings.Remember.Tablet.REPEAT_ONCE
                         },
-                        fontSize = 11.sp,
+                        fontSize = Dimens.fontSizeCaption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -908,7 +930,7 @@ private fun TypeCard(
 
             // 倒数徽章（B-3 修复：一次性已过期也显示"倒数 X 天"，滚动到次年）
             Surface(
-                shape = RoundedCornerShape(6.dp),
+                shape = RoundedCornerShape(6.dp), // Phase3-Custom: 6dp 非标准圆角档位
                 color = if (isSoon) typeColor.copy(alpha = 0.12f)
                     else MaterialTheme.colorScheme.surfaceVariant
             ) {
@@ -917,8 +939,8 @@ private fun TypeCard(
                         daysInfo.daysUntil == 0 -> AppStrings.Remember.Tablet.TODAY_BADGE
                         else -> AppStrings.Remember.Tablet.DAYS_TEMPLATE.format(daysInfo.daysUntil)
                     },
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = Dimens.fontSizeSubtitle,
+                    fontWeight = typography.weightBold,
                     fontFamily = FontFamily.Serif,
                     color = if (isSoon) typeColor
                         else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -935,6 +957,7 @@ private fun TypeCard(
 
 @Composable
 private fun SectionHead(title: String, enTitle: String, count: String) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -943,13 +966,13 @@ private fun SectionHead(title: String, enTitle: String, count: String) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Black,
+                fontSize = typography.h4.fontSize,
+                fontWeight = FontWeight.Black, // Phase3-Custom: Black 不在字重档位内
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = enTitle,
-                fontSize = 10.sp,
+                fontSize = Dimens.fontSizeMicro,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 2.sp,
                 modifier = Modifier.padding(top = 2.dp)
@@ -963,9 +986,9 @@ private fun SectionHead(title: String, enTitle: String, count: String) {
         )
         Text(
             text = count,
-            fontSize = 12.sp,
+            fontSize = Dimens.fontSizeSubtitle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.Medium
+            fontWeight = typography.weightMedium
         )
     }
 }

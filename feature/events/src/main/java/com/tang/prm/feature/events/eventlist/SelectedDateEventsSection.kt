@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,7 +34,10 @@ import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.feature.events.resolveEventAccentColor
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 今日事件列表（左面板下半部分）。
@@ -50,6 +52,9 @@ internal fun SelectedDateEventsSection(
     onEventClick: (Event) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
+    val shapes = LocalShapeToken.current
     val visibleEvents = if (expanded) events else events.take(5)
 
     Column(
@@ -64,15 +69,15 @@ internal fun SelectedDateEventsSection(
             Text(
                 text = "当日事件",
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 13.sp
+                fontSize = 13.sp // Phase3-Custom: 13sp 非标准字号档位
             )
             Text(
                 text = "${events.size}件",
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible),
-                fontSize = 12.sp
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaVisible),
+                fontSize = Dimens.fontSizeSubtitle
             )
         }
 
@@ -84,8 +89,8 @@ internal fun SelectedDateEventsSection(
                 Text(
                     text = "当天没有事件",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible),
-                    fontSize = 14.sp
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaVisible),
+                    fontSize = Dimens.fontSizeBody
                 )
             }
         } else {
@@ -100,7 +105,7 @@ internal fun SelectedDateEventsSection(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(shapes.entryBg)
                         .clickable { expanded = !expanded }
                         .padding(vertical = 6.dp, horizontal = 6.dp),
                     horizontalArrangement = Arrangement.Center,
@@ -110,8 +115,8 @@ internal fun SelectedDateEventsSection(
                         text = if (expanded) "收起" else "还有 ${events.size - 5} 件事件",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
+                        fontSize = Dimens.fontSizeSubtitle,
+                        fontWeight = typography.weightMedium
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Icon(
@@ -133,11 +138,13 @@ private fun CompactEventCard(
     onClick: () -> Unit
 ) {
     val accentColor = resolveEventAccentColor(event, eventTypes)
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(14.dp)) // Phase3-Custom: 14dp 非标准圆角档位
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -153,17 +160,17 @@ private fun CompactEventCard(
             Text(
                 text = event.title,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                fontSize = 16.sp
+                fontSize = Dimens.fontSizeTitle
             )
             Text(
                 text = DateUtils.formatTime(event.time),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible),
-                fontSize = 13.sp
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaVisible),
+                fontSize = 13.sp // Phase3-Custom: 13sp 非标准字号档位
             )
         }
     }

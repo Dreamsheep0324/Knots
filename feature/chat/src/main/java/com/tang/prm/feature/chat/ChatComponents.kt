@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material3.MaterialTheme
@@ -18,14 +17,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.domain.usecase.ConversationItem
 import com.tang.prm.ui.components.ContactAvatar
+import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun ConversationListItem(
@@ -34,6 +35,9 @@ internal fun ConversationListItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     AppCard(
         onClick = onClick,
         modifier = modifier.fillMaxWidth()
@@ -75,8 +79,9 @@ internal fun ConversationListItem(
                         Text(
                             text = if (showAvatar) conversation.contactName else (conversation.title ?: conversation.contactName),
                             style = if (showAvatar) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-                            fontWeight = if (showAvatar) FontWeight.Bold else FontWeight.SemiBold,
-                            fontSize = if (showAvatar) 15.sp else 14.sp,
+                            fontWeight = if (showAvatar) typography.weightBold else typography.weightSemiBold,
+                            // Phase3-Custom: 15sp 非标准字号档位（body=16, bodySmall=14）
+                            fontSize = if (showAvatar) 15.sp else Dimens.fontSizeBody,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -87,7 +92,7 @@ internal fun ConversationListItem(
                         text = conversation.lastMessageTime,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 11.sp
+                        fontSize = Dimens.fontSizeCaption
                     )
                 }
 
@@ -99,6 +104,7 @@ internal fun ConversationListItem(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    // Phase3-Custom: 18sp 非标准行高
                     lineHeight = 18.sp,
                     modifier = Modifier.padding(start = if (showAvatar) 0.dp else 20.dp)
                 )
@@ -107,8 +113,8 @@ internal fun ConversationListItem(
                     val titleText = conversation.title ?: ""
                     Spacer(modifier = Modifier.height(6.dp))
                     Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint)
+                        shape = shapes.xs,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaFaint)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -127,7 +133,7 @@ internal fun ConversationListItem(
                                 color = MaterialTheme.colorScheme.primary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                fontSize = 10.sp
+                                fontSize = Dimens.fontSizeMicro
                             )
                         }
                     }

@@ -129,14 +129,14 @@ fun MeihuaRelationsSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = RoundedCornerShape(4.dp),
+                    shape = RoundedCornerShape(4.dp), // Phase3-Custom: 4dp 阶段徽章小圆角
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                 ) {
                     Text(
                         text = stage,
                         fontFamily = FontFamily.Monospace,
                         fontSize = Dimens.fontSizeMicro,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Bold, // Phase3-Custom: Bold 徽章字重
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )

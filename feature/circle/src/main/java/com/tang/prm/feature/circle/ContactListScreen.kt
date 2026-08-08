@@ -8,6 +8,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -18,11 +19,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.tang.prm.ui.animation.primitives.staggeredAppear
 import com.tang.prm.ui.components.EmptyState
 import com.tang.prm.feature.circle.card.FullscreenCardOverlay
 import com.tang.prm.feature.circle.card.TerminalDossier
@@ -30,6 +31,7 @@ import com.tang.prm.ui.navigation.ContactDetailRoute
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.theme.*
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun ContactListScreen(
@@ -89,6 +91,7 @@ private fun ContactListTopBar(
     onToggleSearch: () -> Unit,
     onCreate: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
     TopAppBar(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -102,8 +105,8 @@ private fun ContactListTopBar(
                 Text(
                     AppStrings.Circle.Screen.TITLE,
                     fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
+                    fontWeight = typography.weightBold,
+                    fontSize = 20.sp, // Phase3-Custom: 20sp 非标准字号档位
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -141,6 +144,7 @@ private fun ContactListContent(
     searchQuery: String,
     callbacks: ContactListCallbacks
 ) {
+    val appearKey = remember { Any() }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -181,10 +185,10 @@ private fun ContactListContent(
                         )
                     }
 
-                    items(
+                    itemsIndexed(
                         items = uiState.data.sortedCircles,
-                        key = { it.circle.id }
-                    ) { hologramCircle ->
+                        key = { _, hologramCircle -> hologramCircle.circle.id }
+                    ) { index, hologramCircle ->
                         TerminalDossier(
                             hologramCircle = hologramCircle,
                             isExpanded = uiState.expandedCircleId == hologramCircle.circle.id,
@@ -194,7 +198,8 @@ private fun ContactListContent(
                             },
                             onAddMember = { callbacks.onAddMember(hologramCircle.circle.id) },
                             onEditCircle = { callbacks.onEditCircle(hologramCircle.circle) },
-                            onDeleteCircle = { callbacks.onDeleteCircle(hologramCircle.circle.id) }
+                            onDeleteCircle = { callbacks.onDeleteCircle(hologramCircle.circle.id) },
+                            modifier = Modifier.staggeredAppear(index = minOf(index, 15), triggerKey = appearKey)
                         )
                     }
                     item { Spacer(Modifier.height(96.dp)) }

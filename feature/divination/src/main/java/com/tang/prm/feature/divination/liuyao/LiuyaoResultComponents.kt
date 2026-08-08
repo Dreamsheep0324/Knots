@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +34,9 @@ import com.tang.prm.ui.components.SectionHeader
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalCoral
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun TagsRow(liuyaoData: LiuyaoData) {
@@ -97,11 +99,14 @@ internal fun InfoRows(liuyaoData: LiuyaoData) {
 
 @Composable
 internal fun InterpretationSection(liuyaoData: LiuyaoData) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = shapes.sm,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-        border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(borders.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             SectionHeader(title = "卦辞")
@@ -138,7 +143,7 @@ internal fun InterpretationSection(liuyaoData: LiuyaoData) {
                     text = "核心象义",
                     fontFamily = FontFamily.Monospace,
                     fontSize = Dimens.fontSizeCaption,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = SignalGreen
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -157,7 +162,7 @@ internal fun InterpretationSection(liuyaoData: LiuyaoData) {
                     text = "动爻提示：",
                     fontFamily = FontFamily.Monospace,
                     fontSize = Dimens.fontSizeCaption,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = SignalGreen
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -206,7 +211,7 @@ internal fun InterpretationSection(liuyaoData: LiuyaoData) {
                     text = "特殊卦式：${liuyaoData.specialPattern}",
                     fontFamily = FontFamily.Monospace,
                     fontSize = Dimens.fontSizeCaption,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = SignalGreen
                 )
             }
@@ -225,7 +230,7 @@ internal fun InterpretationSection(liuyaoData: LiuyaoData) {
             if (liuyaoData.isChaotic) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Surface(
-                    shape = RoundedCornerShape(4.dp),
+                    shape = shapes.xs,
                     color = SignalCoral.copy(alpha = 0.1f)
                 ) {
                     Text(
@@ -262,10 +267,11 @@ internal fun getHexagramMeaning(liuyaoData: LiuyaoData): String {
 
 @Composable
 internal fun LiuyaoHexagramInfoSection(liuyaoData: LiuyaoData) {
+    val typography = LocalTypographyToken.current
     Text(
         text = liuyaoData.originalName,
-        fontSize = 28.sp,
-        fontWeight = FontWeight.ExtraLight,
+        fontSize = 28.sp, // Phase3-Custom: 28sp Hero 大字号
+        fontWeight = FontWeight.ExtraLight, // Phase3-Custom: ExtraLight 字重少数派
         letterSpacing = 8.sp,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth(),

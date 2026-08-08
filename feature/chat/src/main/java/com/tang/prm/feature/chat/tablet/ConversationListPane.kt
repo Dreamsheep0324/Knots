@@ -35,6 +35,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.usecase.ConversationItem
 import com.tang.prm.ui.components.ContactAvatar
+import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 左栏：对话列表
@@ -51,6 +55,8 @@ internal fun ConversationListPane(
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.surface
@@ -80,7 +86,7 @@ internal fun ConversationListPane(
                 Box(
                     modifier = Modifier
                         .size(44.dp)
-                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.primary, shapes.md)
                         .clickable(onClick = onAddClick),
                     contentAlignment = Alignment.Center
                 ) {
@@ -104,7 +110,7 @@ internal fun ConversationListPane(
                         RoundedCornerShape(ChatTabletDimens.SearchBarCornerRadius)
                     )
                     .border(
-                        1.dp,
+                        borders.thin,
                         MaterialTheme.colorScheme.outlineVariant,
                         RoundedCornerShape(ChatTabletDimens.SearchBarCornerRadius)
                     )
@@ -168,6 +174,7 @@ private fun TabletConversationRow(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
     val bgColor = if (isSelected) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
     } else {
@@ -197,10 +204,11 @@ private fun TabletConversationRow(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Phase3-Custom: 15sp 非标准字号档位（body=16, bodySmall=14）
                 Text(
                     text = conversation.contactName,
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -208,7 +216,7 @@ private fun TabletConversationRow(
                 )
                 Text(
                     text = conversation.lastMessageTime,
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -221,7 +229,7 @@ private fun TabletConversationRow(
             }
             Text(
                 text = subText,
-                fontSize = 12.sp,
+                fontSize = Dimens.fontSizeSubtitle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

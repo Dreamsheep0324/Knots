@@ -13,7 +13,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -26,6 +25,7 @@ import com.tang.prm.ui.navigation.AddContactRoute
 import com.tang.prm.ui.navigation.ContactDetailRoute
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tang.prm.ui.theme.*
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun ContactsScreen(
@@ -36,6 +36,7 @@ fun ContactsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchState by viewModel.searchState.collectAsStateWithLifecycle()
+    val typography = LocalTypographyToken.current
 
     DisposableEffect(uiState.dialog.selectedCardId) {
         onOverlayVisibleChange(uiState.dialog.selectedCardId != null)
@@ -62,7 +63,7 @@ fun ContactsScreen(
             ) {
                 TopAppBar(
                     title = {
-                        Text("人物", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall)
+                        Text("人物", fontWeight = typography.weightBold, style = MaterialTheme.typography.headlineSmall)
                     },
                     actions = {
                         SegmentedToggleButton(

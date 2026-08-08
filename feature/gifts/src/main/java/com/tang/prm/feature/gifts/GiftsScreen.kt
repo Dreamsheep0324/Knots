@@ -15,9 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.tang.prm.domain.model.AppStrings
@@ -26,6 +24,7 @@ import com.tang.prm.ui.navigation.AddGiftRoute
 import com.tang.prm.ui.navigation.GiftDetailRoute
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tang.prm.ui.theme.*
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 // ═══════════════════════════════════════════════════════════════
 //  RETRO CASSETTE TAPE LIBRARY — 复古录音磁带库
@@ -45,6 +44,7 @@ fun GiftsScreen(
     viewModel: GiftsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val typography = LocalTypographyToken.current
     var showFilterDialog by remember { mutableStateOf(false) }
 
     val sentCount = uiState.data.allGifts.count { it.isSent }
@@ -65,8 +65,8 @@ fun GiftsScreen(
                         Text(
                             AppStrings.Gift.Screen.TITLE,
                             fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
+                            fontWeight = typography.weightBold,
+                            fontSize = typography.h3.fontSize,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -85,7 +85,12 @@ fun GiftsScreen(
                     }
                     if (uiState.data.selectedContactId != null) {
                         TextButton(onClick = { viewModel.clearContactFilter() }) {
-                            Text(AppStrings.Gift.Screen.CLEAR, color = SignalElectric, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                            Text(
+                                AppStrings.Gift.Screen.CLEAR,
+                                color = SignalElectric,
+                                fontSize = Dimens.fontSizeSubtitle,
+                                fontFamily = FontFamily.Monospace
+                            )
                         }
                     }
                 },

@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.tang.prm.domain.model.AppearanceSkin
 import com.tang.prm.domain.model.ThemeMode
 import com.tang.prm.domain.model.HomeOrbitalMode
 import com.tang.prm.domain.repository.SettingsRepository
@@ -27,6 +28,7 @@ class SettingsRepositoryImpl @Inject constructor(
 
     companion object {
         val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
+        val KEY_APPEARANCE_SKIN = stringPreferencesKey("appearance_skin")
         val KEY_USER_NAME = stringPreferencesKey("user_name")
         val KEY_USER_SIGNATURE = stringPreferencesKey("user_signature")
         val KEY_AI_GENDER = stringPreferencesKey("ai_gender")
@@ -49,6 +51,23 @@ class SettingsRepositoryImpl @Inject constructor(
     override suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { prefs ->
             prefs[KEY_THEME_MODE] = mode.name
+        }
+    }
+
+    /**
+     * 外观皮肤 Flow。
+     *
+     * 旧用户无存储值时默认 [AppearanceSkin.CLASSIC]，确保零视觉回归。
+     * 若存储的 name 无法匹配枚举（如旧版本卸载后残留），回退到 CLASSIC。
+     */
+    override val appearanceSkin: Flow<AppearanceSkin> = dataStore.data.map { prefs ->
+        val name = prefs[KEY_APPEARANCE_SKIN] ?: AppearanceSkin.CLASSIC.name
+        runCatching { AppearanceSkin.valueOf(name) }.getOrDefault(AppearanceSkin.CLASSIC)
+    }
+
+    override suspend fun setAppearanceSkin(skin: AppearanceSkin) {
+        dataStore.edit { prefs ->
+            prefs[KEY_APPEARANCE_SKIN] = skin.name
         }
     }
 

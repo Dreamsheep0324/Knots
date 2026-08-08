@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -42,6 +41,10 @@ import com.tang.prm.feature.divination.components.StepIndicator
 import com.tang.prm.ui.navigation.DivinationRoute
 import com.tang.prm.ui.navigation.MeihuaResultRoute
 import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun ExternalOmenScreen(
@@ -53,6 +56,10 @@ fun ExternalOmenScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val selectedCount = uiState.meihuaInput.externalSelections.size
     val canProceed = selectedCount >= 2 && uiState.meihuaInput.externalCount.toIntOrNull()?.let { it > 0 } == true
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val spacing = LocalSpacingToken.current
+    val typography = LocalTypographyToken.current
 
     Column(modifier = Modifier.fillMaxSize()) {
         CenterAlignedTopAppBar(
@@ -78,12 +85,12 @@ fun ExternalOmenScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = Dimens.paddingPage)
+                .padding(horizontal = spacing.lg)
         ) {
             Text(
                 text = "外应起卦",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Light,
+                fontSize = 20.sp, // Phase3-Custom: 20sp 标题非标准档位
+                fontWeight = FontWeight.Light, // Phase3-Custom: Light 字重少数派
                 letterSpacing = 4.sp,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.fillMaxWidth(),
@@ -148,7 +155,7 @@ fun ExternalOmenScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = shapes.button,
                 enabled = canProceed,
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = if (canProceed) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
@@ -156,13 +163,13 @@ fun ExternalOmenScreen(
                     disabledContainerColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
                     disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
+                border = BorderStroke(borders.thin, MaterialTheme.colorScheme.onSurface)
             ) {
                 Text(
                     text = if (canProceed) "起卦 →" else "请选择至少两项并输入数量",
                     fontFamily = FontFamily.Monospace,
                     fontSize = Dimens.fontSizeBody,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = typography.weightMedium
                 )
             }
 

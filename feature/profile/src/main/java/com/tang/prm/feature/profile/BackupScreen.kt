@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -52,7 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -61,12 +59,16 @@ import com.tang.prm.ui.components.AppConfirmDialog
 import com.tang.prm.ui.components.ErrorTip
 import com.tang.prm.ui.components.SimpleSectionLabel
 import com.tang.prm.ui.components.SuccessTip
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun BackupScreen(
     navController: NavController,
     viewModel: BackupViewModel = hiltViewModel()
 ) {
+    val typography = LocalTypographyToken.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val backupOp = uiState.dialog.backupOp
     val restoreOp = uiState.dialog.restoreOp
@@ -124,7 +126,7 @@ fun BackupScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("数据备份与恢复", fontWeight = FontWeight.Bold) },
+                title = { Text("数据备份与恢复", fontWeight = typography.weightBold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -284,18 +286,21 @@ private fun AutoBackupToggle(
     autoBackupEnabled: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+            .clip(shapes.md)
+            .border(borders.thin, MaterialTheme.colorScheme.outlineVariant, shapes.md)
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("自动备份", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text("自动备份", style = MaterialTheme.typography.bodyMedium, fontWeight = typography.weightMedium)
             Text("数据变更时自动备份", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(

@@ -45,8 +45,8 @@ import com.tang.prm.feature.divination.components.StepIndicator
 import com.tang.prm.feature.divination.components.shareScreenCapture
 import com.tang.prm.feature.divination.detail.MeihuaRelationsSection
 import com.tang.prm.ui.navigation.DivinationRoute
-import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
 
 @Composable
 fun MeihuaResultScreen(
@@ -59,6 +59,7 @@ fun MeihuaResultScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val data = uiState.meihuaInput.data
+    val spacing = LocalSpacingToken.current
 
     if (data == null) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -125,7 +126,7 @@ fun MeihuaResultScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = Dimens.paddingPage)
+                .padding(horizontal = spacing.lg)
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CenterFocusStrong
@@ -23,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.tang.prm.ui.theme.SignalPurple
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
 
 /**
  * 浮动缩放控件：+/居中/− 垂直条状容器。
@@ -36,11 +36,13 @@ fun GraphZoomControls(
     onCenter: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+        // Phase3-Custom: 4dp 非标准档位（card=3, raised=6）
         shadowElevation = 4.dp,
-        shape = CircleShape
+        shape = shapes.full
     ) {
         Column(
             modifier = Modifier.padding(vertical = 4.dp),

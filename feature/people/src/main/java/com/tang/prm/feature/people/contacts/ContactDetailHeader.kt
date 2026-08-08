@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -30,12 +29,17 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.CustomType
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.contactInitial
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.ui.theme.icon
 import com.tang.prm.ui.theme.toComposeColor
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.domain.util.Zodiac
 import com.tang.prm.domain.util.ZodiacUtils
 import androidx.compose.ui.res.painterResource
@@ -53,6 +57,10 @@ internal fun ProfileHeader(
 ) {
     val intimacyColor = getIntimacyColor(contact.intimacyScore)
     val intimacyLevel = getIntimacyLevel(contact.intimacyScore)
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
+    val elevations = LocalElevationToken.current
+    val borders = LocalBorderToken.current
 
     Column(
         modifier = Modifier
@@ -60,8 +68,8 @@ internal fun ProfileHeader(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        intimacyColor.copy(alpha = AnimationTokens.Alpha.subtle),
-                        intimacyColor.copy(alpha = AnimationTokens.Alpha.subtle),
+                        intimacyColor.copy(alpha = motion.alphaSubtle),
+                        intimacyColor.copy(alpha = motion.alphaSubtle),
                         intimacyColor.copy(alpha = 0.04f),
                         Color.Transparent
                     )
@@ -95,10 +103,10 @@ internal fun ProfileHeader(
             Box(
                 modifier = Modifier
                     .size(96.dp)
-                    .shadow(8.dp, CircleShape)
+                    .shadow(elevations.nav, CircleShape)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(3.dp, MaterialTheme.colorScheme.outline, CircleShape),
+                    .border(borders.heavy, MaterialTheme.colorScheme.outline, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 val avatar = contact.avatar
@@ -121,7 +129,7 @@ internal fun ProfileHeader(
                             text = contactInitial(contact.name),
                             style = MaterialTheme.typography.headlineMedium,
                             color = Color.White,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = typography.weightBold
                         )
                     }
                 }
@@ -132,7 +140,7 @@ internal fun ProfileHeader(
             Text(
                 text = contact.name,
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
@@ -142,7 +150,7 @@ internal fun ProfileHeader(
                     text = "@$nickname",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = typography.weightMedium
                 )
             }
 
@@ -195,7 +203,10 @@ internal fun ProfileHeader(
 
 @Composable
 private fun HeaderTagChip(text: String, color: Color, icon: ImageVector? = null) {
-    Surface(shape = RoundedCornerShape(20.dp), color = color.copy(alpha = AnimationTokens.Alpha.faint)) {
+    val shapes = LocalShapeToken.current
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
+    Surface(shape = shapes.xl, color = color.copy(alpha = motion.alphaFaint)) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -208,7 +219,7 @@ private fun HeaderTagChip(text: String, color: Color, icon: ImageVector? = null)
                 text = text,
                 style = MaterialTheme.typography.labelMedium,
                 color = color,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = typography.weightSemiBold
             )
         }
     }
@@ -216,13 +227,15 @@ private fun HeaderTagChip(text: String, color: Color, icon: ImageVector? = null)
 
 @Composable
 private fun ZodiacTagChip(zodiac: Zodiac) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val zodiacColor = Color(zodiac.colorValue)
     val tagColor = Color(zodiac.tagColorValue)
     val context = androidx.compose.ui.platform.LocalContext.current
     val iconResId = remember(zodiac.iconName) {
         context.resources.getIdentifier("ic_zodiac_${zodiac.iconName}", "drawable", context.packageName)
     }
-    Surface(shape = RoundedCornerShape(20.dp), color = tagColor) {
+    Surface(shape = shapes.xl, color = tagColor) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -240,7 +253,7 @@ private fun ZodiacTagChip(zodiac: Zodiac) {
                 text = zodiac.displayName,
                 style = MaterialTheme.typography.labelMedium,
                 color = zodiacColor,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = typography.weightSemiBold
             )
         }
     }
@@ -248,6 +261,8 @@ private fun ZodiacTagChip(zodiac: Zodiac) {
 
 @Composable
 private fun DaysKnownBadge(knowingDate: Long, color: Color) {
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     // 使用 produceState 而非 remember：让 badge 在跨日时自动更新（页面停留到午夜也会刷新）。
     // remember(knowingDate) 仅在 knowingDate 变化时重算，长时间停留同一页面会显示过期天数。
     val text by produceState(initialValue = "", knowingDate) {
@@ -264,7 +279,7 @@ private fun DaysKnownBadge(knowingDate: Long, color: Color) {
             delay((nextMidnight - System.currentTimeMillis()).coerceAtLeast(0L))
         }
     }
-    Surface(shape = RoundedCornerShape(14.dp), color = color.copy(alpha = AnimationTokens.Alpha.faint)) {
+    Surface(shape = RoundedCornerShape(14.dp), color = color.copy(alpha = motion.alphaFaint)) { // Phase3-Custom: 14dp 非标准圆角档位
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -279,7 +294,7 @@ private fun DaysKnownBadge(knowingDate: Long, color: Color) {
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 color = color
             )
         }
@@ -288,28 +303,36 @@ private fun DaysKnownBadge(knowingDate: Long, color: Color) {
 
 @Composable
 private fun IntimacyBadge(score: Int, color: Color, level: IntimacyLevelInfo) {
-    Surface(shape = RoundedCornerShape(14.dp), color = color.copy(alpha = AnimationTokens.Alpha.faint)) {
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
+    Surface(shape = RoundedCornerShape(14.dp), color = color.copy(alpha = motion.alphaFaint)) { // Phase3-Custom: 14dp 非标准圆角档位
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                modifier = Modifier.size(28.dp).background(color.copy(alpha = AnimationTokens.Alpha.subtle), CircleShape),
+                modifier = Modifier.size(28.dp).background(color.copy(alpha = motion.alphaSubtle), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(imageVector = level.icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
             }
-            Text(text = level.name, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = color)
+            Text(text = level.name, style = MaterialTheme.typography.labelLarge, fontWeight = typography.weightBold, color = color)
             IntimacyProgressBar(
                 score = score,
                 fillBrush = SolidColor(color),
                 modifier = Modifier.width(48.dp),
                 height = 4.dp,
                 cornerRadius = 2.dp,
-                background = color.copy(alpha = AnimationTokens.Alpha.subtle)
+                background = color.copy(alpha = motion.alphaSubtle)
             )
-            Text(text = "$score", style = MaterialTheme.typography.labelSmall, color = color, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+            Text(
+                text = "$score",
+                style = MaterialTheme.typography.labelSmall,
+                color = color,
+                fontWeight = typography.weightBold,
+                fontSize = Dimens.fontSizeCaption
+            )
         }
     }
 }

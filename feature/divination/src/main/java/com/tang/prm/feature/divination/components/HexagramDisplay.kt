@@ -29,13 +29,15 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 data class YaoDisplayData(
     val position: Int,
@@ -114,12 +116,12 @@ fun HexagramDisplay(
     val dashEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 4f), 0f)
     val labelStyle = TextStyle(
         fontFamily = FontFamily.Monospace,
-        fontSize = 9.sp,
+        fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
         color = onSurfaceVariantColor
     )
     val rightInfoStyle = TextStyle(
         fontFamily = FontFamily.Monospace,
-        fontSize = 9.sp,
+        fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
         color = onSurfaceVariantColor
     )
 
@@ -191,12 +193,12 @@ fun ResultHexagramDisplay(
     val dashEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 4f), 0f)
     val labelStyle = TextStyle(
         fontFamily = FontFamily.Monospace,
-        fontSize = 9.sp,
+        fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
         color = onSurfaceVariantColor
     )
     val rightInfoStyle = TextStyle(
         fontFamily = FontFamily.Monospace,
-        fontSize = 9.sp,
+        fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
         color = onSurfaceVariantColor
     )
 
@@ -276,11 +278,14 @@ fun ShallowDeepTabSwitcher(
     onTabChange: (Boolean) -> Unit,
     accentColor: Color
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = shapes.sm,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-        border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(borders.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Row(
             modifier = Modifier.padding(4.dp),
@@ -289,7 +294,7 @@ fun ShallowDeepTabSwitcher(
             Surface(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(RoundedCornerShape(6.dp)) // Phase3-Custom: 6dp 非标准圆角档位
                     .clickable { onTabChange(false) },
                 color = if (!showDeep) accentColor.copy(alpha = 0.15f) else Color.Transparent
             ) {
@@ -297,7 +302,7 @@ fun ShallowDeepTabSwitcher(
                     text = "浅解",
                     fontFamily = FontFamily.Monospace,
                     fontSize = Dimens.fontSizeSubtitle,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = if (!showDeep) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(vertical = 8.dp)
@@ -306,7 +311,7 @@ fun ShallowDeepTabSwitcher(
             Surface(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(RoundedCornerShape(6.dp)) // Phase3-Custom: 6dp 非标准圆角档位
                     .clickable { onTabChange(true) },
                 color = if (showDeep) accentColor.copy(alpha = 0.15f) else Color.Transparent
             ) {
@@ -314,7 +319,7 @@ fun ShallowDeepTabSwitcher(
                     text = "AI深解",
                     fontFamily = FontFamily.Monospace,
                     fontSize = Dimens.fontSizeSubtitle,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = if (showDeep) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(vertical = 8.dp)

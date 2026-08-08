@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material3.Icon
@@ -25,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tang.prm.domain.divination.model.DivinationRecord
 import com.tang.prm.domain.util.DateUtils
@@ -33,6 +31,9 @@ import com.tang.prm.engine.divination.model.LiuyaoData
 import com.tang.prm.engine.divination.model.MeihuaData
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun RecordItem(
@@ -64,15 +65,18 @@ internal fun RecordItem(
     val methodKey = meihuaData?.calculation?.methodKey ?: ""
 
     val dateStr = DateUtils.formatMonthDaySlashTime(record.createdAt)
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(shapes.entryBg)
             .clickable { onClick() },
-        shape = RoundedCornerShape(10.dp),
+        shape = shapes.entryBg,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(borders.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Row(
             modifier = Modifier
@@ -81,9 +85,9 @@ internal fun RecordItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = shapes.sm,
                 color = methodColor.copy(alpha = 0.08f),
-                border = BorderStroke(Dimens.hairline, methodColor.copy(alpha = 0.2f)),
+                border = BorderStroke(borders.hairline, methodColor.copy(alpha = 0.2f)),
                 modifier = Modifier.size(44.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -91,7 +95,7 @@ internal fun RecordItem(
                         text = methodLabel,
                         fontFamily = FontFamily.Monospace,
                         fontSize = Dimens.fontSizeCaption,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = typography.weightBold,
                         color = methodColor
                     )
                 }
@@ -105,7 +109,7 @@ internal fun RecordItem(
                         text = hexagramName,
                         fontFamily = FontFamily.Monospace,
                         fontSize = Dimens.fontSizeBody,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = typography.weightSemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     if (changedName.isNotEmpty()) {

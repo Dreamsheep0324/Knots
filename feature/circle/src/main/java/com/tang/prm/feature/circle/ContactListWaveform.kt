@@ -25,10 +25,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 import kotlin.math.PI
 import kotlin.math.abs
@@ -112,6 +114,8 @@ internal fun TerminalWaveformMonitor(
     wavePhase: State<Float>,
     waveformType: String = "sine"
 ) {
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
     val waveformLabel = CircleConstants.WaveformTypes.find { it.first == waveformType }?.second
         ?: AppStrings.Circle.Waveform.DEFAULT_LABEL
 
@@ -119,8 +123,8 @@ internal fun TerminalWaveformMonitor(
         modifier = Modifier
             .fillMaxWidth()
             .height(100.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(2.dp))
-            .border(1.dp, color.copy(alpha = 0.3f), RoundedCornerShape(2.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
+            .border(borders.thin, color.copy(alpha = 0.3f), RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -164,7 +168,7 @@ internal fun TerminalWaveformMonitor(
             }
             drawPath(
                 path = path1,
-                color = color.copy(alpha = AnimationTokens.Alpha.subtle),
+                color = color.copy(alpha = motion.alphaSubtle),
                 style = Stroke(width = 8f)
             )
             drawPath(
@@ -225,7 +229,7 @@ internal fun TerminalWaveformMonitor(
         Text(
             waveformLabel,
             fontFamily = FontFamily.Monospace,
-            fontSize = 7.sp,
+            fontSize = 7.sp, // Phase3-Custom: 7sp 非标准字号档位
             color = color.copy(alpha = 0.5f),
             modifier = Modifier.align(Alignment.TopEnd)
         )
@@ -239,26 +243,28 @@ internal fun TerminalSystemParam(
     color: Color,
     modifier: Modifier = Modifier
 ) {
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Column(
         modifier = modifier
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(2.dp))
-            .border(1.dp, color.copy(alpha = 0.2f), RoundedCornerShape(2.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
+            .border(borders.thin, color.copy(alpha = 0.2f), RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
             .padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             label,
             fontFamily = FontFamily.Monospace,
-            fontSize = 8.sp,
+            fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
             color = TerminalTextMuted
         )
         Spacer(Modifier.height(2.dp))
         Text(
             value,
             fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp,
+            fontSize = Dimens.fontSizeSubtitle,
             color = color,
-            fontWeight = FontWeight.Bold
+            fontWeight = typography.weightBold
         )
     }
 }

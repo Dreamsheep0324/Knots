@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
@@ -33,14 +32,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.feature.graph.graph.GraphTokens
 import com.tang.prm.feature.graph.graph.SelectedEdgeInfo
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.TextGray
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.theme.toComposeColor
 
 /**
@@ -69,15 +72,18 @@ fun EdgeInfoCard(
         modifier = modifier
     ) {
         if (info == null) return@AnimatedVisibility
+        val elevations = LocalElevationToken.current
         val typeColor = info.relationTypeColor.toComposeColor(SignalPurple)
 
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
+            // Phase3-Custom: 22dp 非标准档位
             shape = RoundedCornerShape(22.dp),
             color = Color.White,
-            shadowElevation = 10.dp,
+            // Phase3-Rounded: 10dp→dialog(12dp) 就近映射
+            shadowElevation = elevations.dialog,
             tonalElevation = 0.dp
         ) {
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -119,6 +125,8 @@ private fun RelationChainVisualization(
     sourceLabel: String,
     typeColor: Color
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -139,6 +147,7 @@ private fun RelationChainVisualization(
             // 关系类型胶囊（色点 + 文字）
             Row(
                 modifier = Modifier
+                    // Phase3-Custom: percentage
                     .clip(RoundedCornerShape(50))
                     .background(typeColor.copy(alpha = 0.1f))
                     .padding(horizontal = 10.dp, vertical = 4.dp),
@@ -147,14 +156,14 @@ private fun RelationChainVisualization(
                 Box(
                     modifier = Modifier
                         .size(6.dp)
-                        .clip(CircleShape)
+                        .clip(shapes.full)
                         .background(typeColor)
                 )
                 Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     text = relationTypeName,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = Dimens.fontSizeSubtitle,
+                    fontWeight = typography.weightSemiBold,
                     color = typeColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -172,9 +181,9 @@ private fun RelationChainVisualization(
             // 来源标签
             Text(
                 text = sourceLabel,
-                fontSize = 10.sp,
+                fontSize = Dimens.fontSizeMicro,
                 color = typeColor,
-                fontWeight = FontWeight.Medium,
+                fontWeight = typography.weightMedium,
                 maxLines = 1
             )
         }
@@ -192,24 +201,27 @@ private fun RelationChainVisualization(
 @Composable
 private fun EdgeNoteSection(label: String?) {
     if (label.isNullOrBlank()) return
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(shapes.md)
             .background(GraphTokens.CardBackground)
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Column {
             Text(
                 text = "备注",
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium,
+                fontSize = Dimens.fontSizeMicro,
+                fontWeight = typography.weightMedium,
                 color = TextGray.copy(alpha = 0.7f)
             )
             Spacer(modifier = Modifier.height(3.dp))
             Text(
                 text = label,
+                // Phase3-Custom: 13sp 非标准档位
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
                 lineHeight = 19.sp,
@@ -273,8 +285,10 @@ private fun EdgeActionButton(
     textColor: Color,
     contentDescription: String
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
+            // Phase3-Custom: percentage
             .clip(RoundedCornerShape(50))
             .background(backgroundColor)
             .clickable(onClick = onClick)
@@ -290,8 +304,8 @@ private fun EdgeActionButton(
         Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = text,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
+            fontSize = Dimens.fontSizeSubtitle,
+            fontWeight = typography.weightMedium,
             color = textColor
         )
     }
@@ -302,27 +316,30 @@ private fun NodeAvatar(
     name: String,
     color: Color
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .clip(CircleShape)
+                .clip(shapes.full)
                 .background(color.copy(alpha = 0.12f))
-                .border(1.dp, color.copy(alpha = 0.25f), CircleShape),
+                .border(borders.thin, color.copy(alpha = 0.25f), shapes.full),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = name.take(1),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = Dimens.fontSizeTitle,
+                fontWeight = typography.weightSemiBold,
                 color = color
             )
         }
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = name,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
+            fontSize = Dimens.fontSizeCaption,
+            fontWeight = typography.weightMedium,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

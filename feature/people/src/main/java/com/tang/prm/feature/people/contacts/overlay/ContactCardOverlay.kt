@@ -6,7 +6,7 @@ import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.ui.animation.composites.HolographicCardOverlay
 import com.tang.prm.ui.theme.LocalIntimacyColors
 import com.tang.prm.ui.animation.composites.HolographicConfig
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
 
 @Composable
 internal fun ContactCardOverlay(
@@ -16,6 +16,7 @@ internal fun ContactCardOverlay(
     onClose: () -> Unit,
     onContactClick: () -> Unit
 ) {
+    val motion = LocalMotionToken.current
     val rarity = IntimacyTier.of(contact.intimacyScore)
     val rarityColor = LocalIntimacyColors.current.forTier(rarity)
 
@@ -25,7 +26,7 @@ internal fun ContactCardOverlay(
         onClose = onClose,
         config = HolographicConfig.default.copy(
             borderColor = rarityColor,
-            borderAlpha = AnimationTokens.Alpha.half,
+            borderAlpha = motion.alphaHalf,
             enablePulse = true,
             enableFloat = true,
             enableScanLine = true,

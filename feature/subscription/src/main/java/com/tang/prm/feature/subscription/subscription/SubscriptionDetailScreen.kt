@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -44,7 +43,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -59,7 +57,6 @@ import com.tang.prm.domain.model.monthlyEquivalent
 import com.tang.prm.domain.model.yearlyEquivalent
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.domain.util.daysBetween
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.DeleteConfirmDialog
 import com.tang.prm.ui.navigation.EditSubscriptionRoute
@@ -67,6 +64,9 @@ import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -149,6 +149,9 @@ fun SubscriptionDetailScreen(
 // ── Hero卡片 ──
 @Composable
 private fun SubscriptionHeroCard(sub: Subscription) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     val status = sub.computedStatus()
     val (statusLabel, statusColor) = when (status) {
         SubscriptionStatus.ACTIVE -> AppStrings.Subscription.Detail.STATUS_ACTIVE to SignalGreen
@@ -167,29 +170,29 @@ private fun SubscriptionHeroCard(sub: Subscription) {
                     Box(
                         modifier = Modifier
                             .size(48.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint)),
+                            .clip(shapes.full)
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaFaint)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(sub.name.take(1), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text(sub.name.take(1), style = MaterialTheme.typography.titleLarge, fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.primary)
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
-                        Text(sub.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text(sub.name, style = MaterialTheme.typography.titleLarge, fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.onSurface)
                         sub.category?.let { category ->
                             Text(category, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
-                Surface(shape = RoundedCornerShape(12.dp), color = statusColor.copy(alpha = AnimationTokens.Alpha.faint)) {
-                    Text(statusLabel, modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp), style = MaterialTheme.typography.labelMedium, color = statusColor, fontWeight = FontWeight.Bold)
+                Surface(shape = shapes.md, color = statusColor.copy(alpha = motion.alphaFaint)) {
+                    Text(statusLabel, modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp), style = MaterialTheme.typography.labelMedium, color = statusColor, fontWeight = typography.weightBold)
                 }
             }
             Spacer(modifier = Modifier.height(20.dp))
             Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                Text(formatCurrencySymbol(sub.currency), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 6.dp))
+                Text(formatCurrencySymbol(sub.currency), style = MaterialTheme.typography.titleMedium, fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 6.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(formatPriceValue(sub.price), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontFamily = FontFamily.Monospace)
+                Text(formatPriceValue(sub.price), style = MaterialTheme.typography.displaySmall, fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.primary, fontFamily = FontFamily.Monospace)
                 Spacer(modifier = Modifier.width(6.dp))
                 Text("/ ${sub.cycle.displayName}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp))
             }
@@ -200,6 +203,7 @@ private fun SubscriptionHeroCard(sub: Subscription) {
 // ── 扣费进度条卡片 ──
 @Composable
 private fun BillingProgressCard(sub: Subscription) {
+    val typography = LocalTypographyToken.current
     val now = System.currentTimeMillis()
     val cycleDuration = sub.nextBillingDate - sub.startDate
     val elapsed = (now - sub.startDate).coerceAtLeast(0)
@@ -218,15 +222,15 @@ private fun BillingProgressCard(sub: Subscription) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(AppStrings.Subscription.Detail.BILLING_CYCLE, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (daysUntilBilling > 0) "${daysUntilBilling}" else "0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = if (daysUntilBilling <= 7) SignalAmber else SignalGreen, fontFamily = FontFamily.Monospace)
+                    Text(if (daysUntilBilling > 0) "${daysUntilBilling}" else "0", style = MaterialTheme.typography.titleLarge, fontWeight = typography.weightBold, color = if (daysUntilBilling <= 7) SignalAmber else SignalGreen, fontFamily = FontFamily.Monospace)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(if (daysUntilBilling > 0) AppStrings.Subscription.Detail.DAYS_UNTIL_BILLING else AppStrings.Subscription.Detail.EXPIRED, style = MaterialTheme.typography.labelMedium, color = if (daysUntilBilling <= 7) SignalAmber else SignalGreen, fontWeight = FontWeight.SemiBold)
+                    Text(if (daysUntilBilling > 0) AppStrings.Subscription.Detail.DAYS_UNTIL_BILLING else AppStrings.Subscription.Detail.EXPIRED, style = MaterialTheme.typography.labelMedium, color = if (daysUntilBilling <= 7) SignalAmber else SignalGreen, fontWeight = typography.weightSemiBold)
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
             LinearProgressIndicator(
                 progress = { progress },
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)), // Phase3-Custom: 3dp 非标准档位（进度条半径=高度一半）
                 color = progressColor,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 strokeCap = StrokeCap.Round
@@ -250,10 +254,11 @@ private fun BillingProgressCard(sub: Subscription) {
 
 @Composable
 private fun ProgressStatItem(label: String, value: String, color: Color) {
+    val typography = LocalTypographyToken.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(2.dp))
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, color = color)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = typography.weightBold, fontFamily = FontFamily.Monospace, color = color)
     }
 }
 
@@ -269,13 +274,16 @@ private fun CostConversionRow(sub: Subscription) {
 
 @Composable
 private fun ConversionCard(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     AppCard(modifier = modifier) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Surface(shape = RoundedCornerShape(8.dp), color = color.copy(alpha = AnimationTokens.Alpha.faint)) {
-                Text(label, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall, color = color, fontWeight = FontWeight.Bold)
+            Surface(shape = shapes.sm, color = color.copy(alpha = motion.alphaFaint)) {
+                Text(label, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall, color = color, fontWeight = typography.weightBold)
             }
             Spacer(modifier = Modifier.height(8.dp))
-            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface)
+            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = typography.weightBold, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -283,6 +291,9 @@ private fun ConversionCard(label: String, value: String, color: Color, modifier:
 // ── 订阅时间线卡片 ──
 @Composable
 private fun SubscriptionTimelineCard(sub: Subscription) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     val now = System.currentTimeMillis()
     val totalDays = daysBetween(sub.startDate, now)
     val totalMonths = totalDays / 30
@@ -291,11 +302,11 @@ private fun SubscriptionTimelineCard(sub: Subscription) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(SignalPurple.copy(alpha = AnimationTokens.Alpha.faint)), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.size(32.dp).clip(shapes.full).background(SignalPurple.copy(alpha = motion.alphaFaint)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Default.Schedule, contentDescription = null, tint = SignalPurple, modifier = Modifier.size(16.dp))
                 }
                 Spacer(modifier = Modifier.width(10.dp))
-                Text(AppStrings.Subscription.Detail.DURATION, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(AppStrings.Subscription.Detail.DURATION, style = MaterialTheme.typography.titleSmall, fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(modifier = Modifier.height(14.dp))
 
@@ -312,8 +323,9 @@ private fun SubscriptionTimelineCard(sub: Subscription) {
 
 @Composable
 private fun TimelineItem(unit: String, value: String, color: Color) {
+    val typography = LocalTypographyToken.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = color, fontFamily = FontFamily.Monospace)
+        Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = typography.weightBold, color = color, fontFamily = FontFamily.Monospace)
         Spacer(modifier = Modifier.height(2.dp))
         Text(unit, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -333,14 +345,17 @@ private fun DateInfoCard(sub: Subscription) {
 
 @Composable
 private fun DateInfoRow(icon: ImageVector, label: String, value: String, iconColor: Color) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(iconColor.copy(alpha = AnimationTokens.Alpha.faint)), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.size(36.dp).clip(shapes.full).background(iconColor.copy(alpha = motion.alphaFaint)), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(18.dp))
         }
         Spacer(modifier = Modifier.width(12.dp))
         Column {
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = typography.weightSemiBold)
         }
     }
 }
@@ -348,14 +363,17 @@ private fun DateInfoRow(icon: ImageVector, label: String, value: String, iconCol
 // ── 周期信息卡片 ──
 @Composable
 private fun SubscriptionCycleInfoCard(sub: Subscription) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint)), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.size(32.dp).clip(shapes.full).background(MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaFaint)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Default.Repeat, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                 }
                 Spacer(modifier = Modifier.width(10.dp))
-                Text(AppStrings.Subscription.Detail.CYCLE_INFO, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(AppStrings.Subscription.Detail.CYCLE_INFO, style = MaterialTheme.typography.titleSmall, fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(modifier = Modifier.height(14.dp))
 
@@ -381,21 +399,23 @@ private fun SubscriptionCycleInfoCard(sub: Subscription) {
 
 @Composable
 private fun CycleInfoRow(label: String, value: String) {
+    val typography = LocalTypographyToken.current
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = typography.weightSemiBold)
     }
 }
 
 // ── 备注卡片 ──
 @Composable
 private fun NotesCard(notes: String) {
+    val shapes = LocalShapeToken.current
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
             Text(AppStrings.Subscription.Detail.NOTES, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(modifier = Modifier.height(10.dp))
-            Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-                Text(notes, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(14.dp), lineHeight = 22.sp)
+            Surface(modifier = Modifier.fillMaxWidth(), shape = shapes.entryBg, color = MaterialTheme.colorScheme.surfaceVariant) {
+                Text(notes, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(14.dp), lineHeight = 22.sp) // Phase3-Custom: 22sp 非标准行高（备注阅读节奏）
             }
         }
     }

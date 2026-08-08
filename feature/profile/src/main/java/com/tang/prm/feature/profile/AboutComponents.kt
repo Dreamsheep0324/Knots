@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,16 +19,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun AboutCard(content: @Composable () -> Unit) {
+    val shapes = LocalShapeToken.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(shapes.card)
             .background(MaterialTheme.colorScheme.surface)
     ) {
         content()
@@ -43,6 +45,8 @@ internal fun AboutItem(
     title: String,
     content: String
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -52,7 +56,7 @@ internal fun AboutItem(
         Box(
             modifier = Modifier
                 .size(36.dp)
-                .background(iconTint.copy(alpha = 0.1f), RoundedCornerShape(10.dp)),
+                .background(iconTint.copy(alpha = 0.1f), shapes.entryBg),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -69,7 +73,7 @@ internal fun AboutItem(
             Text(
                 title,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(Modifier.height(4.dp))
@@ -77,8 +81,8 @@ internal fun AboutItem(
                 content,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 12.sp,
-                lineHeight = 18.sp
+                fontSize = Dimens.fontSizeSubtitle,
+                lineHeight = 18.sp // Phase3-Custom: 卡片正文行高非标准 18sp
             )
         }
     }

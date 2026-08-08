@@ -27,12 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.animation.core.rememberPausableInfiniteValue
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalPurple
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 internal val TerminalTextDim: Color
     @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.onSurfaceVariant
@@ -70,6 +72,7 @@ internal fun TerminalGridBackground() {
 
 @Composable
 internal fun TerminalSearchBar(query: String, onQueryChange: (String) -> Unit) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -79,23 +82,28 @@ internal fun TerminalSearchBar(query: String, onQueryChange: (String) -> Unit) {
         Text(
             ">",
             fontFamily = FontFamily.Monospace,
-            fontSize = 14.sp,
+            fontSize = Dimens.fontSizeBody,
             color = SignalPurple,
-            fontWeight = FontWeight.Bold
+            fontWeight = typography.weightBold
         )
         Spacer(Modifier.width(8.dp))
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
             placeholder = {
-                Text(AppStrings.Circle.Search.PLACEHOLDER, fontFamily = FontFamily.Monospace, color = TerminalTextMuted, fontSize = 13.sp)
+                Text(
+                    AppStrings.Circle.Search.PLACEHOLDER,
+                    fontFamily = FontFamily.Monospace,
+                    color = TerminalTextMuted,
+                    fontSize = 13.sp // Phase3-Custom: 13sp 非标准字号档位
+                )
             },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            shape = RoundedCornerShape(2.dp),
+            shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
             textStyle = androidx.compose.ui.text.TextStyle(
                 fontFamily = FontFamily.Monospace,
-                fontSize = 13.sp,
+                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurface
             ),
             colors = OutlinedTextFieldDefaults.colors(
@@ -121,10 +129,11 @@ internal fun TerminalDivider(color: Color = Color.Unspecified) {
 
 @Composable
 internal fun TerminalLoading() {
+    val motion = LocalMotionToken.current
     val dotCount by rememberPausableInfiniteValue(
         initialValue = 1, targetValue = 4,
         typeConverter = androidx.compose.animation.core.TwoWayConverter({ androidx.compose.animation.core.AnimationVector1D(it.toFloat()) }, { it.value.toInt() }),
-        animationSpec = infiniteRepeatable(tween(600), RepeatMode.Restart),
+        animationSpec = infiniteRepeatable(tween(motion.cycleFast), RepeatMode.Restart),
         label = "dots"
     )
 
@@ -132,7 +141,7 @@ internal fun TerminalLoading() {
         Text(
             "> ${AppStrings.Circle.Common.LOADING}${".".repeat(dotCount)}",
             fontFamily = FontFamily.Monospace,
-            fontSize = 14.sp,
+            fontSize = Dimens.fontSizeBody,
             color = TerminalTextDim
         )
     }

@@ -37,6 +37,10 @@ import com.tang.prm.ui.theme.*
 import com.tang.prm.ui.components.TabletSearchBar
 import com.tang.prm.ui.components.contactInitial
 import com.tang.prm.ui.animation.primitives.staggeredAppear
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 平板人物列表主入口 — 全宽画廊式列表。
@@ -114,6 +118,7 @@ private fun ContactsListPane(
         )
 
         if (contacts.isEmpty()) {
+            val typography = LocalTypographyToken.current
             Box(
                 modifier = Modifier.fillMaxSize().padding(32.dp),
                 contentAlignment = Alignment.Center
@@ -128,13 +133,13 @@ private fun ContactsListPane(
                     Spacer(Modifier.height(12.dp))
                     Text(
                         "未找到联系人",
-                        fontSize = 15.sp,
+                        fontSize = 15.sp, // Phase3-Custom: 15sp 非标准字号档位
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = typography.weightMedium
                     )
                     Text(
                         "尝试调整搜索条件或添加新联系人",
-                        fontSize = 13.sp,
+                        fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                         modifier = Modifier.padding(top = 4.dp)
                     )
@@ -174,6 +179,9 @@ private fun ContactsTabletTopBar(
     onSearchQueryChange: (String) -> Unit,
     onAddContact: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val elevations = LocalElevationToken.current
+    val shapes = LocalShapeToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -185,16 +193,16 @@ private fun ContactsTabletTopBar(
         Column {
             Text(
                 text = "人物",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Black,
+                fontSize = 28.sp, // Phase3-Custom: 28sp 非标准字号档位（Hero 大标题）
+                fontWeight = FontWeight.Black, // Phase3-Custom: Black 非标准字重档位
                 color = MaterialTheme.colorScheme.onSurface,
                 letterSpacing = (-0.5).sp
             )
             Text(
                 text = "共 ${contacts.size} 位 · ${relationships.size} 种关系",
-                fontSize = 13.sp,
+                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Medium,
+                fontWeight = typography.weightMedium,
                 modifier = Modifier.padding(top = 2.dp)
             )
         }
@@ -216,12 +224,12 @@ private fun ContactsTabletTopBar(
                 modifier = Modifier
                     .size(40.dp)
                     .shadow(
-                        elevation = 3.dp,
-                        shape = RoundedCornerShape(12.dp),
+                        elevation = elevations.card,
+                        shape = shapes.button,
                         ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
                         spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
                     )
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(shapes.button)
                     .background(MaterialTheme.colorScheme.primary)
                     .clickable(onClick = onAddContact),
                 contentAlignment = Alignment.Center
@@ -247,6 +255,8 @@ private fun TierSection(
     contacts: List<Contact>,
     onContactClick: (Contact) -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     val tierColor = LocalIntimacyColors.current.forTier(tier)
     val appearKey = remember { Any() }
 
@@ -265,18 +275,18 @@ private fun TierSection(
             )
             Text(
                 text = tier.label,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = Dimens.fontSizeTitle,
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             // 人数徽章：surfaceVariant + 圆角10dp
             Text(
                 text = "${contacts.size}人",
-                fontSize = 12.sp,
+                fontSize = Dimens.fontSizeSubtitle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Medium,
+                fontWeight = typography.weightMedium,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(shapes.entryBg)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(horizontal = 10.dp, vertical = 2.dp)
             )
@@ -290,8 +300,8 @@ private fun TierSection(
             // 稀有度标签
             Text(
                 text = tier.cardRarity,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = Dimens.fontSizeCaption,
+                fontWeight = typography.weightBold,
                 color = tierColor,
                 letterSpacing = 1.sp
             )
@@ -332,16 +342,19 @@ private fun ContactTabletCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(10.dp),
+        shape = shapes.entryBg,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(
-            width = 1.dp,
+            width = borders.thin,
             color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
         ),
-        shadowElevation = 1.dp,
+        shadowElevation = 1.dp, // Phase3-Custom: 1dp 非标准阴影档位
         tonalElevation = 0.dp
     ) {
         Column(
@@ -352,7 +365,7 @@ private fun ContactTabletCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1.3f)
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(RoundedCornerShape(6.dp)) // Phase3-Custom: 6dp 非标准圆角档位
                     .background(
                         Brush.linearGradient(
                             colors = listOf(
@@ -376,8 +389,8 @@ private fun ContactTabletCard(
                     ) {
                         Text(
                             text = contactInitial(contact.name),
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Black,
+                            fontSize = 24.sp, // Phase3-Custom: 24sp 非标准字号档位
+                            fontWeight = FontWeight.Black, // Phase3-Custom: Black 非标准字重档位
                             color = Color.White.copy(alpha = 0.95f)
                         )
                     }
@@ -394,8 +407,8 @@ private fun ContactTabletCard(
             ) {
                 Text(
                     text = contact.name,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = Dimens.fontSizeBody,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -403,12 +416,12 @@ private fun ContactTabletCard(
                 )
                 Text(
                     text = tier.cardRarity,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = Dimens.fontSizeMicro,
+                    fontWeight = FontWeight.ExtraBold, // Phase3-Custom: ExtraBold 非标准字重档位
                     color = Color.White,
                     letterSpacing = 0.3.sp,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(3.dp))
+                        .clip(RoundedCornerShape(3.dp)) // Phase3-Custom: 3dp 非标准圆角档位
                         .background(tierColor)
                         .padding(horizontal = 4.dp, vertical = 1.dp)
                 )
@@ -421,7 +434,7 @@ private fun ContactTabletCard(
             }.joinToString(" · ")
             Text(
                 text = relText.ifEmpty { "—" },
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -447,15 +460,15 @@ private fun ContactTabletCard(
                 }
                 Text(
                     text = tier.label,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = Dimens.fontSizeMicro,
+                    fontWeight = typography.weightMedium,
                     color = tierColor
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     text = "${contact.intimacyScore}",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Black,
+                    fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+                    fontWeight = FontWeight.Black, // Phase3-Custom: Black 非标准字重档位
                     color = tierColor
                 )
             }

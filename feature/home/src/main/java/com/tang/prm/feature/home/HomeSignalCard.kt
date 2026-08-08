@@ -1,4 +1,4 @@
-﻿@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.tang.prm.feature.home
 
@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -44,18 +43,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.SignalProgress
 import com.tang.prm.ui.components.SignalProgressStyle
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.core.rememberIsResumed
 import com.tang.prm.ui.animation.core.rememberPausableInfiniteFloatLoop
 import com.tang.prm.ui.animation.primitives.pausableDelay
 import com.tang.prm.ui.animation.primitives.rememberBlinkingAlpha
 import com.tang.prm.ui.animation.primitives.rememberBreathingPulse
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.GridLine
 import com.tang.prm.ui.theme.PixelFontFamily
 import com.tang.prm.domain.usecase.HomeStats
@@ -63,6 +61,9 @@ import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalElectric
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun IncomingSignalCard(
@@ -70,11 +71,14 @@ internal fun IncomingSignalCard(
     // C-2 修复：用 HomeStats 替代 5 个独立 count 参数，与 HomeStatDef 配合消除配置重复
     stats: HomeStats
 ) {
+    val motion = LocalMotionToken.current
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val isResumed by rememberIsResumed()
     val wavePhase by rememberPausableInfiniteFloatLoop(
         initialValue = 0f, targetValue = 1f,
         durationMillis = 6000,
-        easing = AnimationTokens.Easing.linear,
+        easing = motion.easingLinear,
         repeatMode = RepeatMode.Restart,
         label = "wavePhase"
     )
@@ -86,7 +90,7 @@ internal fun IncomingSignalCard(
     val sharedDotAlpha by rememberPausableInfiniteFloatLoop(
         initialValue = 0.2f, targetValue = 1f,
         durationMillis = 600,
-        easing = AnimationTokens.Easing.linear,
+        easing = motion.easingLinear,
         repeatMode = RepeatMode.Reverse,
         label = "signalDots"
     )
@@ -109,6 +113,7 @@ internal fun IncomingSignalCard(
             displayedText = ""
             typewriterDone = false
             // 淡入：330ms (原 11 步 × 30ms)
+            // Phase3-Custom: 330ms 非标准时长档位（fast=300, medium=500）
             textAlpha.animateTo(1f, tween(330, easing = LinearEasing))
             fullText.forEachIndexed { index, char ->
                 val baseDelay = 160L
@@ -126,6 +131,7 @@ internal fun IncomingSignalCard(
             typewriterDone = true
             pausableDelay(5000) { isResumed }
             // 淡出：550ms (原 11 步 × 50ms)
+            // Phase3-Custom: 550ms 非标准时长档位（fast=300, medium=500）
             textAlpha.animateTo(0f, tween(550, easing = LinearEasing))
             pausableDelay(800) { isResumed }
         }
@@ -141,18 +147,32 @@ internal fun IncomingSignalCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(SignalGreen.copy(alpha = dotAlpha)))
-                    Text("信号接收中", fontFamily = FontFamily.Monospace, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = SignalGreen, letterSpacing = 1.sp)
+                    Box(modifier = Modifier.size(6.dp).clip(shapes.full).background(SignalGreen.copy(alpha = dotAlpha)))
+                    // Phase3-Custom: 9sp 非标准字号档位（caption=11, label=10）
+                    Text(
+                        "信号接收中",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 9.sp,
+                        fontWeight = typography.weightBold,
+                        color = SignalGreen,
+                        letterSpacing = 1.sp
+                    )
                     // N-12 修复：sharedDotAlpha 已提到 IncomingSignalCard 顶部，与其他动画状态声明位置一致
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         repeat(3) {
-                            Box(modifier = Modifier.size(3.dp).clip(CircleShape).background(SignalGreen.copy(alpha = sharedDotAlpha)))
+                            Box(modifier = Modifier.size(3.dp).clip(shapes.full).background(SignalGreen.copy(alpha = sharedDotAlpha)))
                         }
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(modifier = Modifier.size(4.dp).clip(CircleShape).background(SignalAmber))
-                    Text(dateStr, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible))
+                    Box(modifier = Modifier.size(4.dp).clip(shapes.full).background(SignalAmber))
+                    // Phase3-Custom: 9sp 非标准字号档位（caption=11, label=10）
+                    Text(
+                        dateStr,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 9.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaVisible)
+                    )
                 }
             }
 
@@ -190,11 +210,17 @@ internal fun IncomingSignalCard(
             Spacer(modifier = Modifier.height(14.dp))
 
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                Text("「", fontFamily = PixelFontFamily, fontSize = 14.sp, color = SignalPurple.copy(alpha = textAlpha.value * 0.6f))
+                Text(
+                    "「",
+                    fontFamily = PixelFontFamily,
+                    fontSize = Dimens.fontSizeBody,
+                    color = SignalPurple.copy(alpha = textAlpha.value * 0.6f)
+                )
                 Spacer(modifier = Modifier.width(2.dp))
                 Text(
                     displayedText,
                     fontFamily = PixelFontFamily,
+                    // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = textAlpha.value),
                     lineHeight = 20.sp,
@@ -210,7 +236,12 @@ internal fun IncomingSignalCard(
                     Box(modifier = Modifier.width(2.dp).height(16.dp).background(SignalPurple.copy(alpha = cursorAlpha)))
                 }
                 Spacer(modifier = Modifier.width(2.dp))
-                Text("」", fontFamily = PixelFontFamily, fontSize = 14.sp, color = SignalPurple.copy(alpha = textAlpha.value * 0.6f))
+                Text(
+                    "」",
+                    fontFamily = PixelFontFamily,
+                    fontSize = Dimens.fontSizeBody,
+                    color = SignalPurple.copy(alpha = textAlpha.value * 0.6f)
+                )
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -218,7 +249,7 @@ internal fun IncomingSignalCard(
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(modifier = Modifier.weight(1f).height(1.dp).background(GridLine.copy(alpha = 0.4f)))
                 Spacer(modifier = Modifier.width(6.dp))
-                Box(modifier = Modifier.size(4.dp).clip(CircleShape).background(SignalPurple.copy(alpha = 0.4f)))
+                Box(modifier = Modifier.size(4.dp).clip(shapes.full).background(SignalPurple.copy(alpha = 0.4f)))
                 Spacer(modifier = Modifier.width(6.dp))
                 Box(modifier = Modifier.weight(1f).height(1.dp).background(GridLine.copy(alpha = 0.4f)))
             }
@@ -237,6 +268,8 @@ internal fun IncomingSignalCard(
 
 @Composable
 private fun StatGauge(value: Int, label: String, color: Color, icon: ImageVector) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val gaugeSize = remember { 44.dp }
     val canvasSize = remember { 40.dp }
     val pulseAlpha by rememberBreathingPulse(minAlpha = 0.4f, maxAlpha = 0.8f, cycleDuration = 2000)
@@ -250,7 +283,7 @@ private fun StatGauge(value: Int, label: String, color: Color, icon: ImageVector
                         Brush.radialGradient(
                             colors = listOf(color.copy(alpha = 0.15f * pulseAlpha), Color.Transparent)
                         ),
-                        CircleShape
+                        shapes.full
                     )
             )
             // C-3 修复：环形进度委托 SignalProgress Radial 样式，消除手动 drawArc/drawCircle 重复
@@ -262,12 +295,25 @@ private fun StatGauge(value: Int, label: String, color: Color, icon: ImageVector
                 style = SignalProgressStyle.Radial,
                 strokeWidth = 3f
             )
-            Text(value.toString(), fontFamily = FontFamily.Monospace, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                value.toString(),
+                fontFamily = FontFamily.Monospace,
+                fontSize = Dimens.fontSizeBody,
+                fontWeight = typography.weightBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
         Spacer(modifier = Modifier.height(3.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Icon(icon, contentDescription = null, tint = color.copy(alpha = 0.7f), modifier = Modifier.size(8.dp))
-            Text(label, fontFamily = FontFamily.Monospace, fontSize = 8.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f), letterSpacing = 0.5.sp)
+            // Phase3-Custom: 8sp 非标准字号档位（label=10）
+            Text(
+                label,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 8.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                letterSpacing = 0.5.sp
+            )
         }
     }
 }

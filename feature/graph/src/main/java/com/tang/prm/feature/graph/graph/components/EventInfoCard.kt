@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -38,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,10 +45,15 @@ import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.feature.graph.graph.GraphTokens
 import com.tang.prm.feature.graph.graph.SelectedEventInfo
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.getEventTypeStyle
 import com.tang.prm.ui.theme.resolveEventAccentColor
 import com.tang.prm.ui.theme.resolveEventIcon
 import com.tang.prm.ui.theme.TextGray
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 选中事件节点的底部信息卡。
@@ -77,6 +80,8 @@ fun EventInfoCard(
         modifier = modifier
     ) {
         if (info == null) return@AnimatedVisibility
+        val shapes = LocalShapeToken.current
+        val elevations = LocalElevationToken.current
         val eventStyle = getEventTypeStyle(info.type)
         val typeColor = resolveEventAccentColor(info.type, info.customTypeName, eventTypes)
         val lightColor = eventStyle.lightColor
@@ -86,9 +91,11 @@ fun EventInfoCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
+            // Phase3-Custom: 22dp 非标准档位
             shape = RoundedCornerShape(22.dp),
             color = Color.White,
-            shadowElevation = 10.dp,
+            // Phase3-Rounded: 10dp→dialog(12dp) 就近映射
+            shadowElevation = elevations.dialog,
             tonalElevation = 0.dp
         ) {
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -131,6 +138,9 @@ private fun EventInfoHeader(
     lightColor: Color,
     onDismiss: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -141,9 +151,9 @@ private fun EventInfoHeader(
         Box(
             modifier = Modifier
                 .size(46.dp)
-                .clip(CircleShape)
+                .clip(shapes.full)
                 .background(lightColor.copy(alpha = 0.4f))
-                .border(1.dp, typeColor.copy(alpha = 0.2f), CircleShape),
+                .border(borders.thin, typeColor.copy(alpha = 0.2f), shapes.full),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -159,8 +169,8 @@ private fun EventInfoHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = info.title,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = Dimens.fontSizeTitle,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -192,7 +202,7 @@ private fun EventInfoHeader(
         Box(
             modifier = Modifier
                 .size(28.dp)
-                .clip(CircleShape)
+                .clip(shapes.full)
                 .background(GraphTokens.CardSurface)
                 .clickable(onClick = onDismiss),
             contentAlignment = Alignment.Center
@@ -213,16 +223,18 @@ private fun EventInfoHeader(
 @Composable
 private fun EventDescriptionSection(description: String?) {
     if (description.isNullOrBlank()) return
+    val shapes = LocalShapeToken.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(shapes.md)
             .background(GraphTokens.CardBackground)
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Text(
             text = description,
+            // Phase3-Custom: 13sp 非标准档位
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
             maxLines = 2,
@@ -238,6 +250,8 @@ private fun EventDescriptionSection(description: String?) {
 @Composable
 private fun EventPhotoGrid(photos: List<String>) {
     if (photos.isEmpty()) return
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -251,7 +265,7 @@ private fun EventPhotoGrid(photos: List<String>) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(58.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(shapes.entryBg)
                     .background(GraphTokens.CardSurface)
             )
         }
@@ -259,14 +273,15 @@ private fun EventPhotoGrid(photos: List<String>) {
             Box(
                 modifier = Modifier
                     .size(58.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(shapes.entryBg)
                     .background(GraphTokens.CardSurface),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "+${photos.size - MAX_PHOTOS}",
+                    // Phase3-Custom: 13sp 非标准档位
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = typography.weightSemiBold,
                     color = TextGray
                 )
             }
@@ -312,13 +327,16 @@ private fun EventInfoActions(
     typeColor: Color,
     onNavigateDetail: () -> Unit
 ) {
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp)
+            // Phase3-Custom: percentage
             .clip(RoundedCornerShape(50))
             .background(Color.White)
-            .border(1.dp, typeColor.copy(alpha = 0.4f), RoundedCornerShape(50))
+            .border(borders.thin, typeColor.copy(alpha = 0.4f), RoundedCornerShape(50))
             .clickable(onClick = onNavigateDetail)
             .padding(vertical = 11.dp),
         contentAlignment = Alignment.Center
@@ -326,8 +344,8 @@ private fun EventInfoActions(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = "查看事件详情",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = Dimens.fontSizeBody,
+                fontWeight = typography.weightSemiBold,
                 color = typeColor
             )
             Spacer(modifier = Modifier.width(4.dp))
@@ -349,8 +367,11 @@ private fun TypeCapsule(
     text: String,
     color: Color
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
+            // Phase3-Custom: percentage
             .clip(RoundedCornerShape(50))
             .background(color.copy(alpha = 0.1f))
             .padding(horizontal = 7.dp, vertical = 2.dp),
@@ -359,14 +380,14 @@ private fun TypeCapsule(
         Box(
             modifier = Modifier
                 .size(6.dp)
-                .clip(CircleShape)
+                .clip(shapes.full)
                 .background(color)
         )
         Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = text,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
+            fontSize = Dimens.fontSizeCaption,
+            fontWeight = typography.weightMedium,
             color = color
         )
     }
@@ -387,7 +408,7 @@ private fun MetaInfo(
         Spacer(modifier = Modifier.width(3.dp))
         Text(
             text = text,
-            fontSize = 11.sp,
+            fontSize = Dimens.fontSizeCaption,
             color = TextGray,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -399,9 +420,10 @@ private fun MetaInfo(
 private fun ParticipantChip(name: String) {
     Text(
         text = name,
-        fontSize = 11.sp,
+        fontSize = Dimens.fontSizeCaption,
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
         modifier = Modifier
+            // Phase3-Custom: percentage
             .clip(RoundedCornerShape(50))
             .background(GraphTokens.CardSurface)
             .padding(horizontal = 9.dp, vertical = 4.dp),

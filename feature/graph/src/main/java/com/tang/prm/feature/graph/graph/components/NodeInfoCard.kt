@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -32,16 +31,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.feature.graph.graph.GraphTokens
 import com.tang.prm.feature.graph.graph.NeighborRelation
 import com.tang.prm.feature.graph.graph.SelectedNodeInfo
 import com.tang.prm.ui.components.ContactAvatar
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.Divider
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.TextGray
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.theme.toComposeColor
 
 /**
@@ -68,14 +71,16 @@ fun NodeInfoCard(
         modifier = modifier
     ) {
         if (info == null) return@AnimatedVisibility
+        val shapes = LocalShapeToken.current
+        val elevations = LocalElevationToken.current
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = shapes.xl,
             // 强制纯白背景，避免 Material3 tonalElevation 与 primary 色混合产生蓝色调
             color = Color.White,
-            shadowElevation = 8.dp,
+            shadowElevation = elevations.nav,
             tonalElevation = 0.dp
         ) {
             Column(
@@ -99,11 +104,14 @@ private fun NodeInfoHeader(
     info: SelectedNodeInfo,
     onDismiss: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         // 左侧亲密度色条
         Box(
             modifier = Modifier
                 .size(width = 4.dp, height = 44.dp)
+                // Phase3-Custom: 2dp 非标准档位
                 .clip(RoundedCornerShape(2.dp))
                 .background(Color(info.tier.colorValue))
         )
@@ -118,8 +126,8 @@ private fun NodeInfoHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = info.name,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = Dimens.fontSizeTitle,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(2.dp))
@@ -127,25 +135,25 @@ private fun NodeInfoHeader(
                 Box(
                     modifier = Modifier
                         .size(8.dp)
-                        .clip(CircleShape)
+                        .clip(shapes.full)
                         .background(Color(info.tier.colorValue))
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = info.tierLabel,
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     color = TextGray
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = "·",
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     color = TextGray
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = "${info.neighborCount} 段关系",
-                    fontSize = 12.sp,
+                    fontSize = Dimens.fontSizeSubtitle,
                     color = TextGray
                 )
             }
@@ -154,7 +162,7 @@ private fun NodeInfoHeader(
         Box(
             modifier = Modifier
                 .size(28.dp)
-                .clip(CircleShape)
+                .clip(shapes.full)
                 .background(GraphTokens.CardSurface)
                 .clickable(onClick = onDismiss),
             contentAlignment = Alignment.Center
@@ -190,7 +198,7 @@ private fun NodeNeighborPreview(info: SelectedNodeInfo) {
         if (info.neighborCount > info.topRelations.size) {
             Text(
                 text = "还有 ${info.neighborCount - info.topRelations.size} 段关系…",
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = TextGray,
                 modifier = Modifier.padding(start = 4.dp, top = 2.dp)
             )
@@ -203,16 +211,19 @@ private fun NodeNeighborPreview(info: SelectedNodeInfo) {
  */
 @Composable
 private fun NodeInfoActions(onNavigateDetail: () -> Unit) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     Spacer(modifier = Modifier.height(10.dp))
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(shapes.md)
             .background(SignalPurple.copy(alpha = 0.08f))
             .border(
-                width = 1.dp,
+                width = borders.thin,
                 color = SignalPurple.copy(alpha = 0.18f),
-                shape = RoundedCornerShape(12.dp)
+                shape = shapes.md
             )
             .clickable(onClick = onNavigateDetail)
             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -220,8 +231,9 @@ private fun NodeInfoActions(onNavigateDetail: () -> Unit) {
     ) {
         Text(
             text = "查看联系人详情",
+            // Phase3-Custom: 13sp 非标准档位
             fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
+            fontWeight = typography.weightMedium,
             color = SignalPurple,
             modifier = Modifier.weight(1f)
         )
@@ -243,19 +255,20 @@ private fun NeighborRow(rel: NeighborRelation) {
         Box(
             modifier = Modifier
                 .size(width = 3.dp, height = 12.dp)
+                // Phase3-Custom: 1.5dp 非标准档位
                 .clip(RoundedCornerShape(1.5.dp))
                 .background(rel.relationTypeColor.toComposeColor(SignalPurple))
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = rel.otherName,
-            fontSize = 12.sp,
+            fontSize = Dimens.fontSizeSubtitle,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         Text(
             text = rel.relationTypeName,
-            fontSize = 11.sp,
+            fontSize = Dimens.fontSizeCaption,
             color = TextGray
         )
         Spacer(modifier = Modifier.width(8.dp))

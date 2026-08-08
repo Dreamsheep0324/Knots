@@ -9,8 +9,6 @@
     <ID>LongMethod:AnniversaryTabletScreen.kt$@Composable private fun TimelineMonthColumn( month: Int, anniversaries: List&lt;Anniversary&gt;, isCurrent: Boolean, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:AnniversaryTabletScreen.kt$@Composable private fun TypeCard( anniversary: Anniversary, typeColor: Color )</ID>
     <ID>LongMethod:AnniversaryTabletScreen.kt$@Composable private fun UpcomingHeroCard( anniversary: Anniversary, typeColor: Color )</ID>
-    <ID>MaxLineLength:AddAnniversaryComponents.kt$color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible)</ID>
-    <ID>MaxLineLength:AddAnniversaryComponents.kt$tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible)</ID>
     <ID>MaxLineLength:AnniversaryDetailComponents.kt$color = if (daysInfo.isPast) MaterialTheme.colorScheme.outline.copy(alpha = 0.15f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)</ID>
     <ID>MaxLineLength:AnniversaryTabletScreen.kt$color = if (isCurrent) MaterialTheme.colorScheme.primary else if (hasEvents) accentColor.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)</ID>
   </CurrentIssues>

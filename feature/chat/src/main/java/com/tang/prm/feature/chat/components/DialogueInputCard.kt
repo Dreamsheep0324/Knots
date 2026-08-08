@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
@@ -22,16 +21,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.tang.prm.feature.chat.DialogueLineInput
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.ContactAvatar
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.DeleteRed
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * [DialogueInputCard] 的回调集合 — 集中传递避免 LongParameterList（#10）。
@@ -79,11 +80,15 @@ internal fun DialogueInputCard(
     actions: DialogueInputActions,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     AppCard(
         modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(Dimens.paddingCard)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // Phase3-Custom: 2dp 装饰条非标准圆角档位（hairline=0.5, thin=1）
                 Box(modifier = Modifier.width(3.dp).height(16.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp)))
                 Spacer(modifier = Modifier.width(8.dp))
                 Icon(
@@ -96,7 +101,7 @@ internal fun DialogueInputCard(
                 Text(
                     "对话剧本",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -149,24 +154,26 @@ internal fun DialogueInputCard(
                 OutlinedButton(
                     onClick = actions.onAddTheirLine,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = shapes.md,
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                    border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline)
                 ) {
                     Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
+                    // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
                     Text("${contactName}说了", fontSize = 13.sp)
                 }
 
                 Button(
                     onClick = actions.onAddMyLine,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = shapes.md,
                     // accentColor 直接使用 primary（#25 简化：删除原 MyBubbleColor 别名）
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
+                    // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
                     Text("我说了", fontSize = 13.sp, color = Color.White)
                 }
             }
@@ -208,6 +215,9 @@ internal fun DialogueLineEditor(
     state: DialogueLineEditorState,
     actions: DialogueLineEditorActions
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     // 直接访问 state 字段而非解构，避免 DestructuringDeclarationWithTooManyEntries（默认阈值 3）
     val line = state.line
     val contactName = state.contactName
@@ -246,8 +256,8 @@ internal fun DialogueLineEditor(
                         speakerLabel,
                         style = MaterialTheme.typography.labelSmall,
                         color = accentColor,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 11.sp
+                        fontWeight = typography.weightSemiBold,
+                        fontSize = Dimens.fontSizeCaption
                     )
                     Icon(
                         Icons.Default.SwapHoriz,
@@ -255,13 +265,14 @@ internal fun DialogueLineEditor(
                         modifier = Modifier
                             .size(14.dp)
                             .clickable(onClick = actions.onToggleSpeaker),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
                     )
                 }
 
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Surface(
+                    // Phase3-Custom: 非对称气泡形状（14dp 主圆角 + 4dp 指向角）
                     shape = if (line.isMe) {
                         RoundedCornerShape(topStart = 14.dp, topEnd = 4.dp, bottomStart = 14.dp, bottomEnd = 14.dp)
                     } else {
@@ -278,7 +289,7 @@ internal fun DialogueLineEditor(
                                     modifier = Modifier
                                         .fillMaxWidth(0.7f)
                                         .heightIn(max = 200.dp)
-                                        .clip(RoundedCornerShape(10.dp)),
+                                        .clip(shapes.entryBg),
                                     contentScale = ContentScale.Crop
                                 )
                                 Box(
@@ -286,7 +297,7 @@ internal fun DialogueLineEditor(
                                         .align(Alignment.TopEnd)
                                         .padding(4.dp)
                                         .size(22.dp)
-                                        .background(Color.Black.copy(alpha = 0.4f), CircleShape)
+                                        .background(Color.Black.copy(alpha = 0.4f), shapes.full)
                                         .clickable { actions.onRemoveImage() },
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -309,14 +320,14 @@ internal fun DialogueLineEditor(
                                 Text(
                                     if (line.isMe) "我说了什么..." else "${contactName}说了什么...",
                                     color = if (line.isMe) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = AnimationTokens.Alpha.half)
+                                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = motion.alphaHalf)
                                     } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)
+                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
                                     },
-                                    fontSize = 14.sp
+                                    fontSize = Dimens.fontSizeBody
                                 )
                             },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = shapes.md,
                             minLines = 1,
                             colors = OutlinedTextFieldDefaults.colors(
                                 unfocusedBorderColor = Color.Transparent,
@@ -330,6 +341,7 @@ internal fun DialogueLineEditor(
                                 } else {
                                     MaterialTheme.colorScheme.onSurface
                                 },
+                                // Phase3-Custom: 20sp 非标准行高
                                 lineHeight = 20.sp
                             ),
                             trailingIcon = {
@@ -338,14 +350,14 @@ internal fun DialogueLineEditor(
                                         modifier = Modifier
                                             .padding(end = 6.dp)
                                             .size(26.dp)
-                                            .background(accentColor.copy(alpha = AnimationTokens.Alpha.faint), CircleShape)
+                                            .background(accentColor.copy(alpha = motion.alphaFaint), shapes.full)
                                             .clickable { actions.onRequestImage() },
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
                                             Icons.Default.Image,
                                             contentDescription = "添加图片",
-                                            tint = accentColor.copy(alpha = AnimationTokens.Alpha.half),
+                                            tint = accentColor.copy(alpha = motion.alphaHalf),
                                             modifier = Modifier.size(14.dp)
                                         )
                                     }
@@ -361,7 +373,7 @@ internal fun DialogueLineEditor(
                 Box(
                     modifier = Modifier
                         .size(28.dp)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), shapes.full),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -389,7 +401,7 @@ internal fun DialogueLineEditor(
                         Icon(
                             Icons.Default.KeyboardArrowUp,
                             contentDescription = "上移",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf),
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -399,7 +411,7 @@ internal fun DialogueLineEditor(
                         Icon(
                             Icons.Default.KeyboardArrowDown,
                             contentDescription = "下移",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf),
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -408,7 +420,7 @@ internal fun DialogueLineEditor(
                     Icon(
                         Icons.Default.Close,
                         contentDescription = "删除",
-                        tint = DeleteRed.copy(alpha = AnimationTokens.Alpha.visible),
+                        tint = DeleteRed.copy(alpha = motion.alphaVisible),
                         modifier = Modifier.size(14.dp)
                     )
                 }

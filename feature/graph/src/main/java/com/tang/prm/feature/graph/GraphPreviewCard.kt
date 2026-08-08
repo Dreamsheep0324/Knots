@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material3.Icon
@@ -33,10 +31,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tang.prm.feature.graph.graph.ForceSimulator
@@ -47,7 +43,10 @@ import com.tang.prm.feature.graph.graph.GraphNode
 import com.tang.prm.feature.graph.graph.GraphViewModel
 import com.tang.prm.feature.graph.graph.GraphViewport
 import com.tang.prm.ui.components.AppCard
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalPurple
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import kotlin.math.max
 import kotlin.math.min
 
@@ -76,6 +75,7 @@ public fun GraphPreviewCard(
     modifier: Modifier = Modifier,
     viewModel: GraphViewModel = hiltViewModel()
 ) {
+    val shapes = LocalShapeToken.current
     val state = rememberGraphPreviewState(viewModel)
     AppCard(
         modifier = modifier
@@ -86,7 +86,7 @@ public fun GraphPreviewCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(shapes.lg)
                 .padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             GraphPreviewHeader(
@@ -106,11 +106,11 @@ public fun GraphPreviewCard(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(modifier = Modifier.size(3.dp).clip(CircleShape).background(SignalPurple))
+                Box(modifier = Modifier.size(3.dp).clip(shapes.full).background(SignalPurple))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     "点击节点查看详情",
-                    fontSize = 10.sp,
+                    fontSize = Dimens.fontSizeMicro,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -230,6 +230,8 @@ private class GraphPreviewState(
  */
 @Composable
 private fun GraphPreviewHeader(contactCount: Int, relationCount: Int) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -239,7 +241,7 @@ private fun GraphPreviewHeader(contactCount: Int, relationCount: Int) {
             Box(
                 modifier = Modifier
                     .size(26.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(shapes.sm)
                     .background(SignalPurple.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -253,8 +255,8 @@ private fun GraphPreviewHeader(contactCount: Int, relationCount: Int) {
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 "关系图谱",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = Dimens.fontSizeBody,
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
@@ -262,16 +264,16 @@ private fun GraphPreviewHeader(contactCount: Int, relationCount: Int) {
             Text(
                 "$contactCount 人",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.width(6.dp))
-            Box(modifier = Modifier.size(3.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outline))
+            Box(modifier = Modifier.size(3.dp).clip(shapes.full).background(MaterialTheme.colorScheme.outline))
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 "$relationCount 关系",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
+                fontSize = Dimens.fontSizeCaption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

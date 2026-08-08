@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
@@ -40,8 +39,12 @@ import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.domain.usecase.ConversationItem
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.feature.chat.ChatDetailUiState
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.FavoriteGold
 import com.tang.prm.ui.theme.intimacyColorFor
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 右栏：角色信息 — 展示联系人详情与对话统计
@@ -52,6 +55,9 @@ internal fun CharacterPane(
     conversations: List<ConversationItem>,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.surface
@@ -68,6 +74,7 @@ internal fun CharacterPane(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
+                    // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
                     Text(
                         "无角色信息",
                         fontSize = 13.sp,
@@ -85,16 +92,17 @@ internal fun CharacterPane(
                 Box(
                     modifier = Modifier
                         .size(120.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(shapes.sm)
                         .background(intimacyColor.copy(alpha = 0.12f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
                         modifier = Modifier
                             .size(108.dp)
+                            // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
                             .clip(RoundedCornerShape(6.dp))
                             .background(MaterialTheme.colorScheme.surface)
-                            .border(1.dp, intimacyColor.copy(alpha = 0.3f), RoundedCornerShape(6.dp)),
+                            .border(borders.thin, intimacyColor.copy(alpha = 0.3f), RoundedCornerShape(6.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         if (contact.avatar != null) {
@@ -105,6 +113,7 @@ internal fun CharacterPane(
                                 contentScale = ContentScale.Crop
                             )
                         } else {
+                            // Phase3-Custom: 40sp 非标准字号（h1=28sp 不够大）
                             Text(
                                 text = contact.name.firstOrNull()?.toString() ?: "?",
                                 fontSize = 40.sp,
@@ -120,7 +129,7 @@ internal fun CharacterPane(
 
                 Text(
                     text = contact.name,
-                    fontSize = 24.sp,
+                    fontSize = typography.h2.fontSize,
                     fontWeight = FontWeight.Black,
                     fontFamily = FontFamily.Serif,
                     color = MaterialTheme.colorScheme.onSurface
@@ -129,7 +138,7 @@ internal fun CharacterPane(
                 contact.relationship?.takeIf { it.isNotBlank() }?.let { rel ->
                     Text(
                         text = rel,
-                        fontSize = 12.sp,
+                        fontSize = Dimens.fontSizeSubtitle,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp)
                     )
@@ -146,7 +155,7 @@ internal fun CharacterPane(
                             Box(
                                 modifier = Modifier
                                     .size(6.dp)
-                                    .clip(CircleShape)
+                                    .clip(shapes.full)
                                     .background(
                                         if (filled) intimacyColor else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
                                     )
@@ -156,6 +165,7 @@ internal fun CharacterPane(
                     Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier
+                            // Phase3-Custom: 999dp 完全胶囊形状（替代 full 不能用，因为 Row 不是单元素）
                             .background(intimacyColor.copy(alpha = 0.12f), RoundedCornerShape(999.dp))
                             .padding(horizontal = 12.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -164,12 +174,12 @@ internal fun CharacterPane(
                         Box(
                             modifier = Modifier
                                 .size(6.dp)
-                                .background(intimacyColor, CircleShape)
+                                .background(intimacyColor, shapes.full)
                         )
                         Text(
                             text = "${intimacyTier.cardRarity} · ${intimacyTier.label}",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = Dimens.fontSizeSubtitle,
+                            fontWeight = typography.weightBold,
                             color = intimacyColor
                         )
                     }
@@ -223,6 +233,7 @@ internal fun CharacterPane(
 
 @Composable
 private fun SectionDivider(title: String) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -237,8 +248,8 @@ private fun SectionDivider(title: String) {
         )
         Text(
             text = title,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = Dimens.fontSizeMicro,
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             letterSpacing = 2.sp
         )
@@ -257,6 +268,7 @@ private fun CharacterStatRow(
     unit: String,
     valueColor: Color = MaterialTheme.colorScheme.onSurface
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -264,6 +276,7 @@ private fun CharacterStatRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
         Text(
             text = label,
             fontSize = 13.sp,
@@ -272,15 +285,15 @@ private fun CharacterStatRow(
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 text = value,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = Dimens.fontSizeTitle,
+                fontWeight = typography.weightBold,
                 fontFamily = FontFamily.Serif,
                 color = valueColor
             )
             if (unit.isNotEmpty()) {
                 Text(
                     text = " $unit",
-                    fontSize = 11.sp,
+                    fontSize = Dimens.fontSizeCaption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 2.dp, bottom = 1.dp)
                 )
@@ -291,6 +304,7 @@ private fun CharacterStatRow(
 
 @Composable
 private fun ContactInfoRow(icon: ImageVector, label: String, value: String) {
+    val shapes = LocalShapeToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -301,6 +315,7 @@ private fun ContactInfoRow(icon: ImageVector, label: String, value: String) {
         Box(
             modifier = Modifier
                 .size(28.dp)
+                // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
                 .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp)),
             contentAlignment = Alignment.Center
         ) {
@@ -312,7 +327,8 @@ private fun ContactInfoRow(icon: ImageVector, label: String, value: String) {
             )
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = label, fontSize = Dimens.fontSizeMicro, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
             Text(
                 text = value,
                 fontSize = 13.sp,

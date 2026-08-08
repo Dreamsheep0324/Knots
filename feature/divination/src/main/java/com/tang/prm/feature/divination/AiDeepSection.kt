@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,12 +39,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.ui.components.AppDatePicker
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.domain.util.DateUtils
 
 /**
@@ -74,6 +75,9 @@ fun AiDeepSection(
     val apiKeyConfigured by userProfileViewModel.apiKeyConfigured.collectAsStateWithLifecycle()
     val savedGender by userProfileViewModel.savedGender.collectAsStateWithLifecycle()
     val savedBirthDate by userProfileViewModel.savedBirthDate.collectAsStateWithLifecycle()
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
 
     var gender by remember { mutableStateOf(savedGender) }
     var birthDate by remember { mutableStateOf(savedBirthDate) }
@@ -122,16 +126,16 @@ fun AiDeepSection(
             is AiDeepState.Idle, is AiDeepState.Error -> {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = shapes.sm,
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                    border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                    border = BorderStroke(borders.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
                             text = "补充信息",
                             fontFamily = FontFamily.Monospace,
                             fontSize = Dimens.fontSizeSubtitle,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = typography.weightBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
 
@@ -160,7 +164,7 @@ fun AiDeepSection(
                                         color = MaterialTheme.colorScheme.onSurface
                                     ),
                                     singleLine = true,
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = shapes.sm,
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
                                         unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
@@ -216,7 +220,7 @@ fun AiDeepSection(
                                         color = MaterialTheme.colorScheme.onSurface
                                     ),
                                     singleLine = true,
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = shapes.sm,
                                     enabled = false,
                                     colors = OutlinedTextFieldDefaults.colors(
                                         disabledBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
@@ -245,7 +249,7 @@ fun AiDeepSection(
                             ),
                             maxLines = 4,
                             minLines = 2,
-                            shape = RoundedCornerShape(8.dp),
+                            shape = shapes.sm,
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
                                 unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
@@ -273,19 +277,22 @@ fun AiDeepSection(
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = shapes.sm,
                             enabled = question.isNotBlank(),
                             colors = ButtonDefaults.outlinedButtonColors(
                                 containerColor = if (question.isNotBlank()) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant,
                                 contentColor = MaterialTheme.colorScheme.primary
                             ),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (question.isNotBlank()) 0.6f else 0.2f))
+                            border = BorderStroke(
+                                borders.thin,
+                                MaterialTheme.colorScheme.primary.copy(alpha = if (question.isNotBlank()) 0.6f else 0.2f)
+                            )
                         ) {
                             Text(
                                 text = "✦ 开始解读",
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold
+                                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+                                fontWeight = typography.weightBold
                             )
                         }
 
@@ -322,16 +329,16 @@ fun AiDeepSection(
                 val content = (state as AiDeepState.Streaming).content
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = shapes.sm,
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                    border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                    border = BorderStroke(borders.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
                             text = "AI解读中...",
                             fontFamily = FontFamily.Monospace,
                             fontSize = Dimens.fontSizeCaption,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = typography.weightBold,
                             color = SignalGreen
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -350,16 +357,16 @@ fun AiDeepSection(
                 val content = (state as AiDeepState.Result).content
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = shapes.sm,
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                    border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                    border = BorderStroke(borders.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
                             text = "AI解读",
                             fontFamily = FontFamily.Monospace,
                             fontSize = Dimens.fontSizeCaption,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = typography.weightBold,
                             color = SignalGreen
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -376,12 +383,12 @@ fun AiDeepSection(
                         OutlinedButton(
                             onClick = { viewModel.reset() },
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = shapes.sm,
                             colors = ButtonDefaults.outlinedButtonColors(
                                 containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
                                 contentColor = MaterialTheme.colorScheme.primary
                             ),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+                            border = BorderStroke(borders.thin, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
                         ) {
                             Text(
                                 text = "重新提问",

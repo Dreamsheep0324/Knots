@@ -14,7 +14,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.collectLatest
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -24,6 +23,7 @@ import com.tang.prm.ui.navigation.EditChatRoute
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tang.prm.ui.theme.FavoriteGold
 import com.tang.prm.ui.theme.intimacyColorFor
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun ChatDetailScreen(
@@ -31,6 +31,7 @@ fun ChatDetailScreen(
     navController: NavController,
     viewModel: ChatDetailViewModel = hiltViewModel()
 ) {
+    val typography = LocalTypographyToken.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -59,7 +60,7 @@ fun ChatDetailScreen(
                 title = {
                     Text(
                         contact?.name ?: "对话详情",
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = typography.weightSemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleMedium
                     )

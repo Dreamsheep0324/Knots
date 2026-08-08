@@ -47,8 +47,8 @@ import com.tang.prm.feature.divination.components.toYaoRecords
 import com.tang.prm.feature.divination.detail.LiuyaoTableSection
 import com.tang.prm.ui.components.EmptyState
 import com.tang.prm.ui.navigation.DivinationRoute
-import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
 
 @Composable
 fun LiuyaoResultScreen(
@@ -61,6 +61,7 @@ fun LiuyaoResultScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val liuyaoData = uiState.liuyaoCast.data
+    val spacing = LocalSpacingToken.current
 
     if (liuyaoData == null) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -127,7 +128,7 @@ fun LiuyaoResultScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = Dimens.paddingPage)
+                .padding(horizontal = spacing.lg)
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 

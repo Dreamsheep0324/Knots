@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +40,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -55,6 +53,10 @@ import com.tang.prm.domain.model.CustomType
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.resolveEventIcon
 import com.tang.prm.ui.theme.resolveEventAccentColor
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 图谱画布 Composable。
@@ -467,6 +469,10 @@ private fun NodeComposable(
 ) {
     val alpha = if (isDimmed) 0.35f else 1f
     val context = LocalContext.current
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val elevations = LocalElevationToken.current
+    val borders = LocalBorderToken.current
     val tierColor = Color(node.tier.colorValue)
     val selfGoldColor = GraphTokens.SelfGold
     // 事件节点：用事件类型主色 + 智能匹配的事件类型图标
@@ -488,8 +494,10 @@ private fun NodeComposable(
         else -> tierColor
     }
     val borderColor = nodeColor
-    val borderWidth = if (node.isSelf) 3.dp else if (isSelected) 2.5.dp else 2.dp
-    val elevation = if (isSelected) 10.dp else if (node.isSelf) 8.dp else 4.dp
+    // Phase3-Custom: 2.5dp 非标准档位（选中态边框），其余映射到 heavy/thick
+    val borderWidth = if (node.isSelf) borders.heavy else if (isSelected) 2.5.dp else borders.thick
+    // Phase3-Rounded: 10dp→dialog(12dp), 4dp→raised(6dp) 就近映射
+    val elevation = if (isSelected) elevations.dialog else if (node.isSelf) elevations.nav else elevations.raised
 
     // 节点名称首字（用于 placeholder）
     val placeholderText = if (node.isSelf) "我" else node.name.firstOrNull()?.toString() ?: "?"
@@ -512,6 +520,7 @@ private fun NodeComposable(
     var isDragging by remember { mutableStateOf(false) }
     val dragScale by animateFloatAsState(
         targetValue = if (isDragging) 1.15f else 1f,
+        // Phase3-Custom: spring 带额外 stiffness 参数，非简单形式，保留原值
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium
@@ -520,6 +529,7 @@ private fun NodeComposable(
     )
     val dragGlowAlpha by animateFloatAsState(
         targetValue = if (isDragging) 0.55f else 0f,
+        // Phase3-Custom: DampingRatioNoBouncy 不在映射表 + 带额外 stiffness，保留原值
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioNoBouncy,
             stiffness = Spring.StiffnessHigh
@@ -552,7 +562,7 @@ private fun NodeComposable(
                                 Color.Transparent
                             )
                         ),
-                        shape = CircleShape
+                        shape = shapes.full
                     )
             )
         }
@@ -568,9 +578,9 @@ private fun NodeComposable(
                         this.alpha = pulseAlpha
                     }
                     .border(
-                        width = 2.dp,
+                        width = borders.thick,
                         color = selfGoldColor,
-                        shape = CircleShape
+                        shape = shapes.full
                     )
             )
         }
@@ -634,12 +644,13 @@ private fun NodeComposable(
                     scaleY = dragScale
                 }
                 .shadow(
+                    // Phase3-Custom: 14dp 拖拽态阴影非标准档位，保留原值
                     elevation = if (isDragging) 14.dp else elevation,
-                    shape = CircleShape,
+                    shape = shapes.full,
                     ambientColor = Color.Black.copy(alpha = if (node.isSelf) 0.35f else 0.25f),
                     spotColor = Color.Black.copy(alpha = if (node.isSelf) 0.45f else 0.35f)
                 )
-                .clip(CircleShape)
+                .clip(shapes.full)
                 // P2-2: 拖拽时的金色辉光（绘制在背景层，透过半透明 tier 色显现）
                 .background(
                     color = if (dragGlowAlpha > 0.01f) {
@@ -650,8 +661,9 @@ private fun NodeComposable(
                 )
                 .background(nodeColor.copy(alpha = 0.85f * alpha))
                 // 节点边框双层：外层柔光（更宽、半透明）+ 内层实色
-                .border(width = borderWidth + 1.dp, color = borderColor.copy(alpha = alpha * 0.35f), shape = CircleShape)
-                .border(width = borderWidth, color = borderColor.copy(alpha = alpha), shape = CircleShape)
+                // Phase3-Custom: width 是 borderWidth + 1dp 叠加表达式，1dp 为设计偏移保留
+                .border(width = borderWidth + 1.dp, color = borderColor.copy(alpha = alpha * 0.35f), shape = shapes.full)
+                .border(width = borderWidth, color = borderColor.copy(alpha = alpha), shape = shapes.full)
                 .pointerInput(node.id) {
                     detectDragGestures(
                         onDragStart = {
@@ -719,7 +731,7 @@ private fun NodeComposable(
                                 text = placeholderText,
                                 color = Color.White,
                                 fontSize = (radiusDp.value * 0.9f).sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = typography.weightSemiBold
                             )
                         }
                     },
@@ -735,7 +747,7 @@ private fun NodeComposable(
                                 text = placeholderText,
                                 color = Color.White,
                                 fontSize = (radiusDp.value * 0.9f).sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = typography.weightSemiBold
                             )
                         }
                     }
@@ -747,7 +759,7 @@ private fun NodeComposable(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(1.5.dp)
-                    .border(0.5.dp, Color.White.copy(alpha = 0.4f), CircleShape)
+                    .border(borders.hairline, Color.White.copy(alpha = 0.4f), shapes.full)
             )
 
             // 选中态内层光环（沿边框内侧绘制，与外层旋转光环呼应）
@@ -757,9 +769,9 @@ private fun NodeComposable(
                         .fillMaxSize()
                         .padding(2.dp)
                         .border(
-                            width = 1.5.dp,
+                            width = borders.medium,
                             color = SignalPurple.copy(alpha = 0.6f),
-                            shape = CircleShape
+                            shape = shapes.full
                         )
                 )
             }
@@ -771,9 +783,9 @@ private fun NodeComposable(
                         .align(Alignment.BottomEnd)
                         .padding(1.dp)
                         .size(7.dp)
-                        .clip(CircleShape)
+                        .clip(shapes.full)
                         .background(selfGoldColor)
-                        .border(1.dp, Color.White, CircleShape)
+                        .border(borders.thin, Color.White, shapes.full)
                 )
             }
         }

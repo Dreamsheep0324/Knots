@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -42,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -56,6 +54,8 @@ import com.tang.prm.ui.theme.*
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.ui.animation.core.rememberIsResumed
 import com.tang.prm.ui.animation.primitives.pausableDelay
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun HomeScreen(
@@ -164,6 +164,7 @@ fun HomeScreen(
 // 若未来 channels 增长到 20+，应改为 LazyColumn 以支持回收。
 @Composable
 private fun HomeLoadingSkeleton() {
+    val shapes = LocalShapeToken.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -175,6 +176,7 @@ private fun HomeLoadingSkeleton() {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(28.dp)
+                // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
                 .clip(RoundedCornerShape(6.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         )
@@ -183,7 +185,7 @@ private fun HomeLoadingSkeleton() {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(120.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(shapes.md)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         )
         // 频道卡片占位
@@ -193,7 +195,7 @@ private fun HomeLoadingSkeleton() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(72.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(shapes.md)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             )
         }
@@ -302,6 +304,8 @@ private fun HomeTopBar(
         }
     }
     val timeStr = DateUtils.formatTimeWithSeconds(currentTime)
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
 
     TopAppBar(
         title = {
@@ -309,15 +313,15 @@ private fun HomeTopBar(
                 Box(
                     modifier = Modifier
                         .size(6.dp)
-                        .clip(CircleShape)
+                        .clip(shapes.full)
                         .background(SignalGreen)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     "SYS://结绳",
                     fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
+                    fontWeight = typography.weightBold,
+                    fontSize = typography.h3.fontSize,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 if (showTime) {
@@ -325,9 +329,10 @@ private fun HomeTopBar(
                     Text(
                         timeStr,
                         fontFamily = FontFamily.Monospace,
+                        // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = typography.weightMedium
                     )
                 }
             }

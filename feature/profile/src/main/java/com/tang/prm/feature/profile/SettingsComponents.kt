@@ -13,11 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountTree
-import androidx.compose.material.icons.filled.BubbleChart
+import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DarkMode
@@ -28,6 +26,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -35,8 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.tang.prm.domain.model.AppearanceSkin
 import com.tang.prm.domain.model.HomeOrbitalMode
 import com.tang.prm.domain.model.ThemeMode
 import com.tang.prm.domain.repository.DegradationReason
@@ -44,15 +43,20 @@ import com.tang.prm.ui.components.SegmentedOption
 import com.tang.prm.ui.components.SegmentedToggleButton
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.Warning
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun SettingsCard(content: @Composable () -> Unit) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(shapes.card)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+            .border(borders.thin, MaterialTheme.colorScheme.outline, shapes.card)
     ) {
         content()
     }
@@ -66,6 +70,8 @@ internal fun SettingsEntryItem(
     subtitle: String,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -76,7 +82,7 @@ internal fun SettingsEntryItem(
         Box(
             modifier = Modifier
                 .size(Dimens.iconEntryBg)
-                .background(iconTint.copy(alpha = 0.1f), RoundedCornerShape(Dimens.cornerEntryBg)),
+                .background(iconTint.copy(alpha = 0.1f), shapes.entryBg),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -93,7 +99,7 @@ internal fun SettingsEntryItem(
             Text(
                 title,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
@@ -118,6 +124,8 @@ internal fun ThemeEntryItem(
     currentMode: ThemeMode,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val (icon, label) = when (currentMode) {
         ThemeMode.LIGHT -> Icons.Default.LightMode to "浅色模式"
         ThemeMode.DARK -> Icons.Default.DarkMode to "深色模式"
@@ -134,7 +142,7 @@ internal fun ThemeEntryItem(
         Box(
             modifier = Modifier
                 .size(Dimens.iconEntryBg)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), RoundedCornerShape(Dimens.cornerEntryBg)),
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), shapes.entryBg),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -151,7 +159,7 @@ internal fun ThemeEntryItem(
             Text(
                 "主题",
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Row(
@@ -191,6 +199,8 @@ internal fun ThemeModeOption(
     currentMode: ThemeMode,
     onModeSelected: (ThemeMode) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val selected = currentMode == mode
 
     Row(
@@ -205,7 +215,7 @@ internal fun ThemeModeOption(
                 .size(Dimens.iconEntryBg)
                 .background(
                     if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f) else MaterialTheme.colorScheme.surfaceVariant,
-                    RoundedCornerShape(Dimens.cornerEntryBg)
+                    shapes.entryBg
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -223,7 +233,7 @@ internal fun ThemeModeOption(
             Text(
                 title,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
@@ -238,7 +248,7 @@ internal fun ThemeModeOption(
             Box(
                 modifier = Modifier
                     .size(22.dp)
-                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                    .background(MaterialTheme.colorScheme.primary, shapes.full),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -263,6 +273,86 @@ internal fun ThemeModeDivider() {
     )
 }
 
+/**
+ * 外观皮肤选择项 — 结构与 [ThemeModeOption] 对称，仅作用于 [AppearanceSkin] 维度。
+ *
+ * 皮肤与明暗模式正交：用户可在任意明暗模式下切换皮肤。
+ * 选中态以 primary 色圆点 + 勾选图标标识，与 [ThemeModeOption] 视觉一致。
+ */
+@Composable
+internal fun AppearanceSkinOption(
+    icon: ImageVector,
+    title: String,
+    description: String,
+    skin: AppearanceSkin,
+    currentSkin: AppearanceSkin,
+    onSkinSelected: (AppearanceSkin) -> Unit
+) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val selected = currentSkin == skin
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onSkinSelected(skin) }
+            .padding(horizontal = Dimens.paddingPage, vertical = Dimens.paddingEntryVertical),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(Dimens.iconEntryBg)
+                .background(
+                    if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                    else MaterialTheme.colorScheme.surfaceVariant,
+                    shapes.entryBg
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = if (selected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(Dimens.iconEntry)
+            )
+        }
+
+        Spacer(Modifier.width(Dimens.spacingEntryGap))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = typography.weightSemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                description,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = Dimens.fontSizeSubtitle
+            )
+        }
+
+        if (selected) {
+            Box(
+                modifier = Modifier
+                    .size(22.dp)
+                    .background(MaterialTheme.colorScheme.primary, shapes.full),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Default.Check,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(14.dp)
+                )
+            }
+        }
+    }
+}
+
 @Composable
 internal fun SettingsToggleItem(
     icon: ImageVector,
@@ -272,6 +362,8 @@ internal fun SettingsToggleItem(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -282,7 +374,7 @@ internal fun SettingsToggleItem(
         Box(
             modifier = Modifier
                 .size(Dimens.iconEntryBg)
-                .background(iconTint.copy(alpha = 0.1f), RoundedCornerShape(Dimens.cornerEntryBg)),
+                .background(iconTint.copy(alpha = 0.1f), shapes.entryBg),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -299,7 +391,7 @@ internal fun SettingsToggleItem(
             Text(
                 title,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
@@ -312,7 +404,15 @@ internal fun SettingsToggleItem(
 
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                uncheckedTrackColor = MaterialTheme.colorScheme.outline,
+                uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                uncheckedBorderColor = MaterialTheme.colorScheme.outline
+            )
         )
     }
 }
@@ -332,6 +432,8 @@ internal fun SettingsOrbitalModeItem(
     currentMode: HomeOrbitalMode,
     onModeChange: (HomeOrbitalMode) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -341,7 +443,7 @@ internal fun SettingsOrbitalModeItem(
         Box(
             modifier = Modifier
                 .size(Dimens.iconEntryBg)
-                .background(iconTint.copy(alpha = 0.1f), RoundedCornerShape(Dimens.cornerEntryBg)),
+                .background(iconTint.copy(alpha = 0.1f), shapes.entryBg),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -358,7 +460,7 @@ internal fun SettingsOrbitalModeItem(
             Text(
                 title,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
@@ -377,16 +479,16 @@ internal fun SettingsOrbitalModeItem(
     }
 }
 
-/** 首页轨道模式切换选项 — 与星系视图图标约定一致（AutoAwesome/BubbleChart） */
+/** 首页轨道模式切换选项 — Radar 同心圆轨道感 / Hub 节点辐射连线感 */
 private val orbitalModeOptions = listOf(
     SegmentedOption(
         key = HomeOrbitalMode.ORBITAL,
-        icon = Icons.Default.AccountTree,
+        icon = Icons.Default.Radar,
         label = "轨道"
     ),
     SegmentedOption(
         key = HomeOrbitalMode.FORCE_GRAPH,
-        icon = Icons.Default.BubbleChart,
+        icon = Icons.Default.Hub,
         label = "力导向"
     )
 )
@@ -399,6 +501,9 @@ private val orbitalModeOptions = listOf(
  */
 @Composable
 internal fun EncryptionDegradedWarning(reason: DegradationReason) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     val (title, subtitle) = when (reason) {
         DegradationReason.ENCRYPTED_STORAGE_UNAVAILABLE -> "加密存储不可用" to
             "系统加密模块初始化失败，API 密钥等敏感数据暂以明文存储，请注意风险"
@@ -408,16 +513,16 @@ internal fun EncryptionDegradedWarning(reason: DegradationReason) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(shapes.card)
             .background(Warning.copy(alpha = 0.12f))
-            .border(1.dp, Warning.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+            .border(borders.thin, Warning.copy(alpha = 0.5f), shapes.card)
             .padding(horizontal = Dimens.paddingPage, vertical = Dimens.paddingEntryVertical),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(Dimens.iconEntryBg)
-                .background(Warning.copy(alpha = 0.2f), RoundedCornerShape(Dimens.cornerEntryBg)),
+                .background(Warning.copy(alpha = 0.2f), shapes.entryBg),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -434,7 +539,7 @@ internal fun EncryptionDegradedWarning(reason: DegradationReason) {
             Text(
                 title,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = typography.weightSemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(

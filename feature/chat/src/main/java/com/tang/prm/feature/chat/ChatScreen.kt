@@ -7,8 +7,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Sort
@@ -19,9 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.tang.prm.ui.components.ContactAvatar
@@ -31,9 +27,12 @@ import com.tang.prm.ui.components.SegmentedToggleButton
 import com.tang.prm.ui.navigation.AddChatRoute
 import com.tang.prm.ui.navigation.ChatDetailRoute
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.domain.usecase.ConversationItem
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.TextGray
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun ChatScreen(
@@ -46,6 +45,8 @@ fun ChatScreen(
         return
     }
 
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchState by viewModel.searchState.collectAsStateWithLifecycle()
     val searchQuery = searchState.query
@@ -57,7 +58,7 @@ fun ChatScreen(
             .background(MaterialTheme.colorScheme.surface)
     ) {
         TopAppBar(
-            title = { Text("对话", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall) },
+            title = { Text("对话", fontWeight = typography.weightBold, style = MaterialTheme.typography.headlineSmall) },
             actions = {
                 // 列表/分组视图切换 — 使用共享 SegmentedToggleButton 统一视觉与可访问性（#13）
                 SegmentedToggleButton(
@@ -72,7 +73,7 @@ fun ChatScreen(
                     Box(
                         modifier = Modifier
                             .size(44.dp)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), shapes.full),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -120,6 +121,8 @@ fun ChatScreen(
 
 @Composable
 private fun ChatEmptyState() {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -128,7 +131,7 @@ private fun ChatEmptyState() {
             Box(
                 modifier = Modifier
                     .size(120.dp)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), shapes.full),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -142,7 +145,7 @@ private fun ChatEmptyState() {
             Text(
                 "暂无对话记录",
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
+                fontWeight = typography.weightBold
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -159,6 +162,9 @@ private fun ChatGroupedList(
     grouped: Map<Long?, List<ConversationItem>>,
     onConversationClick: (Long) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
@@ -182,20 +188,20 @@ private fun ChatGroupedList(
                     Text(
                         text = groupLabel,
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = typography.weightBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint)
+                        shape = shapes.xs,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaFaint)
                     ) {
                         Text(
                             text = "${conversations.size}条",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = typography.weightSemiBold,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
-                            fontSize = 10.sp
+                            fontSize = Dimens.fontSizeMicro
                         )
                     }
                 }

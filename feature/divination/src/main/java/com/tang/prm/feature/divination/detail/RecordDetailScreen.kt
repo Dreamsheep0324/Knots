@@ -26,11 +26,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tang.prm.domain.divination.model.DivinationRecord
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 占卜记录详情页（Q-8：渲染逻辑与数据提取分离）。
@@ -67,11 +68,12 @@ private fun RecordDetailContent(
     onDelete: () -> Unit
 ) {
     val methodColor = if (state.isMeihua) SignalGreen else MaterialTheme.colorScheme.onSurface
+    val spacing = LocalSpacingToken.current
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = Dimens.paddingPage)
+            .padding(horizontal = spacing.lg)
             .verticalScroll(rememberScrollState())
     ) {
         RecordDetailHeader(
@@ -161,13 +163,14 @@ private fun LiuyaoDetailSections(state: RecordDetailState) {
 
 @Composable
 private fun RecordDetailTopBar(onBack: () -> Unit) {
+    val typography = LocalTypographyToken.current
     CenterAlignedTopAppBar(
         title = {
             Text(
                 text = "记录详情",
                 fontFamily = FontFamily.Monospace,
                 fontSize = Dimens.fontSizeTitle,
-                fontWeight = FontWeight.Medium
+                fontWeight = typography.weightMedium
             )
         },
         navigationIcon = {

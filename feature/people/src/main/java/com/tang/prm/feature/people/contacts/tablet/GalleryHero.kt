@@ -39,7 +39,12 @@ import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.feature.people.contacts.formatKnownDuration
 import com.tang.prm.ui.components.contactInitial
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGold
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 // ═══════════════════════════════════════════════════════════════
 // Hero 区 — 双层画框 + 衬线大姓名 + 亲密度角标
@@ -52,6 +57,7 @@ internal fun GalleryHero(
     tierColor: Color,
     relationshipTypes: List<CustomType>
 ) {
+    val shapes = LocalShapeToken.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -63,7 +69,7 @@ internal fun GalleryHero(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(420.dp)
-                .clip(RoundedCornerShape(0.dp))
+                .clip(shapes.none)
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
@@ -103,6 +109,9 @@ internal fun GalleryHero(
 
 @Composable
 internal fun GalleryPortraitFrame(contact: Contact, tierColor: Color) {
+    val borders = LocalBorderToken.current
+    val shapes = LocalShapeToken.current
+    val elevations = LocalElevationToken.current
     Box(
         modifier = Modifier
             .size(width = 260.dp, height = 320.dp)
@@ -112,23 +121,27 @@ internal fun GalleryPortraitFrame(contact: Contact, tierColor: Color) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(10.dp)
-                .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f), RoundedCornerShape(6.dp))
+                .border(
+                    borders.thin,
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f),
+                    RoundedCornerShape(6.dp) // Phase3-Custom: 6dp 非标准圆角档位
+                )
         )
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(20.dp)
-                .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), RoundedCornerShape(10.dp))
+                .border(borders.thin, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), shapes.entryBg)
         )
 
         // 主画框
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(6.dp)) // Phase3-Custom: 6dp 非标准圆角档位
                 .shadow(
-                    elevation = 16.dp,
-                    shape = RoundedCornerShape(6.dp),
+                    elevation = elevations.dragged,
+                    shape = RoundedCornerShape(6.dp), // Phase3-Custom: 6dp 非标准圆角档位
                     ambientColor = tierColor.copy(alpha = 0.25f),
                     spotColor = tierColor.copy(alpha = 0.25f)
                 )
@@ -159,8 +172,8 @@ internal fun GalleryPortraitFrame(contact: Contact, tierColor: Color) {
                     ) {
                         Text(
                             text = contactInitial(contact.name),
-                            fontSize = 200.sp,
-                            fontWeight = FontWeight.Black,
+                            fontSize = 200.sp, // Phase3-Custom: 200sp 非标准字号档位
+                            fontWeight = FontWeight.Black, // Phase3-Custom: Black 非标准字重档位
                             color = Color.White.copy(alpha = 0.3f),
                             fontFamily = FontFamily.Serif
                         )
@@ -178,6 +191,7 @@ internal fun GalleryHeroInfo(
     relationshipTypes: List<CustomType>,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
     val relationshipLabel = relationshipTypes.find { it.name == contact.relationship }?.name
         ?: contact.relationship
         ?: "未分类"
@@ -198,18 +212,18 @@ internal fun GalleryHeroInfo(
         // 分类标签
         Text(
             text = "— ${relationshipLabel.uppercase()} · ${tier.label} —",
-            fontSize = 13.sp,
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
             color = tierColor,
             letterSpacing = 4.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = typography.weightBold,
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
         // 衬线大姓名
         Text(
             text = contact.name,
-            fontSize = 64.sp,
-            fontWeight = FontWeight.Black,
+            fontSize = 64.sp, // Phase3-Custom: 64sp 非标准字号档位（Hero 衬线大姓名）
+            fontWeight = FontWeight.Black, // Phase3-Custom: Black 非标准字重档位
             color = MaterialTheme.colorScheme.onSurface,
             letterSpacing = (-1.5).sp,
             lineHeight = 66.sp,
@@ -221,7 +235,7 @@ internal fun GalleryHeroInfo(
         contact.nickname?.takeIf { it.isNotBlank() }?.let { nick ->
             Text(
                 text = "“$nick”",
-                fontSize = 16.sp,
+                fontSize = Dimens.fontSizeTitle,
                 fontStyle = FontStyle.Italic,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontFamily = FontFamily.Serif,
@@ -233,7 +247,7 @@ internal fun GalleryHeroInfo(
         Text(
             text = contact.notes?.takeIf { it.isNotBlank() }
                 ?: "认识一个人，是认识一整个世界。",
-            fontSize = 17.sp,
+            fontSize = 17.sp, // Phase3-Custom: 17sp 非标准字号档位
             fontStyle = FontStyle.Italic,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontFamily = FontFamily.Serif,
@@ -270,18 +284,19 @@ internal fun GalleryHeroInfo(
 
 @Composable
 internal fun GalleryHeroMetaItem(label: String, value: String) {
+    val typography = LocalTypographyToken.current
     Column {
         Text(
             text = label,
-            fontSize = 10.sp,
+            fontSize = Dimens.fontSizeMicro,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             letterSpacing = 2.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = typography.weightMedium
         )
         Text(
             text = value,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = Dimens.fontSizeTitle,
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 6.dp)
         )
@@ -294,11 +309,15 @@ internal fun GalleryIntimacyCard(
     tier: IntimacyTier,
     tierColor: Color
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val elevations = LocalElevationToken.current
+    val typography = LocalTypographyToken.current
     Surface(
-        shape = RoundedCornerShape(10.dp),
+        shape = shapes.entryBg,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        shadowElevation = 3.dp,
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline),
+        shadowElevation = elevations.card,
         tonalElevation = 0.dp
     ) {
         Column(
@@ -308,18 +327,18 @@ internal fun GalleryIntimacyCard(
         ) {
             Text(
                 text = "$score",
-                fontSize = 42.sp,
-                fontWeight = FontWeight.Black,
+                fontSize = 42.sp, // Phase3-Custom: 42sp 非标准字号档位
+                fontWeight = FontWeight.Black, // Phase3-Custom: Black 非标准字重档位
                 color = tierColor,
                 fontFamily = FontFamily.Serif,
                 lineHeight = 42.sp
             )
             Text(
                 text = "INTIMACY",
-                fontSize = 9.sp,
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 2.sp,
-                fontWeight = FontWeight.Medium
+                fontWeight = typography.weightMedium
             )
             // 5颗星
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -327,7 +346,7 @@ internal fun GalleryIntimacyCard(
                     val filled = i < tier.stars
                     Text(
                         text = "★",
-                        fontSize = 13.sp,
+                        fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                         color = if (filled) SignalGold else MaterialTheme.colorScheme.outline
                     )
                 }
@@ -341,8 +360,8 @@ internal fun GalleryIntimacyCard(
             )
             Text(
                 text = "${tier.label} ${tier.cardRarity}",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = Dimens.fontSizeSubtitle,
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }

@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.tang.prm.domain.repository.SettingsRepository
+import com.tang.prm.domain.model.AppearanceSkin
 import com.tang.prm.domain.model.ThemeMode
 import com.tang.prm.ui.navigation.TangNavHost
 import com.tang.prm.ui.theme.FixedDensityProvider
@@ -32,7 +33,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             // tabletModeEnabled 使用 null 作为 initialValue，避免 DataStore 尚未加载完成时
             // 以 false 渲染手机 UI，待真实值 true 加载后又切换到平板 UI，造成视觉闪烁
+            // appearanceSkin 使用 CLASSIC 作为 initialValue，保证旧用户零视觉回归
             val themeMode by settingsRepository.themeMode.collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
+            val skin by settingsRepository.appearanceSkin.collectAsStateWithLifecycle(initialValue = AppearanceSkin.CLASSIC)
             val tabletModeEnabled by settingsRepository.tabletModeEnabled.collectAsStateWithLifecycle(initialValue = null)
 
             val darkTheme = when (themeMode) {
@@ -42,7 +45,7 @@ class MainActivity : ComponentActivity() {
             }
 
             FixedDensityProvider(context = this) {
-                TangTheme(darkTheme = darkTheme) {
+                TangTheme(darkTheme = darkTheme, skin = skin) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,9 +30,12 @@ import com.tang.prm.domain.model.Anniversary
 import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.ui.components.AppCard
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import java.util.Calendar
 import java.util.Locale
 
@@ -59,6 +60,8 @@ internal fun JournalTimelineCard(
     upcomingAnniversaries: List<Anniversary>,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val entries = remember(recentEvents, upcomingAnniversaries) {
         buildList {
             recentEvents.take(4).forEach { event ->
@@ -103,13 +106,14 @@ internal fun JournalTimelineCard(
         Column(modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    modifier = Modifier.size(8.dp).clip(CircleShape).background(SignalGreen)
+                    modifier = Modifier.size(8.dp).clip(shapes.full).background(SignalGreen)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "今日时光",
+                    // Phase3-Custom: 15sp 非标准字号档位（title=16, body=14）
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -120,7 +124,7 @@ internal fun JournalTimelineCard(
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = entry.timeLabel,
-                        fontSize = 12.sp,
+                        fontSize = Dimens.fontSizeSubtitle,
                         fontFamily = FontFamily.Monospace,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                         modifier = Modifier.width(52.dp)
@@ -131,7 +135,7 @@ internal fun JournalTimelineCard(
                         modifier = Modifier.width(24.dp)
                     ) {
                         Box(
-                            modifier = Modifier.size(10.dp).clip(CircleShape).background(entry.dotColor)
+                            modifier = Modifier.size(10.dp).clip(shapes.full).background(entry.dotColor)
                         )
                         if (index < entries.size - 1) {
                             Box(
@@ -146,8 +150,9 @@ internal fun JournalTimelineCard(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = entry.title,
+                            // Phase3-Custom: 15sp 非标准字号档位（title=16, body=14）
                             fontSize = 15.sp,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = typography.weightMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -158,17 +163,18 @@ internal fun JournalTimelineCard(
                         ) {
                             Text(
                                 text = entry.subtitle,
-                                fontSize = 12.sp,
+                                fontSize = Dimens.fontSizeSubtitle,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                             )
+                            // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
                                 color = entry.badgeColor.copy(alpha = 0.1f)
                             ) {
                                 Text(
                                     text = entry.badgeText,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = Dimens.fontSizeMicro,
+                                    fontWeight = typography.weightSemiBold,
                                     color = entry.badgeColor,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )

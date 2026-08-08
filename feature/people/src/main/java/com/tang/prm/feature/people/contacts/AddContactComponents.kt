@@ -49,14 +49,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.tang.prm.domain.util.DateUtils
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.theme.SectionAccentColors
 import com.tang.prm.ui.theme.icon
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 internal val SectionIconSize = 36.dp
 internal val SectionIconInnerSize = 18.dp
@@ -129,7 +130,10 @@ internal fun AddContactProfileHeader(avatar: String?, onAvatarClick: () -> Unit)
             Spacer(modifier = Modifier.height(8.dp))
             Box(
                 modifier = Modifier.width(32.dp).height(3.dp)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), RoundedCornerShape(2.dp))
+                    .background(
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                        RoundedCornerShape(2.dp) // Phase3-Custom: 2dp 非标准圆角档位
+                    ),
             )
         }
     }
@@ -143,6 +147,7 @@ internal fun FormSection(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val style = sectionStyles[type]
+    val typography = LocalTypographyToken.current
     AppCard(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -154,7 +159,12 @@ internal fun FormSection(
                             Icon(style.icon, contentDescription = null, tint = style.color, modifier = Modifier.size(SectionIconInnerSize))
                         }
                     }
-                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = typography.weightBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 }
                 action?.let { it() }
             }
@@ -166,9 +176,17 @@ internal fun FormSection(
 
 @Composable
 internal fun FormField(label: String, value: String, onValueChange: (String) -> Unit, placeholder: String = "", maxLines: Int = 1, required: Boolean = false, focusRequester: FocusRequester? = null) {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
+    val shapes = LocalShapeToken.current
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = typography.weightMedium
+            )
             if (required) {
                 Spacer(modifier = Modifier.width(2.dp))
                 Text("*", color = MaterialTheme.colorScheme.error, fontSize = MaterialTheme.typography.bodyMedium.fontSize)
@@ -177,11 +195,11 @@ internal fun FormField(label: String, value: String, onValueChange: (String) -> 
         Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
             value = value, onValueChange = onValueChange, modifier = Modifier.fillMaxWidth().then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
-            placeholder = { Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
-            singleLine = maxLines == 1, maxLines = maxLines, shape = RoundedCornerShape(12.dp),
+            placeholder = { Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)) },
+            singleLine = maxLines == 1, maxLines = maxLines, shape = shapes.md,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.visible),
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half),
+                focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaVisible),
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf),
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
             )
@@ -191,13 +209,15 @@ internal fun FormField(label: String, value: String, onValueChange: (String) -> 
 
 @Composable
 internal fun NotesField(value: String, onValueChange: (String) -> Unit) {
+    val motion = LocalMotionToken.current
+    val shapes = LocalShapeToken.current
     OutlinedTextField(
         value = value, onValueChange = onValueChange, modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp),
-        placeholder = { Text("写下你对这个人的了解...", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
-        maxLines = 6, shape = RoundedCornerShape(12.dp),
+        placeholder = { Text("写下你对这个人的了解...", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)) },
+        maxLines = 6, shape = shapes.md,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.visible),
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half),
+            focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaVisible),
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf),
             focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
         )
@@ -206,20 +226,28 @@ internal fun NotesField(value: String, onValueChange: (String) -> Unit) {
 
 @Composable
 internal fun DatePickerField(label: String, value: Long?, onClick: () -> Unit) {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
+    val shapes = LocalShapeToken.current
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = typography.weightMedium
+        )
         Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
             value = value?.let { DateUtils.formatDate(it) } ?: "", onValueChange = { /* readOnly，由 onClick 触发选择 */ },
             modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-            placeholder = { Text("请选择日期", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half)) },
+            placeholder = { Text("请选择日期", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)) },
             trailingIcon = { Icon(Icons.Default.CalendarToday, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-            singleLine = true, readOnly = true, enabled = false, shape = RoundedCornerShape(12.dp),
+            singleLine = true, readOnly = true, enabled = false, shape = shapes.md,
             colors = OutlinedTextFieldDefaults.colors(
-                disabledBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half),
+                disabledBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf),
                 disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
                 disabledTextColor = MaterialTheme.colorScheme.onSurface,
-                disabledPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.half),
+                disabledPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf),
                 disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
         )
@@ -228,6 +256,8 @@ internal fun DatePickerField(label: String, value: Long?, onClick: () -> Unit) {
 
 @Composable
 internal fun IntimacySlider(value: Int, onValueChange: (Int) -> Unit) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     val currentLevel = IntimacyLevels.find { value in it.range } ?: IntimacyLevels[0]
     var selectedLevelIndex by remember { mutableIntStateOf(IntimacyLevels.indexOf(currentLevel)) }
 
@@ -243,13 +273,23 @@ internal fun IntimacySlider(value: Int, onValueChange: (Int) -> Unit) {
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
-        Box(modifier = Modifier.fillMaxWidth().background(currentLevel.color.copy(alpha = 0.06f), RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Box(modifier = Modifier.fillMaxWidth().background(currentLevel.color.copy(alpha = 0.06f), shapes.md).padding(horizontal = 16.dp, vertical = 14.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Icon(currentLevel.icon, contentDescription = null, tint = currentLevel.color, modifier = Modifier.size(20.dp))
-                    Text(currentLevel.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = currentLevel.color)
+                    Text(
+                        currentLevel.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = typography.weightSemiBold,
+                        color = currentLevel.color
+                    )
                 }
-                Text("${value}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = currentLevel.color)
+                Text(
+                    "${value}",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = typography.weightBold,
+                    color = currentLevel.color
+                )
             }
         }
         Spacer(modifier = Modifier.height(12.dp))
@@ -259,9 +299,17 @@ internal fun IntimacySlider(value: Int, onValueChange: (Int) -> Unit) {
 
 @Composable
 internal fun IntimacyLevelCard(level: IntimacyLevel, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.clip(RoundedCornerShape(10.dp)).background(if (isSelected) level.color else level.color.copy(alpha = AnimationTokens.Alpha.faint)).clickable(onClick = onClick).padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    val shapes = LocalShapeToken.current
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
+    Column(modifier = modifier.clip(shapes.entryBg).background(if (isSelected) level.color else level.color.copy(alpha = motion.alphaFaint)).clickable(onClick = onClick).padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(level.icon, contentDescription = null, tint = if (isSelected) Color.White else level.color, modifier = Modifier.size(22.dp))
         Spacer(modifier = Modifier.height(4.dp))
-        Text(level.name, style = MaterialTheme.typography.labelMedium, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium, color = if (isSelected) Color.White else level.color)
+        Text(
+            level.name,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (isSelected) typography.weightBold else typography.weightMedium,
+            color = if (isSelected) Color.White else level.color
+        )
     }
 }

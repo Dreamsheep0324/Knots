@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -37,13 +36,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.feature.profile.SyncState
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 同步操作按钮组 — 上传与恢复。
@@ -93,6 +95,9 @@ private fun SyncActionButton(
     isSuccess: Boolean,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     val bgColor = when {
         isSuccess -> SignalGreen.copy(alpha = 0.12f)
         isLoading -> tint.copy(alpha = 0.08f)
@@ -101,9 +106,9 @@ private fun SyncActionButton(
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(shapes.card)
             .background(bgColor)
-            .border(1.dp, tint.copy(alpha = 0.2f), RoundedCornerShape(16.dp))
+            .border(borders.thin, tint.copy(alpha = 0.2f), shapes.card)
             .clickable(enabled = !isLoading) { onClick() }
             .padding(vertical = 20.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -111,7 +116,7 @@ private fun SyncActionButton(
         Box(
             modifier = Modifier
                 .size(48.dp)
-                .background(tint.copy(alpha = 0.12f), CircleShape),
+                .background(tint.copy(alpha = 0.12f), shapes.full),
             contentAlignment = Alignment.Center
         ) {
             if (isLoading) {
@@ -123,12 +128,12 @@ private fun SyncActionButton(
             }
         }
         Spacer(modifier = Modifier.height(10.dp))
-        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold,
+        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = typography.weightBold,
             color = if (isSuccess) SignalGreen else MaterialTheme.colorScheme.onSurface)
         Text(
             if (isLoading) "进行中..." else description,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp
+            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = Dimens.fontSizeCaption
         )
     }
 }
@@ -138,10 +143,12 @@ private fun SyncActionButton(
  */
 @Composable
 internal fun SyncResultBanner(message: String, isSuccess: Boolean) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val tint = if (isSuccess) SignalGreen else MaterialTheme.colorScheme.error
     val bgColor = if (isSuccess) SignalGreen.copy(alpha = 0.1f) else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
 
-    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), color = bgColor) {
+    Surface(modifier = Modifier.fillMaxWidth(), shape = shapes.md, color = bgColor) {
         Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 if (isSuccess) Icons.Default.Check else Icons.Default.CloudOff,
@@ -150,7 +157,8 @@ internal fun SyncResultBanner(message: String, isSuccess: Boolean) {
                 tint = tint
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text(message, color = tint, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(message, color = tint, fontSize = 13.sp, // Phase3-Custom: 横幅非标准字号 13sp
+                fontWeight = typography.weightMedium)
         }
     }
 }
@@ -160,19 +168,22 @@ internal fun SyncResultBanner(message: String, isSuccess: Boolean) {
  */
 @Composable
 internal fun SyncProgressBar(phase: String, current: Int, total: Int, detail: String, tint: Color) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     val percent = if (total > 0) (current * 100 / total).coerceIn(0, 100) else 0
     val animatedProgress by animateFloatAsState(
         targetValue = percent / 100f,
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = 300f),
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = 300f), // Phase3-Custom: 进度条自定义弹簧参数
         label = "sync_progress"
     )
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(14.dp)) // Phase3-Custom: 进度条卡片非标准圆角 14dp
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, tint.copy(alpha = 0.3f), RoundedCornerShape(14.dp))
+            .border(borders.thin, tint.copy(alpha = 0.3f), RoundedCornerShape(14.dp)) // Phase3-Custom: 同上
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Row(
@@ -183,7 +194,7 @@ internal fun SyncProgressBar(phase: String, current: Int, total: Int, detail: St
             Text(
                 "$phase $percent%",
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = typography.weightSemiBold,
                 color = tint
             )
         }
@@ -192,7 +203,7 @@ internal fun SyncProgressBar(phase: String, current: Int, total: Int, detail: St
 
         LinearProgressIndicator(
             progress = { animatedProgress },
-            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)), // Phase3-Custom: 进度条圆角非标准 3dp
             color = tint,
             trackColor = tint.copy(alpha = 0.15f),
         )
@@ -203,7 +214,7 @@ internal fun SyncProgressBar(phase: String, current: Int, total: Int, detail: St
             detail,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 11.sp
+            fontSize = Dimens.fontSizeCaption
         )
     }
 }
@@ -218,12 +229,15 @@ internal fun CleanOrphanedImagesButton(
     cleanCount: Int?,
     onDismiss: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(com.tang.prm.ui.theme.Dimens.cornerCard))
+            .clip(shapes.card)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(com.tang.prm.ui.theme.Dimens.cornerCard))
+            .border(borders.thin, MaterialTheme.colorScheme.outline, shapes.card)
     ) {
         Row(
             modifier = Modifier
@@ -238,7 +252,7 @@ internal fun CleanOrphanedImagesButton(
                     .background(
                         if (cleanCount != null && cleanCount > 0) SignalGreen.copy(alpha = 0.12f)
                         else MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                        RoundedCornerShape(10.dp)
+                        shapes.entryBg
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -259,18 +273,18 @@ internal fun CleanOrphanedImagesButton(
             }
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text("清理无用图片", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                Text("清理无用图片", style = MaterialTheme.typography.bodyMedium, fontWeight = typography.weightSemiBold)
                 Text(
                     if (isCleaning) "正在清理..."
                     else if (cleanCount != null) "已清理 $cleanCount 张孤立图片"
                     else "删除裁剪残留等未被引用的图片文件",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = Dimens.fontSizeSubtitle
                 )
             }
             if (cleanCount != null && !isCleaning) {
                 TextButton(onClick = onDismiss) {
-                    Text("关闭", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    Text("关闭", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = Dimens.fontSizeSubtitle)
                 }
             }
         }
@@ -287,12 +301,14 @@ internal fun AutoSyncToggle(
     lastSyncTime: Long,
     lastSyncDirection: String
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(com.tang.prm.ui.theme.Dimens.cornerCard))
+            .clip(shapes.card)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(com.tang.prm.ui.theme.Dimens.cornerCard))
+            .border(borders.thin, MaterialTheme.colorScheme.outline, shapes.card)
     ) {
         AutoSyncToggleHeader(
             autoSyncOnLaunch = autoSyncOnLaunch,
@@ -309,6 +325,8 @@ private fun AutoSyncToggleHeader(
     autoSyncOnLaunch: Boolean,
     onToggle: (Boolean) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -325,7 +343,7 @@ private fun AutoSyncToggleHeader(
                     } else {
                         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                     },
-                    RoundedCornerShape(10.dp)
+                    shapes.entryBg
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -338,11 +356,11 @@ private fun AutoSyncToggleHeader(
         }
         Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text("启动时自动同步", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text("启动时自动同步", style = MaterialTheme.typography.bodyMedium, fontWeight = typography.weightSemiBold)
             Text(
                 "打开应用时自动下载云端最新数据",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = Dimens.fontSizeSubtitle
             )
         }
         androidx.compose.material3.Switch(

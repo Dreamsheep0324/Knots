@@ -3,13 +3,10 @@
 package com.tang.prm.feature.divination.liuyao
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -44,7 +41,8 @@ import com.tang.prm.feature.divination.DivinationViewModel
 import com.tang.prm.feature.divination.components.StepIndicator
 import com.tang.prm.ui.navigation.LiuyaoResultRoute
 import com.tang.prm.ui.navigation.DivinationRoute
-import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -57,6 +55,8 @@ fun LiuyaoCastScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val allDone = uiState.liuyaoCast.currentYaoIndex >= 6
+    val motion = LocalMotionToken.current
+    val spacing = LocalSpacingToken.current
 
     var isCasting by remember { mutableStateOf(false) }
     val coinScaleY = remember { Animatable(1f) }
@@ -67,7 +67,7 @@ fun LiuyaoCastScreen(
         initialValue = 0.5f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500),
+            animation = tween(durationMillis = motion.cycleNormal),
             repeatMode = RepeatMode.Reverse
         ),
         label = "glow_alpha"
@@ -101,7 +101,7 @@ fun LiuyaoCastScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = Dimens.paddingPage)
+                .padding(horizontal = spacing.lg)
         ) {
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -139,16 +139,13 @@ fun LiuyaoCastScreen(
                         isCasting = true
                         coinScaleY.animateTo(
                             targetValue = 0f,
-                            animationSpec = tween(150, easing = FastOutLinearInEasing)
+                            animationSpec = tween(durationMillis = motion.durationInstant, easing = motion.easingExit)
                         )
                         delay(80)
                         viewModel.castNextYao()
                         coinScaleY.animateTo(
                             targetValue = 1f,
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                stiffness = Spring.StiffnessMedium
-                            )
+                            animationSpec = motion.springDefault // Phase3-Rounded: 原 spring(DampingRatioMediumBouncy, StiffnessMedium)，就近映射
                         )
                         isCasting = false
                     }

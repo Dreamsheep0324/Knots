@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package com.tang.prm.feature.chat.components
 
 import androidx.compose.foundation.background
@@ -12,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
@@ -27,23 +28,64 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.tang.prm.ui.components.ContactAvatar
+import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 对话气泡共享组件 — 统一 "对方/我" 两种气泡的结构实现（DRY）。
  *
  * 平板 [com.tang.prm.feature.chat.ChatTabletScreen] 与手机
  * [com.tang.prm.feature.chat.ChatDetailComponents] 共用此组件，
- * 视觉差异通过 [bubbleShape]/[bubbleColor]/[speakerLabelColor] 等参数注入。
+ * 视觉差异通过 [style] 参数注入；默认值由 [defaultDialogueBubbleStyle] 提供（手机端自适应风格）。
  *
- * @param useFixedImageHeight true 时图片使用固定高度（平板剧本风格），false 时使用 heightIn(max)（手机自适应）
+ * @param style 气泡样式配置。useFixedImageHeight=true 时图片使用固定高度（平板剧本风格），
+ *             false 时使用 heightIn(max)（手机自适应）
  */
+internal data class DialogueBubbleStyle(
+    val bubbleShape: RoundedCornerShape,
+    val bubbleColor: Color,
+    val speakerLabelColor: Color,
+    val speakerLabelStyle: TextStyle,
+    val speakerLabelSize: TextUnit,
+    val contentFontSize: TextUnit,
+    val imageMaxHeight: Dp,
+    val useFixedImageHeight: Boolean,
+    val avatarSize: Dp,
+    val avatarBg: Color,
+    val avatarTint: Color,
+    val spacing: Dp
+)
+
+/**
+ * 构建默认气泡样式（手机端自适应风格）。
+ */
+@Composable
+internal fun defaultDialogueBubbleStyle(
+    isMe: Boolean,
+    accentColor: Color
+): DialogueBubbleStyle = DialogueBubbleStyle(
+    // Phase3-Custom: 默认非对称气泡形状（手机端指向头像角的小圆角）
+    bubbleShape = defaultBubbleShape(isMe),
+    bubbleColor = MaterialTheme.colorScheme.surfaceVariant,
+    speakerLabelColor = accentColor,
+    speakerLabelStyle = MaterialTheme.typography.labelSmall,
+    speakerLabelSize = Dimens.fontSizeCaption,
+    contentFontSize = MaterialTheme.typography.bodyMedium.fontSize,
+    imageMaxHeight = 180.dp,
+    useFixedImageHeight = false,
+    avatarSize = 36.dp,
+    avatarBg = MaterialTheme.colorScheme.surfaceVariant,
+    avatarTint = MaterialTheme.colorScheme.onSurfaceVariant,
+    spacing = 10.dp
+)
+
 @Composable
 internal fun DialogueBubble(
     speaker: String,
@@ -51,23 +93,10 @@ internal fun DialogueBubble(
     avatar: String?,
     content: String,
     imageUri: String?,
-    accentColor: Color,
     modifier: Modifier = Modifier,
-    bubbleShape: RoundedCornerShape = defaultBubbleShape(isMe),
-    bubbleColor: Color = MaterialTheme.colorScheme.surfaceVariant,
-    // 默认值是简单的恒等映射：调用方按需在 isMe=true 时显式传入 onSurfaceVariant（N5 简化）
-    speakerLabelColor: Color = accentColor,
-    speakerLabelStyle: TextStyle = MaterialTheme.typography.labelSmall,
-    speakerLabelSize: TextUnit = 11.sp,
-    contentFontSize: TextUnit = MaterialTheme.typography.bodyMedium.fontSize,
-    imageMaxHeight: Dp = 180.dp,
-    useFixedImageHeight: Boolean = false,
-    avatarSize: Dp = 36.dp,
-    avatarBg: Color = MaterialTheme.colorScheme.surfaceVariant,
-    avatarTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    spacing: Dp = 10.dp
+    style: DialogueBubbleStyle
 ) {
-    val rowArrangement = if (isMe) Arrangement.End else Arrangement.spacedBy(spacing)
+    val rowArrangement = if (isMe) Arrangement.End else Arrangement.spacedBy(style.spacing)
     Row(
         modifier = if (isMe) modifier.fillMaxWidth() else modifier,
         horizontalArrangement = rowArrangement
@@ -75,34 +104,34 @@ internal fun DialogueBubble(
         if (isMe) {
             // Me 气泡内容（需在 RowScope 内使用 weight）
             Column(horizontalAlignment = Alignment.End, modifier = Modifier.weight(1f)) {
-                SpeakerLabel(speaker, speakerLabelColor, speakerLabelStyle, speakerLabelSize)
+                SpeakerLabel(speaker, style.speakerLabelColor, style.speakerLabelStyle, style.speakerLabelSize)
                 Spacer(Modifier.height(4.dp))
                 BubbleSurface(
                     content = content,
                     imageUri = imageUri,
-                    bubbleShape = bubbleShape,
-                    bubbleColor = bubbleColor,
-                    contentFontSize = contentFontSize,
-                    imageMaxHeight = imageMaxHeight,
-                    useFixedImageHeight = useFixedImageHeight
+                    bubbleShape = style.bubbleShape,
+                    bubbleColor = style.bubbleColor,
+                    contentFontSize = style.contentFontSize,
+                    imageMaxHeight = style.imageMaxHeight,
+                    useFixedImageHeight = style.useFixedImageHeight
                 )
             }
-            Spacer(Modifier.width(spacing))
-            MeAvatar(avatarSize, avatarBg, avatarTint)
+            Spacer(Modifier.width(style.spacing))
+            MeAvatar(style.avatarSize, style.avatarBg, style.avatarTint)
         } else {
-            ContactAvatar(avatar = avatar, name = speaker, size = avatarSize)
+            ContactAvatar(avatar = avatar, name = speaker, size = style.avatarSize)
             // Their 气泡内容（需在 RowScope 内使用 weight）
             Column(modifier = Modifier.weight(1f)) {
-                SpeakerLabel(speaker, speakerLabelColor, speakerLabelStyle, speakerLabelSize)
+                SpeakerLabel(speaker, style.speakerLabelColor, style.speakerLabelStyle, style.speakerLabelSize)
                 Spacer(Modifier.height(4.dp))
                 BubbleSurface(
                     content = content,
                     imageUri = imageUri,
-                    bubbleShape = bubbleShape,
-                    bubbleColor = bubbleColor,
-                    contentFontSize = contentFontSize,
-                    imageMaxHeight = imageMaxHeight,
-                    useFixedImageHeight = useFixedImageHeight
+                    bubbleShape = style.bubbleShape,
+                    bubbleColor = style.bubbleColor,
+                    contentFontSize = style.contentFontSize,
+                    imageMaxHeight = style.imageMaxHeight,
+                    useFixedImageHeight = style.useFixedImageHeight
                 )
             }
         }
@@ -119,6 +148,7 @@ private fun BubbleSurface(
     imageMaxHeight: Dp,
     useFixedImageHeight: Boolean
 ) {
+    val shapes = LocalShapeToken.current
     Surface(shape = bubbleShape, color = bubbleColor) {
         Column {
             if (imageUri != null) {
@@ -133,7 +163,7 @@ private fun BubbleSurface(
                 AsyncImage(
                     model = imageUri,
                     contentDescription = null,
-                    modifier = imageModifier.clip(RoundedCornerShape(10.dp)),
+                    modifier = imageModifier.clip(shapes.entryBg),
                     contentScale = ContentScale.Crop
                 )
             }
@@ -142,6 +172,7 @@ private fun BubbleSurface(
                     text = content,
                     fontSize = contentFontSize,
                     color = MaterialTheme.colorScheme.onSurface,
+                    // Phase3-Custom: 22sp 非标准行高
                     lineHeight = 22.sp,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
                 )
@@ -154,27 +185,30 @@ private fun BubbleSurface(
 
 @Composable
 private fun SpeakerLabel(speaker: String, color: Color, style: TextStyle, fontSize: TextUnit) {
+    val typography = LocalTypographyToken.current
     Text(
         text = speaker,
         style = style,
         color = color,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = typography.weightSemiBold,
         fontSize = fontSize
     )
 }
 
 @Composable
 private fun MeAvatar(size: Dp, bg: Color, tint: Color) {
+    val shapes = LocalShapeToken.current
     Box(
         modifier = Modifier
             .size(size)
-            .background(bg, CircleShape),
+            .background(bg, shapes.full),
         contentAlignment = Alignment.Center
     ) {
         Icon(Icons.Default.Person, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
     }
 }
 
+// Phase3-Custom: 默认非对称气泡形状（手机端指向头像角的小圆角）
 private fun defaultBubbleShape(isMe: Boolean): RoundedCornerShape =
     if (isMe) {
         RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomStart = 16.dp, bottomEnd = 16.dp)

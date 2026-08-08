@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Label
@@ -35,13 +34,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.tang.prm.domain.model.EventType
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.ContactPickerConfig
 import com.tang.prm.ui.components.ContactPickerDialog
 import com.tang.prm.ui.components.AppDatePicker
@@ -61,11 +57,17 @@ import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.ui.theme.getEmotionIcon
 import com.tang.prm.ui.theme.getGenericIcon
 import com.tang.prm.ui.theme.getWeatherIcon
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.domain.util.DateUtils
 
 import java.util.Calendar
 import com.tang.prm.ui.components.DiscardEditDialog
 import com.tang.prm.ui.theme.DialogDefaults
+import com.tang.prm.ui.theme.Dimens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -172,12 +174,16 @@ private fun EventHeaderCard(
     viewModel: AddEventViewModel,
     titleFocusRequester: FocusRequester
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val elevations = LocalElevationToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = shapes.card,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        shadowElevation = 3.dp
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline),
+        shadowElevation = elevations.card
     ) {
         Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
             OutlinedTextField(
@@ -188,12 +194,12 @@ private fun EventHeaderCard(
                     Text(
                         text = "记录今天的故事...",
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
+                        fontSize = Dimens.fontSizeTitle,
+                        fontWeight = typography.weightBold
                     )
                 },
                 textStyle = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 ),
                 singleLine = true,
@@ -266,12 +272,15 @@ private fun WeatherEmotionSelectorCard(
     uiState: AddEventDataState,
     viewModel: AddEventViewModel
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val elevations = LocalElevationToken.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = shapes.card,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        shadowElevation = 3.dp
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline),
+        shadowElevation = elevations.card
     ) {
         Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
             WeatherSelector(
@@ -336,6 +345,7 @@ private fun TimeAndLocationSection(
     viewModel: AddEventViewModel,
     onShowDatePicker: (Boolean) -> Unit
 ) {
+    val typography = LocalTypographyToken.current
     SectionCard(title = "时间和地点", icon = Icons.Default.CalendarToday, iconTint = MaterialTheme.colorScheme.primary) {
         Row(
             modifier = Modifier
@@ -355,7 +365,7 @@ private fun TimeAndLocationSection(
                 text = DateUtils.formatMonthDayWeekdayTime(uiState.time),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Medium
+                fontWeight = typography.weightMedium
             )
             Spacer(modifier = Modifier.weight(1f))
             Icon(
@@ -416,11 +426,14 @@ private fun ParticipantsSection(uiState: AddEventDataState, viewModel: AddEventV
 
 @Composable
 private fun AddParticipantButton(onClick: () -> Unit) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clip(shapes.entryBg).clickable(onClick = onClick),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+        shape = shapes.entryBg,
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf))
     ) {
         Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -484,11 +497,14 @@ private fun PhotosSection(
 
 @Composable
 private fun AddPhotosButton(onClick: () -> Unit) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clip(shapes.entryBg).clickable(onClick = onClick),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+        shape = shapes.entryBg,
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf))
     ) {
         Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(

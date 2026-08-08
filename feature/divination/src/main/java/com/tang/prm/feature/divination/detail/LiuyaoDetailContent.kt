@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.feature.divination.components.LiuyaoYaoRecord
@@ -29,11 +28,17 @@ import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalCoral
 import com.tang.prm.ui.components.TerminalSectionHeader
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun LiuyaoTableSection(
     yaosDetail: List<LiuyaoYaoRecord>
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Spacer(modifier = Modifier.height(20.dp))
 
     TerminalSectionHeader("六爻详情")
@@ -42,9 +47,9 @@ fun LiuyaoTableSection(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = shapes.sm,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -97,14 +102,14 @@ fun LiuyaoTableSection(
                             contentAlignment = Alignment.Center
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(3.dp),
+                                shape = RoundedCornerShape(3.dp), // Phase3-Custom: 3dp 非标准圆角档位
                                 color = SignalGreen.copy(alpha = 0.2f)
                             ) {
                                 Text(
                                     text = "动",
                                     fontFamily = FontFamily.Monospace,
-                                    fontSize = 8.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
+                                    fontWeight = typography.weightBold,
                                     color = SignalGreen,
                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                                 )
@@ -135,13 +140,16 @@ fun LiuyaoYaoDetailSection(
     isChaotic: Boolean,
     chaoticReason: String
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Spacer(modifier = Modifier.height(16.dp))
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = shapes.sm,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-        border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(borders.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             TerminalSectionHeader("爻辞详注")
@@ -175,7 +183,7 @@ fun LiuyaoYaoDetailSection(
                     text = "特殊卦式：$specialPattern",
                     fontFamily = FontFamily.Monospace,
                     fontSize = Dimens.fontSizeCaption,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = SignalGreen
                 )
             }
@@ -194,7 +202,7 @@ fun LiuyaoYaoDetailSection(
             if (isChaotic) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Surface(
-                    shape = RoundedCornerShape(4.dp),
+                    shape = shapes.xs,
                     color = SignalCoral.copy(alpha = 0.1f)
                 ) {
                     Text(

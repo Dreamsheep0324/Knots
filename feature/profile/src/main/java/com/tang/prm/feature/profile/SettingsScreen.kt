@@ -7,20 +7,25 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.SettingsBrightness
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.TabletAndroid
@@ -35,11 +40,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.tang.prm.domain.model.AppearanceSkin
 import com.tang.prm.domain.model.HomeOrbitalMode
 import com.tang.prm.domain.model.ThemeMode
 import com.tang.prm.ui.components.SimpleSectionLabel
@@ -52,12 +57,16 @@ import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.Success
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun SettingsScreen(
     navController: NavController,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
+    val typography = LocalTypographyToken.current
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val tabletModeEnabled by viewModel.tabletModeEnabled.collectAsStateWithLifecycle()
     val homeOrbitalMode by viewModel.homeOrbitalMode.collectAsStateWithLifecycle()
@@ -66,7 +75,7 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("设置", fontWeight = FontWeight.Bold) },
+                title = { Text("设置", fontWeight = typography.weightBold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -198,12 +207,14 @@ fun ThemeScreen(
     navController: NavController,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
+    val typography = LocalTypographyToken.current
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val appearanceSkin by viewModel.appearanceSkin.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("主题", fontWeight = FontWeight.Bold) },
+                title = { Text("主题", fontWeight = typography.weightBold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -217,41 +228,98 @@ fun ThemeScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .padding(Dimens.paddingCard)
+                .verticalScroll(rememberScrollState())
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
-            ) {
-                ThemeModeOption(
-                    icon = Icons.Default.LightMode,
-                    title = "浅色模式",
-                    description = "始终使用浅色主题",
-                    mode = ThemeMode.LIGHT,
-                    currentMode = themeMode,
-                    onModeSelected = { viewModel.setThemeMode(it) }
-                )
-                ThemeModeDivider()
-                ThemeModeOption(
-                    icon = Icons.Default.DarkMode,
-                    title = "深色模式",
-                    description = "始终使用深色主题",
-                    mode = ThemeMode.DARK,
-                    currentMode = themeMode,
-                    onModeSelected = { viewModel.setThemeMode(it) }
-                )
-                ThemeModeDivider()
-                ThemeModeOption(
-                    icon = Icons.Default.SettingsBrightness,
-                    title = "跟随系统",
-                    description = "根据系统设置自动切换",
-                    mode = ThemeMode.SYSTEM,
-                    currentMode = themeMode,
-                    onModeSelected = { viewModel.setThemeMode(it) }
-                )
-            }
+            ThemeModeSection(
+                currentMode = themeMode,
+                onModeSelected = { viewModel.setThemeMode(it) }
+            )
+            Spacer(Modifier.height(Dimens.spacingXxl))
+            AppearanceSkinSection(
+                currentSkin = appearanceSkin,
+                onSkinSelected = { viewModel.setAppearanceSkin(it) }
+            )
         }
+    }
+}
+
+/** 明暗模式分组（浅色/深色/跟随系统） */
+@Composable
+private fun ThemeModeSection(
+    currentMode: ThemeMode,
+    onModeSelected: (ThemeMode) -> Unit
+) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    SimpleSectionLabel("明暗模式")
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shapes.card)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(borders.thin, MaterialTheme.colorScheme.outline, shapes.card)
+    ) {
+        ThemeModeOption(
+            icon = Icons.Default.LightMode,
+            title = "浅色模式",
+            description = "始终使用浅色主题",
+            mode = ThemeMode.LIGHT,
+            currentMode = currentMode,
+            onModeSelected = onModeSelected
+        )
+        ThemeModeDivider()
+        ThemeModeOption(
+            icon = Icons.Default.DarkMode,
+            title = "深色模式",
+            description = "始终使用深色主题",
+            mode = ThemeMode.DARK,
+            currentMode = currentMode,
+            onModeSelected = onModeSelected
+        )
+        ThemeModeDivider()
+        ThemeModeOption(
+            icon = Icons.Default.SettingsBrightness,
+            title = "跟随系统",
+            description = "根据系统设置自动切换",
+            mode = ThemeMode.SYSTEM,
+            currentMode = currentMode,
+            onModeSelected = onModeSelected
+        )
+    }
+}
+
+/** 外观风格分组（经典/画廊），与明暗模式正交 */
+@Composable
+private fun AppearanceSkinSection(
+    currentSkin: AppearanceSkin,
+    onSkinSelected: (AppearanceSkin) -> Unit
+) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    SimpleSectionLabel("外观风格")
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shapes.card)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(borders.thin, MaterialTheme.colorScheme.outline, shapes.card)
+    ) {
+        AppearanceSkinOption(
+            icon = Icons.Default.Palette,
+            title = "经典",
+            description = "默认外观，蓝白色调",
+            skin = AppearanceSkin.CLASSIC,
+            currentSkin = currentSkin,
+            onSkinSelected = onSkinSelected
+        )
+        ThemeModeDivider()
+        AppearanceSkinOption(
+            icon = Icons.Default.Brush,
+            title = "画廊",
+            description = "暖米墨绿，画廊质感",
+            skin = AppearanceSkin.GALLERY,
+            currentSkin = currentSkin,
+            onSkinSelected = onSkinSelected
+        )
     }
 }

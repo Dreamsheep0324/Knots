@@ -7,7 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -16,12 +15,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.tang.prm.ui.theme.DialogDefaults
 import com.tang.prm.ui.theme.InsightPink
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun RemarkInputDialog(
@@ -29,6 +29,8 @@ internal fun RemarkInputDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     var text by remember { mutableStateOf(existingRemark) }
 
     AlertDialog(
@@ -38,7 +40,7 @@ internal fun RemarkInputDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = InsightPink, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("个人感悟", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text("个人感悟", fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.onSurface)
             }
         },
         text = {
@@ -48,7 +50,7 @@ internal fun RemarkInputDialog(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp),
                 placeholder = { Text("写下你的感受...", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)) },
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface, lineHeight = 22.sp),
-                shape = RoundedCornerShape(12.dp),
+                shape = shapes.md,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outline,
@@ -59,7 +61,7 @@ internal fun RemarkInputDialog(
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(text) }) {
-                Text("保存", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text("保存", color = MaterialTheme.colorScheme.primary, fontWeight = typography.weightBold)
             }
         },
         dismissButton = {
@@ -67,7 +69,7 @@ internal fun RemarkInputDialog(
                 Text("取消", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        shape = RoundedCornerShape(20.dp)
+        shape = shapes.xl
     )
 }
 

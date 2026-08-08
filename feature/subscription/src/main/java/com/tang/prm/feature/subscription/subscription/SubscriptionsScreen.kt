@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -34,9 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -47,6 +44,8 @@ import com.tang.prm.ui.navigation.SubscriptionDetailRoute
 import com.tang.prm.ui.navigation.SubscriptionStatsRoute
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,6 +53,8 @@ fun SubscriptionsScreen(
     navController: NavHostController,
     viewModel: SubscriptionsViewModel = hiltViewModel()
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val dataState by viewModel.dataState.collectAsStateWithLifecycle()
     val searchState by viewModel.searchState.collectAsStateWithLifecycle()
 
@@ -65,15 +66,15 @@ fun SubscriptionsScreen(
                         Box(
                             modifier = Modifier
                                 .size(8.dp)
-                                .clip(CircleShape)
+                                .clip(shapes.full)
                                 .background(SignalSky)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             AppStrings.Subscription.Screen.TITLE,
                             fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
+                            fontWeight = typography.weightBold,
+                            fontSize = typography.h3.fontSize,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -140,7 +141,7 @@ fun SubscriptionsScreen(
                         Box(
                             modifier = Modifier
                                 .size(80.dp)
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), shapes.full),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -155,7 +156,7 @@ fun SubscriptionsScreen(
                             AppStrings.Subscription.Screen.EMPTY_TITLE,
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = typography.weightBold
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(

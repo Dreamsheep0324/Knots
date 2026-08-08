@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
@@ -44,17 +43,15 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.AnniversaryType
 import com.tang.prm.domain.model.AppStrings
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.theme.AnniversaryBirthday
 import com.tang.prm.ui.theme.AnniversaryDate
 import com.tang.prm.ui.theme.AnniversaryHoliday
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.DialogDefaults
 import com.tang.prm.ui.theme.OnPrimary
 import com.tang.prm.ui.theme.TextGray
@@ -62,6 +59,11 @@ import com.tang.prm.ui.theme.commonAnniversaryIcons
 import com.tang.prm.ui.theme.getAnniversaryIcon
 import com.tang.prm.ui.theme.getAnniversaryIconBackground
 import com.tang.prm.ui.theme.getAnniversaryIconTint
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 data class AnniversaryTypeOption(
     val type: AnniversaryType,
@@ -105,11 +107,13 @@ internal fun IconPickerDialog(
     onIconSelected: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = DialogDefaults.containerColor,
         title = {
-            Text(AppStrings.Remember.Form.ICON_PICKER_TITLE, fontWeight = FontWeight.Bold)
+            Text(AppStrings.Remember.Form.ICON_PICKER_TITLE, fontWeight = typography.weightBold)
         },
         text = {
             LazyVerticalGrid(
@@ -129,14 +133,14 @@ internal fun IconPickerDialog(
                         Box(
                             modifier = Modifier
                                 .size(48.dp)
-                                .clip(CircleShape)
+                                .clip(shapes.full)
                                 .background(iconDef.backgroundColor)
                                 .then(
                                     if (isSelected) {
                                         Modifier.border(
-                                            2.5.dp,
+                                            2.5.dp, // Phase3-Custom: 2.5dp 非标准边框档位（图标选中描边）
                                             iconDef.iconTint,
-                                            CircleShape
+                                            shapes.full
                                         )
                                     } else {
                                         Modifier
@@ -156,10 +160,10 @@ internal fun IconPickerDialog(
                             text = iconDef.displayName,
                             style = MaterialTheme.typography.labelSmall,
                             color = if (isSelected) iconDef.iconTint else TextGray,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            fontWeight = if (isSelected) typography.weightBold else typography.weightRegular,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            fontSize = 11.sp
+                            fontSize = Dimens.fontSizeCaption
                         )
                     }
                 }
@@ -179,6 +183,7 @@ internal fun AnniversaryNameSection(
     onIconClick: () -> Unit,
     nameFocusRequester: FocusRequester
 ) {
+    val shapes = LocalShapeToken.current
     AppCard(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -190,7 +195,7 @@ internal fun AnniversaryNameSection(
                 Box(
                     modifier = Modifier
                         .size(80.dp)
-                        .clip(CircleShape)
+                        .clip(shapes.full)
                         .background(getAnniversaryIconBackground(selectedIcon))
                         .clickable { onIconClick() },
                     contentAlignment = Alignment.Center
@@ -218,7 +223,7 @@ internal fun AnniversaryNameSection(
                 label = { Text(AppStrings.Remember.Form.NAME_LABEL) },
                 placeholder = { Text(AppStrings.Remember.Form.NAME_PLACEHOLDER) },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp)
+                shape = shapes.lg
             )
         }
     }
@@ -229,12 +234,17 @@ internal fun AnniversaryTypeSection(
     selectedType: AnniversaryType,
     onTypeSelected: (AnniversaryType) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val elevations = LocalElevationToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = shapes.xl,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        shadowElevation = 8.dp
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline),
+        shadowElevation = elevations.nav
     ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
             Text(
@@ -250,10 +260,14 @@ internal fun AnniversaryTypeSection(
                 anniversaryTypeOptions.forEachIndexed { index, option ->
                     val isSelected = selectedType == option.type
                     val shape = when (index) {
+                        // Phase3-Custom: 部分圆角（仅左侧）非标准档位
                         0 -> RoundedCornerShape(topStart = 10.dp, bottomStart = 10.dp)
+                        // Phase3-Custom: 部分圆角（仅右侧）非标准档位
                         anniversaryTypeOptions.lastIndex -> RoundedCornerShape(topEnd = 10.dp, bottomEnd = 10.dp)
-                        else -> RoundedCornerShape(0.dp)
+                        else -> shapes.none
                     }
+                    val unselectedTint = MaterialTheme.colorScheme.onSurfaceVariant
+                        .copy(alpha = motion.alphaVisible)
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -272,14 +286,14 @@ internal fun AnniversaryTypeSection(
                             Icon(
                                 option.icon,
                                 contentDescription = null,
-                                tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible),
+                                tint = if (isSelected) Color.White else unselectedTint,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
                                 text = option.type.displayName,
                                 style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible)
+                                fontWeight = if (isSelected) typography.weightBold else typography.weightMedium,
+                                color = if (isSelected) Color.White else unselectedTint
                             )
                         }
                     }
@@ -294,6 +308,7 @@ internal fun AnniversaryContactSection(
     contactName: String?,
     onClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
     AppCard(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -316,7 +331,7 @@ internal fun AnniversaryContactSection(
                 trailingIcon = {
                     Icon(Icons.Default.Person, contentDescription = AppStrings.Remember.Form.CONTACT_PICK_HINT, tint = TextGray)
                 },
-                shape = RoundedCornerShape(16.dp)
+                shape = shapes.lg
             )
         }
     }
@@ -329,12 +344,15 @@ internal fun AnniversaryDateSection(
     onDateClick: () -> Unit,
     onRepeatChange: (Boolean) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val elevations = LocalElevationToken.current
+    val borders = LocalBorderToken.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = shapes.xl,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        shadowElevation = 8.dp
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline),
+        shadowElevation = elevations.nav
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
@@ -354,7 +372,7 @@ internal fun AnniversaryDateSection(
                 trailingIcon = {
                     Icon(Icons.Default.CalendarToday, contentDescription = AppStrings.Remember.Form.DATE_PICK_HINT, tint = TextGray)
                 },
-                shape = RoundedCornerShape(16.dp)
+                shape = shapes.lg
             )
             Spacer(modifier = Modifier.height(12.dp))
             Row(
@@ -384,6 +402,7 @@ internal fun AnniversaryRemarksSection(
     remarks: String,
     onRemarksChange: (String) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
     AppCard(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -395,7 +414,7 @@ internal fun AnniversaryRemarksSection(
                 label = { Text(AppStrings.Remember.Form.REMARKS_LABEL) },
                 placeholder = { Text(AppStrings.Remember.Form.REMARKS_PLACEHOLDER) },
                 minLines = 3,
-                shape = RoundedCornerShape(16.dp)
+                shape = shapes.lg
             )
         }
     }

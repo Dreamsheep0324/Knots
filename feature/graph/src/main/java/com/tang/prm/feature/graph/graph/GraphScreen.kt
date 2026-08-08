@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
@@ -40,7 +39,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -57,6 +55,9 @@ import com.tang.prm.feature.graph.graph.components.NodeInfoCard
 import com.tang.prm.feature.graph.graph.components.RelationTypeSheet
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.TextGray
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 图谱主屏幕入口。
@@ -373,15 +374,18 @@ private fun GraphEmptyState(
     onAddContact: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
     Column(
         modifier = modifier
             .padding(horizontal = 32.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(shapes.xl)
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f))
             .border(
-                width = 1.dp,
+                width = borders.thin,
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                shape = RoundedCornerShape(20.dp)
+                shape = shapes.xl
             )
             .padding(horizontal = 28.dp, vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -440,7 +444,7 @@ private fun GraphEmptyState(
         Text(
             text = "还没有联系人",
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
@@ -454,7 +458,7 @@ private fun GraphEmptyState(
             colors = ButtonDefaults.buttonColors(
                 containerColor = SignalPurple
             ),
-            shape = RoundedCornerShape(12.dp)
+            shape = shapes.button
         ) {
             Icon(
                 Icons.Default.Add,
@@ -462,7 +466,7 @@ private fun GraphEmptyState(
                 modifier = Modifier.size(18.dp)
             )
             Spacer(Modifier.width(6.dp))
-            Text("添加联系人", fontWeight = FontWeight.SemiBold)
+            Text("添加联系人", fontWeight = typography.weightSemiBold)
         }
     }
 }

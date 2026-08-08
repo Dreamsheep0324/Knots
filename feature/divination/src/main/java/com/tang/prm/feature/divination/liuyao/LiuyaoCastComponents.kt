@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -38,11 +37,15 @@ import com.tang.prm.feature.divination.components.HexagramDisplay
 import com.tang.prm.feature.divination.components.YaoDisplayData
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 internal val YAO_LABELS = listOf("初", "二", "三", "四", "五", "上")
 
 @Composable
 internal fun ProgressRow(currentYaoIndex: Int) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly,
@@ -93,7 +96,7 @@ internal fun ProgressRow(currentYaoIndex: Int) {
                         text = YAO_LABELS[i],
                         fontFamily = FontFamily.Monospace,
                         fontSize = Dimens.fontSizeSubtitle,
-                        fontWeight = if (isDone) FontWeight.Bold else FontWeight.Normal,
+                        fontWeight = if (isDone) typography.weightBold else typography.weightRegular,
                         color = when {
                             isDone -> Color.White
                             isCurrent -> SignalGreen
@@ -109,6 +112,7 @@ internal fun ProgressRow(currentYaoIndex: Int) {
 @Composable
 internal fun LastResultIndicator(yaoResults: List<Int>, lastCoinFlips: List<Int>) {
     if (yaoResults.isEmpty()) return
+    val typography = LocalTypographyToken.current
 
     val lastValue = yaoResults.last()
     val symbol = when (lastValue) {
@@ -146,7 +150,7 @@ internal fun LastResultIndicator(yaoResults: List<Int>, lastCoinFlips: List<Int>
                             text = if (isHeads) "正" else "反",
                             fontFamily = FontFamily.Monospace,
                             fontSize = Dimens.fontSizeMicro,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = typography.weightBold,
                             color = if (isHeads) SignalGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
@@ -196,6 +200,7 @@ internal fun CoinArea(
     lastCoinFlips: List<Int>,
     glowAlpha: Float
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
@@ -249,8 +254,8 @@ internal fun CoinArea(
                         else -> "币"
                     },
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp, // Phase3-Custom: 18sp 非标准字号档位
+                    fontWeight = typography.weightBold,
                     color = when {
                         isCasting -> Color.White.copy(alpha = 0.5f)
                         coinResult != null && isHeads -> Color.White
@@ -277,6 +282,7 @@ internal fun CastDisplaySection(
     glowAlpha: Float,
     isCasting: Boolean
 ) {
+    val typography = LocalTypographyToken.current
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -290,8 +296,8 @@ internal fun CastDisplaySection(
                     Text(
                         text = "诚心默念所问之事",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Light,
+                        fontSize = 18.sp, // Phase3-Custom: 18sp 非标准字号档位
+                        fontWeight = FontWeight.Light, // Phase3-Custom: Light 字重少数派
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
@@ -299,8 +305,8 @@ internal fun CastDisplaySection(
                     Text(
                         text = "然后掷币起卦",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Light,
+                        fontSize = 18.sp, // Phase3-Custom: 18sp 非标准字号档位
+                        fontWeight = FontWeight.Light, // Phase3-Custom: Light 字重少数派
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
@@ -327,7 +333,7 @@ internal fun CastDisplaySection(
             text = if (allDone) "六爻已成" else if (currentYaoIndex > 0) "${YAO_LABELS[currentYaoIndex - 1]}爻" else "准备起卦",
             fontFamily = FontFamily.Monospace,
             fontSize = Dimens.fontSizeTitle,
-            fontWeight = FontWeight.Bold,
+            fontWeight = typography.weightBold,
             color = if (allDone) SignalGreen else MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
@@ -361,6 +367,9 @@ internal fun CastActionsSection(
     onReset: () -> Unit,
     onViewResult: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     if (!allDone) {
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -369,12 +378,12 @@ internal fun CastActionsSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
-            shape = RoundedCornerShape(12.dp),
+            shape = shapes.button,
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = MaterialTheme.colorScheme.onSurface,
                 contentColor = MaterialTheme.colorScheme.surface
             ),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
+            border = BorderStroke(borders.thin, MaterialTheme.colorScheme.onSurface),
             enabled = !isCasting
         ) {
             Text(
@@ -385,7 +394,7 @@ internal fun CastActionsSection(
                 },
                 fontFamily = FontFamily.Monospace,
                 fontSize = Dimens.fontSizeSubtitle,
-                fontWeight = FontWeight.Medium
+                fontWeight = typography.weightMedium
             )
         }
     } else {
@@ -400,18 +409,18 @@ internal fun CastActionsSection(
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = shapes.button,
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = Color.Transparent,
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
+                border = BorderStroke(borders.thin, MaterialTheme.colorScheme.onSurface)
             ) {
                 Text(
                     text = "重新起卦",
                     fontFamily = FontFamily.Monospace,
                     fontSize = Dimens.fontSizeSubtitle,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = typography.weightMedium
                 )
             }
 
@@ -420,18 +429,18 @@ internal fun CastActionsSection(
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = shapes.button,
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = MaterialTheme.colorScheme.onSurface,
                     contentColor = MaterialTheme.colorScheme.surface
                 ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
+                border = BorderStroke(borders.thin, MaterialTheme.colorScheme.onSurface)
             ) {
                 Text(
                     text = "查看卦象 →",
                     fontFamily = FontFamily.Monospace,
                     fontSize = Dimens.fontSizeSubtitle,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = typography.weightMedium
                 )
             }
         }

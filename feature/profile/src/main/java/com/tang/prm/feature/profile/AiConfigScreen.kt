@@ -24,17 +24,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun AiConfigScreen(
     navController: NavController,
     viewModel: AiConfigViewModel = hiltViewModel()
 ) {
+    val typography = LocalTypographyToken.current
     val apiKey by viewModel.aiApiKey.collectAsStateWithLifecycle()
     val baseUrl by viewModel.aiBaseUrl.collectAsStateWithLifecycle()
     val aiModel by viewModel.aiModel.collectAsStateWithLifecycle()
@@ -47,7 +48,7 @@ fun AiConfigScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("AI配置", fontWeight = FontWeight.Bold) },
+                title = { Text("AI配置", fontWeight = typography.weightBold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")

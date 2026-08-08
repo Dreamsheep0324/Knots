@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -34,15 +33,21 @@ import com.tang.prm.engine.divination.data.ExternalOmenData
 import com.tang.prm.engine.divination.data.ExternalOmenOption
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SelectedSummary(selections: Map<String, ExternalOmenOption>) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(10.dp),
+        shape = shapes.entryBg,
         color = SignalGreen.copy(alpha = 0.06f),
-        border = BorderStroke(Dimens.hairline, SignalGreen.copy(alpha = 0.15f))
+        border = BorderStroke(borders.hairline, SignalGreen.copy(alpha = 0.15f))
     ) {
         Row(
             modifier = Modifier
@@ -54,7 +59,7 @@ internal fun SelectedSummary(selections: Map<String, ExternalOmenOption>) {
                 text = "已选 ${selections.size}",
                 fontFamily = FontFamily.Monospace,
                 fontSize = Dimens.fontSizeCaption,
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 color = SignalGreen
             )
             Spacer(modifier = Modifier.width(10.dp))
@@ -68,7 +73,7 @@ internal fun SelectedSummary(selections: Map<String, ExternalOmenOption>) {
                 }.forEach { (key, option) ->
                     val categoryLabel = ExternalOmenData.categories.find { it.key == key }?.label ?: ""
                     Surface(
-                        shape = RoundedCornerShape(4.dp),
+                        shape = shapes.xs,
                         color = SignalGreen.copy(alpha = 0.1f)
                     ) {
                         Row(
@@ -79,14 +84,14 @@ internal fun SelectedSummary(selections: Map<String, ExternalOmenOption>) {
                             Text(
                                 text = categoryLabel,
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 9.sp,
+                                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                                 color = SignalGreen.copy(alpha = 0.6f)
                             )
                             Text(
                                 text = option.name,
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = Dimens.fontSizeMicro,
-                                fontWeight = FontWeight.Medium,
+                                fontWeight = typography.weightMedium,
                                 color = SignalGreen
                             )
                         }
@@ -103,12 +108,15 @@ internal fun CategoryCard(
     selected: ExternalOmenOption?,
     onSelect: (ExternalOmenOption) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(10.dp),
+        shape = shapes.entryBg,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(
-            0.5.dp,
+            borders.hairline,
             if (selected != null) SignalGreen.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
         )
     ) {
@@ -121,20 +129,20 @@ internal fun CategoryCard(
                     text = category.label,
                     fontFamily = FontFamily.Monospace,
                     fontSize = Dimens.fontSizeSubtitle,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 if (selected != null) {
                     Spacer(modifier = Modifier.width(6.dp))
                     Surface(
-                        shape = RoundedCornerShape(3.dp),
+                        shape = RoundedCornerShape(3.dp), // Phase3-Custom: 3dp 非标准圆角档位
                         color = SignalGreen.copy(alpha = 0.12f)
                     ) {
                         Text(
                             text = selected.trigramName,
                             fontFamily = FontFamily.Monospace,
                             fontSize = Dimens.fontSizeMicro,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = typography.weightMedium,
                             color = SignalGreen,
                             modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
                         )
@@ -187,14 +195,17 @@ internal fun OptionChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(6.dp)) // Phase3-Custom: 6dp 非标准圆角档位
             .clickable { onClick() },
-        shape = RoundedCornerShape(6.dp),
+        shape = RoundedCornerShape(6.dp), // Phase3-Custom: 6dp 非标准圆角档位
         color = if (isSelected) SignalGreen.copy(alpha = 0.1f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
         border = BorderStroke(
-            1.dp,
+            borders.thin,
             if (isSelected) SignalGreen.copy(alpha = 0.4f) else Color.Transparent
         )
     ) {
@@ -208,7 +219,7 @@ internal fun OptionChip(
                 text = option.name,
                 fontFamily = FontFamily.Monospace,
                 fontSize = Dimens.fontSizeCaption,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                fontWeight = if (isSelected) typography.weightBold else typography.weightRegular,
                 color = if (isSelected) SignalGreen else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -218,7 +229,7 @@ internal fun OptionChip(
             Text(
                 text = option.displayName,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 8.sp,
+                fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 color = if (isSelected) SignalGreen.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
@@ -234,11 +245,14 @@ internal fun CountSection(
     count: String,
     onCountChange: (String) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(10.dp),
+        shape = shapes.entryBg,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(Dimens.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(borders.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Row(
             modifier = Modifier
@@ -251,7 +265,7 @@ internal fun CountSection(
                     text = "数量",
                     fontFamily = FontFamily.Monospace,
                     fontSize = Dimens.fontSizeSubtitle,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -269,11 +283,11 @@ internal fun CountSection(
                     Text(
                         text = "正整数",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 13.sp
+                        fontSize = 13.sp // Phase3-Custom: 13sp 非标准字号档位
                     )
                 },
                 modifier = Modifier.width(96.dp),
-                shape = RoundedCornerShape(8.dp),
+                shape = shapes.sm,
                 singleLine = true,
                 textStyle = androidx.compose.ui.text.TextStyle(
                     fontFamily = FontFamily.Monospace,

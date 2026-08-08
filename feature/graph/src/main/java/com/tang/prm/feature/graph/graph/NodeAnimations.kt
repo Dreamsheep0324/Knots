@@ -1,7 +1,5 @@
 package com.tang.prm.feature.graph.graph
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -11,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.State
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
 
 /**
  * 节点光晕系统共享动画状态。
@@ -40,19 +39,23 @@ data class NodeAnimations(
  * 集中定义避免 GraphCanvas 与 GalaxyCanvas 调参时漏改；
  * 两处均通过 [rememberNodeAnimations] 引用本常量，确保动画时长始终一致。
  */
+// Phase3-Custom: 2200ms 非标准循环档位（cycleNormal=1500, cycleSlow=3000）
 internal const val BREATH_DURATION_MS = 2200
+// Phase3-Custom: 1800ms 非标准循环档位（cycleNormal=1500, cycleSlow=3000）
 internal const val PULSE_DURATION_MS = 1800
+// Phase3-Custom: 2800ms 非标准循环档位（cycleNormal=1500, cycleSlow=3000）
 internal const val RING_ROTATION_DURATION_MS = 2800
 
 @Composable
 fun rememberNodeAnimations(labelPrefix: String): NodeAnimations {
+    val motion = LocalMotionToken.current
     // 1. 高 tier(FAMILY/CLOSE) 呼吸光晕
     val breathTransition = rememberInfiniteTransition(label = "${labelPrefix}_breath")
     val breathAlpha = breathTransition.animateFloat(
         initialValue = 0.2f,
         targetValue = 0.55f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = BREATH_DURATION_MS, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = BREATH_DURATION_MS, easing = motion.easingStandard),
             repeatMode = RepeatMode.Reverse
         ),
         label = "${labelPrefix}_breath_alpha"
@@ -64,7 +67,7 @@ fun rememberNodeAnimations(labelPrefix: String): NodeAnimations {
         initialValue = 1f,
         targetValue = 1.8f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = PULSE_DURATION_MS, easing = LinearEasing),
+            animation = tween(durationMillis = PULSE_DURATION_MS, easing = motion.easingLinear),
             repeatMode = RepeatMode.Restart
         ),
         label = "${labelPrefix}_pulse_scale"
@@ -75,7 +78,7 @@ fun rememberNodeAnimations(labelPrefix: String): NodeAnimations {
         initialValue = 0.6f,
         targetValue = 0f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = PULSE_DURATION_MS, easing = LinearEasing),
+            animation = tween(durationMillis = PULSE_DURATION_MS, easing = motion.easingLinear),
             repeatMode = RepeatMode.Restart
         ),
         label = "${labelPrefix}_pulse_alpha"
@@ -87,7 +90,7 @@ fun rememberNodeAnimations(labelPrefix: String): NodeAnimations {
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = RING_ROTATION_DURATION_MS, easing = LinearEasing),
+            animation = tween(durationMillis = RING_ROTATION_DURATION_MS, easing = motion.easingLinear),
             repeatMode = RepeatMode.Restart
         ),
         label = "${labelPrefix}_ring_rotation"

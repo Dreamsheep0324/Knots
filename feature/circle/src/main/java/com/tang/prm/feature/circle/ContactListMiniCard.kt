@@ -44,7 +44,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,11 +53,15 @@ import com.tang.prm.domain.model.AppStrings
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.components.ContactRelationshipBadge
 import com.tang.prm.ui.components.BadgeTextStyle
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.primitives.rememberBreathingPulse
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.LocalIntimacyColors
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import kotlin.math.abs
 import java.util.Locale
 
@@ -129,6 +132,7 @@ private fun TerminalTapeTrack(
     label: String,
     trackColor: Color = SignalPurple
 ) {
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -136,9 +140,9 @@ private fun TerminalTapeTrack(
         Text(
             "[$label]",
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
             color = trackColor.copy(alpha = 0.6f),
-            fontWeight = FontWeight.Bold
+            fontWeight = typography.weightBold
         )
 
         Spacer(Modifier.width(8.dp))
@@ -165,9 +169,9 @@ private fun TerminalTapeTrack(
         Text(
             String.format(Locale.US, "%02d/%02d", currentIndex + 1, totalCount),
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
             color = trackColor.copy(alpha = 0.7f),
-            fontWeight = FontWeight.Bold
+            fontWeight = typography.weightBold
         )
     }
 }
@@ -178,6 +182,7 @@ private fun TerminalPageIndicator(
     totalCount: Int,
     indicatorColor: Color = SignalPurple
 ) {
+    val motion = LocalMotionToken.current
     if (totalCount <= 1) return
 
     Row(
@@ -189,12 +194,12 @@ private fun TerminalPageIndicator(
             val isActive = index == currentIndex
             val size by animateDpAsState(
                 targetValue = if (isActive) 8.dp else 4.dp,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy), // Phase3-Custom: spring 保留（无对应档位）
                 label = "dot_size"
             )
             val alpha by animateFloatAsState(
                 targetValue = if (isActive) 1f else 0.3f,
-                animationSpec = tween(AnimationTokens.Duration.fast),
+                animationSpec = tween(motion.durationFast),
                 label = "dot_alpha"
             )
 
@@ -222,10 +227,14 @@ private fun TerminalMiniCard(
 ) {
     val rarity = IntimacyTier.of(contact.intimacyScore)
     val rarityColor = LocalIntimacyColors.current.forTier(rarity)
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
+    val borders = LocalBorderToken.current
+    val shapes = LocalShapeToken.current
 
     val scale by animateFloatAsState(
         targetValue = 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy), // Phase3-Custom: spring 保留（无对应档位）
         label = "scale"
     )
 
@@ -237,10 +246,10 @@ private fun TerminalMiniCard(
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            shape = RoundedCornerShape(4.dp),
+            shape = shapes.xs,
             color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.5.dp, rarityColor.copy(alpha = 0.5f)),
-            shadowElevation = 4.dp,
+            border = BorderStroke(borders.medium, rarityColor.copy(alpha = 0.5f)),
+            shadowElevation = 4.dp, // Phase3-Custom: 4dp 非标准阴影档位
             modifier = Modifier.fillMaxSize()
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
@@ -261,15 +270,15 @@ private fun TerminalMiniCard(
                             Text(
                                 "[NODE_${String.format(Locale.US, "%02d", nodeIndex + 1)}]",
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 9.sp,
+                                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                                 color = TerminalTextMuted,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = typography.weightBold
                             )
                             Text(
                                 contact.name,
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+                                fontWeight = typography.weightBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -279,9 +288,9 @@ private fun TerminalMiniCard(
                         Text(
                             "${contact.intimacyScore}%",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
+                            fontSize = Dimens.fontSizeCaption,
                             color = rarityColor,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = typography.weightBold
                         )
                     }
 
@@ -295,8 +304,15 @@ private fun TerminalMiniCard(
                         Box(
                             modifier = Modifier
                                 .size(44.dp)
-                                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(2.dp))
-                                .border(1.dp, rarityColor.copy(alpha = 0.4f), RoundedCornerShape(2.dp)),
+                                .background(
+                                    MaterialTheme.colorScheme.surface,
+                                    RoundedCornerShape(2.dp) // Phase3-Custom: 2dp 非标准圆角档位
+                                )
+                                .border(
+                                    borders.thin,
+                                    rarityColor.copy(alpha = 0.4f),
+                                    RoundedCornerShape(2.dp) // Phase3-Custom: 2dp 非标准圆角档位
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
                             ContactAvatar(contact.avatar, contact.name, 36.dp)
@@ -310,14 +326,21 @@ private fun TerminalMiniCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(6.dp)
-                                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(1.dp))
-                                    .border(0.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(1.dp))
+                                    .background(
+                                        MaterialTheme.colorScheme.surface,
+                                        RoundedCornerShape(1.dp) // Phase3-Custom: 1dp 非标准圆角档位
+                                    )
+                                    .border(
+                                        borders.hairline,
+                                        MaterialTheme.colorScheme.outline,
+                                        RoundedCornerShape(1.dp) // Phase3-Custom: 1dp 非标准圆角档位
+                                    )
                             ) {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxHeight()
                                         .fillMaxWidth((contact.intimacyScore.toFloat() / 100f).coerceIn(0f, 1f))
-                                        .background(rarityColor.copy(alpha = 0.8f), RoundedCornerShape(1.dp))
+                                        .background(rarityColor.copy(alpha = 0.8f), RoundedCornerShape(1.dp)) // Phase3-Custom: 1dp 非标准圆角档位
                                 )
                             }
 
@@ -338,7 +361,7 @@ private fun TerminalMiniCard(
 
                                     val statusAlpha by rememberBreathingPulse(
                                         minAlpha = 0.4f, maxAlpha = 1f,
-                                        cycleDuration = 1200
+                                        cycleDuration = motion.cycleSlow
                                     )
                                     Box(
                                         modifier = Modifier
@@ -349,7 +372,7 @@ private fun TerminalMiniCard(
                                     Text(
                                         AppStrings.Circle.Card.ONLINE,
                                         fontFamily = FontFamily.Monospace,
-                                        fontSize = 8.sp,
+                                        fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
                                         color = SignalGreen
                                     )
                                 }
@@ -357,9 +380,9 @@ private fun TerminalMiniCard(
                                 Text(
                                     "[${rarity.label}]",
                                     fontFamily = FontFamily.Monospace,
-                                    fontSize = 9.sp,
+                                    fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                                     color = rarityColor,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = typography.weightBold
                                 )
                             }
                         }
@@ -405,7 +428,7 @@ private fun NodeLinkIndicator(
 
             val nodeSize by animateDpAsState(
                 targetValue = if (isActive) 6.dp else 4.dp,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy), // Phase3-Custom: spring 保留（无对应档位）
                 label = "node_size"
             )
 

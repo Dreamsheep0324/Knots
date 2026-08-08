@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -19,20 +18,24 @@ import androidx.compose.ui.unit.sp
 import com.tang.prm.ui.components.TerminalSectionHeader
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalCoral
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
 
 @Composable
 internal fun RecordDetailFooter(
     aiAnalysis: String,
     onDelete: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
     Spacer(modifier = Modifier.height(24.dp))
 
     if (aiAnalysis.isNotBlank()) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(8.dp),
+            shape = shapes.sm,
             color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-            border = BorderStroke(Dimens.hairline, androidx.compose.material3.MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+            border = BorderStroke(borders.hairline, androidx.compose.material3.MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 TerminalSectionHeader("AI解读")
@@ -57,12 +60,12 @@ internal fun RecordDetailFooter(
         modifier = Modifier
             .fillMaxWidth()
             .height(44.dp),
-        shape = RoundedCornerShape(10.dp),
+        shape = shapes.entryBg,
         colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
             containerColor = Color.Transparent,
             contentColor = SignalCoral
         ),
-        border = BorderStroke(1.dp, SignalCoral.copy(alpha = 0.5f))
+        border = BorderStroke(borders.thin, SignalCoral.copy(alpha = 0.5f))
     ) {
         Text(
             text = "删除此记录",

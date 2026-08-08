@@ -20,17 +20,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.ui.theme.SignalGreen
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import java.util.Locale
 
 
 @Composable
 internal fun TerminalCardHeader(contact: Contact, rarity: IntimacyTier, rarityColor: Color) {
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -38,7 +41,7 @@ internal fun TerminalCardHeader(contact: Contact, rarity: IntimacyTier, rarityCo
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             val blinkAlpha by rememberBreathingPulse(
-                minAlpha = 0.2f, maxAlpha = 1f, cycleDuration = 800
+                minAlpha = 0.2f, maxAlpha = 1f, cycleDuration = motion.cycleFast
             )
             Box(
                 modifier = Modifier
@@ -49,9 +52,9 @@ internal fun TerminalCardHeader(contact: Contact, rarity: IntimacyTier, rarityCo
             Text(
                 "ONLINE",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                 color = SignalGreen,
-                fontWeight = FontWeight.Bold
+                fontWeight = typography.weightBold
             )
         }
 
@@ -59,15 +62,15 @@ internal fun TerminalCardHeader(contact: Contact, rarity: IntimacyTier, rarityCo
             Text(
                 rarity.label,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                 color = rarityColor,
-                fontWeight = FontWeight.Bold
+                fontWeight = typography.weightBold
             )
             Spacer(Modifier.width(6.dp))
             Text(
                 "ID:${String.format(Locale.US, "%04d", contact.id)}",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                 color = TerminalTextMuted
             )
         }

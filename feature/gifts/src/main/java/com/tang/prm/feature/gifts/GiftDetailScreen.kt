@@ -12,7 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -23,6 +22,7 @@ import com.tang.prm.domain.model.GiftType
 import com.tang.prm.domain.usecase.GiftRecord
 import com.tang.prm.ui.components.DeleteConfirmDialog
 import com.tang.prm.ui.theme.*
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 // ═══════════════════════════════════════════════════════════════
 //  CASSETTE TAPE DETAIL — 简洁现代化详情页
@@ -36,6 +36,7 @@ fun GiftDetailScreen(
     viewModel: GiftsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val typography = LocalTypographyToken.current
     val gift by viewModel.getGiftFlow(giftId).collectAsStateWithLifecycle(initialValue = null)
     val giftRecord = remember(gift, uiState.data.availableContacts) {
         gift?.let { g ->
@@ -62,7 +63,13 @@ fun GiftDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(AppStrings.Gift.Detail.TITLE, fontWeight = FontWeight.Medium, fontSize = 17.sp, color = OnSurface) },
+                title = {
+                    Text(
+                        AppStrings.Gift.Detail.TITLE,
+                        fontWeight = typography.weightMedium,
+                        fontSize = 17.sp, color = OnSurface, // Phase3-Custom: 17sp 非标准字号档位
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = AppStrings.Gift.Detail.BACK, tint = OnSurface)

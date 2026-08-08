@@ -17,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -25,12 +24,15 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.model.EventType
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.FavoriteGold
 import com.tang.prm.ui.theme.InsightPink
 import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.ui.theme.getEmotionIcon
 import com.tang.prm.ui.theme.getWeatherIcon
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.domain.util.DateUtils
 
 /** 事件创建者显示名（单用户日记应用，创建者固定为"我"）。 */
@@ -38,6 +40,8 @@ private const val EVENT_AUTHOR_NAME = "我"
 
 @Composable
 internal fun RemarkSection(remarks: String, onEdit: () -> Unit) {
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -46,7 +50,7 @@ internal fun RemarkSection(remarks: String, onEdit: () -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    modifier = Modifier.size(28.dp).clip(CircleShape).background(InsightPink.copy(alpha = AnimationTokens.Alpha.faint)),
+                    modifier = Modifier.size(28.dp).clip(CircleShape).background(InsightPink.copy(alpha = motion.alphaFaint)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = InsightPink, modifier = Modifier.size(14.dp))
@@ -56,7 +60,7 @@ internal fun RemarkSection(remarks: String, onEdit: () -> Unit) {
                     text = "个人感悟",
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = typography.weightBold
                 )
             }
             TextButton(onClick = onEdit, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
@@ -81,6 +85,9 @@ internal fun RemarkSection(remarks: String, onEdit: () -> Unit) {
 
 @Composable
 internal fun EventHeader(event: Event) {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
+    val shapes = LocalShapeToken.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
@@ -95,7 +102,7 @@ internal fun EventHeader(event: Event) {
             Text(
                 text = EVENT_AUTHOR_NAME,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -122,15 +129,15 @@ internal fun EventHeader(event: Event) {
 
         if (event.type != EventType.OTHER || event.customTypeName != null) {
             Surface(
-                color = MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint),
-                shape = RoundedCornerShape(12.dp)
+                color = MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaFaint),
+                shape = shapes.md
             ) {
                 Box(modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
                     Text(
                         text = event.typeDisplayName,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = typography.weightSemiBold
                     )
                 }
             }
@@ -220,13 +227,14 @@ internal fun PolaroidPhoto(
     PolaroidCard(
         rotation = rotation,
         modifier = modifier.clickable(onClick = onClick),
-        shadowElevation = 2.dp
+        shadowElevation = 2.dp // Phase3-Custom: 2dp 非标准阴影档位（card=3, raised=6）
     ) {
         Column(modifier = Modifier.padding(photoSize.paddingValues)) {
             AsyncImage(
                 model = photoUri,
                 contentDescription = null,
-                modifier = Modifier.fillMaxWidth().height(photoSize.imageHeight).clip(RoundedCornerShape(photoSize.cornerRadius)),
+                modifier = Modifier.fillMaxWidth().height(photoSize.imageHeight)
+                    .clip(RoundedCornerShape(photoSize.cornerRadius)), // Phase3-Skip: 动态 cornerRadius（PhotoSize 枚举）
                 contentScale = ContentScale.Crop
             )
         }
@@ -238,6 +246,7 @@ internal fun ParticipantsSection(
     participants: List<com.tang.prm.domain.model.Contact>,
     onParticipantClick: (com.tang.prm.domain.model.Contact) -> Unit
 ) {
+    val typography = LocalTypographyToken.current
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -251,7 +260,7 @@ internal fun ParticipantsSection(
                 text = participants.joinToString("、") { it.name } + " 等${participants.size}人参与",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Medium,
+                fontWeight = typography.weightMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -292,6 +301,7 @@ internal fun ParticipantAvatar(
 
 @Composable
 internal fun StatsRow(event: Event, modifier: Modifier = Modifier) {
+    val motion = LocalMotionToken.current
     Column(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -319,7 +329,7 @@ internal fun StatsRow(event: Event, modifier: Modifier = Modifier) {
                     MetaTag(
                         icon = Icons.Default.LocationOn,
                         text = location,
-                        bgColor = SignalSky.copy(alpha = AnimationTokens.Alpha.faint),
+                        bgColor = SignalSky.copy(alpha = motion.alphaFaint),
                         textColor = SignalSky
                     )
                 }
@@ -332,7 +342,7 @@ internal fun StatsRow(event: Event, modifier: Modifier = Modifier) {
                     MetaTag(
                         icon = wIcon,
                         text = weather,
-                        bgColor = wColor.copy(alpha = AnimationTokens.Alpha.faint),
+                        bgColor = wColor.copy(alpha = motion.alphaFaint),
                         textColor = wColor
                     )
                 }
@@ -345,7 +355,7 @@ internal fun StatsRow(event: Event, modifier: Modifier = Modifier) {
                     MetaTag(
                         icon = eIcon,
                         text = emotion,
-                        bgColor = eColor.copy(alpha = AnimationTokens.Alpha.faint),
+                        bgColor = eColor.copy(alpha = motion.alphaFaint),
                         textColor = eColor
                     )
                 }
@@ -391,7 +401,7 @@ internal fun InteractionButton(
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.height(2.dp))
-        Text(text = text, style = MaterialTheme.typography.labelSmall, color = tint, fontSize = 10.sp)
+        Text(text = text, style = MaterialTheme.typography.labelSmall, color = tint, fontSize = Dimens.fontSizeMicro)
     }
 }
 

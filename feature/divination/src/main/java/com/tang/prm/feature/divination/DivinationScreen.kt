@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.History
@@ -44,6 +43,10 @@ import com.tang.prm.ui.navigation.LiuyaoCastRoute
 import com.tang.prm.feature.divination.components.MethodCard
 import com.tang.prm.feature.divination.components.StepIndicator
 import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 fun DivinationScreen(
@@ -51,6 +54,10 @@ fun DivinationScreen(
     viewModel: DivinationViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val spacing = LocalSpacingToken.current
+    val typography = LocalTypographyToken.current
 
     Column(
         modifier = Modifier
@@ -80,7 +87,7 @@ fun DivinationScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = Dimens.paddingPage)
+                .padding(horizontal = spacing.lg)
         ) {
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -90,7 +97,7 @@ fun DivinationScreen(
             ) {
                 Text(
                     text = "☯",
-                    fontSize = 150.sp,
+                    fontSize = 150.sp, // Phase3-Custom: 150sp Hero 大字号
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                 )
             }
@@ -99,8 +106,8 @@ fun DivinationScreen(
 
             Text(
                 text = "选择占卜方式",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Light,
+                fontSize = 20.sp, // Phase3-Custom: 20sp 标题非标准档位
+                fontWeight = FontWeight.Light, // Phase3-Custom: Light 字重少数派
                 letterSpacing = 4.sp,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -124,7 +131,7 @@ fun DivinationScreen(
                     icon = {
                         Text(
                             text = "梅",
-                            fontSize = 32.sp,
+                            fontSize = 32.sp, // Phase3-Custom: 32sp Hero 大字号
                             color = if (uiState.selectedMethod is DivinationMethod.Meihua) {
                                 MaterialTheme.colorScheme.onSurface
                             } else {
@@ -143,7 +150,7 @@ fun DivinationScreen(
                     icon = {
                         Text(
                             text = "☰",
-                            fontSize = 32.sp,
+                            fontSize = 32.sp, // Phase3-Custom: 32sp Hero 大字号
                             color = if (uiState.selectedMethod is DivinationMethod.Liuyao) {
                                 MaterialTheme.colorScheme.onSurface
                             } else {
@@ -171,18 +178,18 @@ fun DivinationScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = shapes.button,
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = MaterialTheme.colorScheme.onSurface,
                     contentColor = MaterialTheme.colorScheme.surface
                 ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
+                border = BorderStroke(borders.thin, MaterialTheme.colorScheme.onSurface)
             ) {
                 Text(
                     text = "下一步 →",
                     fontFamily = FontFamily.Monospace,
                     fontSize = Dimens.fontSizeBody,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = typography.weightMedium
                 )
             }
 

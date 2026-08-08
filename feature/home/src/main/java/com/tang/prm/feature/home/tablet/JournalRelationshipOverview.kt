@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,14 +23,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.ui.components.AppCard
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.LocalIntimacyColors
 import com.tang.prm.ui.theme.SignalPurple
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 亲密度分层信息：标签 / 颜色 / 数量。
@@ -54,6 +55,8 @@ internal fun JournalRelationshipOverview(
     // B-1 修复：颜色统一走 LocalIntimacyColors.current.forTier，与人物卡片/终端卡等所有模块保持一致
     // 顺序从高到低：FAMILY→CLOSE→FRIEND→ACQUAINTANCE→NEW（enum 声明顺序 reversed）
     val intimacyColors = LocalIntimacyColors.current
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val tierData = remember(tierDistribution, intimacyColors) {
         IntimacyTier.values().reversed().map { tier ->
             TierInfo(tier.label, intimacyColors.forTier(tier), tierDistribution[tier] ?: 0)
@@ -65,12 +68,13 @@ internal fun JournalRelationshipOverview(
     AppCard(modifier = modifier) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(SignalPurple))
+                Box(modifier = Modifier.size(8.dp).clip(shapes.full).background(SignalPurple))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "关系概览",
+                    // Phase3-Custom: 15sp 非标准字号档位（body=16, bodySmall=14）
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -83,11 +87,12 @@ internal fun JournalRelationshipOverview(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
-                        modifier = Modifier.size(8.dp).clip(CircleShape).background(tier.color)
+                        modifier = Modifier.size(8.dp).clip(shapes.full).background(tier.color)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = tier.label,
+                        // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.width(36.dp)
@@ -96,6 +101,7 @@ internal fun JournalRelationshipOverview(
                         modifier = Modifier
                             .weight(1f)
                             .height(20.dp)
+                            // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
                             .clip(RoundedCornerShape(6.dp))
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
                     ) {
@@ -104,6 +110,7 @@ internal fun JournalRelationshipOverview(
                             modifier = Modifier
                                 .fillMaxHeight()
                                 .fillMaxWidth(progress)
+                                // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
                                 .clip(RoundedCornerShape(6.dp))
                                 .background(
                                     Brush.horizontalGradient(
@@ -118,7 +125,7 @@ internal fun JournalRelationshipOverview(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "${tier.count}人",
-                        fontSize = 12.sp,
+                        fontSize = Dimens.fontSizeSubtitle,
                         fontFamily = FontFamily.Monospace,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.width(36.dp)
@@ -137,6 +144,7 @@ internal fun JournalRelationshipOverview(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "${totalContactCount}位伙伴",
+                // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 modifier = Modifier.fillMaxWidth(),

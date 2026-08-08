@@ -47,8 +47,8 @@ internal fun RecordDetailHeader(
 ) {
     Text(
         text = originalName,
-        fontSize = 28.sp,
-        fontWeight = FontWeight.ExtraLight,
+        fontSize = 28.sp, // Phase3-Custom: 28sp Hero 大字号
+        fontWeight = FontWeight.ExtraLight, // Phase3-Custom: ExtraLight 字重少数派
         letterSpacing = 8.sp,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth(),

@@ -31,7 +31,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -39,11 +38,13 @@ import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.domain.model.AppStrings
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.animation.primitives.rememberBreathingPulse
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.LocalIntimacyColors
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.feature.circle.HologramCircle
 import com.tang.prm.feature.circle.TerminalDivider
 import com.tang.prm.feature.circle.TerminalMiniCardRow
@@ -52,6 +53,7 @@ import com.tang.prm.feature.circle.TerminalTextMuted
 import java.util.Locale
 
 @Composable
+@Suppress("LongParameterList")
 internal fun TerminalDossier(
     hologramCircle: HologramCircle,
     isExpanded: Boolean,
@@ -59,7 +61,8 @@ internal fun TerminalDossier(
     onSelectMember: (Long?) -> Unit,
     onAddMember: () -> Unit,
     onEditCircle: () -> Unit,
-    onDeleteCircle: () -> Unit
+    onDeleteCircle: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val circle = hologramCircle.circle
     val members = hologramCircle.members
@@ -67,128 +70,78 @@ internal fun TerminalDossier(
     val avgIntimacy = if (members.isEmpty()) 0 else members.map { it.intimacyScore }.average().toInt()
     val rarity = IntimacyTier.of(avgIntimacy)
     val circleColor = MaterialTheme.colorScheme.onSurface
-
-    Column {
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
+    Column(modifier = modifier) {
         Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onExpand() },
-            shape = RoundedCornerShape(2.dp),
+            modifier = Modifier.fillMaxWidth().clickable { onExpand() },
+            shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
             color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            shadowElevation = 2.dp
+            border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline), shadowElevation = 2.dp // Phase3-Custom: 2dp 非标准阴影档位
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     String.format(Locale.US, "%03d", circle.id),
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
-                    color = circleColor,
+                    fontFamily = FontFamily.Monospace, fontSize = Dimens.fontSizeCaption, color = circleColor,
                     modifier = Modifier.width(40.dp)
                 )
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.Center
-                ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                     Text(
                         circle.name,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        fontFamily = FontFamily.Monospace, fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+                        fontWeight = typography.weightBold, color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     circle.description?.let {
                         Text(
                             it,
-                            fontSize = 9.sp,
-                            color = TerminalTextDim,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            fontFamily = FontFamily.Monospace
+                            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
+                            color = TerminalTextDim, maxLines = 1, overflow = TextOverflow.Ellipsis, fontFamily = FontFamily.Monospace
                         )
                     }
                 }
-
                 Text(
                     "[$memberCount]",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
-                    color = TerminalTextDim,
-                    modifier = Modifier.width(50.dp),
-                    textAlign = TextAlign.Center
+                    fontFamily = FontFamily.Monospace, fontSize = Dimens.fontSizeCaption, color = TerminalTextDim,
+                    modifier = Modifier.width(50.dp), textAlign = TextAlign.Center
                 )
-
                 Text(
                     String.format(Locale.US, "%02d%%", avgIntimacy),
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
-                    color = LocalIntimacyColors.current.forTier(rarity),
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.width(60.dp),
-                    textAlign = TextAlign.Center
+                    fontFamily = FontFamily.Monospace, fontSize = Dimens.fontSizeCaption,
+                    color = LocalIntimacyColors.current.forTier(rarity), fontWeight = typography.weightBold,
+                    modifier = Modifier.width(60.dp), textAlign = TextAlign.Center
                 )
-
                 Row(
                     modifier = Modifier.width(60.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
+                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val statusAlpha by rememberBreathingPulse(
-                        minAlpha = 0.4f,
-                        maxAlpha = 1f,
-                        cycleDuration = 1200
-                    )
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(circleColor.copy(alpha = statusAlpha))
-                    )
+                    val statusAlpha by rememberBreathingPulse(minAlpha = 0.4f, maxAlpha = 1f, cycleDuration = motion.cycleSlow)
+                    Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(circleColor.copy(alpha = statusAlpha)))
                     Spacer(Modifier.width(4.dp))
-                    Text(
-                        "RUN",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 9.sp,
-                        color = circleColor
-                    )
+                    Text("RUN", fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = circleColor) // Phase3-Custom: 9sp 非标准字号档位
                 }
-
                 Spacer(Modifier.width(4.dp))
-
                 val rotation by animateFloatAsState(
-                    targetValue = if (isExpanded) 180f else 0f,
-                    animationSpec = tween(AnimationTokens.Duration.fast), label = "arrow"
+                    targetValue = if (isExpanded) 180f else 0f, animationSpec = tween(motion.durationFast), label = "arrow"
                 )
                 Icon(
-                    Icons.Default.ExpandMore,
-                    contentDescription = null,
-                    modifier = Modifier.rotate(rotation).size(18.dp),
+                    Icons.Default.ExpandMore, contentDescription = null, modifier = Modifier.rotate(rotation).size(18.dp),
                     tint = circleColor.copy(alpha = 0.6f)
                 )
             }
         }
-
         if (isExpanded) {
             TerminalExpandedContent(
-                members = members,
-                circleColor = circleColor,
-                onSelectMember = onSelectMember,
-                onAddMember = onAddMember,
-                onEditCircle = onEditCircle,
-                onDeleteCircle = onDeleteCircle
+                members = members, circleColor = circleColor, onSelectMember = onSelectMember, onAddMember = onAddMember,
+                onEditCircle = onEditCircle, onDeleteCircle = onDeleteCircle
             )
         }
     }
 }
-
 @Composable
 private fun TerminalExpandedContent(
     members: List<Contact>,
@@ -198,11 +151,12 @@ private fun TerminalExpandedContent(
     onEditCircle: () -> Unit,
     onDeleteCircle: () -> Unit
 ) {
+    val borders = LocalBorderToken.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(bottomStart = 2.dp, bottomEnd = 2.dp),
+        shape = RoundedCornerShape(bottomStart = 2.dp, bottomEnd = 2.dp), // Phase3-Custom: 2dp 非标准圆角档位
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline)
     ) {
         Column(modifier = Modifier.padding(Dimens.paddingCard)) {
             TerminalActionBar(
@@ -225,7 +179,7 @@ private fun TerminalExpandedContent(
                 ) {
                     Text(
                         AppStrings.Circle.Dialog.EMPTY_DIR,
-                        fontSize = 13.sp,
+                        fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                         color = TerminalTextMuted,
                         fontFamily = FontFamily.Monospace
                     )
@@ -272,17 +226,19 @@ private fun TerminalActionBar(
 
 @Composable
 internal fun TerminalActionButton(label: String, onClick: () -> Unit, accentColor: Color = SignalPurple) {
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(2.dp),
+        shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f))
+        border = BorderStroke(borders.thin, accentColor.copy(alpha = 0.4f))
     ) {
         Text(
             label,
             fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = Dimens.fontSizeCaption,
+            fontWeight = typography.weightBold,
             color = accentColor,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
         )

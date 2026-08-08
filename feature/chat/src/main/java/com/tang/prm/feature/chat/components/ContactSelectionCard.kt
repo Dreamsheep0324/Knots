@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
@@ -13,14 +12,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.ContactAvatar
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun ContactSelectionCard(
@@ -28,6 +29,10 @@ internal fun ContactSelectionCard(
     onSelectClick: () -> Unit,
     onChangeClick: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
     AppCard(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -37,6 +42,7 @@ internal fun ContactSelectionCard(
                     modifier = Modifier
                         .width(3.dp)
                         .height(16.dp)
+                        // Phase3-Custom: 2dp 装饰条非标准圆角档位（hairline=0.5, thin=1）
                         .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp))
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -50,7 +56,7 @@ internal fun ContactSelectionCard(
                 Text(
                     "对话人物",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -72,7 +78,7 @@ internal fun ContactSelectionCard(
                         Text(
                             selectedContact.name,
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = typography.weightBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         selectedContact.relationship?.takeIf { it.isNotBlank() }?.let {
@@ -84,6 +90,7 @@ internal fun ContactSelectionCard(
                         }
                     }
                     TextButton(onClick = onChangeClick) {
+                        // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
                         Text("更换", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp)
                     }
                 }
@@ -92,9 +99,9 @@ internal fun ContactSelectionCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(onClick = onSelectClick),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = shapes.md,
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half))
+                    border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf))
                 ) {
                     Row(
                         modifier = Modifier.padding(14.dp),
@@ -103,7 +110,7 @@ internal fun ContactSelectionCard(
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), shapes.full),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(

@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Contact
@@ -28,7 +27,11 @@ import com.tang.prm.domain.model.GiftType
 import com.tang.prm.domain.usecase.GiftRecord
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.theme.*
-import com.tang.prm.ui.animation.core.AnimationTokens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.theme.toStyle
 import com.tang.prm.ui.theme.DialogDefaults
 import com.tang.prm.domain.model.AppStrings
@@ -44,14 +47,19 @@ internal fun RetroControlPanel(
     receivedCount: Int,
     typeBreakdown: Map<String, Int>
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val elevations = LocalElevationToken.current
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = shapes.xl,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, CardBorder),
-        shadowElevation = 8.dp
+        border = BorderStroke(borders.thin, CardBorder),
+        shadowElevation = elevations.nav
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(
@@ -61,13 +69,19 @@ internal fun RetroControlPanel(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(SignalGreen))
-                    Text(AppStrings.Gift.Stats.PLAYER_READY, fontFamily = FontFamily.Monospace, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = SignalGreen)
+                    Text(
+                        AppStrings.Gift.Stats.PLAYER_READY,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = Dimens.fontSizeMicro,
+                        fontWeight = typography.weightBold,
+                        color = SignalGreen
+                    )
                 }
                 Text(
                     "CASSETTE DECK",
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 8.sp,
-                    color = TextGray.copy(alpha = AnimationTokens.Alpha.visible),
+                    fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
+                    color = TextGray.copy(alpha = motion.alphaVisible),
                     letterSpacing = 1.sp
                 )
             }
@@ -94,23 +108,35 @@ internal fun RetroMeter(
     color: Color
 ) {
     val progress = (count.toFloat() / total).coerceIn(0f, 1f)
-    val animatedProgress by animateFloatAsState(targetValue = progress, animationSpec = tween(AnimationTokens.Duration.dramatic), label = "meter")
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
+    val animatedProgress by animateFloatAsState(targetValue = progress, animationSpec = tween(motion.durationXSlow), label = "meter")
 
     Column(modifier = modifier) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(label, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TextGray)
-            Text(String.format(Locale.US, "%02d", count), fontFamily = FontFamily.Monospace, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = color)
+            Text(label, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = TextGray) // Phase3-Custom: 9sp 非标准字号档位
+            Text(
+                String.format(Locale.US, "%02d", count),
+                fontFamily = FontFamily.Monospace,
+                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
+                fontWeight = typography.weightBold,
+                color = color
+            )
         }
         Spacer(modifier = Modifier.height(3.dp))
         Box(
-            modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(2.dp)).background(DividerLight)
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(5.dp)
+                .clip(RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
+                .background(DividerLight)
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(animatedProgress)
                     .height(5.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(color.copy(alpha = AnimationTokens.Alpha.strong))
+                    .clip(RoundedCornerShape(2.dp)) // Phase3-Custom: 2dp 非标准圆角档位
+                    .background(color.copy(alpha = motion.alphaStrong))
             )
         }
     }
@@ -119,27 +145,35 @@ internal fun RetroMeter(
 @Composable
 internal fun RetroSpectrum(typeBreakdown: Map<String, Int>) {
     if (typeBreakdown.isEmpty()) return
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     val maxCount = typeBreakdown.values.maxOrNull() ?: 1
 
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom) {
         GiftType.entries.forEach { type ->
             val count = typeBreakdown[type.name] ?: 0
             val heightFraction = (count.toFloat() / maxCount).coerceIn(0.05f, 1f)
-            val animatedHeight by animateFloatAsState(targetValue = heightFraction, animationSpec = tween(800), label = "spec")
+            val animatedHeight by animateFloatAsState(targetValue = heightFraction, animationSpec = motion.slow, label = "spec")
             val style = type.toStyle()
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-                Text(if (count > 0) "$count" else "", fontFamily = FontFamily.Monospace, fontSize = 7.sp, color = style.color, fontWeight = FontWeight.Bold)
+                Text(
+                    if (count > 0) "$count" else "",
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 7.sp, // Phase3-Custom: 7sp 非标准字号档位
+                    color = style.color,
+                    fontWeight = typography.weightBold
+                )
                 Spacer(modifier = Modifier.height(1.dp))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height((animatedHeight * 20).dp)
-                        .clip(RoundedCornerShape(topStart = 1.dp, topEnd = 1.dp))
+                        .clip(RoundedCornerShape(topStart = 1.dp, topEnd = 1.dp)) // Phase3-Custom: 1dp 非标准圆角档位
                         .background(style.color.copy(alpha = if (count > 0) 0.6f else 0.1f))
                 )
                 Spacer(modifier = Modifier.height(1.dp))
-                Text(type.displayName.first().toString(), fontFamily = FontFamily.Monospace, fontSize = 7.sp, color = if (count > 0) style.color else TextGray.copy(alpha = 0.3f))
+                Text(type.displayName.first().toString(), fontFamily = FontFamily.Monospace, fontSize = 7.sp, color = if (count > 0) style.color else TextGray.copy(alpha = 0.3f)) // Phase3-Custom: 7sp 非标准字号档位
             }
         }
     }
@@ -154,6 +188,10 @@ internal fun TypeFilterStrip(
     selectedType: GiftType?,
     onTypeSelect: (GiftType?) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val borders = LocalBorderToken.current
+    val motion = LocalMotionToken.current
+    val typography = LocalTypographyToken.current
     val usedTypes = remember(gifts) {
         val used = gifts.map { it.giftType }.distinct()
         listOf(null) + GiftType.entries.filter { it in used }
@@ -170,10 +208,14 @@ internal fun TypeFilterStrip(
             val count = if (type == null) gifts.size else gifts.count { it.giftType == type }
 
             Surface(
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onTypeSelect(if (isSelected) null else type) },
+                modifier = Modifier.clip(shapes.chip).clickable { onTypeSelect(if (isSelected) null else type) },
                 color = if (isSelected) typeColor.copy(alpha = 0.1f) else MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(8.dp),
-                border = if (isSelected) BorderStroke(1.dp, typeColor.copy(alpha = AnimationTokens.Alpha.half)) else BorderStroke(0.5.dp, CardBorder.copy(alpha = AnimationTokens.Alpha.half))
+                shape = shapes.chip,
+                border = if (isSelected) {
+                    BorderStroke(borders.thin, typeColor.copy(alpha = motion.alphaHalf))
+                } else {
+                    BorderStroke(borders.hairline, CardBorder.copy(alpha = motion.alphaHalf))
+                }
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -188,15 +230,15 @@ internal fun TypeFilterStrip(
                     Text(
                         text = if (type != null) type.displayName else AppStrings.Tabs.ALL,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                        fontSize = Dimens.fontSizeMicro,
+                        fontWeight = if (isSelected) typography.weightBold else typography.weightRegular,
                         color = if (isSelected) typeColor else TextGray
                     )
                     Text(
                         text = String.format(Locale.US, "%02d", count),
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 9.sp,
-                        color = if (isSelected) typeColor else TextGray.copy(alpha = AnimationTokens.Alpha.visible)
+                        fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
+                        color = if (isSelected) typeColor else TextGray.copy(alpha = motion.alphaVisible)
                     )
                 }
             }
@@ -238,20 +280,22 @@ internal fun GiftFilterDialog(
     onContactSelect: (Long?) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = DialogDefaults.containerColor,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         textContentColor = MaterialTheme.colorScheme.onSurface,
-        title = { Text(AppStrings.Gift.Filter.DIALOG_TITLE, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace) },
+        title = { Text(AppStrings.Gift.Filter.DIALOG_TITLE, fontWeight = typography.weightBold, fontFamily = FontFamily.Monospace) },
         text = {
             Column {
                 Text(text = AppStrings.Gift.Filter.BY_CONTACT, style = MaterialTheme.typography.labelMedium, color = TextGray, fontFamily = FontFamily.Monospace)
                 Spacer(modifier = Modifier.height(12.dp))
                 Surface(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { onContactSelect(null) },
+                    modifier = Modifier.fillMaxWidth().clip(shapes.chip).clickable { onContactSelect(null) },
                     color = if (selectedContactId == null) SignalElectric.copy(alpha = 0.1f) else Color.Transparent,
-                    shape = RoundedCornerShape(8.dp)
+                    shape = shapes.chip
                 ) {
                     Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Storage, contentDescription = null, tint = if (selectedContactId == null) SignalElectric else TextGray, modifier = Modifier.size(20.dp))
@@ -263,9 +307,13 @@ internal fun GiftFilterDialog(
                 LazyColumn(modifier = Modifier.fillMaxWidth()) {
                     items(contacts, key = { it.id }) { contact ->
                         Surface(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(RoundedCornerShape(8.dp)).clickable { onContactSelect(contact.id) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 2.dp)
+                                .clip(shapes.chip)
+                                .clickable { onContactSelect(contact.id) },
                             color = if (selectedContactId == contact.id) SignalElectric.copy(alpha = 0.1f) else Color.Transparent,
-                            shape = RoundedCornerShape(8.dp)
+                            shape = shapes.chip
                         ) {
                             Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 ContactAvatar(avatar = contact.avatar, name = contact.name, size = 24.dp)

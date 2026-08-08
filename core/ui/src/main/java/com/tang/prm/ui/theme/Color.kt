@@ -1,6 +1,5 @@
 package com.tang.prm.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -8,20 +7,18 @@ import androidx.compose.ui.graphics.Color
 import com.tang.prm.domain.model.IntimacyTier
 
 // ══════════════════════════════════════════════════════════════════
-// 颜色定义规范（三种风格，按用途选择）：
+// 颜色定义规范（DesignToken 系统上线后）：
 //
-// 1. 顶层 val — 品牌色/语义色，明暗模式通用（如 SignalCoral、SignalSky）
-// 2. @Composable getter — 需要深色模式适配的颜色（如 TextGray、Success）
-// 3. CompositionLocal — 主题切换的色组（如 IntimacyColors）
+// 1. 顶层 val — 基础色板，仅用于 skins/ClassicTokens.kt 填充 ColorToken
+// 2. @Composable getter — 兼容层，读 LocalSemanticColors（明暗由皮肤决定）
+// 3. CompositionLocal — Token 注入（LocalColorToken / LocalSemanticColors / LocalIntimacyColors）
 //
-// 新增颜色时按用途选择风格，避免在深色模式下显示异常。
+// feature 层迁移完成后（阶段 3），顶层 val 将移到 skins/ 包内私有化。
 // ══════════════════════════════════════════════════════════════════
 
-// ── 基础色板（仅用于 Theme.kt 的 ColorScheme 定义） ──────────────
+// ── 基础色板（仅用于 ClassicTokens.kt 填充 ColorToken） ──────────
 val Primary = Color(0xFF2196F3)
 val Secondary = Color(0xFF03A9F4)
-val Background = Color(0xFFFFFFFF)
-val Surface = Color(0xFFFFFFFF)
 val OnPrimary = Color(0xFFFFFFFF)
 val OnSecondary = Color(0xFFFFFFFF)
 
@@ -41,55 +38,56 @@ val DarkTextGray = Color(0xFF8B949E)
 val DarkDivider = Color(0xFF21262D)
 val DarkError = Color(0xFFFF7B72)
 
-// ── 文本/背景语义色（深色模式自适应） ────────────────────────────
+// ── 文本/背景语义色（兼容 getter，读 LocalSemanticColors） ─────────
 val OnBackground: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) DarkOnBackground else Color(0xFF212121)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.onBackground
 
 val OnSurface: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) DarkOnSurface else Color(0xFF212121)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.onSurface
 
 val TextGray: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) DarkTextGray else Color(0xFF757575)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.textGray
 
 val LightGray: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) DarkOutline else Color(0xFFE0E0E0)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.lightGray
 
 val Divider: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) DarkDivider else Color(0xFFEEEEEE)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.divider
 
 val CardBorder: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) DarkOutline else Color(0xFFD8DEE6)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.cardBorder
 val GridLine: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) DarkOutline else Color(0xFFE5E5E7)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.gridLine
 
 val DividerLight: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) DarkDivider else Color(0xFFF0F0F0)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.dividerLight
 val TextSlate: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) DarkOnSurfaceVariant else Color(0xFF64748B)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.textSlate
 
-// ── 状态色（深色模式自适应） ──────────────────────────────────────
+// ── 状态色 ──────────────────────────────────────────────────────────
 val Success: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) Color(0xFF3FB950) else Color(0xFF4CAF50)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.success
 val Warning: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) Color(0xFFD29922) else Color(0xFFFFC107)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.warning
+// Error 保持顶层 val（非暗色适配，与重构前一致；ColorScheme.error 负责暗色适配）
 val Error = Color(0xFFEF4444)
 
 val SemanticAmberBg: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) Color(0xFF3D2E1A) else Color(0xFFFEF3C7)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.semanticAmberBg
 val SemanticBlueBg: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) Color(0xFF1A2E4A) else Color(0xFFDBEAFE)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.semanticBlueBg
 val SemanticPurpleBg: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) Color(0xFF2A1E4A) else Color(0xFFEDE9FE)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.semanticPurpleBg
 val SemanticCoralBg: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) Color(0xFF3A1A1A) else Color(0xFFFEE2E2)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.semanticCoralBg
 val SemanticCoralText: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) Color(0xFFF87171) else Color(0xFFDC2626)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.semanticCoralText
 val SemanticGreenBg: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) Color(0xFF1A3A2E) else Color(0xFFD1FAE5)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.semanticGreenBg
 val SemanticIndigoBg: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) Color(0xFF1A2340) else Color(0xFFEEF2FF)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.semanticIndigoBg
 
-// ── 品牌信号色（明暗通用，无需深色适配） ─────────────────────────
+// ── 品牌信号色（明暗通用，跨皮肤一致，保持顶层 val） ───────────────
 val SignalCoral = Color(0xFFEF4444)
 val SignalSky = Color(0xFF3B82F6)
 val SignalAmber = Color(0xFFF59E0B)
@@ -103,7 +101,12 @@ val AnniversaryDate = Color(0xFFE91E63)
 val AnniversaryHoliday = Color(0xFF0EA5E9)
 val OutlineVariantLight = Color(0xFFCBD5E1)
 
-// ── 图表调色板（订阅统计圆环图等，明暗通用） ─────────────────────
+// ── 功能图标色（明暗通用） ────────────────────────────────────────
+val InsightPink = Color(0xFFEC4899)
+val DeleteRed = Color(0xFFFF6B6B)
+val SceneOrange = Color(0xFFF97316)
+
+// ── 图表调色板（明暗通用，跨皮肤一致） ─────────────────────────────
 val SubscriptionChartPalette = listOf(
     Color(0xFF5B8FF9), // 柔蓝
     Color(0xFF5AD8A6), // 薄荷绿
@@ -178,18 +181,13 @@ val IntimacyTier.uiColor: Color
 @Composable
 fun intimacyColorFor(score: Int): Color = LocalIntimacyColors.current.forScore(score)
 
-// ── 磁带/卡带 UI 专用色（深色模式自适应） ────────────────────────
+// ── 磁带/卡带 UI 专用色（兼容 getter，读 LocalSemanticColors） ─────
 val TapeWindow: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) Color(0xFF30363D) else Color(0xFFD1D5DB)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.tapeWindow
 val TapeGearColor: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) Color(0xFF484F58) else Color(0xFF9CA3AF)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.tapeGearColor
 val TapeGearDarkColor: Color
-    @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) Color(0xFF6E7681) else Color(0xFF6B7280)
-
-// ── 功能图标色（明暗通用） ────────────────────────────────────────
-val InsightPink = Color(0xFFEC4899)
-val DeleteRed = Color(0xFFFF6B6B)
-val SceneOrange = Color(0xFFF97316)
+    @Composable @ReadOnlyComposable get() = LocalSemanticColors.current.tapeGearDarkColor
 
 /** 解析十六进制颜色字符串（支持 #RRGGBB / #AARRGGBB / 无前缀），失败返回 null。 */
 internal fun parseHexColorOrNull(hex: String): Color? = runCatching {

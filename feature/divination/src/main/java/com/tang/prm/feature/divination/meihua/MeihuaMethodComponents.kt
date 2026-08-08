@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -13,9 +12,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun NumberInputDialog(
@@ -26,6 +26,8 @@ internal fun NumberInputDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -33,7 +35,7 @@ internal fun NumberInputDialog(
             Text(
                 text = "输入数字",
                 fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
+                fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
         },
@@ -55,7 +57,7 @@ internal fun NumberInputDialog(
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = shapes.sm,
                     singleLine = true,
                     isError = currentValueA.isNotEmpty() && currentValueA.toIntOrNull()?.let { it <= 0 } != false,
                     textStyle = androidx.compose.ui.text.TextStyle(
@@ -80,7 +82,7 @@ internal fun NumberInputDialog(
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = shapes.sm,
                     singleLine = true,
                     isError = currentValueB.isNotEmpty() && currentValueB.toIntOrNull()?.let { it <= 0 } != false,
                     textStyle = androidx.compose.ui.text.TextStyle(
@@ -101,7 +103,7 @@ internal fun NumberInputDialog(
                 Text(
                     text = "确定",
                     fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = typography.weightMedium
                 )
             }
         },

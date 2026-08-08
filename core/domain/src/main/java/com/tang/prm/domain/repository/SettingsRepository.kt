@@ -1,5 +1,6 @@
 package com.tang.prm.domain.repository
 
+import com.tang.prm.domain.model.AppearanceSkin
 import com.tang.prm.domain.model.HomeOrbitalMode
 import com.tang.prm.domain.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -8,10 +9,18 @@ import kotlinx.coroutines.flow.Flow
  * 主题设置（R-1 ISP 拆分）。
  *
  * 仅含主题模式相关配置，避免依赖无关的 AI 密钥等敏感配置。
+ *
+ * [appearanceSkin] 与 [themeMode] 正交：
+ * - [themeMode] 仅决定明暗
+ * - [appearanceSkin] 决定整套 UI 风格（颜色/形状/字体/动效/elevation/边框/间距）
  */
 interface ThemeSettings {
     val themeMode: Flow<ThemeMode>
     suspend fun setThemeMode(mode: ThemeMode)
+
+    /** UI 外观皮肤（与明暗模式正交，默认 [AppearanceSkin.CLASSIC]） */
+    val appearanceSkin: Flow<AppearanceSkin>
+    suspend fun setAppearanceSkin(skin: AppearanceSkin)
 }
 
 /**

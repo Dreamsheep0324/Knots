@@ -20,11 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tang.prm.domain.model.CustomType
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.toComposeColor
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 /**
  * 关系类型选择器组件集合。
@@ -39,8 +41,9 @@ internal fun SegmentedToggle(
     isExternal: Boolean,
     onChange: (Boolean) -> Unit
 ) {
+    val shapes = LocalShapeToken.current
     Surface(
-        shape = RoundedCornerShape(10.dp),
+        shape = shapes.entryBg,
         color = MaterialTheme.colorScheme.surfaceVariant
     ) {
         Row(modifier = Modifier.padding(3.dp)) {
@@ -67,11 +70,12 @@ private fun SegmentOption(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(7.dp))
+            .clip(RoundedCornerShape(7.dp)) // Phase3-Custom: 7dp 非标准圆角档位
             .clickable { onClick() },
-        shape = RoundedCornerShape(7.dp),
+        shape = RoundedCornerShape(7.dp), // Phase3-Custom: 7dp 非标准圆角档位
         color = if (isSelected) MaterialTheme.colorScheme.surface else Color.Transparent
     ) {
         Box(
@@ -81,7 +85,7 @@ private fun SegmentOption(
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                fontWeight = if (isSelected) typography.weightSemiBold else typography.weightRegular,
                 color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -117,22 +121,25 @@ private fun RelationTypeChip(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
+    val motion = LocalMotionToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     val typeColor = type.color?.toComposeColor(MaterialTheme.colorScheme.primary)
     Surface(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(6.dp)) // Phase3-Custom: 6dp 非标准圆角档位
             .clickable { onClick() },
-        shape = RoundedCornerShape(6.dp),
+        shape = RoundedCornerShape(6.dp), // Phase3-Custom: 6dp 非标准圆角档位
         color = if (isSelected) {
-            typeColor?.copy(alpha = AnimationTokens.Alpha.subtle)
-                ?: MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.subtle)
+            typeColor?.copy(alpha = motion.alphaSubtle)
+                ?: MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaSubtle)
         } else {
             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
         },
         border = BorderStroke(
-            1.dp,
+            borders.thin,
             if (isSelected) typeColor ?: MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.outline.copy(alpha = AnimationTokens.Alpha.half)
+            else MaterialTheme.colorScheme.outline.copy(alpha = motion.alphaHalf)
         )
     ) {
         Row(
@@ -152,7 +159,7 @@ private fun RelationTypeChip(
                 style = MaterialTheme.typography.bodySmall,
                 color = if (isSelected) typeColor ?: MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                fontWeight = if (isSelected) typography.weightSemiBold else typography.weightRegular
             )
         }
     }
@@ -160,15 +167,18 @@ private fun RelationTypeChip(
 
 @Composable
 private fun AddTypeChip(onClick: () -> Unit) {
+    val motion = LocalMotionToken.current
+    val borders = LocalBorderToken.current
+    val typography = LocalTypographyToken.current
     Surface(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(6.dp)) // Phase3-Custom: 6dp 非标准圆角档位
             .clickable { onClick() },
-        shape = RoundedCornerShape(6.dp),
-        color = MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.faint),
+        shape = RoundedCornerShape(6.dp), // Phase3-Custom: 6dp 非标准圆角档位
+        color = MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaFaint),
         border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.primary.copy(alpha = AnimationTokens.Alpha.half)
+            borders.thin,
+            MaterialTheme.colorScheme.primary.copy(alpha = motion.alphaHalf)
         )
     ) {
         Row(
@@ -180,13 +190,13 @@ private fun AddTypeChip(onClick: () -> Unit) {
                 "+",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = typography.weightSemiBold
             )
             Text(
                 "新增",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Medium
+                fontWeight = typography.weightMedium
             )
         }
     }

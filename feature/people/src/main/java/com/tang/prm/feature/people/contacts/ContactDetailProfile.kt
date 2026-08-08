@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -14,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.feature.people.contacts.components.PersonRelationTypeInfo
@@ -23,9 +21,11 @@ import com.tang.prm.feature.people.contacts.components.PersonRelationsSection
 import com.tang.prm.ui.components.DetailInfoRow
 import com.tang.prm.ui.components.DetailSection
 import com.tang.prm.ui.theme.*
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.domain.util.parseListField
-import com.tang.prm.ui.animation.core.AnimationTokens
 
 @Composable
 internal fun ProfileContent(
@@ -144,13 +144,27 @@ internal fun ProfileContent(
 
 @Composable
 private fun FeatureTagSection(label: String, tags: List<String>, color: Color) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
+    val motion = LocalMotionToken.current
     Column {
-        Text(text = label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = typography.weightSemiBold
+        )
         Spacer(modifier = Modifier.height(8.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(tags, key = { it }) { tag ->
-                Surface(shape = RoundedCornerShape(8.dp), color = color.copy(alpha = AnimationTokens.Alpha.faint)) {
-                    Text(text = tag, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.bodySmall, color = color, fontWeight = FontWeight.SemiBold)
+                Surface(shape = shapes.chip, color = color.copy(alpha = motion.alphaFaint)) {
+                    Text(
+                        text = tag,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = color,
+                        fontWeight = typography.weightSemiBold
+                    )
                 }
             }
         }
@@ -159,15 +173,23 @@ private fun FeatureTagSection(label: String, tags: List<String>, color: Color) {
 
 @Composable
 private fun FeatureTagSectionWithColors(label: String, tagsWithColors: List<Pair<String, String?>>, defaultColor: Color) {
+    val typography = LocalTypographyToken.current
+    val shapes = LocalShapeToken.current
+    val motion = LocalMotionToken.current
     Column {
-        Text(text = label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = typography.weightSemiBold
+        )
         Spacer(modifier = Modifier.height(8.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(tagsWithColors, key = { it.first }) { (tag, colorHex) ->
                 val tagColor = colorHex?.let {
                     it.toComposeColor(defaultColor)
                 } ?: defaultColor
-                Surface(shape = RoundedCornerShape(8.dp), color = tagColor.copy(alpha = AnimationTokens.Alpha.faint)) {
+                Surface(shape = shapes.chip, color = tagColor.copy(alpha = motion.alphaFaint)) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -176,7 +198,12 @@ private fun FeatureTagSectionWithColors(label: String, tagsWithColors: List<Pair
                         if (colorHex != null) {
                             Box(modifier = Modifier.size(7.dp).background(tagColor, CircleShape))
                         }
-                        Text(text = tag, style = MaterialTheme.typography.bodySmall, color = tagColor, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            text = tag,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tagColor,
+                            fontWeight = typography.weightSemiBold
+                        )
                     }
                 }
             }

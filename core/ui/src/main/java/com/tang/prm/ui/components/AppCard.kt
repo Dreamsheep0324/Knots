@@ -2,23 +2,32 @@ package com.tang.prm.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import com.tang.prm.ui.theme.Dimens
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalElevationToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
 
+/**
+ * 统一卡片容器。
+ *
+ * 阶段 2 Token 化：shape / border / elevation 默认值改为读 [LocalShapeToken] /
+ * [LocalBorderToken] / [LocalElevationToken]，不同皮肤自动适配。
+ *
+ * 向后兼容：显式传参（如 `shape = RoundedCornerShape(20.dp)`、`border = BorderStroke(...)`）
+ * 覆盖默认 Token 值，现有调用点零改动即可工作；皮肤切换时未传参的调用点自动跟随皮肤风格。
+ */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(Dimens.cornerCard),
+    shape: Shape = LocalShapeToken.current.card,
     color: Color = MaterialTheme.colorScheme.surface,
-    border: BorderStroke = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-    shadowElevation: Dp = Dimens.elevationCard,
+    border: BorderStroke = BorderStroke(LocalBorderToken.current.thin, MaterialTheme.colorScheme.outline),
+    shadowElevation: Dp = LocalElevationToken.current.card,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {

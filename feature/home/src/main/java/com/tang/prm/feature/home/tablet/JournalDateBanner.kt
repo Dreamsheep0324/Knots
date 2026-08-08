@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,8 +26,11 @@ import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.feature.home.HOME_TAGLINE
 import com.tang.prm.ui.components.AppCard
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import java.util.Calendar
 
 /**
@@ -48,6 +50,8 @@ internal fun JournalDateBanner(
     val monthName = remember(today) { DateUtils.formatMonthName(today.timeInMillis) }
     val weekName = remember(today) { DateUtils.formatWeekdayShortName(today.timeInMillis) }
 
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     val accentGradient = Brush.verticalGradient(colors = listOf(SignalGreen, SignalSky))
 
     AppCard(modifier = modifier.fillMaxWidth()) {
@@ -61,7 +65,9 @@ internal fun JournalDateBanner(
             ) {
                 Text(
                     text = day.toString(),
+                    // Phase3-Custom: 64sp 非标准字号档位（h1=28）
                     fontSize = 64.sp,
+                    // Phase3-Custom: ExtraLight 非标准字重档位（Regular/Medium/SemiBold/Bold）
                     fontWeight = FontWeight.ExtraLight,
                     color = MaterialTheme.colorScheme.onSurface,
                     lineHeight = 64.sp
@@ -69,12 +75,13 @@ internal fun JournalDateBanner(
                 Column {
                     Text(
                         text = monthName,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium,
+                        fontSize = Dimens.fontSizeTitle,
+                        fontWeight = typography.weightMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = weekName,
+                        // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     )
@@ -85,6 +92,7 @@ internal fun JournalDateBanner(
                 modifier = Modifier
                     .width(3.dp)
                     .height(56.dp)
+                    // Phase3-Custom: 2dp 非标准圆角档位（hairline 边框档非圆角，none=0）
                     .clip(RoundedCornerShape(2.dp))
                     .background(accentGradient)
                 // N-9 修复：删除 .padding(start = 20.dp)——在 3dp 宽的 Box 上加 20dp start padding 是死代码，
@@ -99,13 +107,15 @@ internal fun JournalDateBanner(
             ) {
                 Text(
                     text = greeting.ifBlank { "你好" },
+                    // Phase3-Custom: 22sp 非标准字号档位（h3=20, h2=24）
                     fontSize = 22.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = typography.weightMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     // Q-6/C-1 修复：品牌文案统一引用 HOME_TAGLINE 常量
                     text = "「$HOME_TAGLINE」",
+                    // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )
@@ -116,12 +126,12 @@ internal fun JournalDateBanner(
                     Box(
                         modifier = Modifier
                             .size(6.dp)
-                            .clip(CircleShape)
+                            .clip(shapes.full)
                             .background(SignalGreen)
                     )
                     Text(
                         text = "${pendingTodoCount}项待办 · ${upcomingAnniversaryCount}个纪念临近",
-                        fontSize = 12.sp,
+                        fontSize = Dimens.fontSizeSubtitle,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                     )
                 }

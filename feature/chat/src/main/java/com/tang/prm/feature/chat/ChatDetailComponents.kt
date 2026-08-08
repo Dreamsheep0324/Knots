@@ -6,7 +6,6 @@ package com.tang.prm.feature.chat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
@@ -17,17 +16,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.Event
 import com.tang.prm.feature.chat.components.DialogueBubble
 import com.tang.prm.feature.chat.components.MetaTag
+import com.tang.prm.feature.chat.components.defaultDialogueBubbleStyle
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SemanticBlueBg
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.domain.util.DateUtils
 
 internal data class DialogueLine(
@@ -39,6 +40,7 @@ internal data class DialogueLine(
 
 @Composable
 internal fun ScriptHeader(event: Event, contact: Contact?, intimacyColor: Color) {
+    val typography = LocalTypographyToken.current
     AppCard(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -56,7 +58,7 @@ internal fun ScriptHeader(event: Event, contact: Contact?, intimacyColor: Color)
                 Text(
                     text = contact?.name ?: com.tang.prm.domain.model.EventType.CONVERSATION.displayName,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
@@ -68,6 +70,7 @@ internal fun ScriptHeader(event: Event, contact: Contact?, intimacyColor: Color)
                 ) {
                     contact?.relationship?.let { relationship ->
                         Surface(
+                            // Phase3-Custom: 6dp 非标准圆角档位（xs=4, sm=8）
                             shape = RoundedCornerShape(6.dp),
                             color = intimacyColor.copy(alpha = 0.1f)
                         ) {
@@ -75,9 +78,9 @@ internal fun ScriptHeader(event: Event, contact: Contact?, intimacyColor: Color)
                                 text = relationship,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = intimacyColor,
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = typography.weightSemiBold,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                fontSize = 11.sp
+                                fontSize = Dimens.fontSizeCaption
                             )
                         }
                     }
@@ -88,7 +91,7 @@ internal fun ScriptHeader(event: Event, contact: Contact?, intimacyColor: Color)
                         text = DateUtils.formatMonthDayTimeChineseFull(event.time),
                         iconSize = 11.dp,
                         spacing = 3.dp,
-                        fontSize = 11.sp
+                        fontSize = Dimens.fontSizeCaption
                     )
 
                     event.weather?.takeIf { it.isNotBlank() }?.let { weather ->
@@ -97,7 +100,7 @@ internal fun ScriptHeader(event: Event, contact: Contact?, intimacyColor: Color)
                             text = weather,
                             iconSize = 11.dp,
                             spacing = 3.dp,
-                            fontSize = 11.sp
+                            fontSize = Dimens.fontSizeCaption
                         )
                     }
 
@@ -107,7 +110,7 @@ internal fun ScriptHeader(event: Event, contact: Contact?, intimacyColor: Color)
                             text = emotion,
                             iconSize = 11.dp,
                             spacing = 3.dp,
-                            fontSize = 11.sp
+                            fontSize = Dimens.fontSizeCaption
                         )
                     }
                 }
@@ -123,6 +126,8 @@ internal fun DialogueScriptCard(
     accentColor: Color,
     modifier: Modifier = Modifier
 ) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     AppCard(
         modifier = modifier.fillMaxWidth()
     ) {
@@ -136,7 +141,7 @@ internal fun DialogueScriptCard(
                 Box(
                     modifier = Modifier
                         .size(28.dp)
-                        .background(accentColor.copy(alpha = 0.1f), CircleShape),
+                        .background(accentColor.copy(alpha = 0.1f), shapes.full),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = null, tint = accentColor, modifier = Modifier.size(15.dp))
@@ -145,7 +150,7 @@ internal fun DialogueScriptCard(
                 Text(
                     text = "对话内容",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -153,7 +158,7 @@ internal fun DialogueScriptCard(
                     text = "${dialogues.size}条",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 11.sp
+                    fontSize = Dimens.fontSizeCaption
                 )
             }
 
@@ -202,11 +207,10 @@ internal fun TheirDialogueLine(
         avatar = avatar,
         content = content,
         imageUri = imageUri,
-        accentColor = accentColor,
-        bubbleShape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
-        speakerLabelColor = accentColor,
-        contentFontSize = MaterialTheme.typography.bodyMedium.fontSize,
-        useFixedImageHeight = false
+        // Phase3-Custom: 非对称气泡形状（对方气泡右上角小圆角指向头像）
+        style = defaultDialogueBubbleStyle(isMe = false, accentColor = accentColor).copy(
+            bubbleShape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
+        )
     )
 }
 
@@ -220,19 +224,21 @@ internal fun MyDialogueLine(content: String, imageUri: String?) {
         avatar = null,
         content = content,
         imageUri = imageUri,
-        accentColor = MaterialTheme.colorScheme.primary,
-        bubbleShape = RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
-        bubbleColor = SemanticBlueBg,
-        speakerLabelColor = MaterialTheme.colorScheme.primary,
-        contentFontSize = MaterialTheme.typography.bodyMedium.fontSize,
-        useFixedImageHeight = false,
-        avatarBg = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-        avatarTint = MaterialTheme.colorScheme.primary
+        // Phase3-Custom: 非对称气泡形状（我方气泡左上角小圆角指向头像）
+        style = defaultDialogueBubbleStyle(isMe = true, accentColor = MaterialTheme.colorScheme.primary).copy(
+            bubbleShape = RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
+            bubbleColor = SemanticBlueBg,
+            speakerLabelColor = MaterialTheme.colorScheme.primary,
+            avatarBg = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+            avatarTint = MaterialTheme.colorScheme.primary
+        )
     )
 }
 
 @Composable
 internal fun RemarksCard(remarks: String, accentColor: Color) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     AppCard(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -241,7 +247,7 @@ internal fun RemarksCard(remarks: String, accentColor: Color) {
                 Box(
                     modifier = Modifier
                         .size(28.dp)
-                        .background(accentColor.copy(alpha = 0.1f), CircleShape),
+                        .background(accentColor.copy(alpha = 0.1f), shapes.full),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Default.EditNote, contentDescription = null, tint = accentColor, modifier = Modifier.size(15.dp))
@@ -250,7 +256,7 @@ internal fun RemarksCard(remarks: String, accentColor: Color) {
                 Text(
                     text = "备注",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }

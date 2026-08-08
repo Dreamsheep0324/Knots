@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Icon
@@ -29,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,11 +40,14 @@ import com.tang.prm.feature.events.groupEventsByDate
 import com.tang.prm.feature.events.resolveEventAccentColor
 import com.tang.prm.feature.events.resolveWeatherColor
 import com.tang.prm.feature.events.typeDisplayName
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.ContactAvatar
+import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.SignalSky
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import java.util.Calendar
 
 /**
@@ -93,6 +94,8 @@ internal fun DateGroupedEventList(
 
 @Composable
 private fun DateGroupHeader(dateLabel: String, eventCount: Int) {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -101,15 +104,15 @@ private fun DateGroupHeader(dateLabel: String, eventCount: Int) {
         Text(
             text = dateLabel,
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
+            fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 14.sp
+            fontSize = Dimens.fontSizeBody
         )
         Text(
             text = "$eventCount 件",
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible),
-            fontSize = 12.sp
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaVisible),
+            fontSize = Dimens.fontSizeSubtitle
         )
         Box(
             modifier = Modifier
@@ -127,7 +130,8 @@ private fun CalendarEventCard(
     onClick: () -> Unit
 ) {
     val accentColor = resolveEventAccentColor(event, eventTypes)
-    val lightColor = accentColor.copy(alpha = AnimationTokens.Alpha.subtle)
+    val motion = LocalMotionToken.current
+    val lightColor = accentColor.copy(alpha = motion.alphaSubtle)
 
     AppCard(
         modifier = Modifier
@@ -165,6 +169,8 @@ private fun CalendarEventCard(
 /** 事件卡片标题行：标题 + 时间。 */
 @Composable
 private fun EventCardHeader(event: Event) {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -173,18 +179,18 @@ private fun EventCardHeader(event: Event) {
         Text(
             text = event.title,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = typography.weightSemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
-            fontSize = 16.sp
+            fontSize = Dimens.fontSizeTitle
         )
         Text(
             text = DateUtils.formatTime(event.time),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = AnimationTokens.Alpha.visible),
-            fontSize = 13.sp
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaVisible),
+            fontSize = 13.sp // Phase3-Custom: 13sp 非标准字号档位
         )
     }
 }
@@ -210,7 +216,7 @@ private fun EventCardLocation(location: String?) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    fontSize = 13.sp
+                    fontSize = 13.sp // Phase3-Custom: 13sp 非标准字号档位
                 )
             }
         }
@@ -224,6 +230,7 @@ private fun EventCardTagsRow(
     accentColor: Color,
     lightColor: Color
 ) {
+    val motion = LocalMotionToken.current
     val tags = buildList {
         if (event.type != EventType.OTHER || event.customTypeName != null) {
             add(EventTagData(event.typeDisplayName, accentColor, lightColor))
@@ -231,11 +238,11 @@ private fun EventCardTagsRow(
         event.weather?.let { weather ->
             if (weather.isNotBlank()) {
                 val wColor = resolveWeatherColor(weather)
-                add(EventTagData(weather, wColor, wColor.copy(alpha = AnimationTokens.Alpha.faint)))
+                add(EventTagData(weather, wColor, wColor.copy(alpha = motion.alphaFaint)))
             }
         }
         if (event.photos.isNotEmpty()) {
-            add(EventTagData("${event.photos.size}张", SignalPurple, SignalPurple.copy(alpha = AnimationTokens.Alpha.faint)))
+            add(EventTagData("${event.photos.size}张", SignalPurple, SignalPurple.copy(alpha = motion.alphaFaint)))
         }
     }
 
@@ -254,6 +261,7 @@ private fun EventCardTagsRow(
 /** 事件卡片参与者头像行（无参与者时不显示）。 */
 @Composable
 private fun EventCardParticipants(participants: List<Contact>) {
+    val typography = LocalTypographyToken.current
     if (participants.isEmpty()) return
     Row(
         modifier = Modifier.padding(top = 6.dp),
@@ -279,8 +287,8 @@ private fun EventCardParticipants(participants: List<Contact>) {
                     text = "+${participants.size - 5}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
+                    fontSize = Dimens.fontSizeCaption,
+                    fontWeight = typography.weightBold
                 )
             }
         }
@@ -295,8 +303,10 @@ private data class EventTagData(
 
 @Composable
 private fun EventTagChip(tag: EventTagData) {
+    val shapes = LocalShapeToken.current
+    val typography = LocalTypographyToken.current
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = shapes.chip,
         color = tag.bgColor
     ) {
         Text(
@@ -304,8 +314,8 @@ private fun EventTagChip(tag: EventTagData) {
             modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
             style = MaterialTheme.typography.labelSmall,
             color = tag.textColor,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 12.sp,
+            fontWeight = typography.weightSemiBold,
+            fontSize = Dimens.fontSizeSubtitle,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -33,9 +32,11 @@ import com.tang.prm.ui.components.BadgeTextStyle
 import com.tang.prm.feature.circle.card.TerminalActionButton
 import com.tang.prm.domain.constant.CircleConstants
 import com.tang.prm.ui.theme.*
-import com.tang.prm.ui.animation.core.AnimationTokens
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.DialogDefaults
+import com.tang.prm.ui.theme.tokens.LocalBorderToken
+import com.tang.prm.ui.theme.tokens.LocalMotionToken
+import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
 internal fun TerminalCircleFormDialog(
@@ -57,20 +58,22 @@ internal fun TerminalCircleFormDialog(
 
     val selectedWaveform = CircleConstants.WaveformTypes[selectedWaveformIndex].first
     val accentColor = MaterialTheme.colorScheme.onSurface
+    val typography = LocalTypographyToken.current
+    val borders = LocalBorderToken.current
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(2.dp),
+            shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
             color = DialogDefaults.containerColor,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         title,
                         fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
+                        fontWeight = typography.weightBold,
+                        fontSize = Dimens.fontSizeBody,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(Modifier.width(8.dp))
@@ -84,13 +87,13 @@ internal fun TerminalCircleFormDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text(AppStrings.Circle.Dialog.NAME, fontFamily = FontFamily.Monospace, fontSize = 11.sp) },
+                    label = { Text(AppStrings.Circle.Dialog.NAME, fontFamily = FontFamily.Monospace, fontSize = Dimens.fontSizeCaption) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    shape = RoundedCornerShape(2.dp),
+                    shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
                     textStyle = androidx.compose.ui.text.TextStyle(
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 13.sp
+                        fontSize = 13.sp // Phase3-Custom: 13sp 非标准字号档位
                     ),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = accentColor,
@@ -101,13 +104,15 @@ internal fun TerminalCircleFormDialog(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text(AppStrings.Circle.Dialog.DESCRIPTION, fontFamily = FontFamily.Monospace, fontSize = 11.sp) },
+                    label = {
+                        Text(AppStrings.Circle.Dialog.DESCRIPTION, fontFamily = FontFamily.Monospace, fontSize = Dimens.fontSizeCaption)
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     maxLines = 2,
-                    shape = RoundedCornerShape(2.dp),
+                    shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
                     textStyle = androidx.compose.ui.text.TextStyle(
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 13.sp
+                        fontSize = 13.sp // Phase3-Custom: 13sp 非标准字号档位
                     ),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = accentColor,
@@ -144,18 +149,21 @@ private fun TerminalWaveformSelector(
     selectedIndex: Int,
     onSelect: (Int) -> Unit
 ) {
+    val typography = LocalTypographyToken.current
+    val motion = LocalMotionToken.current
+    val borders = LocalBorderToken.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             AppStrings.Circle.Dialog.WAVEFORM,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = Dimens.fontSizeCaption,
+            fontWeight = typography.weightBold,
             color = TerminalTextDim,
             fontFamily = FontFamily.Monospace
         )
         Spacer(Modifier.width(6.dp))
         Text(
             "[${CircleConstants.WaveformTypes[selectedIndex].second}]",
-            fontSize = 9.sp,
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
             color = MaterialTheme.colorScheme.onSurface,
             fontFamily = FontFamily.Monospace
         )
@@ -167,10 +175,14 @@ private fun TerminalWaveformSelector(
             val isSelected = index == selectedIndex
             Surface(
                 onClick = { onSelect(index) },
-                shape = RoundedCornerShape(2.dp),
-                color = if (isSelected) MaterialTheme.colorScheme.onSurface.copy(alpha = AnimationTokens.Alpha.faint) else MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
+                color = if (isSelected) {
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = motion.alphaFaint)
+                } else {
+                    MaterialTheme.colorScheme.surface
+                },
                 border = BorderStroke(
-                    width = if (isSelected) 1.5.dp else 0.5.dp,
+                    width = if (isSelected) borders.medium else borders.hairline,
                     color = MaterialTheme.colorScheme.outline
                 )
             ) {
@@ -201,9 +213,9 @@ private fun TerminalWaveformSelector(
                     Text(
                         waveformLabel,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 7.sp,
+                        fontSize = 7.sp, // Phase3-Custom: 7sp 非标准字号档位
                         color = if (isSelected) MaterialTheme.colorScheme.onSurface else TerminalTextMuted,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                        fontWeight = if (isSelected) typography.weightBold else typography.weightRegular
                     )
                 }
             }
@@ -251,18 +263,20 @@ internal fun TerminalAddMemberDialog(
     val filtered = if (search.isBlank()) availableContacts else availableContacts.filter { it.name.contains(search, ignoreCase = true) }
 
     Dialog(onDismissRequest = onDismiss) {
+        val typography = LocalTypographyToken.current
+        val borders = LocalBorderToken.current
         Surface(
             modifier = Modifier.fillMaxWidth().fillMaxHeight(0.75f),
-            shape = RoundedCornerShape(2.dp),
+            shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
             color = DialogDefaults.containerColor,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            border = BorderStroke(borders.thin, MaterialTheme.colorScheme.outline)
         ) {
             Column(modifier = Modifier.padding(Dimens.paddingCard)) {
                 Text(
                     AppStrings.Circle.Dialog.ADD_MEMBER_TITLE,
                     fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
+                    fontWeight = typography.weightBold,
+                    fontSize = Dimens.fontSizeBody,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(12.dp))
@@ -278,7 +292,7 @@ internal fun TerminalAddMemberDialog(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    shape = RoundedCornerShape(2.dp),
+                    shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TerminalTextDim) },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = SignalPurple,
@@ -303,8 +317,15 @@ internal fun TerminalAddMemberDialog(
                                 Box(
                                     modifier = Modifier
                                         .size(36.dp)
-                                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(2.dp))
-                                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(2.dp)),
+                                        .background(
+                                            MaterialTheme.colorScheme.surface,
+                                            RoundedCornerShape(2.dp) // Phase3-Custom: 2dp 非标准圆角档位
+                                        )
+                                        .border(
+                                            borders.thin,
+                                            MaterialTheme.colorScheme.outline,
+                                            RoundedCornerShape(2.dp) // Phase3-Custom: 2dp 非标准圆角档位
+                                        ),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     ContactAvatar(contact.avatar, contact.name, 32.dp)
@@ -314,17 +335,23 @@ internal fun TerminalAddMemberDialog(
                                     Text(
                                         contact.name,
                                         fontFamily = FontFamily.Monospace,
-                                        fontWeight = FontWeight.Medium,
-                                        fontSize = 13.sp,
+                                        fontWeight = typography.weightMedium,
+                                        fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     ContactRelationshipBadge(
                                         relationship = contact.relationship,
                                         color = TerminalTextDim,
-                                        style = BadgeTextStyle(fontSize = 10.sp)
+                                        style = BadgeTextStyle(fontSize = Dimens.fontSizeMicro)
                                     )
                                 }
-                                Text("[+]", fontFamily = FontFamily.Monospace, fontSize = 14.sp, color = SignalPurple, fontWeight = FontWeight.Bold)
+                                Text(
+                                    "[+]",
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = Dimens.fontSizeBody,
+                                    color = SignalPurple,
+                                    fontWeight = typography.weightBold
+                                )
                             }
                             TerminalDivider()
                         }
@@ -341,17 +368,20 @@ internal fun TerminalDeleteDialog(
     onConfirm: () -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss) {
+        val typography = LocalTypographyToken.current
+        val borders = LocalBorderToken.current
+        val motion = LocalMotionToken.current
         Surface(
-            shape = RoundedCornerShape(2.dp),
+            shape = RoundedCornerShape(2.dp), // Phase3-Custom: 2dp 非标准圆角档位
             color = DialogDefaults.containerColor,
-            border = BorderStroke(1.dp, Error.copy(alpha = AnimationTokens.Alpha.visible))
+            border = BorderStroke(borders.thin, Error.copy(alpha = motion.alphaVisible))
         ) {
             Column(modifier = Modifier.padding(24.dp)) {
                 Text(
                     AppStrings.Circle.Dialog.DELETE_TITLE,
                     fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
+                    fontWeight = typography.weightBold,
+                    fontSize = Dimens.fontSizeBody,
                     color = Error
                 )
                 Spacer(Modifier.height(8.dp))
@@ -359,7 +389,7 @@ internal fun TerminalDeleteDialog(
                     AppStrings.Circle.Dialog.DELETE_DESC,
                     fontFamily = FontFamily.Monospace,
                     color = TerminalTextDim,
-                    fontSize = 12.sp
+                    fontSize = Dimens.fontSizeSubtitle
                 )
                 Spacer(Modifier.height(20.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
