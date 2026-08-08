@@ -124,7 +124,7 @@ private fun RowScope.HeroCardMainContent(footprint: FootprintItem, label: String
 
         Text(
             text = footprint.eventTitle,
-            fontSize = 16.sp, // Phase3-Custom: 16sp 非标准字号档位
+            fontSize = 16.sp, // Phase3-Custom: 硬编码字号（= typography.body 档位值，语义未收编）
             fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -140,7 +140,7 @@ private fun RowScope.HeroCardMainContent(footprint: FootprintItem, label: String
             )
             Text(
                 text = footprint.location,
-                fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+                fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
                 color = SignalSky,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -257,7 +257,7 @@ private fun StatCard(
             Text(
                 text = value,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 16.sp, // Phase3-Custom: 16sp 非标准字号档位
+                fontSize = 16.sp, // Phase3-Custom: 硬编码字号（= typography.body 档位值，语义未收编）
                 fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface
             )

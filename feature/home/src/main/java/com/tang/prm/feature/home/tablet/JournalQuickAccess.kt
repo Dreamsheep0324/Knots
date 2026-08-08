@@ -55,7 +55,7 @@ internal fun JournalQuickAccess(
                 Text(
                     text = "快捷入口",
                     // Phase3-Custom: 15sp 非标准字号档位（body=16, bodySmall=14）
-                    fontSize = 15.sp, // Phase3-Custom: 15.sp 非标准字号档位
+                    fontSize = 15.sp, // Phase3-Custom: 15sp 非标准字号档位
                     fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )

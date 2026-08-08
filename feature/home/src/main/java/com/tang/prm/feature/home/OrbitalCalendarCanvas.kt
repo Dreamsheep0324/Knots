@@ -163,16 +163,16 @@ internal fun OrbitalCalendarCanvas(
     val dayTextStyle = remember {
         TextStyle(
             fontFamily = FontFamily.Monospace,
-            fontSize = 8.sp, // Phase3-Custom: 8.sp 非标准字号档位
+            fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
             fontWeight = typography.weightBold
         )
     }
-    // Phase3-Custom: 8.sp 非标准字号档位
+    // Phase3-Custom: 8sp 非标准字号档位
     // Phase3-Custom: 9sp 非标准字号档位（caption=11, label=10）
     val dayTodayStyle = remember {
         TextStyle(
             fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp, // Phase3-Custom: 9.sp 非标准字号档位
+            fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
             fontWeight = typography.weightBold,
             color = Color.White
         )
@@ -182,7 +182,7 @@ internal fun OrbitalCalendarCanvas(
     val dayEventStyle = remember {
         TextStyle(
             fontFamily = FontFamily.Monospace,
-            fontSize = 8.sp, // Phase3-Custom: 8.sp 非标准字号档位
+            fontSize = 8.sp, // Phase3-Custom: 8sp 非标准字号档位
             fontWeight = typography.weightBold
         )
     }
@@ -198,7 +198,7 @@ internal fun OrbitalCalendarCanvas(
     val baguaStyle = remember {
         TextStyle(
             fontFamily = FontFamily.Monospace,
-            fontSize = 7.sp, // Phase3-Custom: 7.sp 非标准字号档位
+            fontSize = 7.sp, // Phase3-Custom: 7sp 非标准字号档位
             fontWeight = typography.weightBold,
             color = SignalPurple.copy(alpha = 0.6f)
         )
@@ -207,16 +207,16 @@ internal fun OrbitalCalendarCanvas(
     val weekLabelStyle = remember {
         TextStyle(
             fontFamily = FontFamily.Monospace,
-            fontSize = 6.sp, // Phase3-Custom: 6.sp 非标准字号档位
+            fontSize = 6.sp, // Phase3-Custom: 6sp 非标准字号档位
             fontWeight = typography.weightBold
         )
     }
-    // Phase3-Custom: 6.sp 非标准字号档位
+    // Phase3-Custom: 6sp 非标准字号档位
     // Phase3-Custom: 6sp 非标准字号档位（label=10）
     val weekEndLabelStyle = remember {
         TextStyle(
             fontFamily = FontFamily.Monospace,
-            fontSize = 6.sp, // Phase3-Custom: 6.sp 非标准字号档位
+            fontSize = 6.sp, // Phase3-Custom: 6sp 非标准字号档位
             fontWeight = typography.weightBold
         )
     }

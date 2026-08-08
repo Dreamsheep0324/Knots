@@ -254,7 +254,7 @@ internal fun CoinArea(
                         else -> "币"
                     },
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 18.sp, // Phase3-Custom: 18sp 非标准字号档位
+                    fontSize = 18.sp, // Phase3-Custom: 硬编码字号（= typography.h4 档位值，语义未收编）
                     fontWeight = typography.weightBold,
                     color = when {
                         isCasting -> Color.White.copy(alpha = 0.5f)
@@ -296,7 +296,7 @@ internal fun CastDisplaySection(
                     Text(
                         text = "诚心默念所问之事",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 18.sp, // Phase3-Custom: 18sp 非标准字号档位
+                        fontSize = 18.sp, // Phase3-Custom: 硬编码字号（= typography.h4 档位值，语义未收编）
                         fontWeight = FontWeight.Light, // Phase3-Custom: Light 字重少数派
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -305,7 +305,7 @@ internal fun CastDisplaySection(
                     Text(
                         text = "然后掷币起卦",
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 18.sp, // Phase3-Custom: 18sp 非标准字号档位
+                        fontSize = 18.sp, // Phase3-Custom: 硬编码字号（= typography.h4 档位值，语义未收编）
                         fontWeight = FontWeight.Light, // Phase3-Custom: Light 字重少数派
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center

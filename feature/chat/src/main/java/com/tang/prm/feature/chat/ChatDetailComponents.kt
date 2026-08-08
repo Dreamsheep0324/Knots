@@ -209,7 +209,10 @@ internal fun TheirDialogueLine(
         imageUri = imageUri,
         // Phase3-Custom: 非对称气泡形状（对方气泡右上角小圆角指向头像）
         style = defaultDialogueBubbleStyle(isMe = false, accentColor = accentColor).copy(
-            bubbleShape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
+            bubbleShape = RoundedCornerShape(
+                topStart = 4.dp, topEnd = 16.dp, // Phase3-Custom: 非对称气泡指向角
+                bottomStart = 16.dp, bottomEnd = 16.dp // Phase3-Custom
+            )
         )
     )
 }
@@ -226,7 +229,10 @@ internal fun MyDialogueLine(content: String, imageUri: String?) {
         imageUri = imageUri,
         // Phase3-Custom: 非对称气泡形状（我方气泡左上角小圆角指向头像）
         style = defaultDialogueBubbleStyle(isMe = true, accentColor = MaterialTheme.colorScheme.primary).copy(
-            bubbleShape = RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
+            bubbleShape = RoundedCornerShape(
+                topStart = 16.dp, topEnd = 4.dp, // Phase3-Custom: 非对称气泡指向角
+                bottomStart = 16.dp, bottomEnd = 16.dp // Phase3-Custom
+            ),
             bubbleColor = SemanticBlueBg,
             speakerLabelColor = MaterialTheme.colorScheme.primary,
             avatarBg = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),

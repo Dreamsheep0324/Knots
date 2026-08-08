@@ -268,7 +268,7 @@ private fun SideNavItem(
 
             Text(
                 text = item.title,
-                fontSize = 18.sp, // Phase3-Custom: 18sp 非标准字号档位
+                fontSize = 18.sp, // Phase3-Custom: 硬编码字号（= typography.h4 档位值，语义未收编）
                 fontWeight = if (selected) typography.weightSemiBold else typography.weightRegular,
                 color = textColor,
                 maxLines = 1
@@ -309,7 +309,7 @@ private fun SideNavSettingsItem(onClick: () -> Unit) {
 
             Text(
                 text = "设置",
-                fontSize = 18.sp, // Phase3-Custom: 18sp 非标准字号档位
+                fontSize = 18.sp, // Phase3-Custom: 硬编码字号（= typography.h4 档位值，语义未收编）
                 color = onSurfaceVariant,
                 maxLines = 1
             )

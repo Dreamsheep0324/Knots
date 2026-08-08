@@ -66,7 +66,7 @@ internal fun JournalDateBanner(
                 Text(
                     text = day.toString(),
                     // Phase3-Custom: 64sp 非标准字号档位（h1=28）
-                    fontSize = 64.sp, // Phase3-Custom: 64.sp 非标准字号档位
+                    fontSize = 64.sp, // Phase3-Custom: 64sp 非标准字号档位
                     // Phase3-Custom: ExtraLight 非标准字重档位（Regular/Medium/SemiBold/Bold）
                     fontWeight = FontWeight.ExtraLight, // Phase3-Custom: ExtraLight 字重少数派
                     color = MaterialTheme.colorScheme.onSurface,
@@ -82,7 +82,7 @@ internal fun JournalDateBanner(
                     Text(
                         text = weekName,
                         // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
-                        fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                        fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     )
                 }
@@ -108,7 +108,7 @@ internal fun JournalDateBanner(
                 Text(
                     text = greeting.ifBlank { "你好" },
                     // Phase3-Custom: 22sp 非标准字号档位（h3=20, h2=24）
-                    fontSize = 22.sp, // Phase3-Custom: 22.sp 非标准字号档位
+                    fontSize = 22.sp, // Phase3-Custom: 22sp 非标准字号档位
                     fontWeight = typography.weightMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -116,7 +116,7 @@ internal fun JournalDateBanner(
                     // Q-6/C-1 修复：品牌文案统一引用 HOME_TAGLINE 常量
                     text = "「$HOME_TAGLINE」",
                     // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
-                    fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                    fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )
                 Row(

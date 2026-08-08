@@ -232,7 +232,7 @@ private fun EventDescriptionSection(description: String?) {
         Text(
             text = description,
             // Phase3-Custom: 13sp 非标准档位
-            fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -277,7 +277,7 @@ private fun EventPhotoGrid(photos: List<String>) {
                 Text(
                     text = "+${photos.size - MAX_PHOTOS}",
                     // Phase3-Custom: 13sp 非标准档位
-                    fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                    fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                     fontWeight = typography.weightSemiBold,
                     color = TextGray
                 )

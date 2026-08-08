@@ -91,7 +91,7 @@ internal fun ContactSelectionCard(
                     }
                     TextButton(onClick = onChangeClick) {
                         // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
-                        Text("更换", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp) // Phase3-Custom: 13.sp 非标准字号档位
+                        Text("更换", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp) // Phase3-Custom: 13sp 非标准字号档位
                     }
                 }
             } else {

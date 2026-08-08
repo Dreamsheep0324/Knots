@@ -74,7 +74,7 @@ fun PortionScaler(
             Text(
                 text = "$currentServings 人份",
                 style = MaterialTheme.typography.labelLarge,
-                fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+                fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
                 fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.width(48.dp),
@@ -178,7 +178,7 @@ fun IngredientGroupSection(
             Text(
                 text = groupName,
                 style = MaterialTheme.typography.labelLarge,
-                fontSize = 14.sp, // Phase3-Custom: 14sp 非标准字号档位
+                fontSize = 14.sp, // Phase3-Custom: 硬编码字号（= typography.bodySmall 档位值，语义未收编）
                 fontWeight = FontWeight.ExtraBold, // Phase3-Custom: ExtraBold 字重少数派
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -186,7 +186,7 @@ fun IngredientGroupSection(
             Text(
                 text = englishLabel,
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
+                fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
                 fontWeight = typography.weightBold,
                 color = accentColor.copy(alpha = 0.7f),
                 letterSpacing = 1.5.sp

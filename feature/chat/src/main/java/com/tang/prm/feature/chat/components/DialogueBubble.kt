@@ -208,10 +208,15 @@ private fun MeAvatar(size: Dp, bg: Color, tint: Color) {
     }
 }
 
-// Phase3-Custom: 默认非对称气泡形状（手机端指向头像角的小圆角）
 private fun defaultBubbleShape(isMe: Boolean): RoundedCornerShape =
     if (isMe) {
-        RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
+        RoundedCornerShape(
+            topStart = 16.dp, topEnd = 4.dp, // Phase3-Custom: 非对称气泡指向角
+            bottomStart = 16.dp, bottomEnd = 16.dp // Phase3-Custom
+        )
     } else {
-        RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
+        RoundedCornerShape(
+            topStart = 4.dp, topEnd = 16.dp, // Phase3-Custom: 非对称气泡指向角
+            bottomStart = 16.dp, bottomEnd = 16.dp // Phase3-Custom
+        )
     }

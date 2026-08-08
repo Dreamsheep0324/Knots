@@ -98,14 +98,14 @@ internal fun YearTabChip(
             Text(
                 text = label,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+                fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
                 fontWeight = if (selected) typography.weightBold else typography.weightMedium,
                 color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = "($count)",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
+                fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
                 color = if (selected) {
                     Color.White.copy(alpha = motion.alphaStrong)
                 } else {

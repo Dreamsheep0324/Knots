@@ -128,7 +128,7 @@ private fun ListCardTitleRow(footprint: FootprintItem, style: EventTypeStyle) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = footprint.eventTitle,
-            fontSize = 16.sp, // Phase3-Custom: 16sp 非标准字号档位
+            fontSize = 16.sp, // Phase3-Custom: 硬编码字号（= typography.body 档位值，语义未收编）
             fontWeight = typography.weightBold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -167,7 +167,7 @@ private fun ListCardTimeLocationRow(
         Text(
             text = dayFormat(footprint.date),
             fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+            fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
             color = TextGray.copy(alpha = motion.alphaVisible)
         )
 
@@ -179,7 +179,7 @@ private fun ListCardTimeLocationRow(
         )
         Text(
             text = footprint.location,
-            fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+            fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
             color = SignalSky,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

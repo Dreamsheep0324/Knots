@@ -134,7 +134,7 @@ private fun IngredientEditorRow(
             placeholder = {
                 Text(
                     "名称",
-                    fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                    fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                 )
 
@@ -152,7 +152,7 @@ private fun IngredientEditorRow(
             placeholder = {
                 Text(
                     "用量",
-                    fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                    fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                 )
                 // Phase3-Custom: 13sp 非标准字号档位
@@ -170,7 +170,7 @@ private fun IngredientEditorRow(
             placeholder = {
                 Text(
                     "单位",
-                    fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                    fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                 )
                 // Phase3-Custom: 13sp 非标准字号档位

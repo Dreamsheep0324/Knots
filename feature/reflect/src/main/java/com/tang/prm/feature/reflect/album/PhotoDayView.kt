@@ -112,7 +112,7 @@ private fun DailyPhotoCard(
                             text = group.contacts.mapNotNull { it.second }.joinToString("、"),
                             style = MaterialTheme.typography.bodySmall,
                             color = TextGray,
-                            fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位,
+                            fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
                             modifier = Modifier.padding(top = 2.dp)
                         )
                     }
@@ -127,7 +127,7 @@ private fun DailyPhotoCard(
                         style = MaterialTheme.typography.labelMedium,
                         color = SignalPurple,
                         fontWeight = typography.weightBold,
-                        fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位,
+                        fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                     )
                 }

@@ -219,7 +219,7 @@ private fun EdgeNoteSection(label: String?) {
             Text(
                 text = label,
                 // Phase3-Custom: 13sp 非标准档位
-                fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
                 lineHeight = 19.sp,
                 maxLines = 2,

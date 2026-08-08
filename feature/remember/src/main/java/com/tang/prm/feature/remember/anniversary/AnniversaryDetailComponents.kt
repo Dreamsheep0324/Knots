@@ -347,7 +347,7 @@ internal fun RemarksSection(remarks: String) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(Dimens.paddingCard),
-                    lineHeight = 24.sp // Phase3-Custom: 24sp 非标准字号档位（行高）
+                    lineHeight = 24.sp // Phase3-Custom: 硬编码字号（= typography.h2 档位值，语义未收编）（行高）
                 )
             }
         }

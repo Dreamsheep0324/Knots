@@ -165,7 +165,7 @@ internal fun DialogueInputCard(
                     Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
-                    Text("${contactName}说了", fontSize = 13.sp) // Phase3-Custom: 13.sp 非标准字号档位
+                    Text("${contactName}说了", fontSize = 13.sp) // Phase3-Custom: 13sp 非标准字号档位
                 }
 
                 Button(
@@ -178,7 +178,7 @@ internal fun DialogueInputCard(
                     Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
-                    Text("我说了", fontSize = 13.sp, color = Color.White) // Phase3-Custom: 13.sp 非标准字号档位
+                    Text("我说了", fontSize = 13.sp, color = Color.White) // Phase3-Custom: 13sp 非标准字号档位
                 }
             }
         }
@@ -278,9 +278,15 @@ internal fun DialogueLineEditor(
                 Surface(
                     // Phase3-Custom: 非对称气泡形状（14dp 主圆角 + 4dp 指向角）
                     shape = if (line.isMe) {
-                        RoundedCornerShape(topStart = 14.dp, topEnd = 4.dp, bottomStart = 14.dp, bottomEnd = 14.dp)
+                        RoundedCornerShape(
+                            topStart = 14.dp, topEnd = 4.dp, // Phase3-Custom: 非对称气泡指向角
+                            bottomStart = 14.dp, bottomEnd = 14.dp // Phase3-Custom
+                        )
                     } else {
-                        RoundedCornerShape(topStart = 4.dp, topEnd = 14.dp, bottomStart = 14.dp, bottomEnd = 14.dp)
+                        RoundedCornerShape(
+                            topStart = 4.dp, topEnd = 14.dp, // Phase3-Custom: 非对称气泡指向角
+                            bottomStart = 14.dp, bottomEnd = 14.dp // Phase3-Custom
+                        )
                     },
                     color = bubbleBg
                 ) {

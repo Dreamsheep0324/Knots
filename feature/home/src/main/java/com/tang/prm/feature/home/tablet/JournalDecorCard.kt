@@ -38,21 +38,21 @@ internal fun JournalDecorCard(
     val shapes = LocalShapeToken.current
     val phase1 by rememberPausableInfiniteFloatLoop(
         targetValue = 1f,
-        durationMillis = 8000,
+        durationMillis = 8000, // Phase3-Custom: 极光带周期非标准档位
         easing = LinearEasing,
         repeatMode = RepeatMode.Restart,
         label = "auroraPhase1"
     )
     val phase2 by rememberPausableInfiniteFloatLoop(
         targetValue = 1f,
-        durationMillis = 12000,
+        durationMillis = 12000, // Phase3-Custom: 极光带周期非标准档位
         easing = LinearEasing,
         repeatMode = RepeatMode.Restart,
         label = "auroraPhase2"
     )
     val phase3 by rememberPausableInfiniteFloatLoop(
         targetValue = 1f,
-        durationMillis = 6000,
+        durationMillis = 6000, // Phase3-Custom: 极光带周期非标准档位
         easing = LinearEasing,
         repeatMode = RepeatMode.Restart,
         label = "auroraPhase3"

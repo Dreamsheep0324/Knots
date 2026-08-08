@@ -236,7 +236,7 @@ private fun CardFrontIdentity(
             Text(
                 contact.name,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 18.sp, // Phase3-Custom: 18sp 非标准字号档位
+                fontSize = 18.sp, // Phase3-Custom: 硬编码字号（= typography.h4 档位值，语义未收编）
                 fontWeight = typography.weightBold,
                 color = MaterialTheme.colorScheme.onSurface
             )

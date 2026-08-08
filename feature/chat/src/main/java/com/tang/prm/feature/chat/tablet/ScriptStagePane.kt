@@ -92,7 +92,7 @@ internal fun ScriptStagePane(
                         // Phase3-Custom: 36sp 非标准字号（h1=28sp 不够大）
                         Text(
                             text = event.title ?: "与${contact?.name ?: "对方"}的对话",
-                            fontSize = 36.sp, // Phase3-Custom: 36.sp 非标准字号档位
+                            fontSize = 36.sp, // Phase3-Custom: 36sp 非标准字号档位
                             fontWeight = FontWeight.Black, // Phase3-Custom: Black 字重少数派
                             fontFamily = FontFamily.Serif,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -251,13 +251,13 @@ private fun tabletBubbleShape(isMe: Boolean): RoundedCornerShape =
     if (isMe) {
         RoundedCornerShape(
             topStart = ChatTabletDimens.BubbleCornerRadius,
-            topEnd = 4.dp,
+            topEnd = 4.dp, // Phase3-Custom: 非对称气泡指向角
             bottomStart = ChatTabletDimens.BubbleCornerRadius,
             bottomEnd = ChatTabletDimens.BubbleCornerRadius
         )
     } else {
         RoundedCornerShape(
-            topStart = 4.dp,
+            topStart = 4.dp, // Phase3-Custom: 非对称气泡指向角
             topEnd = ChatTabletDimens.BubbleCornerRadius,
             bottomStart = ChatTabletDimens.BubbleCornerRadius,
             bottomEnd = ChatTabletDimens.BubbleCornerRadius

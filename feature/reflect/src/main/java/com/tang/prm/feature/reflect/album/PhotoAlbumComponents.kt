@@ -116,7 +116,7 @@ internal fun FilterTabsSection(
                         text = label,
                         fontWeight = if (selected) typography.weightSemiBold else typography.weightMedium,
                         color = if (selected) Color.White else TextGray,
-                        fontSize = 14.sp // Phase3-Custom: 14sp 非标准字号档位
+                        fontSize = 14.sp // Phase3-Custom: 硬编码字号（= typography.bodySmall 档位值，语义未收编）
                     )
                 }
             }

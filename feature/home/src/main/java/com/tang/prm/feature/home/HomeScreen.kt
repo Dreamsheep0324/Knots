@@ -330,7 +330,7 @@ private fun HomeTopBar(
                         timeStr,
                         fontFamily = FontFamily.Monospace,
                         // Phase3-Custom: 13sp 非标准字号档位（body=14, bodySmall=14）
-                        fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                        fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = typography.weightMedium
                     )

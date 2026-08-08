@@ -232,7 +232,7 @@ private fun NodeInfoActions(onNavigateDetail: () -> Unit) {
         Text(
             text = "查看联系人详情",
             // Phase3-Custom: 13sp 非标准档位
-            fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
             fontWeight = typography.weightMedium,
             color = SignalPurple,
             modifier = Modifier.weight(1f)

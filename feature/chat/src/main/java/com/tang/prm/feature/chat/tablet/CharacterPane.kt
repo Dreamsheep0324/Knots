@@ -77,7 +77,7 @@ internal fun CharacterPane(
                     // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
                     Text(
                         "无角色信息",
-                        fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                        fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -117,7 +117,7 @@ internal fun CharacterPane(
                             // Phase3-Custom: 40sp 非标准字号（h1=28sp 不够大）
                             Text(
                                 text = contact.name.firstOrNull()?.toString() ?: "?",
-                                fontSize = 40.sp, // Phase3-Custom: 40.sp 非标准字号档位
+                                fontSize = 40.sp, // Phase3-Custom: 40sp 非标准字号档位
                                 fontWeight = FontWeight.Black, // Phase3-Custom: Black 字重少数派
                                 fontFamily = FontFamily.Serif,
                                 color = intimacyColor
@@ -280,7 +280,7 @@ private fun CharacterStatRow(
         // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
         Text(
             text = label,
-            fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Row(verticalAlignment = Alignment.Bottom) {
@@ -332,7 +332,7 @@ private fun ContactInfoRow(icon: ImageVector, label: String, value: String) {
             // Phase3-Custom: 13sp 非标准字号档位（bodySmall=14, caption=12）
             Text(
                 text = value,
-                fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = 1.dp)
             )

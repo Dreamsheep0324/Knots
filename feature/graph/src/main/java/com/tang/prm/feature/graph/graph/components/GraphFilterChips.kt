@@ -117,7 +117,7 @@ private fun EventToggleChip(
         Text(
             text = "事件",
             // Phase3-Custom: 13sp 非标准档位
-            fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
             fontWeight = if (showEventNodes) typography.weightSemiBold else typography.weightRegular,
             color = if (showEventNodes) SignalPurple else TextGray
         )
@@ -148,7 +148,7 @@ private fun FilterChip(
         Text(
             text = label,
             // Phase3-Custom: 13sp 非标准档位
-            fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+            fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
             fontWeight = if (selected) typography.weightSemiBold else typography.weightRegular,
             color = if (selected) color else TextGray
         )

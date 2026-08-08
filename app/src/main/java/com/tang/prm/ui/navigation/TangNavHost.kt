@@ -192,7 +192,7 @@ private fun UpdateCheckHost(
         text = {
             Text(
                 AppStrings.App.UpdateDialog.MESSAGE_TEMPLATE.format(hasUpdate.update.latestVersion),
-                fontSize = 14.sp, // Phase3-Custom: 14sp 非标准字号档位
+                fontSize = 14.sp, // Phase3-Custom: 硬编码字号（= typography.bodySmall 档位值，语义未收编）
                 lineHeight = 20.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

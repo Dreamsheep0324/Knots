@@ -112,7 +112,7 @@ internal fun JournalTimelineCard(
                 Text(
                     text = "今日时光",
                     // Phase3-Custom: 15sp 非标准字号档位（title=16, body=14）
-                    fontSize = 15.sp, // Phase3-Custom: 15.sp 非标准字号档位
+                    fontSize = 15.sp, // Phase3-Custom: 15sp 非标准字号档位
                     fontWeight = typography.weightBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -151,7 +151,7 @@ internal fun JournalTimelineCard(
                         Text(
                             text = entry.title,
                             // Phase3-Custom: 15sp 非标准字号档位（title=16, body=14）
-                            fontSize = 15.sp, // Phase3-Custom: 15.sp 非标准字号档位
+                            fontSize = 15.sp, // Phase3-Custom: 15sp 非标准字号档位
                             fontWeight = typography.weightMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,

@@ -260,10 +260,11 @@ internal fun AnniversaryTypeSection(
                 anniversaryTypeOptions.forEachIndexed { index, option ->
                     val isSelected = selectedType == option.type
                     val shape = when (index) {
-                        // Phase3-Custom: 部分圆角（仅左侧）非标准档位
-                        0 -> RoundedCornerShape(topStart = 10.dp, bottomStart = 10.dp)
-                        // Phase3-Custom: 部分圆角（仅右侧）非标准档位
-                        anniversaryTypeOptions.lastIndex -> RoundedCornerShape(topEnd = 10.dp, bottomEnd = 10.dp)
+                        // Phase3-Custom: 分段控件部分圆角（非标准档位）
+                        0 -> RoundedCornerShape(topStart = 10.dp, bottomStart = 10.dp) // Phase3-Custom: 仅左侧圆角
+                        anniversaryTypeOptions.lastIndex -> RoundedCornerShape(
+                            topEnd = 10.dp, bottomEnd = 10.dp // Phase3-Custom: 仅右侧圆角
+                        )
                         else -> shapes.none
                     }
                     val unselectedTint = MaterialTheme.colorScheme.onSurfaceVariant

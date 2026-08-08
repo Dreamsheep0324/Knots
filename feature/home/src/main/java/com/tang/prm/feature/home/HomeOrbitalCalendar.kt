@@ -99,10 +99,10 @@ internal fun OrbitalCalendar(
                             Text(
                                 "${data.todayEvents.size}项今日",
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 9.sp, // Phase3-Custom: 9.sp 非标准字号档位
+                                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                                 color = SignalElectric
                             )
-                            // Phase3-Custom: 9.sp 非标准字号档位
+                            // Phase3-Custom: 9sp 非标准字号档位
                         }
                     }
                 }

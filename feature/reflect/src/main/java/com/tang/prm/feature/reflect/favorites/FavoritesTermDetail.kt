@@ -120,7 +120,7 @@ private fun TermDetailEmptyState(modifier: Modifier) {
             Text(
                 "选择一项收藏查看详情",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp, // Phase3-Custom: 10sp 非标准字号档位
+                fontSize = 10.sp, // Phase3-Custom: 硬编码字号（= typography.label 档位值，语义未收编）
                 color = TermComment
             )
         }

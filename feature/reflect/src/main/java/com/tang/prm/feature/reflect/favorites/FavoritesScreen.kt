@@ -215,7 +215,7 @@ private fun FavoritesTopBar(
                         Text(
                             title,
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+                            fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
                             color = tabColor
                         )
                     }

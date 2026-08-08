@@ -54,7 +54,7 @@ internal fun OrbitalCalendarEventList(
             Text(
                 "今日",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp, // Phase3-Custom: 9.sp 非标准字号档位
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = motion.alphaHalf)
             )
         }
@@ -83,7 +83,7 @@ internal fun OrbitalCalendarEventList(
             Text(
                 "即将到来",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp, // Phase3-Custom: 9.sp 非标准字号档位
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
             )
         }
@@ -104,7 +104,7 @@ internal fun OrbitalCalendarEventList(
                 Text(
                     date,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 9.sp, // Phase3-Custom: 9.sp 非标准字号档位
+                    fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                 )
             }
@@ -121,7 +121,7 @@ internal fun OrbitalCalendarEventList(
             Text(
                 "NEXT",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp, // Phase3-Custom: 9.sp 非标准字号档位
+                fontSize = 9.sp, // Phase3-Custom: 9sp 非标准字号档位
                 fontWeight = typography.weightBold,
                 color = SignalElectric
             )
@@ -167,7 +167,7 @@ internal fun OrbitalCalendarLegend() {
             Text(
                 "今天",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 7.sp, // Phase3-Custom: 7.sp 非标准字号档位
+                fontSize = 7.sp, // Phase3-Custom: 7sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
             )
         }
@@ -178,7 +178,7 @@ internal fun OrbitalCalendarLegend() {
             Text(
                 "事件",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 7.sp, // Phase3-Custom: 7.sp 非标准字号档位
+                fontSize = 7.sp, // Phase3-Custom: 7sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
             )
         }
@@ -189,7 +189,7 @@ internal fun OrbitalCalendarLegend() {
             Text(
                 "周末",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 7.sp, // Phase3-Custom: 7.sp 非标准字号档位
+                fontSize = 7.sp, // Phase3-Custom: 7sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
             )
         }
@@ -200,7 +200,7 @@ internal fun OrbitalCalendarLegend() {
             Text(
                 "古历",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 7.sp, // Phase3-Custom: 7.sp 非标准字号档位
+                fontSize = 7.sp, // Phase3-Custom: 7sp 非标准字号档位
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
             )
         }
@@ -211,7 +211,7 @@ internal fun OrbitalCalendarLegend() {
             Text(
                 "生肖",
                 fontFamily = FontFamily.Monospace,
-                fontSize = 7.sp, // Phase3-Custom: 7.sp 非标准字号档位
+                fontSize = 7.sp, // Phase3-Custom: 7sp 非标准字号档位
                 color = SignalSky.copy(alpha = 0.7f)
             )
         }

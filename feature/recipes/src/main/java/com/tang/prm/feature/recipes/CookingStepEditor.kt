@@ -96,7 +96,7 @@ fun StepEditor(
                 Text(
                     text = (index + 1).toString(),
                     style = MaterialTheme.typography.labelMedium,
-                    fontSize = 12.sp, // Phase3-Custom: 12sp 非标准字号档位
+                    fontSize = 12.sp, // Phase3-Custom: 硬编码字号（= typography.caption 档位值，语义未收编）
                     fontWeight = FontWeight.ExtraBold, // Phase3-Custom: ExtraBold 字重少数派
                     color = MaterialTheme.colorScheme.primary
                 )

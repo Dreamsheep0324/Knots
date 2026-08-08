@@ -77,7 +77,7 @@ fun RelationTypeSheet(
                 Text(
                     text = "${state.sourceName} → ${state.targetName}",
                     // Phase3-Custom: 13sp 非标准档位
-                    fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                    fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                     color = TextGray
                 )
             }
@@ -137,7 +137,7 @@ private fun RelationTypeOption(
             Text(
                 text = type.icon ?: type.name.take(1),
                 // Phase3-Custom: 13sp 非标准档位
-                fontSize = 13.sp, // Phase3-Custom: 13.sp 非标准字号档位
+                fontSize = 13.sp, // Phase3-Custom: 13sp 非标准字号档位
                 fontWeight = typography.weightBold,
                 color = color
             )
