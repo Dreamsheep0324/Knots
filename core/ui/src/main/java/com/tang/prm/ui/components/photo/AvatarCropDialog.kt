@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.tang.prm.domain.model.ImageStorageSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -387,8 +388,10 @@ private suspend fun cropAvatar(
 
         canvas.drawBitmap(sourceBitmap, matrix, null)
 
-        val imagesDir = File(context.filesDir, "app_images")
+        val imagesDir = File(context.filesDir, ImageStorageSpec.IMAGES_DIR)
         if (!imagesDir.exists()) imagesDir.mkdirs()
+        // 输出经 Bitmap.compress(JPEG) 编码，扩展名硬编码 .jpg 与编码器一致（有意的规格例外——
+        // 不同于 BUG-1 的"源文件复制"路径：源 MIME 推断对编码输出不适用）
         val outputFile = File(imagesDir, "avatar_cropped_${System.currentTimeMillis()}.jpg")
         outputFile.outputStream().use { fos ->
             outputBitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, fos)
