@@ -41,11 +41,6 @@ enum class IntimacyTier(
     }
 }
 
-// Q-7：扩展属性作为惯用 Kotlin 调用方式，顶层函数保留向后兼容（测试仍在使用）
+// Q-7：扩展属性为惯用 Kotlin 调用方式（DEAD-5 清理：原"向后兼容"顶层函数仅测试使用，已随测试迁移删除）
 val Int.intimacyLabel: String get() = IntimacyTier.of(this).label
 val Int.cardRarityLabel: String get() = IntimacyTier.of(this).cardRarity
-
-@JvmName("intimacyLabelForScore")
-fun getIntimacyLabel(score: Int): String = score.intimacyLabel
-@JvmName("cardRarityLabelForScore")
-fun getCardRarityLabel(score: Int): String = score.cardRarityLabel

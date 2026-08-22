@@ -6,11 +6,6 @@ data class BackupInfo(
     val timestamp: Long
 )
 
-sealed class BackupResult {
-    data class Success(val info: BackupInfo) : BackupResult()
-    data class Error(val message: String) : BackupResult()
-}
-
 sealed class RestoreResult {
     data object Success : RestoreResult()
     data class Error(val message: String) : RestoreResult()

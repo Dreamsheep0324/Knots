@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.IntimacyTier
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.ui.strings.AppStrings
 import com.tang.prm.ui.theme.*
 import com.tang.prm.ui.theme.tokens.LocalBorderToken
 import com.tang.prm.ui.theme.tokens.LocalMotionToken

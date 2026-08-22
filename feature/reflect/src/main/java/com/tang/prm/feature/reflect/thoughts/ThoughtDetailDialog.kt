@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.ui.strings.AppStrings
 import com.tang.prm.domain.model.Thought
 import com.tang.prm.ui.theme.tokens.LocalMotionToken
 import com.tang.prm.ui.theme.tokens.LocalTypographyToken

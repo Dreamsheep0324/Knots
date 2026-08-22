@@ -1,6 +1,6 @@
 package com.tang.prm.domain.usecase
 
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.domain.model.DomainFallbacks
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.model.SubscriptionStatus
 import com.tang.prm.domain.model.computedStatus
@@ -41,9 +41,9 @@ class SubscriptionStatsUseCase @Inject constructor(
                 val active = subs.filter { it.computedStatus() == SubscriptionStatus.ACTIVE }
                 val monthlyTotal = active.sumOf { it.monthlyEquivalent() }
                 val yearlyTotal = active.sumOf { it.yearlyEquivalent() }
-                val byCategory = active.groupBy { it.category ?: AppStrings.Subscription.Common.UNCATEGORIZED }
+                val byCategory = active.groupBy { it.category ?: DomainFallbacks.UNCATEGORIZED_CATEGORY }
                     .mapValues { (_, list) -> list.sumOf { it.yearlyEquivalent() } }
-                val byCategorySubscriptions = active.groupBy { it.category ?: AppStrings.Subscription.Common.UNCATEGORIZED }
+                val byCategorySubscriptions = active.groupBy { it.category ?: DomainFallbacks.UNCATEGORIZED_CATEGORY }
                 val expiringSoon = subs.filter {
                     // B-10 修复：加下界 >= 0，排除「已过期但 status 还是 ACTIVE 的窗口期」订阅
                     // （这些订阅应归类为已过期，不应显示在「即将到期」列表中）

@@ -8,7 +8,7 @@ import com.tang.prm.data.local.database.TangDatabase
 import com.tang.prm.data.local.entity.ContactAttributeEntity
 import com.tang.prm.data.local.entity.ContactEntity
 import com.tang.prm.domain.model.Contact
-import com.tang.prm.util.escapeSqlWildcards
+import com.tang.prm.data.util.escapeSqlWildcards
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

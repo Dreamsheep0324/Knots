@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.ui.strings.AppStrings
 import com.tang.prm.ui.components.SearchBar
 import com.tang.prm.ui.navigation.AddSubscriptionRoute
 import com.tang.prm.ui.navigation.SubscriptionDetailRoute

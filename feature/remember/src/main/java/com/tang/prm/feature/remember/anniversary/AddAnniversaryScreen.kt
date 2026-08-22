@@ -20,7 +20,7 @@ import androidx.activity.compose.BackHandler
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.ui.strings.AppStrings
 import com.tang.prm.ui.components.AppDatePicker
 import com.tang.prm.ui.components.ContactPickerDialog
 import com.tang.prm.ui.components.FormScreenScaffold

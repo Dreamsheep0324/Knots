@@ -152,6 +152,38 @@ class SubscriptionTest {
         }
     }
 
+    @Nested
+    @DisplayName("computeNextBillingDate（BUG-2 回归：回退值确定化）")
+    inner class ComputeNextBillingDateTest {
+
+        @Test
+        fun `monthly adds one month in beijing timezone`() {
+            // epoch 0 = 北京 1970-01-01 08:00，+1 月应为北京 1970-02-01 08:00
+            val start = 0L
+            val next = computeNextBillingDate(start, SubscriptionCycle.MONTHLY, DEFAULT_SUBSCRIPTION_TIMEZONE)
+            val expected = java.time.ZonedDateTime
+                .of(1970, 2, 1, 8, 0, 0, 0, java.time.ZoneId.of(DEFAULT_SUBSCRIPTION_TIMEZONE))
+                .toInstant().toEpochMilli()
+            assertThat(next).isEqualTo(expected)
+        }
+
+        @Test
+        fun `invalid timezone falls back to default not system timezone`() {
+            // BUG-2：解析失败等价于取默认值（北京时区），不再依赖设备时区
+            val start = 0L
+            val withInvalid = computeNextBillingDate(start, SubscriptionCycle.MONTHLY, "Invalid/Zone")
+            val withDefault = computeNextBillingDate(start, SubscriptionCycle.MONTHLY, DEFAULT_SUBSCRIPTION_TIMEZONE)
+            assertThat(withInvalid).isEqualTo(withDefault)
+        }
+
+        @Test
+        fun `oneTime returns start date unchanged`() {
+            val start = 1_700_000_000_000L
+            assertThat(computeNextBillingDate(start, SubscriptionCycle.ONE_TIME, DEFAULT_SUBSCRIPTION_TIMEZONE))
+                .isEqualTo(start)
+        }
+    }
+
     private fun testSubscription(
         price: Double = 10.0,
         cycle: SubscriptionCycle = SubscriptionCycle.MONTHLY,

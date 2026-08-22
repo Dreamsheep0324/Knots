@@ -1,0 +1,31 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>LargeClass:FilterExtTest.kt$FilterExtTest</ID>
+    <ID>LongParameterList:HomeStatsUseCaseTest.kt$HomeStatsUseCaseTest$( giftCount: Int = 0, thoughtCount: Int = 0, contactCount: Int = 0, favoriteCount: Int = 0, circleCount: Int = 0, anniversaryCount: Int = 0, eventCount: Int = 0, conversationCount: Int = 0, footprintCount: Int = 0, eventPhotoCount: Int = 0, giftPhotoCount: Int = 0, subscriptionCount: Int = 0, intimacyScores: List&lt;Int&gt; = emptyList() )</ID>
+    <ID>MatchingDeclarationName:EventTypes.kt$SourceTypes</ID>
+    <ID>MatchingDeclarationName:FilterExt.kt$FilterKeys</ID>
+    <ID>MatchingDeclarationName:IntimacyLevel.kt$IntimacyTier</ID>
+    <ID>MaxLineLength:ContactDetailAggregationUseCase.kt$ContactDetailAggregationUseCase$combine</ID>
+    <ID>MaxLineLength:ContactDetailAggregationUseCaseTest.kt$ContactDetailAggregationUseCaseTest$private val testConversation = Event(id = 2, title = "对话", type = EventType.CONVERSATION, time = 2000L, participants = listOf(testContact))</ID>
+    <ID>MaxLineLength:EventTypesAndCustomCategoriesTest.kt$EventTypesAndCustomCategoriesTest$.</ID>
+    <ID>MaxLineLength:FilterExtTest.kt$FilterExtTest$AlbumPhoto(id = "p1", uri = "", sourceType = "event", sourceId = 1, sourceTitle = "A", contactId = 10L, contactName = "A", contactAvatar = null, date = 1000L, location = null)</ID>
+    <ID>MaxLineLength:FilterExtTest.kt$FilterExtTest$AlbumPhoto(id = "p1", uri = "", sourceType = "event", sourceId = 1, sourceTitle = "A", contactId = 10L, contactName = "A", contactAvatar = null, date = 1000L, location = null, allContactIds = listOf(10L))</ID>
+    <ID>MaxLineLength:FilterExtTest.kt$FilterExtTest$AlbumPhoto(id = "p2", uri = "", sourceType = "event", sourceId = 2, sourceTitle = "B", contactId = 20L, contactName = "B", contactAvatar = null, date = 2000L, location = null, allContactIds = listOf(20L))</ID>
+    <ID>MaxLineLength:FilterExtTest.kt$FilterExtTest$AlbumPhoto(id = "p2", uri = "", sourceType = "gift", sourceId = 2, sourceTitle = "B", contactId = 20L, contactName = "B", contactAvatar = null, date = 2000L, location = null)</ID>
+    <ID>MaxLineLength:FilterExtTest.kt$FilterExtTest$AlbumPhoto(id = "p3", uri = "", sourceType = "event", sourceId = 3, sourceTitle = "C", contactId = 10L, contactName = "C", contactAvatar = null, date = 3000L, location = null)</ID>
+    <ID>MaxLineLength:FilterExtTest.kt$FilterExtTest$AlbumPhoto(id = "p3", uri = "", sourceType = "gift", sourceId = 3, sourceTitle = "C", contactId = 10L, contactName = "C", contactAvatar = null, date = 3000L, location = null, allContactIds = listOf(10L))</ID>
+    <ID>MaxLineLength:FilterExtTest.kt$FilterExtTest$FootprintItem(id = 1, location = "北京", date = 1000L, eventType = "MEETUP", eventTitle = "A", contactId = 10L, contactName = "A", contactAvatar = null, description = null, weather = null, emotion = null, photoCount = 0, allContactIds = listOf(10L))</ID>
+    <ID>MaxLineLength:FilterExtTest.kt$FilterExtTest$FootprintItem(id = 1, location = "北京", date = 1000L, eventType = "MEETUP", eventTitle = "A", contactId = null, contactName = null, contactAvatar = null, description = null, weather = null, emotion = null, photoCount = 0)</ID>
+    <ID>MaxLineLength:FilterExtTest.kt$FilterExtTest$FootprintItem(id = 2, location = "上海", date = 2000L, eventType = "DINING", eventTitle = "B", contactId = 20L, contactName = "B", contactAvatar = null, description = null, weather = null, emotion = null, photoCount = 0, allContactIds = listOf(20L))</ID>
+    <ID>MaxLineLength:FilterExtTest.kt$FilterExtTest$FootprintItem(id = 2, location = "上海", date = 2000L, eventType = "DINING", eventTitle = "B", contactId = null, contactName = null, contactAvatar = null, description = null, weather = null, emotion = null, photoCount = 0)</ID>
+    <ID>MaxLineLength:FilterExtTest.kt$FilterExtTest$FootprintItem(id = 3, location = "北京", date = 3000L, eventType = "MEETUP", eventTitle = "C", contactId = 10L, contactName = "C", contactAvatar = null, description = null, weather = null, emotion = null, photoCount = 0, allContactIds = listOf(10L))</ID>
+    <ID>MaxLineLength:FilterExtTest.kt$FilterExtTest$FootprintItem(id = 3, location = "北京", date = 3000L, eventType = "MEETUP", eventTitle = "C", contactId = null, contactName = null, contactAvatar = null, description = null, weather = null, emotion = null, photoCount = 0)</ID>
+    <ID>TooGenericExceptionCaught:DateUtils.kt$DateUtils$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:TextListUtils.kt$e: Exception</ID>
+    <ID>UnusedImports:DateCalcUtilsTest.kt$import java.time.temporal.ChronoUnit</ID>
+    <ID>UnusedImports:FilterExtTest.kt$import com.tang.prm.domain.model.computedStatus</ID>
+    <ID>UnusedImports:PhotoAlbumAggregationUseCaseTest.kt$import com.tang.prm.domain.model.GiftType</ID>
+  </CurrentIssues>
+</SmellBaseline>

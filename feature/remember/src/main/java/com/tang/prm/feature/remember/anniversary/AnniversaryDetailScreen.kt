@@ -17,7 +17,7 @@ import com.tang.prm.ui.components.DeleteConfirmDialog
 import com.tang.prm.ui.navigation.EditAnniversaryRoute
 import com.tang.prm.ui.navigation.ContactDetailRoute
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.ui.strings.AppStrings
 import com.tang.prm.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)

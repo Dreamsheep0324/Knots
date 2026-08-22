@@ -14,7 +14,6 @@ import com.tang.prm.domain.model.Anniversary
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.repository.ContactRepository
 import com.tang.prm.data.util.ImageFileManager
-import com.tang.prm.util.escapeSqlWildcards
 import androidx.room.withTransaction
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -41,11 +40,6 @@ class ContactRepositoryImpl @Inject constructor(
         contactDao.getContactById(id).combine(contactAttributeDao.getAttributesForContact(id)) { contact, attrs ->
             contact?.toDomainWithAttributes(attrs)
         }
-
-    override fun getFilteredContacts(keyword: String?, groupId: Long?, relationship: String?): Flow<List<Contact>> {
-        val escapedKeyword = keyword?.escapeSqlWildcards()
-        return contactDao.getFilteredContacts(escapedKeyword, groupId, relationship).withAttributes(contactAttributeDao.getAttributesForAllContacts())
-    }
 
     override fun getContactCount(): Flow<Int> = contactDao.getContactCount()
 

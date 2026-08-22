@@ -61,13 +61,4 @@ class TodoRepositoryImplTest {
 
         coVerify { todoDao.updateTodoCompletion(1L, true) }
     }
-
-    @Test
-    fun deleteTodo_callsDao() = runTest {
-        coEvery { todoDao.deleteTodoById(1L) } returns Unit
-
-        repository.deleteTodo(1L)
-
-        coVerify { todoDao.deleteTodoById(1L) }
-    }
 }

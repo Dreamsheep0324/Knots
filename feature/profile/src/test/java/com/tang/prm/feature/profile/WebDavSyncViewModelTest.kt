@@ -165,24 +165,9 @@ class WebDavSyncViewModelTest {
     @DisplayName("downloadBackup")
     inner class DownloadBackupTest {
 
-        @Test
-        fun success_setsDownloadSuccessState() = runTest {
-            backgroundScope.launch { viewModel.uiState.collect { } }
-            val results = listOf<SyncResult>(
-                SyncResult.DownloadProgress("下载中", 3, 5, "正在下载"),
-                SyncResult.DownloadSuccess("backup.zip", 3, 1)
-            )
-            coEvery { webDavRepository.downloadBackup("backup.zip") } returns flowOf(*results.toTypedArray())
-
-            viewModel.downloadBackup("backup.zip")
-
-            runCurrent()
-            val state = viewModel.uiState.value.dialog.syncState
-            assertThat(state).isInstanceOf(SyncState.DownloadSuccess::class.java)
-            val success = state as SyncState.DownloadSuccess
-            assertThat(success.fileName).isEqualTo("backup.zip")
-            assertThat(success.downloadedImages).isEqualTo(3)
-        }
+        // DEAD-4 清理：原 success_setsDownloadSuccessState 测试直接构造 SyncResult.DownloadSuccess
+        // 验证分支映射——该密封子类在 core:data BUG-1 修复后已无生产构造点（增量下载成功
+        // 必然伴随进程重启，UI 永远看不到该终态），随子类一并删除。
 
         @Test
         fun partialSuccess_setsPartialSuccessState() = runTest {

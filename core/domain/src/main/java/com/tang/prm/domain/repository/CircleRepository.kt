@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface CircleRepository {
     fun getAllCircles(): Flow<List<Circle>>
-    fun getCirclesForContact(contactId: Long): Flow<List<Circle>>
     suspend fun insertCircle(circle: Circle): Long
     suspend fun updateCircle(circle: Circle)
     suspend fun deleteCircle(id: Long)

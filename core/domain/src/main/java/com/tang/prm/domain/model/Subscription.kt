@@ -19,6 +19,8 @@ private const val WEEKS_PER_MONTH = 52.0 / 12.0
 /**
  * 订阅时区默认值。Domain 层 [Subscription] 与 Data 层 [com.tang.prm.data.local.entity.SubscriptionEntity]
  * 共用此常量，避免两层默认值漂移（历史 BUG：MAP-B-4）。
+ * 与 [com.tang.prm.domain.util.TimeZones.BEIJING] 取值一致——前者是用户可配置的持久化字段默认值，
+ * 后者是全局日期计算硬约束，二者 KDoc 互相指向。
  */
 const val DEFAULT_SUBSCRIPTION_TIMEZONE = "Asia/Shanghai"
 
@@ -96,7 +98,9 @@ fun Subscription.yearlyEquivalent(): Double = when (cycle) {
  */
 fun computeNextBillingDate(startDate: Long, cycle: SubscriptionCycle, timezone: String): Long {
     if (cycle == SubscriptionCycle.ONE_TIME) return startDate
-    val zoneId = runCatching { java.time.ZoneId.of(timezone) }.getOrDefault(java.time.ZoneId.systemDefault())
+    // BUG-2 修复：解析失败等价于「取默认值」——原回退 systemDefault 违背项目北京时区硬约束，
+    // 且让同一条脏数据在海外设备上算出不同扣费日
+    val zoneId = runCatching { java.time.ZoneId.of(timezone) }.getOrDefault(java.time.ZoneId.of(DEFAULT_SUBSCRIPTION_TIMEZONE))
     val startZoned = java.time.Instant.ofEpochMilli(startDate).atZone(zoneId)
     val nextZoned = when (cycle) {
         SubscriptionCycle.WEEKLY -> startZoned.plusWeeks(1)

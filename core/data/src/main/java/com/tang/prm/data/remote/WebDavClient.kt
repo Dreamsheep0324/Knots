@@ -221,8 +221,20 @@ class WebDavClient @Inject constructor(
     // ===== 增量同步方法 =====
 
     /**
+     * HTTP 层非 404 失败（401/403/5xx 等）。独立类型使其在 catch 链中
+     * 原样上抛，不被 [toWebDavErrorMessage] 重新包装成「网络连接失败」而失真。
+     */
+    private class WebDavHttpException(message: String) : IOException(message)
+
+    /**
      * 下载小文件（manifest.json 等）
-     * @return 文件内容字符串，不存在返回 null
+     *
+     * BUG-2 修复：仅 HTTP 404（文件确认不存在）返回 null；其他非成功码（401/403/5xx 等）
+     * 抛 IOException。原实现把一切非成功码伪装成「文件不存在」，使调用方误判
+     * 「云端无清单」而全量重传并从零重建 manifest。
+     *
+     * @return 文件内容字符串；404（确认不存在）返回 null
+     * @throws IOException 网络故障或非 404 的 HTTP 失败
      */
     suspend fun downloadSmallFile(config: WebDavConfig, fileName: String): String? = withContext(Dispatchers.IO) {
         try {
@@ -235,11 +247,13 @@ class WebDavClient @Inject constructor(
 
             clientFor(config).newCall(request).execute().use { response ->
                 if (response.code == 404) return@withContext null
-                if (!response.isSuccessful) return@withContext null
+                if (!response.isSuccessful) throw WebDavHttpException("读取 $fileName 失败 (HTTP ${response.code})")
                 response.body?.string()
             }
         } catch (e: CancellationException) {
             // B-16 修复：取消信号必须向上传播
+            throw e
+        } catch (e: WebDavHttpException) {
             throw e
         } catch (e: IOException) {
             // B-16 修复：网络故障=抛错，而非伪装"文件不存在"

@@ -1,7 +1,6 @@
 package com.tang.prm.data.repository
 
 import android.content.Context
-import android.net.Uri
 import androidx.room.withTransaction
 import com.tang.prm.data.local.dao.RecipeDao
 import com.tang.prm.data.local.dao.RecipeTagDao
@@ -18,9 +17,6 @@ import com.tang.prm.domain.model.Recipe
 import com.tang.prm.domain.model.SaveResult
 import com.tang.prm.domain.repository.RecipeRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -38,9 +34,6 @@ class RecipeRepositoryImpl @Inject constructor(
 
     override fun getRecipeListItems(): Flow<List<Recipe>> =
         recipeDao.getRecipeListItems().mapList { it.toDomain() }
-
-    override fun observeRecipeById(id: Long): Flow<Recipe?> =
-        recipeDao.getRecipeById(id).mapNullable { it.toDomain() }
 
     override fun getRecipesByContactId(contactId: Long): Flow<List<Recipe>> =
         recipeDao.getRecipesByContactId(contactId).mapList { it.toDomain() }
@@ -90,33 +83,18 @@ class RecipeRepositoryImpl @Inject constructor(
         recipe: Recipe,
         photoUris: List<String>
     ): SaveResult {
-        // 并发复制图片，缩短用户保存等待时间
-        val copyResults = coroutineScope {
-            photoUris.map { uriString ->
-                async {
-                    val uri = Uri.parse(uriString)
-                    ImageFileManager.copyToInternalStorage(context, uri, "recipe")
-                }
-            }.awaitAll()
-        }
-        val savedPaths = copyResults.mapNotNull { it }
-        val failedCount = copyResults.count { it == null }
+        // DUP-4 修复：并发复制批量子任务上提至 ImageFileManager.copyPhotos
+        val copy = ImageFileManager.copyPhotos(context, photoUris, "recipe")
 
         val newRecipe = recipe.copy(
             id = 0,
-            photos = savedPaths,
+            photos = copy.savedPaths,
             createdAt = System.currentTimeMillis(),
             updatedAt = System.currentTimeMillis()
         )
-        val id = database.withTransaction {
-            val recipeId = recipeDao.insertRecipe(newRecipe.toEntity())
-            if (recipeId > 0) {
-                insertContactCrossRefs(recipeId, recipe.likedByContactIds)
-                insertTagCrossRefs(recipeId, recipe.tags)
-            }
-            recipeId
-        }
-        return SaveResult(id = id, failedPhotoCount = failedCount)
+        // DUP-5 修复：委托 insertRecipe（内部自带「insert + 双 cross-ref」单一事务），消除同构事务块
+        val id = insertRecipe(newRecipe)
+        return SaveResult(id = id, failedPhotoCount = copy.failedCount)
     }
 
     override fun getRecipeCount(): Flow<Int> = recipeDao.getRecipeCount()

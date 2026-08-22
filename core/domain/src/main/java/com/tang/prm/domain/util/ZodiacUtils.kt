@@ -1,7 +1,6 @@
 package com.tang.prm.domain.util
 
 import java.time.Instant
-import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /**
@@ -9,15 +8,14 @@ import java.time.ZonedDateTime
  *
  * B-4 修复：原实现用 [java.util.Calendar.getInstance]（设备默认时区）解析生日 millis，
  * 星座交界日（如 3/21 白羊起始）在跨时区场景下可能落到错误的月份/日期。
- * 统一改用 [ZoneId.of] 固定为北京时区，确保同一生日 millis 在任何设备上都返回同一星座。
+ * 统一改用 [TimeZones.BEIJING] 固定北京时区，确保同一生日 millis 在任何设备上都返回同一星座。
  */
 object ZodiacUtils {
 
-    private val BEIJING_ZONE = ZoneId.of("Asia/Shanghai")
-
     fun fromBirthday(birthday: Long?): Zodiac? {
         if (birthday == null) return null
-        val zdt: ZonedDateTime = Instant.ofEpochMilli(birthday).atZone(BEIJING_ZONE)
+        // SSOT-1 修复：B-4 决策背景见类 KDoc（星座交界日的跨时区稳定性）
+        val zdt: ZonedDateTime = Instant.ofEpochMilli(birthday).atZone(TimeZones.BEIJING)
         return fromMonthDay(zdt.monthValue, zdt.dayOfMonth)
     }
 

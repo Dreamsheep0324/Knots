@@ -104,7 +104,6 @@ class WebDavSyncViewModel @Inject constructor(
                             SyncState.UploadSuccess(result.fileName, result.uploadedImages, result.skippedImages)
                         }
                         is SyncResult.DownloadProgress -> SyncState.Idle
-                        is SyncResult.DownloadSuccess -> SyncState.Idle
                         is SyncResult.PartialSuccess -> SyncState.Idle
                         is SyncResult.Error -> SyncState.Error(result.message)
                     }
@@ -133,7 +132,6 @@ class WebDavSyncViewModel @Inject constructor(
                     val newState = when (result) {
                         is SyncResult.UploadProgress -> SyncState.Idle
                         is SyncResult.DownloadProgress -> SyncState.Downloading(result.phase, result.current, result.total, result.detail)
-                        is SyncResult.DownloadSuccess -> SyncState.DownloadSuccess(result.fileName, result.downloadedImages, result.skippedImages)
                         is SyncResult.PartialSuccess -> SyncState.PartialSuccess(result.fileName, result.succeeded, result.failed, result.skipped)
                         is SyncResult.UploadSuccess -> SyncState.Idle
                         is SyncResult.Error -> SyncState.Error(result.message)

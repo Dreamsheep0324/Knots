@@ -19,10 +19,6 @@ class CircleRepositoryImpl @Inject constructor(
         return circleDao.getAllCirclesWithMembers().mapList { it.toDomain() }
     }
 
-    override fun getCirclesForContact(contactId: Long): Flow<List<Circle>> {
-        return circleDao.getCirclesForContactWithMembers(contactId).mapList { it.toDomain() }
-    }
-
     override suspend fun insertCircle(circle: Circle): Long {
         return circleDao.insertCircleWithMembers(circle.toEntity(), circle.memberIds)
     }

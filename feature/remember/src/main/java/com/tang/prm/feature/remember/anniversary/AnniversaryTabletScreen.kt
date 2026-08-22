@@ -52,7 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.tang.prm.domain.model.Anniversary
 import com.tang.prm.domain.model.AnniversaryType
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.ui.strings.AppStrings
 import com.tang.prm.ui.animation.primitives.staggeredAppear
 import com.tang.prm.ui.components.TabletSearchBar
 import com.tang.prm.ui.navigation.AddAnniversaryRoute

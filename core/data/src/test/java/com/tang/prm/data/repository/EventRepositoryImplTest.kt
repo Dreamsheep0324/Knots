@@ -76,15 +76,6 @@ class EventRepositoryImplTest {
     }
 
     @Test
-    fun searchEvents_callsDao() = runTest {
-        every { eventDao.searchNonConversationEvents(null) } returns flowOf(listOf(eventWithParticipants))
-
-        val result = repository.searchEvents(null).first()
-
-        assertThat(result).hasSize(1)
-    }
-
-    @Test
     fun insertEvent_callsDaoWithEntity() = runTest {
         coEvery { eventDao.insertEvent(any()) } returns 1L
 

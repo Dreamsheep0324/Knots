@@ -7,11 +7,11 @@ import com.tang.prm.domain.model.FootprintItem
 import com.tang.prm.domain.repository.ContactRepository
 import com.tang.prm.domain.repository.CustomTypeRepository
 import com.tang.prm.domain.repository.EventRepository
+import com.tang.prm.domain.util.TimeZones
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import java.time.Instant
-import java.time.ZoneId
 import javax.inject.Inject
 
 /**
@@ -81,8 +81,10 @@ class FootprintAggregationUseCase @Inject constructor(
             .distinct()
             .size
 
+        // BUG-1 修复：年份归类统一北京时区——原 systemDefault 与 FilterExt 年份过滤（P-4）
+        // 的时区不一致，非北京时区设备上"年份条计数"与"过滤后列表"永不吻合
         val byYear = footprints.groupBy {
-            Instant.ofEpochMilli(it.date).atZone(ZoneId.systemDefault()).year
+            Instant.ofEpochMilli(it.date).atZone(TimeZones.BEIJING).year
         }
 
         return FootprintStats(

@@ -24,7 +24,7 @@ data class EventWithParticipants(
  * Lightweight column-projection POJO for events with location (footprint list).
  *
  * Avoids reading large/unused columns (photos JSON, remarks, promise,
- * conversationSummary, giftName, amount, latitude, longitude, endTime) that
+ * conversationSummary, giftName, latitude, longitude, endTime) that
  * the footprint aggregation does not need. [photosCount] replaces [EventEntity.photos]
  * for photo-count display.
  */

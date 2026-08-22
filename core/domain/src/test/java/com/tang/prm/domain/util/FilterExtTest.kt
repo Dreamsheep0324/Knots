@@ -333,15 +333,4 @@ class FilterExtTest {
     }
 
     // endregion
-
-    // region IntimacyLevels
-
-    @Test
-    fun `IntimacyLevels contains all levels in order`() {
-        assertThat(IntimacyLevels).containsExactly(
-            "初识", "泛交", "朋友", "密友", "至亲"
-        ).inOrder()
-    }
-
-    // endregion
 }

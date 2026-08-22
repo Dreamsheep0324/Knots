@@ -25,12 +25,6 @@ sealed class SyncResult {
         val percent: Int get() = if (total > 0) (current * 100 / total).coerceIn(0, 100) else 0
     }
 
-    data class DownloadSuccess(
-        val fileName: String,
-        val downloadedImages: Int = 0,
-        val skippedImages: Int = 0
-    ) : SyncResult()
-
     /** 部分成功：核心数据已完成，但部分图片同步失败 */
     data class PartialSuccess(
         val fileName: String,

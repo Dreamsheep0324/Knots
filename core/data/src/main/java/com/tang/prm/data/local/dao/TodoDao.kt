@@ -18,7 +18,4 @@ interface TodoDao {
 
     @Query("UPDATE todo_items SET isCompleted = :isCompleted WHERE id = :id")
     suspend fun updateTodoCompletion(id: Long, isCompleted: Boolean)
-
-    @Query("DELETE FROM todo_items WHERE id = :id")
-    suspend fun deleteTodoById(id: Long)
 }

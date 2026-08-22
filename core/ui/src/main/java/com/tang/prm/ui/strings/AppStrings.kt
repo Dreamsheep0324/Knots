@@ -1,11 +1,16 @@
-package com.tang.prm.domain.model
+package com.tang.prm.ui.strings
 
 /**
  * 全局 UI 文案常量。
  *
- * Q-6 + D-7 + C-7 修复：原 [EventType] 子对象（MEETUP/CONVERSATION/OTHER）与
- * [EventType] enum 的 displayName 重复且无引用，已删除。事件类型文案统一从
- * `EventType.MEETUP.displayName` 等获取，单一来源。
+ * ARCH-1 修复：自 core:domain 整体迁入——domain 是依赖图底座，任何模块改文案都会
+ * 触发全量下游重编译；且领域层不应持有 feature 专属文案。原 Q-6 + D-7 + C-7 治理
+ * （EventType 子对象与 enum displayName 重复删除）随迁保留。
+ *
+ * 注意：原 `Subscription.Common.UNCATEGORIZED` 与 `Gift.Common.UNKNOWN_CONTACT`
+ * 是**领域分组键**而非 UI 文案，已留在 core:domain 的
+ * [com.tang.prm.domain.model.DomainFallbacks]——UI 做相同兜底时引用它，
+ * 保证 domain 统计与 UI 列表产出同一分组键。
  */
 object AppStrings {
 
@@ -281,6 +286,7 @@ object AppStrings {
      *
      * Q-4 修复：原 6 个 .kt 文件中约 60 处中文字面量统一迁移至此。
      * `SubscriptionCycle.displayName`（每周/每月/每季/每年/一次性）已由 enum 集中管理，不再迁移。
+     * 分组兜底键「未分类」见 [com.tang.prm.domain.model.DomainFallbacks.UNCATEGORIZED_CATEGORY]。
      */
     object Subscription {
         object Screen {
@@ -387,10 +393,6 @@ object AppStrings {
             const val ITEM_COUNT_TEMPLATE = "%d项"
             val WEEK_LABELS = listOf("日", "一", "二", "三", "四", "五", "六")
         }
-
-        object Common {
-            const val UNCATEGORIZED = "未分类"
-        }
     }
 
     /**
@@ -399,6 +401,7 @@ object AppStrings {
      * Q-1 修复：原 7 个 .kt 文件中约 50 处中文字面量统一迁移至此。
      * `GiftType.displayName`（实物/电子/食品/服饰/书籍/其他）已由 enum 集中管理，不再迁移。
      * 装饰性终端风格文本（"REC"/"PLAY"）保留原位，不迁移。
+     * 联系人名兜底键「未知人物」见 [com.tang.prm.domain.model.DomainFallbacks.UNKNOWN_CONTACT]。
      */
     object Gift {
         object Screen {
@@ -479,7 +482,6 @@ object AppStrings {
         object Common {
             const val SIDE_A_SENT = "A面 · 送出"
             const val SIDE_B_RECEIVED = "B面 · 收到"
-            const val UNKNOWN_CONTACT = "未知人物"
         }
 
         object Favorite {

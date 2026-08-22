@@ -29,8 +29,6 @@ class SettingsRepositoryImpl @Inject constructor(
     companion object {
         val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         val KEY_APPEARANCE_SKIN = stringPreferencesKey("appearance_skin")
-        val KEY_USER_NAME = stringPreferencesKey("user_name")
-        val KEY_USER_SIGNATURE = stringPreferencesKey("user_signature")
         val KEY_AI_GENDER = stringPreferencesKey("ai_gender")
         val KEY_AI_BIRTH_DATE = stringPreferencesKey("ai_birth_date")
         val KEY_AUTO_BACKUP_ENABLED = booleanPreferencesKey("auto_backup_enabled")
@@ -38,9 +36,11 @@ class SettingsRepositoryImpl @Inject constructor(
         val KEY_HOME_DECOR_PHOTO_PATH = stringPreferencesKey("home_decor_photo_path")
         val KEY_HOME_ORBITAL_MODE = stringPreferencesKey("home_orbital_mode")
 
-        private const val ENC_KEY_API_KEY = "ai_api_key"
-        private const val ENC_KEY_BASE_URL = "ai_base_url"
-        private const val ENC_KEY_MODEL = "ai_model"
+        // AI 配置在 EncryptedSharedPreferences 中的偏好名（存储位置索引，非凭据本体——
+        // 凭据值由 EncryptedSharedPreferences 加密保护）。值为已落盘的持久化键，不可变更。
+        private const val ENC_PREF_NAME_AI = "ai_api_key"
+        private const val ENC_PREF_NAME_BASE_URL = "ai_base_url"
+        private const val ENC_PREF_NAME_MODEL = "ai_model"
     }
 
     override val themeMode: Flow<ThemeMode> = dataStore.data.map { prefs ->
@@ -71,47 +71,27 @@ class SettingsRepositoryImpl @Inject constructor(
         }
     }
 
-    override val userName: Flow<String> = dataStore.data.map { prefs ->
-        prefs[KEY_USER_NAME] ?: "用户"
-    }
-
-    override suspend fun setUserName(name: String) {
-        dataStore.edit { prefs ->
-            prefs[KEY_USER_NAME] = name
-        }
-    }
-
-    override val userSignature: Flow<String> = dataStore.data.map { prefs ->
-        prefs[KEY_USER_SIGNATURE] ?: "用心管理每一段关系"
-    }
-
-    override suspend fun setUserSignature(signature: String) {
-        dataStore.edit { prefs ->
-            prefs[KEY_USER_SIGNATURE] = signature
-        }
-    }
-
-    override val aiApiKey: Flow<String> = encryptedPrefsFlow(ENC_KEY_API_KEY, "")
+    override val aiApiKey: Flow<String> = encryptedPrefsFlow(ENC_PREF_NAME_AI, "")
 
     override suspend fun setAiApiKey(key: String) {
         withContext(Dispatchers.IO) {
-            encryptedPrefs.edit().putString(ENC_KEY_API_KEY, key).apply()
+            encryptedPrefs.edit().putString(ENC_PREF_NAME_AI, key).apply()
         }
     }
 
-    override val aiBaseUrl: Flow<String> = encryptedPrefsFlow(ENC_KEY_BASE_URL, "https://api.deepseek.com")
+    override val aiBaseUrl: Flow<String> = encryptedPrefsFlow(ENC_PREF_NAME_BASE_URL, "https://api.deepseek.com")
 
     override suspend fun setAiBaseUrl(url: String) {
         withContext(Dispatchers.IO) {
-            encryptedPrefs.edit().putString(ENC_KEY_BASE_URL, url).apply()
+            encryptedPrefs.edit().putString(ENC_PREF_NAME_BASE_URL, url).apply()
         }
     }
 
-    override val aiModel: Flow<String> = encryptedPrefsFlow(ENC_KEY_MODEL, "deepseek-v4-flash")
+    override val aiModel: Flow<String> = encryptedPrefsFlow(ENC_PREF_NAME_MODEL, "deepseek-v4-flash")
 
     override suspend fun setAiModel(model: String) {
         withContext(Dispatchers.IO) {
-            encryptedPrefs.edit().putString(ENC_KEY_MODEL, model).apply()
+            encryptedPrefs.edit().putString(ENC_PREF_NAME_MODEL, model).apply()
         }
     }
 

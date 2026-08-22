@@ -1,4 +1,4 @@
-package com.tang.prm.util
+package com.tang.prm.data.util
 
 import com.google.common.truth.Truth.assertThat
 import org.junit.jupiter.api.Test

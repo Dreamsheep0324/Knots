@@ -47,7 +47,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.domain.model.DomainFallbacks
+import com.tang.prm.ui.strings.AppStrings
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.model.SubscriptionCycle
 import com.tang.prm.ui.components.AppCard
@@ -330,7 +331,7 @@ private fun BillingCalendarCard(state: SubscriptionStatsUiState) {
             billingCal.get(Calendar.MONTH) == currentMonth
         if (isNextBillingThisMonth) {
             val day = billingCal.get(Calendar.DAY_OF_MONTH)
-            val color = categoryColorMap[sub.category ?: AppStrings.Subscription.Common.UNCATEGORIZED] ?: MaterialTheme.colorScheme.primary
+            val color = categoryColorMap[sub.category ?: DomainFallbacks.UNCATEGORIZED_CATEGORY] ?: MaterialTheme.colorScheme.primary
             billingDays.getOrPut(day) { mutableListOf() }.add(sub.name to color)
         }
         // 仅当 nextBillingDate 不在本月时，才检查 startDate 是否在本月（避免一个月内重复标记）
@@ -340,7 +341,7 @@ private fun BillingCalendarCard(state: SubscriptionStatsUiState) {
             if (startCal.get(Calendar.YEAR) == currentYear &&
                 startCal.get(Calendar.MONTH) == currentMonth) {
                 val startDay = startCal.get(Calendar.DAY_OF_MONTH)
-                val color = categoryColorMap[sub.category ?: AppStrings.Subscription.Common.UNCATEGORIZED] ?: MaterialTheme.colorScheme.primary
+                val color = categoryColorMap[sub.category ?: DomainFallbacks.UNCATEGORIZED_CATEGORY] ?: MaterialTheme.colorScheme.primary
                 if (billingDays[startDay]?.any { it.first == sub.name } != true) {
                     billingDays.getOrPut(startDay) { mutableListOf() }.add(sub.name to color)
                 }

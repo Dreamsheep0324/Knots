@@ -5,6 +5,8 @@ import android.net.Uri
 import android.util.Log
 import com.tang.prm.data.local.database.TangDatabase
 import com.tang.prm.data.remote.WebDavClient
+import com.tang.prm.data.util.SyncDir
+import com.tang.prm.data.util.requireSafeEntryName
 import com.tang.prm.domain.model.CloudBackupVersion
 import com.tang.prm.domain.model.ConnectionTestResult
 import com.tang.prm.domain.model.FileEntry
@@ -41,9 +43,9 @@ class WebDavRepositoryImpl @Inject constructor(
     private val fileDiffCalculator: SyncFileDiffCalculator
 ) : WebDavRepository {
 
-    // 上传阶段数据
-    private data class UploadFileScan(
-        val referencedNames: Set<String>,
+    // 本地文件扫描结果（DEAD-3 修复：上传/下载两套逐行相同的扫描函数合并为一个；
+    // 原 UploadFileScan.referencedNames 为构造后从未读取的死字段，已删除）
+    private data class LocalFileScan(
         val localImages: List<FileEntry>,
         val localGiftPhotos: List<FileEntry>
     )
@@ -63,10 +65,14 @@ class WebDavRepositoryImpl @Inject constructor(
         val currentStep: Int
     )
 
-    // 下载阶段数据
-    private data class DownloadFileScan(
-        val localImages: List<FileEntry>,
-        val localGiftPhotos: List<FileEntry>
+    /**
+     * 单一目录的进度文案包（BUG-3 修复引入）：phase 标签 + 明细前缀 + 失败日志标签
+     * 三者总是同目录成对出现，打包传递以收敛参数个数（LongParameterList）。
+     */
+    private data class ProgressLabels(
+        val phaseLabel: String,
+        val progressMessage: String,
+        val failureTag: String
     )
 
     private data class DownloadPlan(
@@ -96,13 +102,6 @@ class WebDavRepositoryImpl @Inject constructor(
     companion object {
         private const val TAG = "WebDavRepository"
         private const val QUARANTINE_PREFIX = "sync_quarantine_"
-
-        // B-13 修复：远端文件名消毒，防止恶意/被篡改服务器通过 `../` 越界读写应用私有目录
-        private fun requireSafeEntryName(name: String) {
-            require(name.isNotBlank() && !name.contains('/') && !name.contains('\\') && name != "." && name != "..") {
-                "非法的远端文件名: $name"
-            }
-        }
     }
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -145,7 +144,7 @@ class WebDavRepositoryImpl @Inject constructor(
 
             // 获取远端数据库文件大小
             val dbFileSize = if (manifest.dbBackup.isNotBlank()) {
-                try { webDavClient.getSubDirFileSize(config, "db", manifest.dbBackup) } catch (e: Exception) {
+                try { webDavClient.getSubDirFileSize(config, SyncDir.REMOTE_DB_SUBDIR, manifest.dbBackup) } catch (e: Exception) {
                     Log.w(TAG, "获取远程数据库文件大小失败，显示为 0", e)
                     0L
                 }
@@ -187,7 +186,17 @@ class WebDavRepositoryImpl @Inject constructor(
         prepareRemoteDirs(config)?.let { emit(it); return@flow }
 
         emit(SyncResult.UploadProgress("准备中", 0, 0, "读取云端清单..."))
-        val remoteManifest = readRemoteManifest()
+        // BUG-2 修复：清单读取失败（401/5xx/内容损坏）必须终止流程——
+        // 不能伪装成「云端无清单」，否则会全量重传并从零重建 manifest，
+        // 使未重传的远端文件从清单消失、沦为永远无法清理的孤儿
+        val remoteManifest = try {
+            readRemoteManifest()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emit(SyncResult.Error("读取云端清单失败：${e.message}"))
+            return@flow
+        }
 
         // B-3 修复：新设备从未同步过时，禁止空库覆盖云端备份
         if (remoteManifest != null && config.lastSyncTime == 0L) {
@@ -195,7 +204,7 @@ class WebDavRepositoryImpl @Inject constructor(
             return@flow
         }
 
-        val scan = scanLocalFilesForUpload()
+        val scan = scanLocalFiles()
         val plan = computeUploadPlan(scan, remoteManifest)
 
         if (plan.totalSteps == 1 && !plan.dbChanged) {
@@ -213,14 +222,16 @@ class WebDavRepositoryImpl @Inject constructor(
         }
 
         val imageResult = uploadFilesWithProgress(
-            config, "app_images", "images", plan.imagesToUpload, plan.totalSteps, currentStep,
-            progressMessage = "正在上传图片", failureTag = "图片上传失败"
+            config, SyncDir.APP_IMAGES,
+            ProgressLabels("上传图片", "正在上传图片", "图片上传失败"),
+            plan.imagesToUpload, plan.totalSteps, currentStep
         )
         currentStep = imageResult.currentStep
 
         val giftResult = uploadFilesWithProgress(
-            config, "gift_photos", "gift_photos", plan.giftToUpload, plan.totalSteps, currentStep,
-            progressMessage = "正在上传礼物照片", failureTag = "礼物照片上传失败"
+            config, SyncDir.GIFT_PHOTOS,
+            ProgressLabels("上传礼物照片", "正在上传礼物照片", "礼物照片上传失败"),
+            plan.giftToUpload, plan.totalSteps, currentStep
         )
         currentStep = giftResult.currentStep
 
@@ -243,7 +254,7 @@ class WebDavRepositoryImpl @Inject constructor(
         val oldDbFileName = remoteManifest?.dbBackup
         if (plan.dbChanged && !oldDbFileName.isNullOrBlank() && oldDbFileName != dbFileName) {
             try {
-                webDavClient.deleteRemoteFile(config, "db", oldDbFileName)
+                webDavClient.deleteRemoteFile(config, SyncDir.REMOTE_DB_SUBDIR, oldDbFileName)
             } catch (e: Exception) {
                 Log.w(TAG, "删除远端旧数据库文件失败（不影响同步结果，下次同步可清理）", e)
             }
@@ -285,36 +296,23 @@ class WebDavRepositoryImpl @Inject constructor(
             return@flow
         }
 
-        // 1. 读取远端清单
+        // 1. 读取远端清单（BUG-2 修复：失败上抛而非伪装「无清单」，避免误入旧版全量路径）
         emit(SyncResult.DownloadProgress("准备中", 0, 0, "读取云端清单..."))
-        val remoteManifest = readRemoteManifest()
+        val remoteManifest = try {
+            readRemoteManifest()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emit(SyncResult.Error("读取云端清单失败：${e.message}"))
+            return@flow
+        }
         if (remoteManifest == null) {
             // 无清单，尝试旧版全量下载
-            // B-6 修复：listRemoteBackups 降级路径从根目录列出文件，下载也必须从根目录取
-            emit(SyncResult.DownloadProgress("下载中", 0, 1, "正在下载全量备份..."))
-            val tempFile = File(context.cacheDir, "webdav_download_${System.currentTimeMillis()}.zip")
-            try {
-                webDavClient.downloadLegacyFile(config, fileName, tempFile)
-                val uri = Uri.fromFile(tempFile).toString()
-                backupRepository.restoreFromUri(uri).collect { result ->
-                    when (result) {
-                        is RestoreResult.Success -> {
-                            configStore.saveLastSyncTime(System.currentTimeMillis(), "download")
-                            emit(SyncResult.DownloadSuccess(fileName, 0, 0))
-                        }
-                        is RestoreResult.Error -> emit(SyncResult.Error(result.message))
-                        is RestoreResult.FatalError -> emit(SyncResult.Error(result.message))
-                    }
-                }
-            } catch (e: Exception) {
-                emit(SyncResult.Error("下载失败：${e.message}"))
-            } finally {
-                withContext(Dispatchers.IO) { tempFile.delete() }
-            }
+            emitAll(downloadLegacyBackupInternal(config, fileName))
             return@flow
         }
 
-        val scan = scanLocalFilesForDownload()
+        val scan = scanLocalFiles()
         val plan = computeDownloadPlan(scan, remoteManifest)
 
         // B-2 修复：下载开始前清理上次同步遗留的隔离区目录（来自上次成功的恢复，或崩溃的恢复）
@@ -323,14 +321,16 @@ class WebDavRepositoryImpl @Inject constructor(
         // 4. 先下载图片（数据库恢复会重启进程，必须放在最后）
         var currentStep = 0
         val imageResult = downloadFilesWithProgress(
-            config, "app_images", "images", plan.imagesToDownload, plan.totalSteps, currentStep,
-            progressMessage = "正在下载图片", failureTag = "图片下载失败"
+            config, SyncDir.APP_IMAGES,
+            ProgressLabels("下载图片", "正在下载图片", "图片下载失败"),
+            plan.imagesToDownload, plan.totalSteps, currentStep
         )
         currentStep = imageResult.currentStep
 
         val giftResult = downloadFilesWithProgress(
-            config, "gift_photos", "gift_photos", plan.giftToDownload, plan.totalSteps, currentStep,
-            progressMessage = "正在下载礼物照片", failureTag = "礼物照片下载失败"
+            config, SyncDir.GIFT_PHOTOS,
+            ProgressLabels("下载礼物照片", "正在下载礼物照片", "礼物照片下载失败"),
+            plan.giftToDownload, plan.totalSteps, currentStep
         )
         currentStep = giftResult.currentStep
 
@@ -344,34 +344,67 @@ class WebDavRepositoryImpl @Inject constructor(
         )
         currentStep = quarantineResult.currentStep
 
-        // 6. 最后恢复数据库（会重启进程，必须放在所有操作之后）
-        val dbChanged = true // 恢复时总是下载最新数据库
-        if (dbChanged && remoteManifest.dbBackup.isNotBlank()) {
-            val success = restoreDbWithProgress(config, remoteManifest, plan.totalSteps, currentStep)
-            if (!success) {
-                // B-2 修复：DB 恢复失败，将隔离区文件移回原位，避免旧库引用悬空
-                restoreQuarantinedFiles(quarantineResult.quarantined)
-                return@flow
-            }
+        // 6. 恢复数据库（会重启进程，必须放在所有操作之后）
+        if (remoteManifest.dbBackup.isBlank()) {
+            // 病态清单（存在但缺数据库条目）：回滚隔离区文件，不写同步时间
+            restoreQuarantinedFiles(quarantineResult.quarantined)
+            emit(SyncResult.Error("云端清单缺少数据库备份文件"))
+            return@flow
         }
 
-        // 7. 保存同步时间并报告结果
-        //    注意：如果数据库恢复成功，restartApp() 已杀死进程，以下代码不会执行。
-        //    但如果 dbChanged=false（不需要恢复数据库），则需要在这里报告结果。
+        // BUG-1 修复：同步时间必须在触发恢复之前落盘——restoreDbOnly 成功即 System.exit 重启进程，
+        // 原实现把 saveLastSyncTime 放在恢复之后属不可达代码，导致换机用户 lastSyncTime 恒为 0，
+        // 后续上传被 B-3 防覆盖守卫永久拦截（「请先下载恢复」死循环）。恢复失败时回滚。
+        val previousSyncTime = config.lastSyncTime
+        val previousSyncDirection = config.lastSyncDirection
         configStore.saveLastSyncTime(System.currentTimeMillis(), "download")
-        val downloadFailures = imageResult.failures + giftResult.failures
-        val totalDownloaded = plan.imagesToDownload.size + plan.giftToDownload.size - downloadFailures
-        val totalSkipped = (scan.localImages.size + scan.localGiftPhotos.size) - plan.imagesToDownload.size - plan.giftToDownload.size
 
-        if (downloadFailures > 0) {
-            emit(SyncResult.PartialSuccess(
-                remoteManifest.dbBackup,
-                succeeded = totalDownloaded,
-                failed = downloadFailures,
-                skipped = totalSkipped
-            ))
-        } else {
-            emit(SyncResult.DownloadSuccess(remoteManifest.dbBackup, totalDownloaded, totalSkipped))
+        val success = restoreDbWithProgress(config, remoteManifest, plan.totalSteps, currentStep)
+        if (!success) {
+            // B-2 修复：DB 恢复失败，回滚同步时间 + 将隔离区文件移回原位，避免旧库引用悬空
+            configStore.saveLastSyncTime(previousSyncTime, previousSyncDirection)
+            restoreQuarantinedFiles(quarantineResult.quarantined)
+            return@flow
+        }
+        // 恢复成功：进程已在 restoreDbOnly 内 System.exit 重启，流程到此为止
+        // （原尾部「报告 DownloadSuccess/PartialSuccess」代码在成功路径上不可达，已删除）
+    }
+
+    /**
+     * 旧版全量 ZIP 下载回退（云端无清单时）。
+     *
+     * B-6 修复：listRemoteBackups 降级路径从根目录列出文件，下载也必须从根目录取。
+     * BUG-1 修复：restoreFromUri 成功即 System.exit 重启进程（且从不 emit Success），
+     * 同步时间必须在触发恢复之前落盘；恢复失败时回滚，避免误记一次并未完成的下载。
+     */
+    private fun downloadLegacyBackupInternal(config: WebDavConfig, fileName: String): Flow<SyncResult> = flow {
+        emit(SyncResult.DownloadProgress("下载中", 0, 1, "正在下载全量备份..."))
+        val tempFile = File(context.cacheDir, "webdav_download_${System.currentTimeMillis()}.zip")
+        try {
+            webDavClient.downloadLegacyFile(config, fileName, tempFile)
+            val previousSyncTime = config.lastSyncTime
+            val previousSyncDirection = config.lastSyncDirection
+            configStore.saveLastSyncTime(System.currentTimeMillis(), "download")
+            val uri = Uri.fromFile(tempFile).toString()
+            var failureMessage: String? = null
+            backupRepository.restoreFromUri(uri).collect { result ->
+                when (result) {
+                    // Success 分支理论不可达：restoreFromUri 成功路径直接重启进程
+                    is RestoreResult.Success -> {}
+                    is RestoreResult.Error -> failureMessage = result.message
+                    is RestoreResult.FatalError -> failureMessage = result.message
+                }
+            }
+            if (failureMessage != null) {
+                configStore.saveLastSyncTime(previousSyncTime, previousSyncDirection)
+                emit(SyncResult.Error(failureMessage))
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emit(SyncResult.Error("下载失败：${e.message}"))
+        } finally {
+            withContext(Dispatchers.IO) { tempFile.delete() }
         }
     }
 
@@ -386,25 +419,29 @@ class WebDavRepositoryImpl @Inject constructor(
     private suspend fun prepareRemoteDirs(config: WebDavConfig): SyncResult.Error? {
         return try {
             webDavClient.ensureRemoteDir(config)
-            webDavClient.ensureRemoteSubDir(config, "db")
-            webDavClient.ensureRemoteSubDir(config, "images")
-            webDavClient.ensureRemoteSubDir(config, "gift_photos")
+            webDavClient.ensureRemoteSubDir(config, SyncDir.REMOTE_DB_SUBDIR)
+            webDavClient.ensureRemoteSubDir(config, SyncDir.APP_IMAGES.remoteSubDir)
+            webDavClient.ensureRemoteSubDir(config, SyncDir.GIFT_PHOTOS.remoteSubDir)
             null
         } catch (e: Exception) {
             SyncResult.Error("创建远程目录失败：${e.message}")
         }
     }
 
-    private suspend fun scanLocalFilesForUpload(): UploadFileScan {
+    /**
+     * 扫描本地待同步文件（DEAD-3 修复：上传/下载共用同一扫描——两者逻辑逐行相同）。
+     * app_images 仅保留数据库引用的文件；gift_photos 全量参与（无引用表，全部视为有效）。
+     */
+    private suspend fun scanLocalFiles(): LocalFileScan {
         val referencedNames = imageOrphanCleaner.getReferencedImageFileNames()
-        val localImages = imageOrphanCleaner.listLocalImageFiles("app_images")
+        val localImages = imageOrphanCleaner.listLocalImageFiles(SyncDir.APP_IMAGES.localSubDir)
             .filter { it.name in referencedNames }
-        val localGiftPhotos = imageOrphanCleaner.listLocalImageFiles("gift_photos")
-        return UploadFileScan(referencedNames, localImages, localGiftPhotos)
+        val localGiftPhotos = imageOrphanCleaner.listLocalImageFiles(SyncDir.GIFT_PHOTOS.localSubDir)
+        return LocalFileScan(localImages, localGiftPhotos)
     }
 
     private fun computeUploadPlan(
-        scan: UploadFileScan,
+        scan: LocalFileScan,
         remoteManifest: SyncManifest?
     ): UploadPlan {
         val (imagesToUpload, imagesToDeleteRemote) = fileDiffCalculator.computeUploadDiff(
@@ -474,17 +511,16 @@ class WebDavRepositoryImpl @Inject constructor(
 
     /**
      * 统一的文件上传方法，消除 images / gift_photos 两套逐行复制的孪生代码。
-     * 仅 localSubDir / remoteSubDir 与进度文案不同，行为完全一致。
+     * BUG-3 修复：phase 文案参数化，礼物照片阶段不再误显「上传图片」。
+     * QUAL-1 修复：本地文件缺失计入失败并记日志，不再静默跳过导致上传统计虚报。
      */
     private suspend fun FlowCollector<SyncResult>.uploadFilesWithProgress(
         config: WebDavConfig,
-        localSubDir: String,
-        remoteSubDir: String,
+        dir: SyncDir,
+        labels: ProgressLabels,
         filesToUpload: List<FileEntry>,
         totalSteps: Int,
-        startStep: Int,
-        progressMessage: String,
-        failureTag: String
+        startStep: Int
     ): FileUploadResult {
         var currentStep = startStep
         var failures = 0
@@ -492,14 +528,19 @@ class WebDavRepositoryImpl @Inject constructor(
         val startTime = System.currentTimeMillis()
         for ((index, entry) in filesToUpload.withIndex()) {
             currentStep++
-            emit(SyncResult.UploadProgress("上传图片", currentStep, totalSteps,
-                "$progressMessage ${index + 1}/${filesToUpload.size}"))
-            val file = imageOrphanCleaner.getLocalImageFile(localSubDir, entry.name) ?: continue
+            emit(SyncResult.UploadProgress(labels.phaseLabel, currentStep, totalSteps,
+                "${labels.progressMessage} ${index + 1}/${filesToUpload.size}"))
+            val file = imageOrphanCleaner.getLocalImageFile(dir.localSubDir, entry.name)
+            if (file == null) {
+                Log.w(TAG, "${labels.failureTag}: ${entry.name}（本地文件缺失，计入失败）")
+                failures++
+                continue
+            }
             try {
-                webDavClient.uploadImageFile(config, remoteSubDir, entry.name, file)
+                webDavClient.uploadImageFile(config, dir.remoteSubDir, entry.name, file)
                 uploaded[entry.name] = entry.copy(uploadedAt = startTime)
             } catch (e: Exception) {
-                Log.w(TAG, "$failureTag: ${entry.name}", e)
+                Log.w(TAG, "${labels.failureTag}: ${entry.name}", e)
                 failures++
             }
         }
@@ -513,15 +554,15 @@ class WebDavRepositoryImpl @Inject constructor(
         totalSteps: Int,
         startStep: Int
     ): Int {
-        // images / gift_photos 两个目录的清理逻辑相同，仅 remoteSubDir 不同，统一委托给 cleanRemoteDirWithProgress
-        var currentStep = cleanRemoteDirWithProgress(config, "images", imagesToDelete, totalSteps, startStep)
-        currentStep = cleanRemoteDirWithProgress(config, "gift_photos", giftToDelete, totalSteps, currentStep)
+        // images / gift_photos 两个目录的清理逻辑相同，仅目录不同，统一委托给 cleanRemoteDirWithProgress
+        var currentStep = cleanRemoteDirWithProgress(config, SyncDir.APP_IMAGES, imagesToDelete, totalSteps, startStep)
+        currentStep = cleanRemoteDirWithProgress(config, SyncDir.GIFT_PHOTOS, giftToDelete, totalSteps, currentStep)
         return currentStep
     }
 
     private suspend fun FlowCollector<SyncResult>.cleanRemoteDirWithProgress(
         config: WebDavConfig,
-        remoteSubDir: String,
+        dir: SyncDir,
         names: Set<String>,
         totalSteps: Int,
         startStep: Int
@@ -530,23 +571,15 @@ class WebDavRepositoryImpl @Inject constructor(
         for (name in names) {
             currentStep++
             emit(SyncResult.UploadProgress("清理", currentStep, totalSteps, "正在清理远端文件..."))
-            webDavClient.deleteRemoteFile(config, remoteSubDir, name)
+            webDavClient.deleteRemoteFile(config, dir.remoteSubDir, name)
         }
         return currentStep
     }
 
     // ===== 下载辅助方法 =====
 
-    private suspend fun scanLocalFilesForDownload(): DownloadFileScan {
-        val referencedNames = imageOrphanCleaner.getReferencedImageFileNames()
-        val localImages = imageOrphanCleaner.listLocalImageFiles("app_images")
-            .filter { it.name in referencedNames }
-        val localGiftPhotos = imageOrphanCleaner.listLocalImageFiles("gift_photos")
-        return DownloadFileScan(localImages, localGiftPhotos)
-    }
-
     private fun computeDownloadPlan(
-        scan: DownloadFileScan,
+        scan: LocalFileScan,
         remoteManifest: SyncManifest
     ): DownloadPlan {
         val (imagesToDownload, imagesToDeleteLocal) = fileDiffCalculator.computeDownloadDiff(
@@ -569,33 +602,32 @@ class WebDavRepositoryImpl @Inject constructor(
 
     /**
      * 统一的文件下载方法，消除 images / gift_photos 两套逐行复制的孪生代码。
-     * 仅 localSubDir / remoteSubDir 与进度文案不同，行为完全一致；B-13（文件名消毒）/ B-9（mtime 对齐）保持原状。
+     * BUG-3 修复：phase 文案参数化，礼物照片阶段不再误显「下载图片」。
+     * B-13（文件名消毒，经 data/util/requireSafeEntryName 单一真相源）/ B-9（mtime 对齐）保持原状。
      */
     private suspend fun FlowCollector<SyncResult>.downloadFilesWithProgress(
         config: WebDavConfig,
-        localSubDir: String,
-        remoteSubDir: String,
+        dir: SyncDir,
+        labels: ProgressLabels,
         filesToDownload: List<FileEntry>,
         totalSteps: Int,
-        startStep: Int,
-        progressMessage: String,
-        failureTag: String
+        startStep: Int
     ): FileDownloadResult {
         var currentStep = startStep
         var failures = 0
         for ((index, entry) in filesToDownload.withIndex()) {
             currentStep++
-            emit(SyncResult.DownloadProgress("下载图片", currentStep, totalSteps,
-                "$progressMessage ${index + 1}/${filesToDownload.size}"))
+            emit(SyncResult.DownloadProgress(labels.phaseLabel, currentStep, totalSteps,
+                "${labels.progressMessage} ${index + 1}/${filesToDownload.size}"))
             // B-13 修复：远端文件名消毒，防止 `../` 越界
             requireSafeEntryName(entry.name)
-            val targetFile = File(File(context.filesDir, localSubDir), entry.name)
+            val targetFile = File(File(context.filesDir, dir.localSubDir), entry.name)
             try {
-                webDavClient.downloadImageFile(config, remoteSubDir, entry.name, targetFile)
+                webDavClient.downloadImageFile(config, dir.remoteSubDir, entry.name, targetFile)
                 // B-9 修复：对齐远端 mtime，避免跨设备首次同步后所有图片被判定"需上传"而全量重传
                 if (entry.modified > 0) targetFile.setLastModified(entry.modified)
             } catch (e: Exception) {
-                Log.w(TAG, "$failureTag: ${entry.name}", e)
+                Log.w(TAG, "${labels.failureTag}: ${entry.name}", e)
                 failures++
             }
         }
@@ -614,21 +646,20 @@ class WebDavRepositoryImpl @Inject constructor(
         quarantineDir.mkdirs()
 
         // B-2 修复：隔离区模式——images / gift_photos 两个目录逻辑相同，
-        // 仅 localSubDir / quarantinePrefix / 文案不同，统一委托给 quarantineLocalDirWithProgress
+        // 仅目录与文案不同，统一委托给 quarantineLocalDirWithProgress
         currentStep = quarantineLocalDirWithProgress(
-            "app_images", "images", "图片",
+            SyncDir.APP_IMAGES, "图片",
             imagesToDelete, quarantineDir, quarantined, totalSteps, currentStep
         )
         currentStep = quarantineLocalDirWithProgress(
-            "gift_photos", "gift", "礼物照片",
+            SyncDir.GIFT_PHOTOS, "礼物照片",
             giftToDelete, quarantineDir, quarantined, totalSteps, currentStep
         )
         return FileQuarantineResult(quarantined, currentStep)
     }
 
     private suspend fun FlowCollector<SyncResult>.quarantineLocalDirWithProgress(
-        localSubDir: String,
-        quarantinePrefix: String,
+        dir: SyncDir,
         logName: String,
         names: Set<String>,
         quarantineDir: File,
@@ -640,9 +671,9 @@ class WebDavRepositoryImpl @Inject constructor(
         for (name in names) {
             currentStep++
             emit(SyncResult.DownloadProgress("清理", currentStep, totalSteps, "正在清理本地文件..."))
-            val source = File(File(context.filesDir, localSubDir), name)
+            val source = File(File(context.filesDir, dir.localSubDir), name)
             if (source.exists()) {
-                val target = File(quarantineDir, "${quarantinePrefix}_${name.takeLast(64).replace('/', '_')}")
+                val target = File(quarantineDir, "${dir.remoteSubDir}_${name.takeLast(64).replace('/', '_')}")
                 if (source.renameTo(target)) {
                     quarantined.add(QuarantinedFile(source, target))
                 } else {
@@ -722,26 +753,24 @@ class WebDavRepositoryImpl @Inject constructor(
 
     // ===== 增量同步核心方法 =====
 
+    /**
+     * 读取远端清单。
+     *
+     * BUG-2 修复：仅当云端**确认不存在**清单（HTTP 404，由 [WebDavClient.downloadSmallFile]
+     * 返回 null）时才返回 null；网络故障、HTTP 层失败（401/5xx 等）与清单内容损坏一律向上抛出，
+     * 由调用方转为 `SyncResult.Error` 终止同步。原实现把一切异常吞为 null，导致上传流程
+     * 误判「云端无清单」而全量重传并从零重建 manifest。
+     */
     private suspend fun readRemoteManifest(): SyncManifest? {
-        return try {
-            val config = configStore.readConfig()
-            val content = webDavClient.downloadSmallFile(config, "manifest.json")
-            if (content != null) {
-                json.decodeFromString<SyncManifest>(content)
-            } else null
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            // B-16 修复：取消信号必须向上传播
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "读取远程清单失败", e)
-            null
-        }
+        val config = configStore.readConfig()
+        val content = webDavClient.downloadSmallFile(config, SyncDir.MANIFEST_FILE_NAME)
+        return content?.let { json.decodeFromString<SyncManifest>(it) }
     }
 
     private suspend fun writeRemoteManifest(manifest: SyncManifest) {
         val config = configStore.readConfig()
         val content = json.encodeToString(SyncManifest.serializer(), manifest)
-        webDavClient.uploadSmallFile(config, "manifest.json", content)
+        webDavClient.uploadSmallFile(config, SyncDir.MANIFEST_FILE_NAME, content)
     }
 
     /**

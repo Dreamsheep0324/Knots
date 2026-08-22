@@ -34,7 +34,7 @@ import com.tang.prm.ui.theme.tokens.LocalShapeToken
 import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.ui.theme.toStyle
 import com.tang.prm.ui.theme.DialogDefaults
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.ui.strings.AppStrings
 import java.util.Locale
 
 // ═══════════════════════════════════════════════════════════════

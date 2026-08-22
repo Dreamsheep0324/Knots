@@ -10,6 +10,7 @@ import androidx.room.Room
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.tang.prm.data.local.dao.*
+import com.tang.prm.data.local.database.BackupPaths
 import com.tang.prm.data.local.database.TangDatabase
 import com.tang.prm.domain.repository.DegradationReason
 import com.tang.prm.domain.repository.EncryptionStatusProvider
@@ -43,7 +44,9 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Named
 import javax.inject.Singleton
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+// DUP-2 修复：DataStore 文件名单一真相源——与 BackupRepositoryImpl 的备份/恢复路径共用同一常量，
+// 重命名时编译期即可发现两侧引用，避免备份静默不再包含用户设置
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = BackupPaths.DATASTORE_NAME)
 
 @Module
 @InstallIn(SingletonComponent::class)

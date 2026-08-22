@@ -29,7 +29,7 @@ import com.tang.prm.feature.circle.card.FullscreenCardOverlay
 import com.tang.prm.feature.circle.card.TerminalDossier
 import com.tang.prm.ui.navigation.ContactDetailRoute
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.ui.strings.AppStrings
 import com.tang.prm.ui.theme.*
 import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 

@@ -2,7 +2,7 @@ package com.tang.prm.feature.gifts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.ui.strings.AppStrings
 import com.tang.prm.domain.model.Gift
 import com.tang.prm.domain.model.GiftType
 import com.tang.prm.domain.model.SourceTypes

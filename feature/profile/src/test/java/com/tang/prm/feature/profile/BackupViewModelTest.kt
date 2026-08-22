@@ -49,7 +49,6 @@ private class FakeBackupRepository : BackupRepositoryInterface {
     override suspend fun restoreFromUri(uri: String) = restoreFlow.also {
         restoreThrowable?.let { throw it }
     }
-    override fun generateBackupFileName(): String = "backup.zip"
     override suspend fun clearAllData(): ClearDataResult = clearResult.also {
         clearThrowable?.let { throw it }
     }
@@ -74,7 +73,6 @@ private class FakeBackupRepository : BackupRepositoryInterface {
     override suspend fun cleanOrphanedImages(): Int = 0
     override fun listLocalImageFiles(dir: String): List<com.tang.prm.domain.model.FileEntry> = emptyList()
     override fun getLocalImageFile(dir: String, fileName: String): File? = null
-    override fun deleteLocalImageFile(dir: String, fileName: String): Boolean = true
 }
 
 @ExtendWith(MockKExtension::class)

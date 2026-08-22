@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tang.prm.domain.model.Favorite
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.ui.strings.AppStrings
 import com.tang.prm.domain.usecase.ObserveFavoritesUseCase
 import com.tang.prm.ui.common.SearchStateManager
 import com.tang.prm.ui.common.SearchState

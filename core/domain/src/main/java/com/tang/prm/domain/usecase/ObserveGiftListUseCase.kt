@@ -1,6 +1,6 @@
 package com.tang.prm.domain.usecase
 
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.domain.model.DomainFallbacks
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.Gift
 import com.tang.prm.domain.model.GiftType
@@ -71,7 +71,7 @@ class ObserveGiftListUseCase @Inject constructor(
         val gifts = giftList.map { gift ->
             GiftRecord(
                 gift = gift,
-                contactName = contactMap[gift.contactId]?.name ?: AppStrings.Gift.Common.UNKNOWN_CONTACT,
+                contactName = contactMap[gift.contactId]?.name ?: DomainFallbacks.UNKNOWN_CONTACT,
                 contactAvatar = contactMap[gift.contactId]?.avatar
             )
         }

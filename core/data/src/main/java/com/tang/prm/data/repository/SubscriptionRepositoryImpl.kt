@@ -7,7 +7,7 @@ import com.tang.prm.data.mapper.toDomain
 import com.tang.prm.data.mapper.toEntity
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.repository.SubscriptionRepository
-import com.tang.prm.util.escapeSqlWildcards
+import com.tang.prm.data.util.escapeSqlWildcards
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton

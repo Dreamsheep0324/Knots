@@ -95,15 +95,6 @@ class CircleDaoTest {
     }
 
     @Test
-    fun getCirclesForContact() = runBlocking {
-        val circleId = dao.insertCircle(CircleEntity(name = "朋友圈"))
-        dao.insertMemberCrossRef(CircleMemberCrossRef(circleId = circleId, contactId = contactId))
-        val result = dao.getCirclesForContact(contactId).first()
-        assertThat(result).hasSize(1)
-        assertThat(result[0].name).isEqualTo("朋友圈")
-    }
-
-    @Test
     fun updateCircleWithMembers() = runBlocking {
         val circleId = dao.insertCircleWithMembers(CircleEntity(name = "朋友圈"), listOf(contactId))
         val circle = dao.getAllCircles().first()[0]

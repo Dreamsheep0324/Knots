@@ -3,7 +3,6 @@ package com.tang.prm.domain.util
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Month
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.time.DayOfWeek
@@ -42,7 +41,8 @@ object DateUtils {
         val formatter = DateTimeFormatter.ofPattern(pattern, Locale.getDefault())
     }
 
-    private val defaultZoneId = ZoneId.of("Asia/Shanghai")
+    // SSOT-1 修复：时区统一引用 TimeZones.BEIJING（项目硬约束，详见其 KDoc）
+    private val defaultZoneId = TimeZones.BEIJING
 
     private fun formatWith(timestamp: Long, format: DateFormat): String =
         Instant.ofEpochMilli(timestamp).atZone(defaultZoneId).format(format.formatter)
@@ -165,8 +165,9 @@ object DateUtils {
      */
     fun formatDuration(start: Long, end: Long): String {
         val diff = end - start
-        val hours = diff / (60 * 60 * 1000)
-        val minutes = (diff % (60 * 60 * 1000)) / (60 * 1000)
+        // QUAL-1 修复：Q-2 治理时漏改本函数——魔法数字与同文件常量并存
+        val hours = diff / MILLIS_PER_HOUR
+        val minutes = (diff % MILLIS_PER_HOUR) / MILLIS_PER_MINUTE
         return when {
             hours > 0 && minutes > 0 -> "${hours}小时${minutes}分钟"
             hours > 0 -> "${hours}小时"

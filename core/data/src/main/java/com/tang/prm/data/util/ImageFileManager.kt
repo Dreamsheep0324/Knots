@@ -4,6 +4,9 @@ import android.content.Context
 import android.net.Uri
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -89,4 +92,22 @@ object ImageFileManager {
             if (isLocalPath(path)) deleteImage(context, path)
         }
     }
+
+    /** DUP-4 修复：批量复制结果的统一载体，供 saveXxxWithPhotos 呈现「成功 N 张 / 失败 M 张」。 */
+    data class PhotoCopyResult(val savedPaths: List<String>, val failedCount: Int)
+
+    /**
+     * 并发复制一批图片到内部存储（DUP-4 修复：Gift/Recipe 两个 saveWithPhotos 的孪生逻辑上提）。
+     * 缩短用户保存等待时间；单张失败不影响其他图片，失败数由调用方计入 SaveResult。
+     */
+    suspend fun copyPhotos(context: Context, uriStrings: List<String>, prefix: String): PhotoCopyResult =
+        coroutineScope {
+            val results = uriStrings.map { uriString ->
+                async { copyToInternalStorage(context, Uri.parse(uriString), prefix) }
+            }.awaitAll()
+            PhotoCopyResult(
+                savedPaths = results.filterNotNull(),
+                failedCount = results.count { it == null }
+            )
+        }
 }

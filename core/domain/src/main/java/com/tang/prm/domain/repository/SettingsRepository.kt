@@ -24,16 +24,6 @@ interface ThemeSettings {
 }
 
 /**
- * 用户资料设置（R-1 ISP 拆分）。
- */
-interface UserProfileSettings {
-    val userName: Flow<String>
-    suspend fun setUserName(name: String)
-    val userSignature: Flow<String>
-    suspend fun setUserSignature(signature: String)
-}
-
-/**
  * AI 配置设置（R-1 ISP 拆分）。
  *
  * 含 API 密钥等敏感信息，仅 AI 相关 ViewModel 应依赖此接口，
@@ -88,5 +78,5 @@ interface UiPreferencesSettings {
  * Hilt 绑定不变。ViewModel 可渐进迁移为依赖所需子接口，
  * 如 HomeViewModel 改依赖 [UiPreferencesSettings] 以收窄 AI 密钥暴露面。
  */
-interface SettingsRepository : ThemeSettings, UserProfileSettings, AiSettings,
+interface SettingsRepository : ThemeSettings, AiSettings,
     BackupSettings, UiPreferencesSettings

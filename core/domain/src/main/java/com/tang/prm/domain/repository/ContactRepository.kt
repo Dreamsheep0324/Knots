@@ -9,7 +9,6 @@ interface ContactRepository {
     /** Lightweight query returning only columns needed for list display (avoids notes, customFields, etc.). */
     fun getContactListItems(): Flow<List<Contact>>
     fun getContactById(id: Long): Flow<Contact?>
-    fun getFilteredContacts(keyword: String?, groupId: Long?, relationship: String?): Flow<List<Contact>>
     fun getContactCount(): Flow<Int>
     fun getAllIntimacyScores(): Flow<List<Int>>
     suspend fun insertContact(contact: Contact): Long

@@ -2,19 +2,19 @@ package com.tang.prm.domain.util
 
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * 日期计算工具。
  *
- * T-5 修复：时区固定为北京时区（[ZoneId.of]），替代原 [ZoneId.systemDefault]。
- * 原实现在跨时区 CI（如 GitHub Actions 美东时区）上 [LocalDate.now] 与开发者本机不同，
+ * T-5 修复：时区固定为北京时区（ZoneId.of），替代原 systemDefault。
+ * 原实现在跨时区 CI（如 GitHub Actions 美东时区）上 LocalDate.now 与开发者本机不同，
  * 导致 `calculateDaysUntil` 在生日跨日边界给出不同值，测试 flaky。
- * 项目硬约束要求所有时间使用北京时区，统一后避免时区漂移。
+ * 项目硬约束要求所有时间使用北京时区，统一后避免时区漂移（SSOT 见 [TimeZones]）。
  */
 object DateCalcUtils {
 
-    private val defaultZoneId = ZoneId.of("Asia/Shanghai")
+    // SSOT-1 修复：时区统一引用 TimeZones.BEIJING；T-5 决策背景见类 KDoc
+    private val defaultZoneId = TimeZones.BEIJING
 
     fun safeDate(year: Int, month: Int, day: Int): LocalDate {
         if (month == 2 && day == 29 && !java.time.Year.isLeap(year.toLong())) {

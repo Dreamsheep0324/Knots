@@ -7,12 +7,13 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
-import java.time.ZoneId
 
 class ThoughtGamificationUseCaseTest {
 
     private val useCase = ThoughtGamificationUseCase()
-    private val zone = ZoneId.systemDefault()
+    // 与生产 calcStreak 同为北京时区（SSOT-1）：若用 systemDefault，非北京时区 CI 上
+    // 「昨天 20:00」类用例会跨北京日界导致 flaky（T-5 同款问题）
+    private val zone = com.tang.prm.domain.util.TimeZones.BEIJING
 
     /** 构造指定天数前某小时的时间戳 */
     private fun daysAgoAtHour(daysAgo: Long, hour: Long): Long =
@@ -210,8 +211,7 @@ class ThoughtGamificationUseCaseTest {
         fun `empty inputs returns zero state`() {
             val state = useCase.getGamificationState(
                 allThoughts = emptyList(),
-                todoThoughts = emptyList(),
-                contactThoughts = emptyList()
+                todoThoughts = emptyList()
             )
             assertThat(state.totalCount).isEqualTo(0)
             assertThat(state.currentExp).isEqualTo(0)
@@ -229,7 +229,7 @@ class ThoughtGamificationUseCaseTest {
                 Thought(content = "m", type = ThoughtType.MURMUR),
                 Thought(content = "m2", type = ThoughtType.MURMUR)
             )
-            val state = useCase.getGamificationState(allThoughts, emptyList(), emptyList())
+            val state = useCase.getGamificationState(allThoughts, emptyList())
             assertThat(state.friendCount).isEqualTo(1)
             assertThat(state.planCount).isEqualTo(1)
             assertThat(state.murmurCount).isEqualTo(2)
@@ -246,10 +246,8 @@ class ThoughtGamificationUseCaseTest {
                 Thought(content = "t1", isTodo = true, isDone = true),
                 Thought(content = "t2", isTodo = true, isDone = false)
             )
-            val contactThoughts = listOf(
-                ContactThoughts(contact = mockContact(1L), thoughts = emptyList(), latestThought = null)
-            )
-            val state = useCase.getGamificationState(allThoughts, todoThoughts, contactThoughts)
+            val state = useCase.getGamificationState(allThoughts, todoThoughts)
+            // BUG-3 口径：联系人加成按「想法」计数（此场景 1 个联系人恰有 1 条关联想法，两口径同值）
             // 2 * XP_BASE + 1 * XP_DONE_BONUS + 1 * XP_CONTACT_BONUS + 1 * XP_STREAK_BONUS (两个 thought 都在今天)
             val expectedExp = 2 * 3 + 1 * 2 + 1 * 1 + 1 * 1
             assertThat(state.currentExp).isEqualTo(expectedExp)
@@ -258,15 +256,42 @@ class ThoughtGamificationUseCaseTest {
         }
 
         @Test
+        fun `banner equals sum of card exp plus streak bonus`() {
+            // BUG-3 不变量：横幅总经验 = Σ卡片经验 + streak × XP_STREAK_BONUS（全局加成）
+            // 判别场景：1 个联系人有多条想法——旧口径（按联系人数）横幅会比 Σ卡片少
+            val allThoughts = listOf(
+                Thought(content = "a"),                                  // 3
+                Thought(content = "b", contactId = 1L),                  // 3+1=4
+                Thought(content = "c", contactId = 1L, isTodo = true, isDone = true), // 3+2+1=6
+                Thought(content = "d", contactId = 2L)                   // 3+1=4
+            )
+            val todoThoughts = allThoughts.filter { it.isTodo }
+            val state = useCase.getGamificationState(allThoughts, todoThoughts)
+            val sumOfCards = allThoughts.sumOf { useCase.thoughtExp(it) }
+            val streakBonus = state.streak * ThoughtGamificationUseCase.XP_STREAK_BONUS
+            assertThat(state.currentExp).isEqualTo(sumOfCards + streakBonus)
+        }
+
+        @Test
+        fun `contact bonus counts thoughts not contacts`() {
+            // BUG-3 判别断言：同一联系人 2 条想法 → 加成 ×2（旧口径为联系人数 ×1）
+            val allThoughts = listOf(
+                Thought(content = "b1", contactId = 1L),
+                Thought(content = "b2", contactId = 1L)
+            )
+            val state = useCase.getGamificationState(allThoughts, emptyList())
+            val contactBonusTotal = 2 * ThoughtGamificationUseCase.XP_CONTACT_BONUS
+            val nonContactPart = 2 * ThoughtGamificationUseCase.XP_BASE + state.streak * ThoughtGamificationUseCase.XP_STREAK_BONUS
+            assertThat(state.currentExp).isEqualTo(nonContactPart + contactBonusTotal)
+        }
+
+        @Test
         fun `levelProgress is zero at level start`() {
             val state = useCase.getGamificationState(
                 allThoughts = emptyList(),
-                todoThoughts = emptyList(),
-                contactThoughts = emptyList()
+                todoThoughts = emptyList()
             )
             assertThat(state.levelProgress).isEqualTo(0f)
         }
     }
-
-    private fun mockContact(id: Long) = com.tang.prm.domain.model.Contact(id = id, name = "Test")
 }

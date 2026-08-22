@@ -20,7 +20,6 @@ interface ImageOrphanCleaner {
     suspend fun cleanOrphanedImages(): Int
     fun listLocalImageFiles(dir: String): List<FileEntry>
     fun getLocalImageFile(dir: String, fileName: String): File?
-    fun deleteLocalImageFile(dir: String, fileName: String): Boolean
 }
 
 /**
@@ -42,7 +41,6 @@ interface BackupDirectoryManager {
  */
 interface BackupRepository {
     suspend fun restoreFromUri(uri: String): Flow<RestoreResult>
-    fun generateBackupFileName(): String
     suspend fun clearAllData(): ClearDataResult
     suspend fun backupToDir(): BackupInfo
     suspend fun listBackups(): List<BackupFileInfo>

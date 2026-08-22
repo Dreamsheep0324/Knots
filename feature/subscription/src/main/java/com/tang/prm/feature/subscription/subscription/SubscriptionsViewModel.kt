@@ -2,7 +2,7 @@ package com.tang.prm.feature.subscription.subscription
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.domain.model.DomainFallbacks
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.model.SubscriptionStatus
 import com.tang.prm.domain.model.computedStatus
@@ -50,7 +50,7 @@ class SubscriptionsViewModel @Inject constructor(
                 val filtered = subs.filterBy(status = tabToStatus(tab), keyword = keyword)
                 val grouped = filtered
                     .filter { it.computedStatus() != SubscriptionStatus.EXPIRED || tab == 3 }
-                    .groupBy { it.category ?: AppStrings.Subscription.Common.UNCATEGORIZED }
+                    .groupBy { it.category ?: DomainFallbacks.UNCATEGORIZED_CATEGORY }
                 _dataState.update { it.copy(
                     allSubscriptions = subs,
                     displayList = filtered,

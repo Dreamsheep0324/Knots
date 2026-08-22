@@ -11,7 +11,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.tang.prm.MainActivity
 import com.tang.prm.R
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.ui.strings.AppStrings
 import com.tang.prm.domain.repository.ReminderRepository
 import java.util.concurrent.atomic.AtomicInteger
 import dagger.hilt.android.EntryPointAccessors

@@ -8,5 +8,4 @@ interface TodoRepository {
     suspend fun insertTodo(todo: TodoItem): Long
     suspend fun updateTodo(todo: TodoItem)
     suspend fun updateTodoCompletion(id: Long, isCompleted: Boolean)
-    suspend fun deleteTodo(id: Long)
 }

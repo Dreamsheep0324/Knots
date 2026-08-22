@@ -1,17 +1,6 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    id("tang.kotlin.library")
     alias(libs.plugins.kotlin.serialization)
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-    }
 }
 
 dependencies {
@@ -19,15 +8,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.javax.inject)
 
-    testImplementation(libs.junit.jupiter.api)
-    testImplementation(libs.junit.jupiter.params)
-    testRuntimeOnly(libs.junit.jupiter.engine)
-    testImplementation(libs.truth)
+    // 模块差异化的测试依赖（JUnit5 骨架由 convention plugin 提供）
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
-}
-
-tasks.withType<Test> {
-    useJUnitPlatform()
 }

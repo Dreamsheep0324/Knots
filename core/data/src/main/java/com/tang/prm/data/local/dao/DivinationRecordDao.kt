@@ -12,9 +12,6 @@ interface DivinationRecordDao {
     @Query("SELECT * FROM divination_records ORDER BY createdAt DESC")
     fun getAll(): Flow<List<DivinationRecordEntity>>
 
-    @Query("SELECT * FROM divination_records WHERE method = :method ORDER BY createdAt DESC")
-    fun getByMethod(method: String): Flow<List<DivinationRecordEntity>>
-
     @Insert
     suspend fun insert(record: DivinationRecordEntity): Long
 

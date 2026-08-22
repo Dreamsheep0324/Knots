@@ -22,10 +22,6 @@ interface EventDao {
     fun getRecentEventsWithParticipants(limit: Int): Flow<List<EventWithParticipants>>
 
     @Transaction
-    @Query("SELECT * FROM events WHERE type != 'CONVERSATION' AND (:keyword IS NULL OR title LIKE '%' || :keyword || '%' ESCAPE '\\' OR description LIKE '%' || :keyword || '%' ESCAPE '\\' OR location LIKE '%' || :keyword || '%' ESCAPE '\\') ORDER BY time DESC")
-    fun searchNonConversationEvents(keyword: String?): Flow<List<EventWithParticipants>>
-
-    @Transaction
     @Query("SELECT * FROM events WHERE type = :type ORDER BY time DESC")
     fun getEventsByTypeWithParticipants(type: String): Flow<List<EventWithParticipants>>
 

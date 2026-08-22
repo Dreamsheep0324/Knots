@@ -1,7 +1,6 @@
 package com.tang.prm.data.repository
 
 import android.content.Context
-import android.net.Uri
 import com.tang.prm.data.local.dao.GiftDao
 import com.tang.prm.data.local.database.TangDatabase
 import com.tang.prm.data.mapper.toDomain
@@ -15,9 +14,6 @@ import com.tang.prm.data.util.ImageFileManager
 import com.tang.prm.data.util.computeRemovedPhotos
 import androidx.room.withTransaction
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import com.tang.prm.data.mapper.mapList
 import com.tang.prm.data.mapper.mapNullable
@@ -81,26 +77,17 @@ class GiftRepositoryImpl @Inject constructor(
     }
 
     override suspend fun saveGiftWithPhotos(gift: Gift, photoUris: List<String>): SaveResult {
-        // 并发复制图片，缩短用户保存等待时间
-        val copyResults = coroutineScope {
-            photoUris.map { uriString ->
-                async {
-                    val uri = Uri.parse(uriString)
-                    ImageFileManager.copyToInternalStorage(context, uri, "gift")
-                }
-            }.awaitAll()
-        }
-        val savedPaths = copyResults.mapNotNull { it }
-        val failedCount = copyResults.count { it == null }
+        // DUP-4 修复：并发复制批量子任务上提至 ImageFileManager.copyPhotos
+        val copy = ImageFileManager.copyPhotos(context, photoUris, "gift")
 
         val newGift = gift.copy(
             id = 0,
-            photos = savedPaths,
+            photos = copy.savedPaths,
             createdAt = System.currentTimeMillis(),
             updatedAt = System.currentTimeMillis()
         )
         val id = giftDao.insertGift(newGift.toEntity())
-        return SaveResult(id = id, failedPhotoCount = failedCount)
+        return SaveResult(id = id, failedPhotoCount = copy.failedCount)
     }
 
     override fun getGiftCount(): Flow<Int> = giftDao.getGiftCount()

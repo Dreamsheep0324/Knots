@@ -17,7 +17,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.domain.model.DomainFallbacks
+import com.tang.prm.ui.strings.AppStrings
 import com.tang.prm.domain.model.GiftType
 import com.tang.prm.domain.usecase.GiftRecord
 import com.tang.prm.ui.components.DeleteConfirmDialog
@@ -41,7 +42,7 @@ fun GiftDetailScreen(
     val giftRecord = remember(gift, uiState.data.availableContacts) {
         gift?.let { g ->
             val contact = uiState.data.availableContacts.find { it.id == g.contactId }
-            GiftRecord(gift = g, contactName = contact?.name ?: AppStrings.Gift.Common.UNKNOWN_CONTACT, contactAvatar = contact?.avatar)
+            GiftRecord(gift = g, contactName = contact?.name ?: DomainFallbacks.UNKNOWN_CONTACT, contactAvatar = contact?.avatar)
         }
     }
     var selectedPhotoUri by remember { mutableStateOf<android.net.Uri?>(null) }

@@ -26,7 +26,8 @@ interface ReminderRepository {
      * 不传则取 [System.currentTimeMillis]。
      *
      * @param currentTime 用于判定"活跃"的基准时间戳（epoch millis）
-     * @return 当前活跃的提醒列表（已过期未完成的也视为活跃，等待补通知）
+     * @return 未完成、未忽略且时刻晚于基准时间的提醒。注意：已过期未完成的记录
+     *   **不会**包含在结果中（与查询语义一致）——若未来需要"错过后补通知"需另行扩展
      */
     suspend fun getActiveReminders(currentTime: Long = System.currentTimeMillis()): List<Reminder>
 }

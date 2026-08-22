@@ -14,7 +14,6 @@ interface EventRepository : EventStatsRepository {
     fun getEventById(id: Long): Flow<Event?>
     fun getRecentEvents(limit: Int): Flow<List<Event>>
     fun getEventsByType(type: String): Flow<List<Event>>
-    fun searchEvents(keyword: String?): Flow<List<Event>>
     fun getEventsWithLocation(): Flow<List<Event>>
     fun getParticipantIdsForEvent(eventId: Long): Flow<List<Long>>
     fun getEventsByContact(contactId: Long): Flow<List<Event>>

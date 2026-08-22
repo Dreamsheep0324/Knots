@@ -116,17 +116,17 @@ class IntimacyTierTest {
     inner class ExtensionTest {
 
         @Test
-        fun `getIntimacyLabel returns correct label`() {
-            assertThat(getIntimacyLabel(0)).isEqualTo("初识")
-            assertThat(getIntimacyLabel(50)).isEqualTo("朋友")
-            assertThat(getIntimacyLabel(100)).isEqualTo("至亲")
+        fun `intimacyLabel returns correct label`() {
+            assertThat(0.intimacyLabel).isEqualTo("初识")
+            assertThat(50.intimacyLabel).isEqualTo("朋友")
+            assertThat(100.intimacyLabel).isEqualTo("至亲")
         }
 
         @Test
-        fun `getCardRarityLabel returns correct rarity`() {
-            assertThat(getCardRarityLabel(0)).isEqualTo("N")
-            assertThat(getCardRarityLabel(50)).isEqualTo("SR")
-            assertThat(getCardRarityLabel(100)).isEqualTo("UR")
+        fun `cardRarityLabel returns correct rarity`() {
+            assertThat(0.cardRarityLabel).isEqualTo("N")
+            assertThat(50.cardRarityLabel).isEqualTo("SR")
+            assertThat(100.cardRarityLabel).isEqualTo("UR")
         }
 
         @Test

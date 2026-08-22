@@ -31,14 +31,6 @@ class BackupRepositoryTest {
     }
 
     @Test
-    fun generateBackupFileName_startsCorrectly() {
-        val fileName = repository.generateBackupFileName()
-
-        assertThat(fileName).startsWith("tang_backup_")
-        assertThat(fileName).endsWith(".zip")
-    }
-
-    @Test
     fun rollbackDatabase_restoresFromSnapshotAndCleansUp() {
         val tmpDir = File(System.getProperty("java.io.tmpdir"))
         val stamp = System.currentTimeMillis()

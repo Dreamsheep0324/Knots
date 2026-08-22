@@ -40,14 +40,14 @@ class DeleteCustomTypeUseCase @Inject constructor(
     /**
      * B-9 修复：统一单值字段（RELATIONSHIP / EDUCATION）的清理逻辑。
      *
-     * 原实现：RELATIONSHIP 走 [ContactRepository.getFilteredContacts] DB 过滤，
-     * EDUCATION 走 [ContactRepository.getAllContacts] + 内存过滤，两套不一致。
+     * 原实现：RELATIONSHIP 走 DB 过滤查询（LIKE 模糊匹配的搜索型 SQL，DEAD-2 清理时
+     * 已随查询链一并删除），EDUCATION 走 [ContactRepository.getAllContacts] + 内存过滤，
+     * 两套不一致。
      *
      * 统一为内存过滤 + [ContactRepository.updateContacts] 批量事务提交，
      * 与 [CleanCustomTypeUseCase.removeFromListFieldAll] 的写法对齐。
      * 选择内存过滤而非 DB 过滤的原因：
-     * 1. [ContactRepository.getFilteredContacts] 是为关键词搜索设计的（支持 LIKE 模糊匹配），
-     *    用于精确等值清理语义不对口；
+     * 1. 搜索型 SQL（LIKE 模糊匹配）用于精确等值清理语义不对口；
      * 2. EDUCATION 无对应 DB 过滤变体，强行加会进一步膨胀 [ContactRepository] 接口；
      * 3. 联系人表通常规模可控（百级），内存过滤的性能开销可忽略。
      */

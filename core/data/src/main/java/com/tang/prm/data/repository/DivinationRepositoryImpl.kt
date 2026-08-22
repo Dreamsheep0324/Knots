@@ -19,10 +19,6 @@ class DivinationRepositoryImpl @Inject constructor(
         return dao.getAll().mapList { it.toDomain() }
     }
 
-    override fun getRecordsByMethod(method: String): Flow<List<DivinationRecord>> {
-        return dao.getByMethod(method).mapList { it.toDomain() }
-    }
-
     override suspend fun saveRecord(record: DivinationRecord): Long {
         return dao.insert(record.toEntity())
     }

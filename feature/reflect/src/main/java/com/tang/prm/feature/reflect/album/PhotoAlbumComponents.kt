@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.tang.prm.domain.model.AlbumPhoto
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.ui.strings.AppStrings
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.theme.*

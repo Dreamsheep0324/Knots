@@ -25,7 +25,4 @@ class TodoRepositoryImpl @Inject constructor(
 
     override suspend fun updateTodoCompletion(id: Long, isCompleted: Boolean) =
         todoDao.updateTodoCompletion(id, isCompleted)
-
-    override suspend fun deleteTodo(id: Long) =
-        todoDao.deleteTodoById(id)
 }

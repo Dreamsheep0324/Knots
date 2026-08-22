@@ -3,6 +3,7 @@ package com.tang.prm.data.repository
 import android.content.Context
 import com.tang.prm.data.local.dao.EventDao
 import com.tang.prm.data.local.database.TangDatabase
+import com.tang.prm.data.local.entity.EventParticipantCrossRef
 import com.tang.prm.data.mapper.mapList
 import com.tang.prm.data.mapper.mapNullable
 import com.tang.prm.data.mapper.toDomain
@@ -14,7 +15,6 @@ import com.tang.prm.domain.repository.EventRepository
 import com.tang.prm.domain.repository.FavoriteRepository
 import com.tang.prm.data.util.ImageFileManager
 import com.tang.prm.data.util.computeRemovedPhotos
-import com.tang.prm.util.escapeSqlWildcards
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -39,11 +39,6 @@ class EventRepositoryImpl @Inject constructor(
 
     override fun getEventsByType(type: String): Flow<List<Event>> =
         eventDao.getEventsByTypeWithParticipants(type).mapList { it.toDomain() }
-
-    override fun searchEvents(keyword: String?): Flow<List<Event>> {
-        val escapedKeyword = keyword?.escapeSqlWildcards()
-        return eventDao.searchNonConversationEvents(escapedKeyword).mapList { it.toDomain() }
-    }
 
     override fun getEventsWithLocation(): Flow<List<Event>> =
         eventDao.getEventLocationItemsWithParticipants().mapList { it.toDomain() }
@@ -84,10 +79,10 @@ class EventRepositoryImpl @Inject constructor(
     }
 
     override suspend fun insertEventParticipant(eventId: Long, contactId: Long) =
-        eventDao.insertEventParticipant(com.tang.prm.data.local.entity.EventParticipantCrossRef(eventId, contactId))
+        eventDao.insertEventParticipant(EventParticipantCrossRef(eventId, contactId))
 
     override suspend fun deleteEventParticipant(eventId: Long, contactId: Long) =
-        eventDao.deleteEventParticipant(com.tang.prm.data.local.entity.EventParticipantCrossRef(eventId, contactId))
+        eventDao.deleteEventParticipant(EventParticipantCrossRef(eventId, contactId))
 
     override suspend fun insertEventWithParticipants(
         event: Event,
@@ -98,9 +93,7 @@ class EventRepositoryImpl @Inject constructor(
         // B-10 修复：IGNORE 冲突时返回 -1，若继续插参与者会用 -1 作 eventId 导致脏数据
         require(eventId > 0) { "事件插入被 IGNORE 忽略（主键冲突），事务回滚" }
         participantIds.forEach { contactId ->
-            eventDao.insertEventParticipant(
-                com.tang.prm.data.local.entity.EventParticipantCrossRef(eventId, contactId)
-            )
+            eventDao.insertEventParticipant(EventParticipantCrossRef(eventId, contactId))
         }
         eventId
     }
@@ -118,14 +111,10 @@ class EventRepositoryImpl @Inject constructor(
             val toAdd = participantIds - currentParticipants.toSet()
             val toRemove = currentParticipants - participantIds.toSet()
             toAdd.forEach { contactId ->
-                eventDao.insertEventParticipant(
-                    com.tang.prm.data.local.entity.EventParticipantCrossRef(event.id, contactId)
-                )
+                eventDao.insertEventParticipant(EventParticipantCrossRef(event.id, contactId))
             }
             toRemove.forEach { contactId ->
-                eventDao.deleteEventParticipant(
-                    com.tang.prm.data.local.entity.EventParticipantCrossRef(event.id, contactId)
-                )
+                eventDao.deleteEventParticipant(EventParticipantCrossRef(event.id, contactId))
             }
             removed
         }

@@ -4,31 +4,23 @@ import com.tang.prm.domain.model.AlbumPhoto
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.Event
 import com.tang.prm.domain.model.FootprintItem
-import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.domain.model.Subscription
 import com.tang.prm.domain.model.SubscriptionStatus
 import com.tang.prm.domain.model.Thought
 import com.tang.prm.domain.model.ThoughtType
 import com.tang.prm.domain.model.computedStatus
 import java.time.Instant
-import java.time.ZoneId
-
-// region Intimacy utilities
-
-/** All intimacy level names in ascending order */
-val IntimacyLevels: List<String> = IntimacyTier.entries.map { it.label }
 
 /**
  * 过滤器魔法字符串常量（Q-2：消除散落的 "all"/"todo" 魔法字符串）
  *
  * Thought 过滤的 "friend"/"plan"/"murmur" 直接使用 [ThoughtType.key]，避免重复定义。
+ * （DEAD-5 清理：同 region 的 IntimacyLevels 顶层 val 为测试专用，已删除。）
  */
 object FilterKeys {
     const val ALL = "all"
     const val TODO = "todo"
 }
-
-// endregion
 
 // region Contact filtering
 
@@ -152,9 +144,9 @@ fun List<FootprintItem>.filterBy(
         filtered = filtered.filter { it.eventType == filterEventType }
     }
     if (selectedYear != null) {
-        val beijingZone = ZoneId.of("Asia/Shanghai")
+        // SSOT-1 修复：年份过滤统一北京时区（P-4 决策），与统计侧 FootprintAggregationUseCase 对齐
         filtered = filtered.filter {
-            Instant.ofEpochMilli(it.date).atZone(beijingZone).year == selectedYear
+            Instant.ofEpochMilli(it.date).atZone(TimeZones.BEIJING).year == selectedYear
         }
     }
     return filtered

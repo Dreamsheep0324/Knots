@@ -18,16 +18,6 @@ class SettingsRepositoryImplTest {
     }
 
     @Test
-    fun keyUserName_hasCorrectName() {
-        assertThat(SettingsRepositoryImpl.KEY_USER_NAME.name).isEqualTo("user_name")
-    }
-
-    @Test
-    fun keyUserSignature_hasCorrectName() {
-        assertThat(SettingsRepositoryImpl.KEY_USER_SIGNATURE.name).isEqualTo("user_signature")
-    }
-
-    @Test
     fun keyAiGender_hasCorrectName() {
         assertThat(SettingsRepositoryImpl.KEY_AI_GENDER.name).isEqualTo("ai_gender")
     }

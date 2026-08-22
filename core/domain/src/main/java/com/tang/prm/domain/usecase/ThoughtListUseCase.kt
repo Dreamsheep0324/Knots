@@ -57,8 +57,7 @@ class ThoughtListUseCase @Inject constructor(
 
             val gamification = gamificationUseCase.getGamificationState(
                 allThoughts = thoughts,
-                todoThoughts = todos,
-                contactThoughts = contactThoughts
+                todoThoughts = todos
             )
 
             ThoughtListState(

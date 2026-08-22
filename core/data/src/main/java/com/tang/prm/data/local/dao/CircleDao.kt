@@ -12,10 +12,6 @@ interface CircleDao {
     @Query("SELECT * FROM circles ORDER BY sortOrder ASC")
     fun getAllCirclesWithMembers(): Flow<List<CircleWithMembers>>
 
-    @Transaction
-    @Query("SELECT DISTINCT c.* FROM circles c INNER JOIN circle_member_cross_ref cm ON c.id = cm.circleId WHERE cm.contactId = :contactId ORDER BY c.sortOrder ASC")
-    fun getCirclesForContactWithMembers(contactId: Long): Flow<List<CircleWithMembers>>
-
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertCircle(circle: CircleEntity): Long
 

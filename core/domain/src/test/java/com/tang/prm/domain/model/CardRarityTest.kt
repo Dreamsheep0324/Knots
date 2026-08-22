@@ -5,59 +5,62 @@ import org.junit.jupiter.api.Test
 
 class CardRarityTest {
 
+    // DEAD-5 清理：断言从 getIntimacyLabel/getCardRarityLabel 顶层函数迁移为扩展属性
+    // （生产代码的唯一调用形态），函数本体已删除。
+
     @Test
-    fun `getCardRarityLabel 0 returns N`() {
-        assertThat(getCardRarityLabel(0)).isEqualTo("N")
+    fun `cardRarityLabel 0 returns N`() {
+        assertThat(0.cardRarityLabel).isEqualTo("N")
     }
 
     @Test
-    fun `getCardRarityLabel 14 returns N`() {
-        assertThat(getCardRarityLabel(14)).isEqualTo("N")
+    fun `cardRarityLabel 14 returns N`() {
+        assertThat(14.cardRarityLabel).isEqualTo("N")
     }
 
     @Test
-    fun `getCardRarityLabel 15 returns R`() {
-        assertThat(getCardRarityLabel(15)).isEqualTo("R")
+    fun `cardRarityLabel 15 returns R`() {
+        assertThat(15.cardRarityLabel).isEqualTo("R")
     }
 
     @Test
-    fun `getCardRarityLabel 39 returns R`() {
-        assertThat(getCardRarityLabel(39)).isEqualTo("R")
+    fun `cardRarityLabel 39 returns R`() {
+        assertThat(39.cardRarityLabel).isEqualTo("R")
     }
 
     @Test
-    fun `getCardRarityLabel 40 returns SR`() {
-        assertThat(getCardRarityLabel(40)).isEqualTo("SR")
+    fun `cardRarityLabel 40 returns SR`() {
+        assertThat(40.cardRarityLabel).isEqualTo("SR")
     }
 
     @Test
-    fun `getCardRarityLabel 74 returns SR`() {
-        assertThat(getCardRarityLabel(74)).isEqualTo("SR")
+    fun `cardRarityLabel 74 returns SR`() {
+        assertThat(74.cardRarityLabel).isEqualTo("SR")
     }
 
     @Test
-    fun `getCardRarityLabel 75 returns SSR`() {
-        assertThat(getCardRarityLabel(75)).isEqualTo("SSR")
+    fun `cardRarityLabel 75 returns SSR`() {
+        assertThat(75.cardRarityLabel).isEqualTo("SSR")
     }
 
     @Test
-    fun `getCardRarityLabel 89 returns SSR`() {
-        assertThat(getCardRarityLabel(89)).isEqualTo("SSR")
+    fun `cardRarityLabel 89 returns SSR`() {
+        assertThat(89.cardRarityLabel).isEqualTo("SSR")
     }
 
     @Test
-    fun `getCardRarityLabel 90 returns UR`() {
-        assertThat(getCardRarityLabel(90)).isEqualTo("UR")
+    fun `cardRarityLabel 90 returns UR`() {
+        assertThat(90.cardRarityLabel).isEqualTo("UR")
     }
 
     @Test
-    fun `getCardRarityLabel 100 returns UR`() {
-        assertThat(getCardRarityLabel(100)).isEqualTo("UR")
+    fun `cardRarityLabel 100 returns UR`() {
+        assertThat(100.cardRarityLabel).isEqualTo("UR")
     }
 
     @Test
-    fun `getCardRarityLabel negative returns N`() {
-        assertThat(getCardRarityLabel(-1)).isEqualTo("N")
+    fun `cardRarityLabel negative returns N`() {
+        assertThat((-1).cardRarityLabel).isEqualTo("N")
     }
 
     @Test

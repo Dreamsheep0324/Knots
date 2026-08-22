@@ -34,10 +34,6 @@ interface RecipeDao {
     fun getRecipeListItems(): Flow<List<RecipeListItemWithRelations>>
 
     @Transaction
-    @Query("SELECT * FROM recipes WHERE id = :id")
-    fun getRecipeById(id: Long): Flow<RecipeWithContactsAndTags?>
-
-    @Transaction
     @Query(
         """
         SELECT * FROM recipes WHERE id IN (

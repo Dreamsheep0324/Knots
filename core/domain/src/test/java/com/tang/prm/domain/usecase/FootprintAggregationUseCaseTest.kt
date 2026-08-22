@@ -95,6 +95,31 @@ class FootprintAggregationUseCaseTest {
     }
 
     @Nested
+    @DisplayName("年份归类（BUG-1 回归：统一北京时区）")
+    inner class YearGroupingTest {
+
+        @Test
+        fun `跨年边界事件按北京年份归类`() = runTest {
+            // 北京 2024-01-01 00:30 = UTC 2023-12-31 16:30——CI/设备处于非北京时区时也必须归入 2024，
+            // 与 FilterExt 年份过滤（P-4，同为北京时区）保持一致
+            val boundaryMillis = java.time.ZonedDateTime
+                .of(2024, 1, 1, 0, 30, 0, 0, com.tang.prm.domain.util.TimeZones.BEIJING)
+                .toInstant().toEpochMilli()
+            val events = listOf(
+                Event(id = 1, title = "跨年边界", type = EventType.MEETUP, time = boundaryMillis, location = "某地")
+            )
+            setupMocks(events = events)
+
+            useCase().test {
+                val stats = awaitItem().stats
+                assertThat(stats.availableYears).containsExactly(2024)
+                assertThat(stats.totalFootprintsByYear).containsEntry(2024, 1)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+    }
+
+    @Nested
     @DisplayName("排序")
     inner class SortTest {
 

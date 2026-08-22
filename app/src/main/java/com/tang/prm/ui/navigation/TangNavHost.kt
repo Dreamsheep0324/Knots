@@ -60,7 +60,7 @@ import com.tang.prm.ui.components.GlassSideBar
 import com.tang.prm.ui.theme.DialogDefaults
 import com.tang.prm.ui.theme.tokens.LocalMotionToken
 import com.tang.prm.ui.theme.tokens.LocalTypographyToken
-import com.tang.prm.domain.model.AppStrings
+import com.tang.prm.ui.strings.AppStrings
 
 @Composable
 fun TangNavHost(
