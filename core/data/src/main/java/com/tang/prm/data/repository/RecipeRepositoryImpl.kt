@@ -8,7 +8,6 @@ import com.tang.prm.data.local.database.TangDatabase
 import com.tang.prm.data.local.entity.RecipeContactCrossRef
 import com.tang.prm.data.local.entity.RecipeTagCrossRef
 import com.tang.prm.data.mapper.mapList
-import com.tang.prm.data.mapper.mapNullable
 import com.tang.prm.data.mapper.toDomain
 import com.tang.prm.data.mapper.toEntity
 import com.tang.prm.data.util.ImageFileManager
