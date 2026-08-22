@@ -36,5 +36,9 @@ gradlePlugin {
             id = "tang.android.application"
             implementationClass = "AndroidApplicationConventionPlugin"
         }
+        register("kotlinLibrary") {
+            id = "tang.kotlin.library"
+            implementationClass = "KotlinLibraryConventionPlugin"
+        }
     }
 }
