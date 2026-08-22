@@ -60,10 +60,16 @@ jobs:
         # （独立行的解释性注释不参与豁免，避免漏网）。
         # 扫描范围限定在无 SSOT 的目录（app / feature 全部 / core-ui 的 components+animation），
         # 避免与 token/skin/Type 等合法定义处冲突。
+        # QUAL-1（core:ui 审查）：追加 Color(0x 裸色值模式——原始 PATTERN 不含裸色，
+        # 深色适配漏网（如 DeleteTypeDialog 浅红背景）即源于此盲区。
+        # 豁免：feature 内的色板定义文件（TermColors/GraphTokens 等集中色板对象）、
+        # 以及所有带 Phase3-Custom 标注的固定风格色行（终端绿/铜钱金属灰/食谱金额深色变体等）。
         run: |
           set -e
-          PATTERN='RoundedCornerShape\([0-9]+\.dp|(topStart|topEnd|bottomStart|bottomEnd) = [0-9]+\.dp|fontSize = [0-9]|fontWeight = FontWeight\.|shadowElevation = [0-9]|elevation = [0-9]|border\([0-9]|BorderStroke\([0-9]|\btween\([0-9]|durationMillis = [0-9]+'
-          violations=$( { grep -rnE "$PATTERN" app/src feature/*/src/main core/ui/src/main/java/com/tang/prm/ui/components core/ui/src/main/java/com/tang/prm/ui/animation 2>/dev/null || true; } | grep -vE 'Phase3-Custom|Phase3-Skip|Phase3-Rounded' | grep -v detekt-baseline || true )
+          PATTERN='RoundedCornerShape\([0-9]+\.dp|(topStart|topEnd|bottomStart|bottomEnd) = [0-9]+\.dp|fontSize = [0-9]|fontWeight = FontWeight\.|shadowElevation = [0-9]|elevation = [0-9]|border\([0-9]|BorderStroke\([0-9]|\btween\([0-9]|durationMillis = [0-9]+|Color\(0x[0-9A-Fa-f]{8}\)'
+          # 排除集中色板定义文件（其裸色是 SSOT 本体而非散落硬编码）
+          EXCLUDE_DIRS='feature/reflect/src/main/java/com/tang/prm/feature/reflect/favorites/TermColors.kt|feature/graph/src/main/java/com/tang/prm/feature/graph/graph/GraphTokens.kt|feature/divination/src/main/java/com/tang/prm/feature/divination/liuyao/LiuyaoCastComponents.kt'
+          violations=$( { grep -rnE "$PATTERN" app/src feature/*/src/main core/ui/src/main/java/com/tang/prm/ui/components core/ui/src/main/java/com/tang/prm/ui/animation 2>/dev/null || true; } | grep -vE 'Phase3-Custom|Phase3-Skip|Phase3-Rounded' | grep -vE "$EXCLUDE_DIRS" | grep -v detekt-baseline || true )
           if [ -n "$violations" ]; then
             echo "❌ DesignToken 防回滑检查失败：新增了未标注的硬编码视觉值"
             echo "$violations"

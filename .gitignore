@@ -85,6 +85,9 @@ app/release/
 # Reasonix local tool data
 .reasonix/
 
+# Mimosa security scan local data
+.mimosa/
+
 # Project docs (local only, not for GitHub)
 docs/
 

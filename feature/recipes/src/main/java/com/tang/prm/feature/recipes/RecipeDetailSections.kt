@@ -112,7 +112,7 @@ internal fun HeroSection(
                     icon = if (recipe.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
                     contentDescription = "收藏",
                     tint = if (recipe.isFavorite) SignalGold else MaterialTheme.colorScheme.onSurface,
-                    backgroundColor = if (recipe.isFavorite) Color(0xFFFFF8E1).copy(alpha = 0.95f)
+                    backgroundColor = if (recipe.isFavorite) Color(0xFFFFF8E1).copy(alpha = 0.95f) // Phase3-Custom: 收藏米白底（固定风格色）
                     else Color.White.copy(alpha = 0.88f)
                 )
                 GlassIconButton(

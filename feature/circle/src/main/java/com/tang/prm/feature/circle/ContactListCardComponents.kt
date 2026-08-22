@@ -82,7 +82,7 @@ internal fun TerminalScanLineOverlay(scanLineOffset: Float) {
     Canvas(modifier = Modifier.fillMaxSize()) {
         val lineY = size.height * scanLineOffset
         drawLine(
-            color = Color(0xFF00FF00).copy(alpha = 0.06f),
+            color = Color(0xFF00FF00).copy(alpha = 0.06f), // Phase3-Custom: 终端 CRT 磷光绿（固定风格色，与 core:ui HoloEffects 同款）
             start = Offset(0f, lineY),
             end = Offset(size.width, lineY),
             strokeWidth = 2f

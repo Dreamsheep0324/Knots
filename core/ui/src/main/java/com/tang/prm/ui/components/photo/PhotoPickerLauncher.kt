@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import com.tang.prm.domain.model.ImageStorageSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,7 +76,8 @@ fun rememberPhotoPickerLauncher(
     }
 }
 
-private const val IMAGES_DIR = "app_images"
+// ARCH-1（core:ui 审查）：目录名与扩展名规则与 core:data 的 ImageFileManager 共用 domain 单一真相源
+private const val IMAGES_DIR = ImageStorageSpec.IMAGES_DIR
 
 private suspend fun processUris(
     context: Context,
@@ -87,7 +89,10 @@ private suspend fun processUris(
     var failedCount = 0
     val localPaths = uris.mapNotNull { uri ->
         try {
-            val fileName = "${prefix}_${UUID.randomUUID()}.jpg"
+            // BUG-1 修复：按 MIME 选择扩展名（原硬编码 .jpg 是 data 层 UTIL-Q-1 修复未传导的同款 bug，
+            // PNG/WEBP/GIF/HEIC 经 UI 选图被误存 .jpg）
+            val ext = ImageStorageSpec.extensionFor(context.contentResolver.getType(uri))
+            val fileName = "${prefix}_${UUID.randomUUID()}.$ext"
             val file = File(dir, fileName)
             context.contentResolver.openInputStream(uri)?.use { stream ->
                 FileOutputStream(file).use { out -> stream.copyTo(out) }

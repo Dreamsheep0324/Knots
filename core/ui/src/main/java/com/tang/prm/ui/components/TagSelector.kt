@@ -448,7 +448,7 @@ private fun IconPickerGrid(
 }
 
 @Composable
-fun DeleteTypeDialog(
+private fun DeleteTypeDialog(
     typeName: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
@@ -458,8 +458,17 @@ fun DeleteTypeDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = shapes.xxl, color = DialogDefaults.containerColor, tonalElevation = 0.dp) {
             Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(modifier = Modifier.size(56.dp).background(Color(0xFFFEE2E2), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = Color(0xFFEF4444), modifier = Modifier.size(28.dp))
+                // QUAL-1 修复：原硬编码 0xFFFEE2E2/0xFFEF4444 不随主题，深色模式删除弹窗刺眼——
+                // 改用语义色 errorContainer/error（明暗两套 scheme 均已定义）
+                Box(
+                    modifier = Modifier.size(56.dp)
+                        .background(MaterialTheme.colorScheme.errorContainer, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Default.DeleteOutline, contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(28.dp)
+                    )
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
@@ -480,7 +489,7 @@ fun DeleteTypeDialog(
                     Button(
                         onClick = onConfirm, modifier = Modifier.weight(1f),
                         shape = shapes.button,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444))
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) { Text("删除", fontWeight = typography.weightSemiBold) }
                 }
             }

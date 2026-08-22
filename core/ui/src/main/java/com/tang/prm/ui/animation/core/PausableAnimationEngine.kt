@@ -118,25 +118,5 @@ fun rememberPausableInfiniteFloatLoop(
         label = label
     )
 }
-
-/**
- * 呼吸类动画的语义化封装：标准缓动 + [RepeatMode.Reverse]。
- *
- * 适合缩放/透明度/位移的"呼吸感"循环（如脉冲、悬浮卡片微动）。
- * 相比 [rememberPausableInfiniteFloatLoop]，调用方仅需关注初值/目标值/时长/标签，
- * 缓动与重复模式由本函数统一为呼吸语义。
- */
-@Composable
-fun rememberBreathingFloatLoop(
-    initialValue: Float,
-    targetValue: Float,
-    durationMillis: Int,
-    label: String
-): State<Float> = rememberPausableInfiniteFloatLoop(
-    initialValue = initialValue,
-    targetValue = targetValue,
-    durationMillis = durationMillis,
-    easing = LocalMotionToken.current.easingStandard,
-    repeatMode = RepeatMode.Reverse,
-    label = label
-)
+// DEAD-3（core:ui 审查）：rememberBreathingFloatLoop 已删除——生产/测试零引用的孤儿原语，
+// 需要时按当时的需求签名重建（与 Token 最小字段集同一纪律）。

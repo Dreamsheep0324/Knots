@@ -440,10 +440,7 @@ internal fun ContactListCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (isReorderMode) {
-                Icon(
-                    Icons.Default.DragHandle, contentDescription = "拖拽",
-                    tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(20.dp)
-                )
+                ReorderHandleIcon()
                 Spacer(modifier = Modifier.width(10.dp))
             }
 
@@ -498,8 +495,20 @@ internal fun ContactListCard(
             }
 
             if (!isReorderMode) {
-                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFFD1D5DB), modifier = Modifier.size(18.dp))
+                Icon(
+                    Icons.Default.ChevronRight, contentDescription = null,
+                    tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp)
+                )
             }
         }
     }
+}
+
+/** 拖拽重排模式的行首把手图标（随主题明暗）。 */
+@Composable
+private fun ReorderHandleIcon() {
+    Icon(
+        Icons.Default.DragHandle, contentDescription = "拖拽",
+        tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(20.dp)
+    )
 }

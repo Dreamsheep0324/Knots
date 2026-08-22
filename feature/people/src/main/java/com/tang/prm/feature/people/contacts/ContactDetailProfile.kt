@@ -27,6 +27,11 @@ import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 import com.tang.prm.domain.util.DateUtils
 import com.tang.prm.domain.util.parseListField
 
+// QUAL-1（core:ui 审查顺带）：详情区块强调色提为具名常量并标注，
+// 原散落 hex 属未标注硬编码（原计划的语义色迁移属 feature:people 审查批次，此处仅收敛标注）
+private val RelationAccentTeal = Color(0xFF0F766E) // Phase3-Custom: 人物关系区块青色强调（固定风格色）
+private val ContactAccentCyan = Color(0xFF4DD0E1) // Phase3-Custom: 联系方式区块浅青强调（固定风格色）
+
 @Composable
 internal fun ProfileContent(
     contact: Contact,
@@ -50,12 +55,12 @@ internal fun ProfileContent(
         }
 
         if (uiState.data.personRelations.isNotEmpty()) {
-            DetailSection(title = "人物关系", accentColor = Color(0xFF0F766E)) {
+            DetailSection(title = "人物关系", accentColor = RelationAccentTeal) {
                 val typeInfoMap = remember(uiState.data.personRelationTypes) {
                     uiState.data.personRelationTypes.associate { type ->
                         type.id to PersonRelationTypeInfo(
                             name = type.name,
-                            color = type.color?.toComposeColor(Color(0xFF0F766E))
+                            color = type.color?.toComposeColor(RelationAccentTeal)
                         )
                     }
                 }
@@ -91,9 +96,9 @@ internal fun ProfileContent(
         }
 
         if (hasContactInfo(contact)) {
-            DetailSection(title = "联系方式", accentColor = Color(0xFF4DD0E1)) {
+            DetailSection(title = "联系方式", accentColor = ContactAccentCyan) {
                 contact.phone?.takeIf { it.isNotBlank() }?.let {
-                    DetailInfoRow(icon = Icons.Default.Phone, label = "电话", value = it, iconColor = Color(0xFF4DD0E1))
+                    DetailInfoRow(icon = Icons.Default.Phone, label = "电话", value = it, iconColor = ContactAccentCyan)
                 }
                 contact.email?.takeIf { it.isNotBlank() }?.let {
                     DetailInfoRow(icon = Icons.Default.MoreHoriz, label = "其他", value = it, iconColor = SignalSky)

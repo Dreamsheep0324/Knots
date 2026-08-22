@@ -184,7 +184,7 @@ internal fun LastResultIndicator(yaoResults: List<Int>, lastCoinFlips: List<Int>
 }
 
 /** 铜钱金属渐变调色板（Q-4：消除 6 个硬编码灰色魔法值） */
-private object CoinPalette {
+private object CoinPalette { // Phase3-Custom: 金属质感固定灰阶（光照模拟色，不随主题）
     val castingHighlight = Color(0xFF8A8A8A)
     val castingShadow = Color(0xFF5A5A5A)
     val tailsHighlight = Color(0xFF9A9A9A)

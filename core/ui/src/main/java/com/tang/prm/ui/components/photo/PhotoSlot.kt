@@ -112,7 +112,9 @@ fun PhotoSelectionArea(
         )
     } else {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            itemsIndexed(photos, key = { _, photo -> photo }) { index, photo ->
+            // QUAL-2 修复：key 混入索引——重复路径会让纯 URI key 抛"Key was already used"崩溃
+            //（备份恢复/同步场景可产生重复引用；删除回调本就以 index 为参数，位置是语义一部分）
+            itemsIndexed(photos, key = { index, photo -> "$index-$photo" }) { index, photo ->
                 PhotoSlot(
                     mode = mode,
                     photoUri = photo,

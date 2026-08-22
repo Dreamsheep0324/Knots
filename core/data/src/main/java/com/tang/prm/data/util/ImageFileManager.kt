@@ -3,6 +3,7 @@ package com.tang.prm.data.util
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import com.tang.prm.domain.model.ImageStorageSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -15,7 +16,8 @@ import java.util.UUID
 object ImageFileManager {
 
     private const val TAG = "ImageFileManager"
-    private const val DIR_NAME = "app_images"
+    // ARCH-1（core:ui 审查）：目录名单一真相源，与 core:ui 的 PhotoPickerLauncher 共用
+    private const val DIR_NAME = ImageStorageSpec.IMAGES_DIR
 
     private fun getImagesDir(context: Context): File {
         val dir = File(context.filesDir, DIR_NAME)
@@ -28,14 +30,9 @@ object ImageFileManager {
             try {
                 // UTIL-Q-1 修复：根据 ContentResolver 推断的 MIME 类型选择文件扩展名，
                 // 避免 PNG/WEBP/GIF/HEIC 被误存为 .jpg 导致解码器误判、MIME 不一致、EXIF 错乱。
-                val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
-                val ext = when (mimeType) {
-                    "image/png" -> "png"
-                    "image/webp" -> "webp"
-                    "image/gif" -> "gif"
-                    "image/heic", "image/heif" -> "heic"
-                    else -> "jpg"
-                }
+                // ARCH-1（core:ui 审查）：映射单一真相源在 domain 的 ImageStorageSpec，与 ui 层共用
+                val mimeType = context.contentResolver.getType(uri)
+                val ext = ImageStorageSpec.extensionFor(mimeType)
                 val fileName = "${prefix}_${UUID.randomUUID()}.$ext"
                 val file = File(getImagesDir(context), fileName)
                 context.contentResolver.openInputStream(uri)?.use { stream ->

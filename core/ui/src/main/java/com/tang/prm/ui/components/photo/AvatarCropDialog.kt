@@ -65,7 +65,7 @@ private const val JPEG_QUALITY = 90
 private const val MASK_ALPHA = 0.65f
 private const val RING_ALPHA = 0.6f
 private const val RING_STROKE_WIDTH = 2.5f
-private val CROP_BG_COLOR = Color(0xFF111111)
+private val CROP_BG_COLOR = Color(0xFF111111) // Phase3-Custom: 裁剪幕布固定深黑（模拟暗房环境，不随主题）
 
 @Composable
 fun AvatarCropDialog(

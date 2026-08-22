@@ -89,7 +89,7 @@ internal fun JournalPhotoCard(
                             .weight(1f)
                             .fillMaxWidth()
                             .clip(shapes.xs)
-                            // 硬编码颜色修复：用 surfaceVariant 替代 Color(0xFFF5F5F5)，跟随主题
+                            // 硬编码颜色修复：用 surfaceVariant 替代 Color(0xFFF5F5F5)，跟随主题（Phase3-Custom 注释说明）
                             .background(MaterialTheme.colorScheme.surfaceVariant)
                             .clickable { launcher.launch() }
                             .semantics(mergeDescendants = true) {
@@ -144,11 +144,11 @@ internal fun JournalPhotoCard(
                             .weight(1f)
                             .fillMaxWidth()
                             .clip(shapes.xs)
-                            // 硬编码颜色修复：用 surfaceVariant 替代 Color(0xFFF8F8F8)
+                            // 硬编码颜色修复：用 surfaceVariant 替代 Color(0xFFF8F8F8)（Phase3-Custom 注释说明）
                             .background(MaterialTheme.colorScheme.surfaceVariant)
                             .border(
                                 width = borders.thin,
-                                // 硬编码颜色修复：用 outlineVariant 替代 Color(0xFFE8E8E8)
+                                // 硬编码颜色修复：用 outlineVariant 替代 Color(0xFFE8E8E8)（Phase3-Custom 注释说明）
                                 color = MaterialTheme.colorScheme.outlineVariant,
                                 shape = shapes.xs
                             )
@@ -165,7 +165,7 @@ internal fun JournalPhotoCard(
                             Icon(
                                 Icons.Default.AddAPhoto,
                                 contentDescription = null,
-                                // 硬编码颜色修复：用 onSurfaceVariant 替代 Color(0xFFBBBBBB)
+                                // 硬编码颜色修复：用 onSurfaceVariant 替代 Color(0xFFBBBBBB)（Phase3-Custom 注释说明）
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(36.dp)
                             )
@@ -173,7 +173,7 @@ internal fun JournalPhotoCard(
                             Text(
                                 text = "点击添加照片",
                                 fontSize = Dimens.fontSizeSubtitle,
-                                // 硬编码颜色修复：用 onSurfaceVariant 替代 Color(0xFFBBBBBB)
+                                // 硬编码颜色修复：用 onSurfaceVariant 替代 Color(0xFFBBBBBB)（Phase3-Custom 注释说明）
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }

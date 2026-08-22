@@ -3,13 +3,10 @@ package com.tang.prm.ui.animation.primitives
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.tang.prm.ui.theme.tokens.LocalMotionToken
 import com.tang.prm.ui.animation.core.rememberIsResumed
 import com.tang.prm.ui.animation.core.rememberPausableInfiniteFloatLoop
@@ -64,23 +61,8 @@ fun rememberOrbitalRotations(
     }
 }
 
-@Composable
-fun rememberFloatingOffset(
-    range: Dp = 4.dp,
-    cycleDuration: Int = LocalMotionToken.current.cycleAmbient
-): State<Dp> {
-    val floatValue = rememberPausableInfiniteFloatLoop(
-        initialValue = -1f,
-        targetValue = 1f,
-        durationMillis = cycleDuration,
-        easing = LocalMotionToken.current.easingEmphasis,
-        repeatMode = RepeatMode.Reverse,
-        label = "FloatingOffset"
-    )
-    // 用 derivedStateOf 替代 produceState(key1 = floatValue.value)，
-    // 避免每帧重建协程；derivedStateOf 自动追踪 floatValue 变化
-    return remember { derivedStateOf { (floatValue.value * range.value).dp } }
-}
+// DEAD-3（core:ui 审查）：rememberFloatingOffset 已删除——生产/测试零引用的孤儿原语
+//（其 derivedStateOf 免协程重建优化为不存在的消费者而写），需要时按当时需求重建。
 
 @Composable
 fun rememberContinuousRotation(

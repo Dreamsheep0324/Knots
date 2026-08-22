@@ -118,21 +118,22 @@ private data class IngredientGroupStyle(
     val englishLabel: String
 )
 
+// Phase3-Custom: 食材分组金额深色变体（与 Signal accent 配对的可读性色，固定风格色）
 private fun ingredientGroupStyleFor(groupType: IngredientGroupType): IngredientGroupStyle =
     when (groupType) {
         IngredientGroupType.MAIN -> IngredientGroupStyle(
             accentColor = SignalAmber,
-            amountTextColor = Color(0xFFB07000),
+            amountTextColor = Color(0xFFB07000), // Phase3-Custom
             englishLabel = "MAIN"
         )
         IngredientGroupType.SUB -> IngredientGroupStyle(
             accentColor = SignalGreen,
-            amountTextColor = Color(0xFF0A7A52),
+            amountTextColor = Color(0xFF0A7A52), // Phase3-Custom
             englishLabel = "SUB"
         )
         IngredientGroupType.SEASONING -> IngredientGroupStyle(
             accentColor = SignalPurple,
-            amountTextColor = Color(0xFF4250D4),
+            amountTextColor = Color(0xFF4250D4), // Phase3-Custom
             englishLabel = "SEASONING"
         )
     }

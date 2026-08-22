@@ -124,10 +124,10 @@ fun GlassBottomBar(
 }
 
 /**
- * 玻璃质感导航项 — 图标 + 选中圆点。
+ * 玻璃质感导航项 — 图标 + 选中圆点（仅 GlassBottomBar 内部使用）。
  */
 @Composable
-fun GlassNavItem(
+private fun GlassNavItem(
     item: BottomNavItem,
     selected: Boolean,
     onClick: () -> Unit
@@ -176,7 +176,7 @@ fun GlassNavItem(
 
 /**
  * 玻璃质感侧边导航栏 — 平板模式使用。
- * 260dp 宽，图标+文字并列，延伸至状态栏区域，内容区避开状态栏。
+ * 宽度为 [Dimens.railWidth]，图标+文字并列，延伸至状态栏区域，内容区避开状态栏。
  */
 @Composable
 fun GlassSideBar(
@@ -189,7 +189,6 @@ fun GlassSideBar(
     val surfaceColor = MaterialTheme.colorScheme.surface
     val shapes = LocalShapeToken.current
     val borders = LocalBorderToken.current
-    val typography = LocalTypographyToken.current
 
     Surface(
         modifier = modifier

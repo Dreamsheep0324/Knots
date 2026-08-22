@@ -143,6 +143,12 @@ fun HoloCornerMarks(tintColor: Color) {
 }
 
 /**
+ * 终端风格扫描线绿——CRT 显示器磷光绿的固定风格色（终端美学恒绿，
+ * 非语义色，不随主题/明暗变化）。具名常量 + Phase3-Custom 标注（QUAL-1）。
+ */
+private val TerminalScanGreen = Color(0xFF00FF00) // Phase3-Custom: 终端 CRT 磷光绿（固定风格色）
+
+/**
  * 卡片扫描线叠加层。
  *
  * 在 [HoloScanLine] 的扫描线逻辑上额外叠加水平纹理线；配色（绿色扫描线 + 黑色纹理）
@@ -151,7 +157,7 @@ fun HoloCornerMarks(tintColor: Color) {
 @Composable
 fun CardScanLineOverlay(scanLineOffset: Float) {
     Canvas(modifier = Modifier.fillMaxSize()) {
-        drawScanLine(scanLineOffset, Color(0xFF00FF00), alpha = 0.06f)
+        drawScanLine(scanLineOffset, TerminalScanGreen, alpha = 0.06f)
         drawHorizontalLinesTexture(Color.Black, alpha = 0.02f)
     }
 }

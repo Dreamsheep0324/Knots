@@ -7,6 +7,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 
+/**
+ * Compose 密度修复（DPI 统一）。
+ *
+ * 历史勘误（core:ui 审查 DEAD-1 复盘）：最初被误判为死代码删除——符号扫描把 app 排除在
+ * 外部消费者之外，且本文件内部 FixedDensityProvider ↔ DensityFix 互为唯一引用造成"整文件死"假象。
+ * 实际 MainActivity 一直在用 FixedDensityProvider 包裹应用根。已恢复并保留。
+ *
+ * 作用：以物理 DPI 计算统一 density（钳制 1.5-3.5）替代设备出厂 density，
+ * 使同一 dp 值在不同设备上呈现一致物理尺寸；fontScale 钳制 0.85-2.0 防大字体破坏布局。
+ */
 object DensityFix {
 
     private const val DPI_BASELINE = 160f
@@ -74,5 +84,3 @@ fun FixedDensityProvider(
         content = content
     )
 }
-
-
