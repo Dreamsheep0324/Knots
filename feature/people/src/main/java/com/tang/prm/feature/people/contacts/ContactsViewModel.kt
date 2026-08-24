@@ -8,6 +8,7 @@ import com.tang.prm.domain.model.ContactGroup
 import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.repository.ContactGroupRepository
+import com.tang.prm.domain.repository.ContactOrderSettings
 import com.tang.prm.domain.repository.ContactRepository
 import com.tang.prm.domain.repository.CustomTypeRepository
 import com.tang.prm.domain.util.filterBy
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import javax.inject.Inject
 
@@ -68,7 +70,8 @@ private data class DataBundle(
 class ContactsViewModel @Inject constructor(
     private val contactRepository: ContactRepository,
     private val groupRepository: ContactGroupRepository,
-    private val customTypeRepository: CustomTypeRepository
+    private val customTypeRepository: CustomTypeRepository,
+    private val contactOrderSettings: ContactOrderSettings
 ) : ViewModel() {
 
     companion object {
@@ -83,6 +86,7 @@ class ContactsViewModel @Inject constructor(
     private val _viewMode = MutableStateFlow(0)
     private val _isReorderMode = MutableStateFlow(false)
     private val _dialogState = MutableStateFlow(ContactsDialogState())
+    // 本次会话内拖拽产生的顺序（null = 本次会话未调整过）；持久化顺序见 contactOrderSettings
     private val _manualOrder = MutableStateFlow<List<Long>?>(null)
 
     private val filterState = combine(
@@ -117,16 +121,16 @@ class ContactsViewModel @Inject constructor(
             SelectionState(relationship, viewMode, isReorderMode)
         },
         _dialogState,
-        _manualOrder
-    ) { dataBundle, selection, dialog, manualOrder ->
-        // 非排序模式：按亲密度降序；排序模式：优先使用用户手动调整的顺序，未调整时沿用当前显示顺序（避免进入排序模式时顺序突变）
-        val sorted = if (selection.isReorderMode) {
-            if (manualOrder != null) {
-                val orderMap = manualOrder.withIndex().associate { it.value to it.index }
-                dataBundle.contacts.sortedBy { orderMap[it.id] ?: Int.MAX_VALUE }
-            } else {
-                dataBundle.contacts.sortedByDescending { it.intimacyScore }
-            }
+        _manualOrder,
+        contactOrderSettings.manualContactOrder
+    ) { dataBundle, selection, dialog, manualOrder, persistedOrder ->
+        // 生效顺序：会话内拖拽结果 > 持久化顺序；均空时按亲密度降序。
+        // 非排序模式：恒按亲密度降序（手动顺序仅在排序模式下呈现）。
+        val effectiveOrder = manualOrder ?: persistedOrder
+        val sorted = if (selection.isReorderMode && effectiveOrder.isNotEmpty()) {
+            val orderMap = effectiveOrder.withIndex().associate { it.value to it.index }
+            // 未在顺序表中的联系人（新增）排尾；已删除联系人的悬空 id 自动失效
+            dataBundle.contacts.sortedBy { orderMap[it.id] ?: Int.MAX_VALUE }
         } else {
             dataBundle.contacts.sortedByDescending { it.intimacyScore }
         }
@@ -159,12 +163,21 @@ class ContactsViewModel @Inject constructor(
         _isReorderMode.value = false
         _manualOrder.value = null
         _dialogState.value = ContactsDialogState()
+        // 切换视图 = 放弃自定义排序（既有语义）：同步清除持久化顺序，避免重启后旧顺序复活
+        viewModelScope.launch { contactOrderSettings.setManualContactOrder(emptyList()) }
     }
 
     fun toggleReorderMode() {
-        _isReorderMode.value = !_isReorderMode.value
-        // 保留 _manualOrder，让用户再次进入排序模式时仍能看到上次调整的顺序；
-        // 仅在切换视图模式（onViewModeChange）时清空。
+        val wasInReorderMode = _isReorderMode.value
+        _isReorderMode.value = !wasInReorderMode
+        // 「完成」退出排序模式：本次会话调整过顺序（manualOrder 非空）则持久化，
+        // 重启后再次进入排序模式仍可恢复；未调整过则保持既有持久值不变。
+        if (wasInReorderMode) {
+            _manualOrder.value?.let { order ->
+                viewModelScope.launch { contactOrderSettings.setManualContactOrder(order) }
+            }
+        }
+        // 会话内保留 _manualOrder，再次进入排序模式时仍能看到上次调整的顺序
     }
 
     fun moveContact(fromIndex: Int, toIndex: Int) {

@@ -77,6 +77,11 @@ abstract class RepositoryModule {
     @Singleton
     abstract fun bindUiPreferencesSettings(impl: SettingsRepositoryImpl): UiPreferencesSettings
 
+    // R-1 ISP：联系人拖拽排序偏好子接口，ContactsViewModel 只依赖排序职责。
+    @Binds
+    @Singleton
+    abstract fun bindContactOrderSettings(impl: SettingsRepositoryImpl): ContactOrderSettings
+
     @Binds
     @Singleton
     abstract fun bindDivinationRepository(impl: DivinationRepositoryImpl): DivinationRepository

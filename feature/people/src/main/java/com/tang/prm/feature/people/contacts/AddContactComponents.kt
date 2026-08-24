@@ -1,4 +1,4 @@
-﻿package com.tang.prm.feature.people.contacts
+package com.tang.prm.feature.people.contacts
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -95,10 +95,11 @@ internal val sectionStyles: Map<FormSectionType, SectionStyle> = mapOf(
     FormSectionType.INTIMACY to SectionStyle(Icons.Default.Favorite, SectionAccentColors.intimacy)
 )
 
-internal data class IntimacyLevel(val range: IntRange, val name: String, val color: Color, val icon: ImageVector)
+// 命名与 domain 的 IntimacyTier 对齐（tier→range 结构），避免与 domain IntimacyLevel.kt 同名混淆
+internal data class IntimacyTierRange(val range: IntRange, val name: String, val color: Color, val icon: ImageVector)
 
-internal val IntimacyLevels = com.tang.prm.domain.model.IntimacyTier.entries.map { tier ->
-    IntimacyLevel(tier.minScore..tier.maxScore, tier.label, Color(tier.colorValue), tier.icon)
+internal val IntimacyTierRanges = com.tang.prm.domain.model.IntimacyTier.entries.map { tier ->
+    IntimacyTierRange(tier.minScore..tier.maxScore, tier.label, Color(tier.colorValue), tier.icon)
 }
 
 @Composable
@@ -258,17 +259,17 @@ internal fun DatePickerField(label: String, value: Long?, onClick: () -> Unit) {
 internal fun IntimacySlider(value: Int, onValueChange: (Int) -> Unit) {
     val typography = LocalTypographyToken.current
     val shapes = LocalShapeToken.current
-    val currentLevel = IntimacyLevels.find { value in it.range } ?: IntimacyLevels[0]
-    var selectedLevelIndex by remember { mutableIntStateOf(IntimacyLevels.indexOf(currentLevel)) }
+    val currentLevel = IntimacyTierRanges.find { value in it.range } ?: IntimacyTierRanges[0]
+    var selectedLevelIndex by remember { mutableIntStateOf(IntimacyTierRanges.indexOf(currentLevel)) }
 
     LaunchedEffect(value) {
-        val newIndex = IntimacyLevels.indexOfFirst { value in it.range }.coerceIn(0, IntimacyLevels.size - 1)
+        val newIndex = IntimacyTierRanges.indexOfFirst { value in it.range }.coerceIn(0, IntimacyTierRanges.size - 1)
         if (selectedLevelIndex != newIndex) selectedLevelIndex = newIndex
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            IntimacyLevels.forEachIndexed { index, level ->
+            IntimacyTierRanges.forEachIndexed { index, level ->
                 IntimacyLevelCard(level = level, isSelected = selectedLevelIndex == index, onClick = { selectedLevelIndex = index; onValueChange(level.range.first + (level.range.last - level.range.first) / 2) }, modifier = Modifier.weight(1f))
             }
         }
@@ -293,12 +294,25 @@ internal fun IntimacySlider(value: Int, onValueChange: (Int) -> Unit) {
             }
         }
         Spacer(modifier = Modifier.height(12.dp))
-        Slider(value = value.toFloat(), onValueChange = { newValue -> onValueChange(newValue.toInt()); selectedLevelIndex = IntimacyLevels.indexOfFirst { newValue.toInt() in it.range }.coerceIn(0, IntimacyLevels.size - 1) }, valueRange = 0f..100f, colors = SliderDefaults.colors(thumbColor = currentLevel.color, activeTrackColor = currentLevel.color, inactiveTrackColor = currentLevel.color.copy(alpha = 0.15f)))
+        Slider(
+            value = value.toFloat(),
+            onValueChange = { newValue ->
+                onValueChange(newValue.toInt())
+                selectedLevelIndex = IntimacyTierRanges.indexOfFirst { newValue.toInt() in it.range }
+                    .coerceIn(0, IntimacyTierRanges.size - 1)
+            },
+            valueRange = 0f..100f,
+            colors = SliderDefaults.colors(
+                thumbColor = currentLevel.color,
+                activeTrackColor = currentLevel.color,
+                inactiveTrackColor = currentLevel.color.copy(alpha = 0.15f)
+            )
+        )
     }
 }
 
 @Composable
-internal fun IntimacyLevelCard(level: IntimacyLevel, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun IntimacyLevelCard(level: IntimacyTierRange, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shapes = LocalShapeToken.current
     val motion = LocalMotionToken.current
     val typography = LocalTypographyToken.current

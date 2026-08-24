@@ -7,12 +7,17 @@ import com.tang.prm.domain.model.ContactGroup
 import com.tang.prm.domain.model.CustomCategory
 import com.tang.prm.domain.model.CustomType
 import com.tang.prm.domain.repository.ContactGroupRepository
+import com.tang.prm.domain.repository.ContactOrderSettings
 import com.tang.prm.domain.repository.ContactRepository
 import com.tang.prm.domain.repository.CustomTypeRepository
+import io.mockk.Runs
+import io.mockk.coEvery
 import io.mockk.every
+import io.mockk.just
 import io.mockk.junit5.MockKExtension
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -29,6 +34,7 @@ class ContactsViewModelTest {
     private lateinit var contactRepository: ContactRepository
     private lateinit var groupRepository: ContactGroupRepository
     private lateinit var customTypeRepository: CustomTypeRepository
+    private lateinit var contactOrderSettings: ContactOrderSettings
     private lateinit var viewModel: ContactsViewModel
 
     // Contacts with distinct intimacyScores so sorting order is deterministic.
@@ -54,12 +60,15 @@ class ContactsViewModelTest {
         contactRepository = mockk()
         groupRepository = mockk()
         customTypeRepository = mockk()
+        contactOrderSettings = mockk()
 
         every { contactRepository.getContactListItems() } returns flowOf(testContacts)
         every { groupRepository.getAllGroups() } returns flowOf(testGroups)
         every { customTypeRepository.getTypesByCategory(CustomCategory.RELATIONSHIP) } returns flowOf(testRelationships)
+        every { contactOrderSettings.manualContactOrder } returns flowOf(emptyList())
+        coEvery { contactOrderSettings.setManualContactOrder(any()) } just Runs
 
-        viewModel = ContactsViewModel(contactRepository, groupRepository, customTypeRepository)
+        viewModel = ContactsViewModel(contactRepository, groupRepository, customTypeRepository, contactOrderSettings)
     }
 
     @AfterEach
@@ -177,6 +186,61 @@ class ContactsViewModelTest {
             val afterReorderOn = viewModel.uiState.value
             assertThat(afterReorderOn.data.isReorderMode).isTrue()
             assertThat(afterReorderOn.data.contacts.map { it.id }).containsExactly(1L, 2L, 3L).inOrder()
+
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `toggleReorderMode_persistsOrder_andRestoresAfterRestart`() = runTest {
+        // 用可变 StateFlow 模拟持久层：setManualContactOrder 即「落盘」，新 VM 实例读取同一数据源
+        val persisted = MutableStateFlow<List<Long>>(emptyList())
+        every { contactOrderSettings.manualContactOrder } returns persisted
+        coEvery { contactOrderSettings.setManualContactOrder(any()) } answers { persisted.value = firstArg() }
+
+        viewModel.uiState.test {
+            val initial = awaitItem()
+            assertThat(initial.data.contacts.map { it.id }).containsExactly(1L, 2L, 3L).inOrder()
+
+            viewModel.toggleReorderMode()
+            viewModel.moveContact(fromIndex = 0, toIndex = 2) // [A, B, C] -> [B, C, A]
+            viewModel.toggleReorderMode() // 「完成」→ 持久化 [2, 3, 1]
+
+            assertThat(persisted.value).containsExactly(2L, 3L, 1L).inOrder()
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        // 新 VM 实例 = 进程重启：非排序模式仍按亲密度降序；进入排序模式恢复已保存的顺序
+        val restarted = ContactsViewModel(contactRepository, groupRepository, customTypeRepository, contactOrderSettings)
+        restarted.uiState.test {
+            val initial = awaitItem()
+            assertThat(initial.data.isReorderMode).isFalse()
+            assertThat(initial.data.contacts.map { it.id }).containsExactly(1L, 2L, 3L).inOrder()
+
+            restarted.toggleReorderMode()
+            val afterReorderOn = restarted.uiState.value
+            assertThat(afterReorderOn.data.isReorderMode).isTrue()
+            assertThat(afterReorderOn.data.contacts.map { it.id }).containsExactly(2L, 3L, 1L).inOrder()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `onViewModeChange_clearsPersistedOrder`() = runTest {
+        val persisted = MutableStateFlow<List<Long>>(emptyList())
+        every { contactOrderSettings.manualContactOrder } returns persisted
+        coEvery { contactOrderSettings.setManualContactOrder(any()) } answers { persisted.value = firstArg() }
+
+        viewModel.uiState.test {
+            awaitItem()
+            viewModel.toggleReorderMode()
+            viewModel.moveContact(fromIndex = 0, toIndex = 2) // manual order [B, C, A]
+            viewModel.toggleReorderMode() // 完成 → 持久化
+            assertThat(persisted.value).containsExactly(2L, 3L, 1L).inOrder()
+
+            // 切换视图 = 放弃自定义排序（含持久化）
+            viewModel.onViewModeChange(1)
+            assertThat(persisted.value).isEmpty()
 
             cancelAndIgnoreRemainingEvents()
         }

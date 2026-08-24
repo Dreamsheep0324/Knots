@@ -29,11 +29,13 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.tang.prm.domain.model.Contact
 import com.tang.prm.domain.model.CustomType
+import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.ui.components.contactInitial
 import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalAmber
 import com.tang.prm.ui.theme.SignalSky
 import com.tang.prm.ui.theme.icon
+import com.tang.prm.ui.theme.intimacyColorFor
 import com.tang.prm.ui.theme.toComposeColor
 import com.tang.prm.ui.theme.tokens.LocalBorderToken
 import com.tang.prm.ui.theme.tokens.LocalElevationToken
@@ -55,8 +57,8 @@ internal fun ProfileHeader(
     onDelete: () -> Unit,
     isTablet: Boolean = false
 ) {
-    val intimacyColor = getIntimacyColor(contact.intimacyScore)
-    val intimacyLevel = getIntimacyLevel(contact.intimacyScore)
+    val intimacyColor = intimacyColorFor(contact.intimacyScore)
+    val intimacyTier = IntimacyTier.of(contact.intimacyScore)
     val motion = LocalMotionToken.current
     val typography = LocalTypographyToken.current
     val elevations = LocalElevationToken.current
@@ -177,7 +179,7 @@ internal fun ProfileHeader(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IntimacyBadge(score = contact.intimacyScore, color = intimacyColor, level = intimacyLevel)
+                    IntimacyBadge(score = contact.intimacyScore, color = intimacyColor, tier = intimacyTier)
                     contact.knowingDate?.let { DaysKnownBadge(knowingDate = it, color = intimacyColor) }
                 }
 
@@ -302,7 +304,7 @@ private fun DaysKnownBadge(knowingDate: Long, color: Color) {
 }
 
 @Composable
-private fun IntimacyBadge(score: Int, color: Color, level: IntimacyLevelInfo) {
+private fun IntimacyBadge(score: Int, color: Color, tier: IntimacyTier) {
     val motion = LocalMotionToken.current
     val typography = LocalTypographyToken.current
     Surface(shape = RoundedCornerShape(14.dp), color = color.copy(alpha = motion.alphaFaint)) { // Phase3-Custom: 14dp 非标准圆角档位
@@ -315,9 +317,9 @@ private fun IntimacyBadge(score: Int, color: Color, level: IntimacyLevelInfo) {
                 modifier = Modifier.size(28.dp).background(color.copy(alpha = motion.alphaSubtle), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(imageVector = level.icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+                Icon(imageVector = tier.icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
             }
-            Text(text = level.name, style = MaterialTheme.typography.labelLarge, fontWeight = typography.weightBold, color = color)
+            Text(text = tier.label, style = MaterialTheme.typography.labelLarge, fontWeight = typography.weightBold, color = color)
             IntimacyProgressBar(
                 score = score,
                 fillBrush = SolidColor(color),
@@ -336,13 +338,3 @@ private fun IntimacyBadge(score: Int, color: Color, level: IntimacyLevelInfo) {
         }
     }
 }
-
-internal fun getIntimacyColor(score: Int): Color =
-    Color(com.tang.prm.domain.model.IntimacyTier.of(score).colorValue)
-
-internal fun getIntimacyLevel(score: Int): IntimacyLevelInfo {
-    val tier = com.tang.prm.domain.model.IntimacyTier.of(score)
-    return IntimacyLevelInfo(tier.label, tier.icon)
-}
-
-internal data class IntimacyLevelInfo(val name: String, val icon: ImageVector)

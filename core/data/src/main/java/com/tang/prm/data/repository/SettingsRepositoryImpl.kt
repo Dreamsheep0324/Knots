@@ -36,6 +36,10 @@ class SettingsRepositoryImpl @Inject constructor(
         val KEY_HOME_DECOR_PHOTO_PATH = stringPreferencesKey("home_decor_photo_path")
         val KEY_HOME_ORBITAL_MODE = stringPreferencesKey("home_orbital_mode")
 
+        // 手动排序的联系人 ID 有序列表。Preferences DataStore 无 List 键类型且 stringSetKey 无序，
+        // 故用 stringKey + 逗号连接的有序序列化（联系人数量百级，序列化开销可忽略）。
+        val KEY_MANUAL_CONTACT_ORDER = stringPreferencesKey("manual_contact_order")
+
         // AI 配置在 EncryptedSharedPreferences 中的偏好名（存储位置索引，非凭据本体——
         // 凭据值由 EncryptedSharedPreferences 加密保护）。值为已落盘的持久化键，不可变更。
         private const val ENC_PREF_NAME_AI = "ai_api_key"
@@ -154,6 +158,21 @@ class SettingsRepositoryImpl @Inject constructor(
     override suspend fun setHomeOrbitalMode(mode: HomeOrbitalMode) {
         dataStore.edit { prefs ->
             prefs[KEY_HOME_ORBITAL_MODE] = mode.name
+        }
+    }
+
+    /** "1,2,3" → [1, 2, 3]；空串/缺失 → 空列表（未自定义）。非法段由 toLongOrNull 丢弃。 */
+    override val manualContactOrder: Flow<List<Long>> = dataStore.data.map { prefs ->
+        prefs[KEY_MANUAL_CONTACT_ORDER]
+            ?.split(",")
+            ?.mapNotNull(String::toLongOrNull)
+            .orEmpty()
+    }
+
+    override suspend fun setManualContactOrder(ids: List<Long>) {
+        dataStore.edit { prefs ->
+            if (ids.isEmpty()) prefs.remove(KEY_MANUAL_CONTACT_ORDER)
+            else prefs[KEY_MANUAL_CONTACT_ORDER] = ids.joinToString(",")
         }
     }
 

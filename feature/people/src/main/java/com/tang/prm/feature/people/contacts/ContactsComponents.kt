@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.tang.prm.domain.model.Contact
+import com.tang.prm.domain.model.IntimacyTier
 import com.tang.prm.ui.components.AppCard
 import com.tang.prm.ui.components.ContactAvatar
 import com.tang.prm.ui.animation.primitives.staggeredAppear
@@ -408,9 +409,6 @@ internal fun ContactGridCard(
     }
 }
 
-internal fun getContactListIntimacyLevel(score: Int): String =
-    com.tang.prm.domain.model.IntimacyTier.of(score).label
-
 @Composable
 internal fun ContactListCard(
     contact: Contact,
@@ -422,8 +420,8 @@ internal fun ContactListCard(
     val shapes = LocalShapeToken.current
     val borders = LocalBorderToken.current
     val typography = LocalTypographyToken.current
-    val intimacyColor = getIntimacyColor(contact.intimacyScore)
-    val intimacyLevel = getContactListIntimacyLevel(contact.intimacyScore)
+    val intimacyColor = intimacyColorFor(contact.intimacyScore)
+    val intimacyTier = IntimacyTier.of(contact.intimacyScore)
 
     Surface(
         onClick = if (isReorderMode) ({}) else onClick,
@@ -486,7 +484,7 @@ internal fun ContactListCard(
                         modifier = Modifier.width(64.dp), height = 4.dp, cornerRadius = 2.dp
                     )
                     Text(
-                        text = "$intimacyLevel ${contact.intimacyScore}",
+                        text = "${intimacyTier.label} ${contact.intimacyScore}",
                         style = MaterialTheme.typography.labelSmall,
                         color = intimacyColor,
                         fontSize = Dimens.fontSizeMicro, fontWeight = typography.weightMedium

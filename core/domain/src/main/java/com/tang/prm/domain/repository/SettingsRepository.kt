@@ -72,11 +72,26 @@ interface UiPreferencesSettings {
 }
 
 /**
+ * 联系人排序设置（R-1 ISP 拆分）。
+ *
+ * 拖拽排序的手动顺序（联系人 ID 有序列表）。空列表 = 未自定义（按亲密度降序）。
+ * ContactsViewModel 只依赖此接口即可读写排序偏好，
+ * 无需依赖含 AI 密钥的完整 SettingsRepository。
+ */
+interface ContactOrderSettings {
+    /** 手动排序的联系人 ID 列表；空列表 = 未自定义。已删除联系人的悬空 id 由读取方兜底忽略。 */
+    val manualContactOrder: Flow<List<Long>>
+
+    /** 持久化手动顺序；传空列表等价于清除自定义排序。 */
+    suspend fun setManualContactOrder(ids: List<Long>)
+}
+
+/**
  * 设置聚合接口（R-1 ISP 拆分）。
  *
- * 继承 5 个子接口，data 层 [SettingsRepositoryImpl] 实现此聚合接口，
+ * 继承 6 个子接口，data 层 [SettingsRepositoryImpl] 实现此聚合接口，
  * Hilt 绑定不变。ViewModel 可渐进迁移为依赖所需子接口，
  * 如 HomeViewModel 改依赖 [UiPreferencesSettings] 以收窄 AI 密钥暴露面。
  */
 interface SettingsRepository : ThemeSettings, AiSettings,
-    BackupSettings, UiPreferencesSettings
+    BackupSettings, UiPreferencesSettings, ContactOrderSettings
