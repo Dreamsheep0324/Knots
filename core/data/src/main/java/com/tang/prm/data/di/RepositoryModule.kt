@@ -82,6 +82,11 @@ abstract class RepositoryModule {
     @Singleton
     abstract fun bindContactOrderSettings(impl: SettingsRepositoryImpl): ContactOrderSettings
 
+    // R-1 ISP：皮肤旋钮通用 KV 子接口，皮肤框架消费（TangTheme 装配链）。
+    @Binds
+    @Singleton
+    abstract fun bindSkinSettingsRepository(impl: SettingsRepositoryImpl): SkinSettingsRepository
+
     @Binds
     @Singleton
     abstract fun bindDivinationRepository(impl: DivinationRepositoryImpl): DivinationRepository

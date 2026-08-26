@@ -87,11 +87,42 @@ interface ContactOrderSettings {
 }
 
 /**
+ * 皮肤旋钮存储（R-1 ISP 拆分）。
+ *
+ * 皮肤旋钮是纯 UI 偏好（如装饰开关、皮肤内强调色选择），采用**通用 KV** 而非
+ * 每皮肤独立接口——新增皮肤时 domain/data 层零改动（皮肤是内容，内容不驱动
+ * domain 变更）。
+ *
+ * ## 键命名约定
+ * 键格式 `"<skin>.<knob>"`（如 `"gallery.demo_screentone"`）。键常量必须收口在
+ * 各皮肤 Token 文件内（`skins/GalleryDesignToken.kt` 等），Schema 声明与工厂
+ * 解析共用同一常量——防止拼写漂移静默回默认。
+ *
+ * ## 值约定
+ * 值统一字符串存储（枚举存 name、布尔存 "true"/"false"）；类型化解析由
+ * core:ui 的 SkinKnobs 访问器完成，脏值/null 一律回皮肤声明的默认值。
+ *
+ * ## 皮肤卸载
+ * [clearSkinSettings] 按前缀清除指定皮肤的全部键——皮肤被替换/退役时调用
+ * （残留键无害但可清理）。
+ */
+interface SkinSettingsRepository {
+    /** 全部皮肤旋钮的快照流（键含前缀；DataStore 首次发射前为空 map）。 */
+    val skinSettings: Flow<Map<String, String>>
+
+    /** 写入单个旋钮（其余键保持不变）。 */
+    suspend fun setSkinSetting(key: String, value: String)
+
+    /** 清除指定皮肤的全部旋钮（前缀 `"<skin>."` 匹配）。 */
+    suspend fun clearSkinSettings(skin: AppearanceSkin)
+}
+
+/**
  * 设置聚合接口（R-1 ISP 拆分）。
  *
- * 继承 6 个子接口，data 层 [SettingsRepositoryImpl] 实现此聚合接口，
+ * 继承 7 个子接口，data 层 [SettingsRepositoryImpl] 实现此聚合接口，
  * Hilt 绑定不变。ViewModel 可渐进迁移为依赖所需子接口，
  * 如 HomeViewModel 改依赖 [UiPreferencesSettings] 以收窄 AI 密钥暴露面。
  */
 interface SettingsRepository : ThemeSettings, AiSettings,
-    BackupSettings, UiPreferencesSettings, ContactOrderSettings
+    BackupSettings, UiPreferencesSettings, ContactOrderSettings, SkinSettingsRepository

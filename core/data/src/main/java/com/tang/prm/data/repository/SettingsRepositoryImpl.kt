@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -40,6 +41,11 @@ class SettingsRepositoryImpl @Inject constructor(
         // 故用 stringKey + 逗号连接的有序序列化（联系人数量百级，序列化开销可忽略）。
         val KEY_MANUAL_CONTACT_ORDER = stringPreferencesKey("manual_contact_order")
 
+        // 皮肤旋钮 KV（JSON 序列化的 Map<String, String>，单键整体读写）。
+        // 单键设计：旋钮变更只重写一个 DataStore 条目，Flow 天然发射完整快照，
+        // 无需多键合并；旋钮量级（个位数）下 JSON 开销可忽略。
+        val KEY_SKIN_SETTINGS = stringPreferencesKey("skin_settings")
+
         // AI 配置在 EncryptedSharedPreferences 中的偏好名（存储位置索引，非凭据本体——
         // 凭据值由 EncryptedSharedPreferences 加密保护）。值为已落盘的持久化键，不可变更。
         private const val ENC_PREF_NAME_AI = "ai_api_key"
@@ -62,11 +68,11 @@ class SettingsRepositoryImpl @Inject constructor(
      * 外观皮肤 Flow。
      *
      * 旧用户无存储值时默认 [AppearanceSkin.CLASSIC]，确保零视觉回归。
-     * 若存储的 name 无法匹配枚举（如旧版本卸载后残留），回退到 CLASSIC。
+     * 经 [AppearanceSkin.fromName] 解析：当前枚举名 → 历史改名映射 → CLASSIC 兜底，
+     * 皮肤改名后存量持久值无缝迁移（机制见枚举 KDoc）。
      */
     override val appearanceSkin: Flow<AppearanceSkin> = dataStore.data.map { prefs ->
-        val name = prefs[KEY_APPEARANCE_SKIN] ?: AppearanceSkin.CLASSIC.name
-        runCatching { AppearanceSkin.valueOf(name) }.getOrDefault(AppearanceSkin.CLASSIC)
+        AppearanceSkin.fromName(prefs[KEY_APPEARANCE_SKIN])
     }
 
     override suspend fun setAppearanceSkin(skin: AppearanceSkin) {
@@ -176,6 +182,27 @@ class SettingsRepositoryImpl @Inject constructor(
         }
     }
 
+    override val skinSettings: Flow<Map<String, String>> = dataStore.data.map { prefs ->
+        prefs[KEY_SKIN_SETTINGS]?.let(::decodeSkinSettings) ?: emptyMap()
+    }
+
+    override suspend fun setSkinSetting(key: String, value: String) {
+        dataStore.edit { prefs ->
+            val current = prefs[KEY_SKIN_SETTINGS]?.let(::decodeSkinSettings) ?: emptyMap()
+            prefs[KEY_SKIN_SETTINGS] = encodeSkinSettings(current + (key to value))
+        }
+    }
+
+    override suspend fun clearSkinSettings(skin: AppearanceSkin) {
+        dataStore.edit { prefs ->
+            val current = prefs[KEY_SKIN_SETTINGS]?.let(::decodeSkinSettings) ?: emptyMap()
+            val prefix = "${skin.name}."
+            val retained = current.filterKeys { !it.startsWith(prefix) }
+            if (retained.isEmpty()) prefs.remove(KEY_SKIN_SETTINGS)
+            else prefs[KEY_SKIN_SETTINGS] = encodeSkinSettings(retained)
+        }
+    }
+
     private fun encryptedPrefsFlow(key: String, defaultValue: String): Flow<String> = callbackFlow {
         trySend(encryptedPrefs.getString(key, defaultValue) ?: defaultValue)
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changedKey ->
@@ -187,3 +214,12 @@ class SettingsRepositoryImpl @Inject constructor(
         awaitClose { encryptedPrefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }.flowOn(Dispatchers.IO)
 }
+
+/** 皮肤旋钮 JSON 编码（internal 供 SettingsRepositoryImplTest 直接覆盖边界）。 */
+internal fun encodeSkinSettings(settings: Map<String, String>): String =
+    JSONObject(settings).toString()
+
+/** 皮肤旋钮 JSON 解码：脏数据整体丢弃回空 map（旋钮是纯偏好，无保守弃损价值）。 */
+internal fun decodeSkinSettings(raw: String): Map<String, String> = runCatching {
+    JSONObject(raw).let { json -> buildMap { json.keys().forEach { k -> put(k, json.optString(k)) } } }
+}.getOrDefault(emptyMap())

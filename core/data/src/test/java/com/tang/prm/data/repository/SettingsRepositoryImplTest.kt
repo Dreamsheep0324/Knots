@@ -37,4 +37,21 @@ class SettingsRepositoryImplTest {
         assertThat(AppearanceSkin.entries)
             .containsExactly(AppearanceSkin.CLASSIC, AppearanceSkin.GALLERY).inOrder()
     }
+
+    @Test
+    fun keySkinSettings_hasCorrectName() {
+        assertThat(SettingsRepositoryImpl.KEY_SKIN_SETTINGS.name).isEqualTo("skin_settings")
+    }
+
+    @Test
+    fun skinSettings_codecRoundtripPreservesAllPairs() {
+        val map = mapOf("gallery.demo_screentone" to "true", "other.knob" to "VALUE")
+        assertThat(decodeSkinSettings(encodeSkinSettings(map))).isEqualTo(map)
+    }
+
+    @Test
+    fun skinSettings_decodeDirtyJsonFallsBackToEmpty() {
+        assertThat(decodeSkinSettings("{not json")).isEmpty()
+        assertThat(decodeSkinSettings("")).isEmpty()
+    }
 }
