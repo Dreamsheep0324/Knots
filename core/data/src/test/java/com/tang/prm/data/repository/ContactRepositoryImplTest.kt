@@ -53,7 +53,7 @@ class ContactRepositoryImplTest {
         coEvery { any<androidx.room.RoomDatabase>().withTransaction(any<suspend () -> Any>()) } coAnswers {
             secondArg<suspend () -> Any>().invoke()
         }
-        mockkStatic("com.tang.prm.util.SqlUtilsKt")
+        mockkStatic("com.tang.prm.data.util.SqlUtilsKt")
         every { any<String>().escapeSqlWildcards() } answers { firstArg() }
         every { context.filesDir } returns java.io.File.createTempFile("test", "tmp").parentFile
         repository = ContactRepositoryImpl(
@@ -64,7 +64,7 @@ class ContactRepositoryImplTest {
     @AfterEach
     fun tearDown() {
         unmockkStatic("androidx.room.RoomDatabaseKt")
-        unmockkStatic("com.tang.prm.util.SqlUtilsKt")
+        unmockkStatic("com.tang.prm.data.util.SqlUtilsKt")
     }
 
     @Test

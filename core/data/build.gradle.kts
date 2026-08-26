@@ -12,9 +12,22 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    testOptions {
+        unitTests {
+            // 本地单测中 android.util.Log 等框架调用返回默认值（与 7 个 feature 模块同款惯例）
+            isReturnDefaultValues = true
+        }
+    }
+
     ksp {
         arg("room.schemaLocation", "$projectDir/schemas")
     }
+}
+
+// JUnit5 测试引擎接线（与其他 15 个模块一致——遗漏此配置时 JUnit5 测试静默不执行，
+// 仅 JUnit4 风格测试运行；曾致本模块 31 个 Jupiter 测试文件长期未真正跑过）
+tasks.withType<Test> {
+    useJUnitPlatform()
 }
 
 dependencies {

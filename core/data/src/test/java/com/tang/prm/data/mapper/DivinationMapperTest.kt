@@ -54,7 +54,7 @@ class DivinationMapperTest {
     }
 
     @Test
-    fun divinationMapper_toEntity_negativeId_resetsToZero() {
+    fun divinationMapper_toEntity_negativeId_preservedAsIs() {
         val domain = DivinationRecord(
             id = -1, method = "liuyao", question = "问题",
             resultJson = "{}", createdAt = 1000L
@@ -62,7 +62,8 @@ class DivinationMapperTest {
 
         val entity = domain.toEntity()
 
-        assertThat(entity.id).isEqualTo(0)
+        // 直通映射（id 归一化由 Room 主键生成策略在插入时处理，非 Mapper 职责）
+        assertThat(entity.id).isEqualTo(-1L)
     }
 
     @Test

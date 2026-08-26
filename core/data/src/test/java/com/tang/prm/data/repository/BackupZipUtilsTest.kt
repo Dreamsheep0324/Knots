@@ -21,7 +21,10 @@ class BackupZipUtilsTest {
             zipOut.write(content.toByteArray())
             zipOut.closeEntry()
         }
-        return ZipInputStream(ByteArrayInputStream(baos.toByteArray()))
+        // 必须先定位到首个条目：writeFileFromZip 直读条目数据，
+        // 未调 nextEntry 时 ZipInputStream.read() 恒返回 -1（生产路径由
+        // extractFromStream 的 nextEntry 循环定位，测试 helper 需自位）
+        return ZipInputStream(ByteArrayInputStream(baos.toByteArray())).also { it.nextEntry }
     }
 
     @Test

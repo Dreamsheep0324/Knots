@@ -101,7 +101,7 @@ class AnniversaryMapperTest {
     }
 
     @Test
-    fun anniversary_toEntity_nullContactId_mapsToZero() {
+    fun anniversary_toEntity_nullContactId_preservedAsNull() {
         val domain = Anniversary(
             id = 1, contactId = null, name = "节日", type = AnniversaryType.HOLIDAY,
             date = 1000L
@@ -109,7 +109,8 @@ class AnniversaryMapperTest {
 
         val entity = domain.toEntity()
 
-        assertThat(entity.contactId).isEqualTo(0L)
+        // 实体 contactId 可空（null = 与联系人无关的节日类纪念日），直通保留
+        assertThat(entity.contactId).isNull()
     }
 
     @Test

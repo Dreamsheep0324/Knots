@@ -7,6 +7,7 @@ import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -29,11 +30,15 @@ class RetryInterceptorTest {
     }
 
     private fun buildResponse(request: Request, code: Int = 200): Response {
+        // 必须携带 body：OkHttp 对无 body 响应调用 close() 会抛
+        // "response is not eligible for a body and must not be closed"
+        // （重试路径会 close 上一次的 5xx/429 响应；真实 chain.proceed 响应恒有 body）
         return Response.Builder()
             .request(request)
             .protocol(Protocol.HTTP_1_1)
             .code(code)
             .message("OK")
+            .body("{}".toResponseBody("application/json".toMediaType()))
             .build()
     }
 

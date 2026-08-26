@@ -75,22 +75,21 @@ class ListStringConverterTest {
             assertThat(converter.fromString("[]")).isEmpty()
         }
 
+        // DB-Q-2：移除逗号回退（会静默拆分含逗号字符串）——非法 JSON 一律空列表，
+        // 让数据损坏可见；历史数据已由 Migration 迁移为 JSON 格式
         @Test
-        fun invalidJson_fallsBackToCommaSplit() {
-            val result = converter.fromString("a, b, c")
-            assertThat(result).containsExactly("a", "b", "c").inOrder()
+        fun invalidJson_withCommas_returnsEmptyList() {
+            assertThat(converter.fromString("a, b, c")).isEmpty()
         }
 
         @Test
-        fun invalidJson_trimsAndFiltersEmpty() {
-            val result = converter.fromString("a, , b,")
-            assertThat(result).containsExactly("a", "b").inOrder()
+        fun invalidJson_withTrailingComma_returnsEmptyList() {
+            assertThat(converter.fromString("a, , b,")).isEmpty()
         }
 
         @Test
-        fun plainString_fallsBackToSingleItem() {
-            val result = converter.fromString("hello")
-            assertThat(result).containsExactly("hello")
+        fun plainString_returnsEmptyList() {
+            assertThat(converter.fromString("hello")).isEmpty()
         }
     }
 

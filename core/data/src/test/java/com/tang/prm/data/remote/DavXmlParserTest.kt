@@ -1,8 +1,8 @@
 package com.tang.prm.data.remote
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * A-2 / Q-10③ 修复：DavXmlParser fixture 测试。

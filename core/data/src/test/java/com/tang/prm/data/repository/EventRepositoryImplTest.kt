@@ -64,15 +64,18 @@ class EventRepositoryImplTest {
     }
 
     @Test
-    fun getAllEvents_filtersOutConversations() = runTest {
+    fun getAllEvents_passesDaoResultThrough() = runTest {
+        // CONVERSATION 过滤由 EventDao SQL（WHERE type != 'CONVERSATION'）保证，
+        // Repository 层直通映射——mock DAO 返回什么（SQL 已滤过的结果）就映射什么
         val convEntity = EventEntity(id = 2, type = EventType.CONVERSATION.name, title = "Chat", time = 2000L, createdAt = 0, updatedAt = 0)
         val convWithParticipants = EventWithParticipants(event = convEntity, participants = emptyList())
         every { eventDao.getAllEventsWithParticipants() } returns flowOf(listOf(eventWithParticipants, convWithParticipants))
 
         val result = repository.getAllEvents().first()
 
-        assertThat(result).hasSize(1)
+        assertThat(result).hasSize(2)
         assertThat(result[0].type).isEqualTo(EventType.MEETUP)
+        assertThat(result[1].type).isEqualTo(EventType.CONVERSATION)
     }
 
     @Test

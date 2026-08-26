@@ -4,6 +4,7 @@ import android.content.Context
 import com.google.common.truth.Truth.assertThat
 import com.tang.prm.data.local.database.TangDatabase
 import com.tang.prm.domain.repository.AppRestarter
+import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.junit5.MockKExtension
 import org.junit.jupiter.api.BeforeEach
@@ -27,6 +28,11 @@ class BackupRepositoryTest {
 
     @BeforeEach
     fun setUp() {
+        // rollbackDatabase 经 BackupPaths.walFile/shmFile 派生路径时调用 getDatabasePath
+        val tmpDir = File(System.getProperty("java.io.tmpdir"))
+        every { context.getDatabasePath(any()) } answers {
+            File(tmpDir, firstArg())
+        }
         repository = BackupRepositoryImpl(context, database, appRestarter)
     }
 

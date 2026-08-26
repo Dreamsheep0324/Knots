@@ -1,9 +1,9 @@
 package com.tang.prm.data.repository
 
 import com.tang.prm.domain.model.FileEntry
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * [SyncFileDiffCalculator] 表驱动单测。
