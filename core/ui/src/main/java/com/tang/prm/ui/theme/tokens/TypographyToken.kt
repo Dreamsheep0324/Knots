@@ -9,9 +9,11 @@ import androidx.compose.ui.text.font.FontWeight
  * 字体令牌（字号 + 字重 + 行高）。
  *
  * 收编原 Type.kt 的 10 个 TextStyle 与散落硬编码 fontSize/fontWeight。
- * 字族不在令牌内——当前唯一字族 [com.tang.prm.ui.theme.PixelFontFamily]
- * 由需要方（HomeSignalCard）直接引用；若 Gallery 皮肤需差异化字族，
- * 先恢复本令牌的 fontFamily 字段并让 [toMaterialTypography] 使用它。
+ * 字族经 TextStyle 内含的 fontFamily 差异化——各皮肤在自身 TypographyToken 的
+ * TextStyle 中直接传 FontFamily.Default / Serif / Font(R.font.xxx)，
+ * 无需顶层 fontFamily 字段（皮肤框架设计文档 §4.7 对 ADR D-4 的修正）；
+ * 当前唯一自定义字族 [com.tang.prm.ui.theme.PixelFontFamily] 由需要方
+ * （HomeSignalCard）直接引用。
  */
 data class TypographyToken(
     // ── 语义化字号档位 ──────────────────────────────────
