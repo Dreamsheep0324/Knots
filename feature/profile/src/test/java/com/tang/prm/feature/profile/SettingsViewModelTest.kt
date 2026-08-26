@@ -50,10 +50,12 @@ class SettingsViewModelTest {
 
         every { settingsRepository.themeMode } returns flowOf(ThemeMode.SYSTEM)
         every { settingsRepository.appearanceSkin } returns flowOf(AppearanceSkin.CLASSIC)
+        every { settingsRepository.skinSettings } returns flowOf(emptyMap<String, String>())
         every { settingsRepository.tabletModeEnabled } returns flowOf(false)
         every { settingsRepository.homeOrbitalMode } returns flowOf(HomeOrbitalMode.ORBITAL)
         coEvery { settingsRepository.setThemeMode(any()) } returns Unit
         coEvery { settingsRepository.setAppearanceSkin(any()) } returns Unit
+        coEvery { settingsRepository.setSkinSetting(any(), any()) } returns Unit
         coEvery { settingsRepository.setTabletModeEnabled(any()) } returns Unit
         coEvery { settingsRepository.setHomeOrbitalMode(any()) } returns Unit
 
@@ -89,6 +91,19 @@ class SettingsViewModelTest {
     fun setAppearanceSkinCallsRepository() = runTest {
         viewModel.setAppearanceSkin(AppearanceSkin.GALLERY)
         coVerify { settingsRepository.setAppearanceSkin(AppearanceSkin.GALLERY) }
+    }
+
+    @Test
+    fun skinSettingsReflectsRepository() = runTest {
+        viewModel.skinSettings.test {
+            assertThat(awaitItem()).isEmpty()
+        }
+    }
+
+    @Test
+    fun onKnobChangeCallsRepository() = runTest {
+        viewModel.onKnobChange("gallery.demo_screentone", "true")
+        coVerify { settingsRepository.setSkinSetting("gallery.demo_screentone", "true") }
     }
 
     @Test

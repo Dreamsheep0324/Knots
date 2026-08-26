@@ -35,7 +35,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.tang.prm.domain.model.AppearanceSkin
 import com.tang.prm.domain.model.HomeOrbitalMode
 import com.tang.prm.domain.model.ThemeMode
 import com.tang.prm.domain.repository.DegradationReason
@@ -271,86 +270,6 @@ internal fun ThemeModeDivider() {
             .height(1.dp)
             .background(MaterialTheme.colorScheme.surfaceVariant)
     )
-}
-
-/**
- * 外观皮肤选择项 — 结构与 [ThemeModeOption] 对称，仅作用于 [AppearanceSkin] 维度。
- *
- * 皮肤与明暗模式正交：用户可在任意明暗模式下切换皮肤。
- * 选中态以 primary 色圆点 + 勾选图标标识，与 [ThemeModeOption] 视觉一致。
- */
-@Composable
-internal fun AppearanceSkinOption(
-    icon: ImageVector,
-    title: String,
-    description: String,
-    skin: AppearanceSkin,
-    currentSkin: AppearanceSkin,
-    onSkinSelected: (AppearanceSkin) -> Unit
-) {
-    val shapes = LocalShapeToken.current
-    val typography = LocalTypographyToken.current
-    val selected = currentSkin == skin
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onSkinSelected(skin) }
-            .padding(horizontal = Dimens.paddingPage, vertical = Dimens.paddingEntryVertical),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(Dimens.iconEntryBg)
-                .background(
-                    if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
-                    else MaterialTheme.colorScheme.surfaceVariant,
-                    shapes.entryBg
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = if (selected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(Dimens.iconEntry)
-            )
-        }
-
-        Spacer(Modifier.width(Dimens.spacingEntryGap))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = typography.weightSemiBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                description,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = Dimens.fontSizeSubtitle
-            )
-        }
-
-        if (selected) {
-            Box(
-                modifier = Modifier
-                    .size(22.dp)
-                    .background(MaterialTheme.colorScheme.primary, shapes.full),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.Default.Check,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(14.dp)
-                )
-            }
-        }
-    }
 }
 
 @Composable

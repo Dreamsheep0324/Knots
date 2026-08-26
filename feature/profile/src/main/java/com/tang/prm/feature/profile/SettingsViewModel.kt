@@ -59,6 +59,15 @@ class SettingsViewModel @Inject constructor(
         launchWithErrorHandling { settingsRepository.setAppearanceSkin(skin) }
     }
 
+    /** 皮肤旋钮快照（供设置页 SkinKnobSection 读取当前值） */
+    val skinSettings: StateFlow<Map<String, String>> = settingsRepository.skinSettings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
+    /** 旋钮变更（皮肤框架回路：写仓库 → Flow 回显 → TangTheme 重组——无乐观更新） */
+    fun onKnobChange(key: String, value: String) {
+        launchWithErrorHandling { settingsRepository.setSkinSetting(key, value) }
+    }
+
     val tabletModeEnabled: StateFlow<Boolean> = settingsRepository.tabletModeEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 

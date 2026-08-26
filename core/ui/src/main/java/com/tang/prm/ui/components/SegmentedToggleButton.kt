@@ -76,7 +76,7 @@ fun <T> SegmentedToggleButton(
                         color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelSmall
                     )
-                } else {
+                } else if (option.icon != null) {
                     Icon(
                         option.icon,
                         contentDescription = option.label,
@@ -89,9 +89,9 @@ fun <T> SegmentedToggleButton(
     }
 }
 
-/** 分段切换选项 */
+/** 分段切换选项（icon 可空——旋钮等纯文字场景无图标；现有调用传 icon 不受影响） */
 data class SegmentedOption<T>(
     val key: T,
-    val icon: ImageVector,
+    val icon: ImageVector? = null,
     val label: String? = null
 )

@@ -19,13 +19,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountTree
-import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.SettingsBrightness
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.TabletAndroid
@@ -48,6 +46,8 @@ import com.tang.prm.domain.model.AppearanceSkin
 import com.tang.prm.domain.model.HomeOrbitalMode
 import com.tang.prm.domain.model.ThemeMode
 import com.tang.prm.ui.components.SimpleSectionLabel
+import com.tang.prm.ui.components.SkinKnobSection
+import com.tang.prm.ui.components.SkinTileRow
 import com.tang.prm.ui.navigation.AboutRoute
 import com.tang.prm.ui.navigation.AiConfigRoute
 import com.tang.prm.ui.navigation.BackupRestoreRoute
@@ -57,8 +57,11 @@ import com.tang.prm.ui.theme.Dimens
 import com.tang.prm.ui.theme.SignalGreen
 import com.tang.prm.ui.theme.SignalPurple
 import com.tang.prm.ui.theme.Success
+import com.tang.prm.ui.theme.SkinKnobs
+import com.tang.prm.ui.theme.skin.knobSchema
 import com.tang.prm.ui.theme.tokens.LocalBorderToken
 import com.tang.prm.ui.theme.tokens.LocalShapeToken
+import com.tang.prm.ui.theme.tokens.LocalSpacingToken
 import com.tang.prm.ui.theme.tokens.LocalTypographyToken
 
 @Composable
@@ -210,6 +213,7 @@ fun ThemeScreen(
     val typography = LocalTypographyToken.current
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val appearanceSkin by viewModel.appearanceSkin.collectAsStateWithLifecycle()
+    val skinSettings by viewModel.skinSettings.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -237,7 +241,9 @@ fun ThemeScreen(
             Spacer(Modifier.height(Dimens.spacingXxl))
             AppearanceSkinSection(
                 currentSkin = appearanceSkin,
-                onSkinSelected = { viewModel.setAppearanceSkin(it) }
+                knobs = SkinKnobs(skinSettings),
+                onSkinSelected = { viewModel.setAppearanceSkin(it) },
+                onKnobChange = { key, value -> viewModel.onKnobChange(key, value) }
             )
         }
     }
@@ -288,14 +294,17 @@ private fun ThemeModeSection(
     }
 }
 
-/** 外观风格分组（经典/画廊），与明暗模式正交 */
+/** 外观风格分组（皮肤瓦片行 + 按皮肤出旋钮），与明暗模式正交 */
 @Composable
 private fun AppearanceSkinSection(
     currentSkin: AppearanceSkin,
-    onSkinSelected: (AppearanceSkin) -> Unit
+    knobs: SkinKnobs,
+    onSkinSelected: (AppearanceSkin) -> Unit,
+    onKnobChange: (key: String, value: String) -> Unit
 ) {
     val shapes = LocalShapeToken.current
     val borders = LocalBorderToken.current
+    val spacing = LocalSpacingToken.current
     SimpleSectionLabel("外观风格")
     Column(
         modifier = Modifier
@@ -304,22 +313,16 @@ private fun AppearanceSkinSection(
             .background(MaterialTheme.colorScheme.surface)
             .border(borders.thin, MaterialTheme.colorScheme.outline, shapes.card)
     ) {
-        AppearanceSkinOption(
-            icon = Icons.Default.Palette,
-            title = "经典",
-            description = "默认外观，蓝白色调",
-            skin = AppearanceSkin.CLASSIC,
-            currentSkin = currentSkin,
-            onSkinSelected = onSkinSelected
+        SkinTileRow(
+            selected = currentSkin,
+            onSelect = onSkinSelected,
+            modifier = Modifier.padding(spacing.lg)
         )
-        ThemeModeDivider()
-        AppearanceSkinOption(
-            icon = Icons.Default.Brush,
-            title = "画廊",
-            description = "暖米墨绿，画廊质感",
-            skin = AppearanceSkin.GALLERY,
-            currentSkin = currentSkin,
-            onSkinSelected = onSkinSelected
+        // 声明式旋钮区：CLASSIC 空 Schema → 不渲染（按皮肤出设置项）
+        SkinKnobSection(
+            schema = currentSkin.knobSchema,
+            knobs = knobs,
+            onKnobChange = onKnobChange
         )
     }
 }
